@@ -98,7 +98,7 @@ const HelpContent = {
                                 'افتح **الإعدادات** ← **القنوات** وتأكد أن إنستجرام وفيسبوك متصلان. وإن رأيت تنبيه **صلاحيات ميتا ناقصة**، فالحل في [[connect-meta#token-health]].',
                                 'اذهب إلى **الردود التلقائية** واضغط **ردّ تلقائي جديد**: اكتب الكلمة المفتاحية، ونص الرسالة الخاصة، ورداً علنياً قصيراً. وقبل أن تختار الكلمة اقرأ [[campaigns#matching|كيف تعمل المطابقة]].',
                                 'جرّبها بنفسك: من حساب آخر علّق بالكلمة على أحد منشوراتك، وخلال ثوانٍ تصلك الرسالة في الخاص. وكل ما جرى تجده في **السجل**.',
-                                'افتح **مساعد الرسائل**، فعّل **تشغيل الردّ الآلي**، واكتب في **الشخصية والتعليمات** من هو المساعد وكيف يتكلم. جرّبه في **اختبار المساعد** قبل أن يردّ على أي عميل.',
+                                'افتح **مساعد الرسائل**، فعّل **المساعد يردّ على الرسائل الخاصة**، واكتب في **الشخصية والتعليمات** من هو المساعد وكيف يتكلم. جرّبه في **اختبار المساعد** قبل أن يردّ على أي عميل.',
                                 'من **الجدولة** اضغط **جدوِل منشوراً** وجرّب منشوراً بسيطاً. التفاصيل في [[scheduling]].',
                                 'اختياري: اربط تيك توك من **الإعدادات** ← **القنوات** ← **اربط تيك توك**، واقرأ [[tiktok]] قبل أول منشور.',
                                 'اختياري: إذا كان عندك كورس أو دروس مصوّرة، جهّز **الاستوديو**. البداية من [[studio]].',
@@ -111,7 +111,7 @@ const HelpContent = {
                                 'Open **Settings** → **Channels** and check that Instagram and Facebook are connected. If you see **Missing Meta permissions**, the fix is in [[connect-meta#token-health]].',
                                 'Go to **Keyword replies** and press **New keyword reply**: enter a keyword, the DM text and a short public reply. Before you pick the keyword, read [[campaigns#matching|how matching works]].',
                                 'Test it yourself: from another account, comment the keyword on one of your posts. The DM arrives within seconds, and everything that happened shows up in the **Log**.',
-                                'Open **DM assistant**, switch on **Turn on auto-replies**, and describe in **Voice and instructions** who the assistant is and how it talks. Try it in the **Assistant sandbox** before it answers a real customer.',
+                                'Open **DM assistant**, switch on **The assistant answers DMs**, and describe in **Voice and instructions** who the assistant is and how it talks. Try it in the **Assistant sandbox** before it answers a real customer.',
                                 'In the **Scheduler**, press **Schedule a post** and try a simple one. The details are in [[scheduling]].',
                                 'Optional: connect TikTok from **Settings** → **Channels** → **Connect TikTok**, and read [[tiktok]] before your first post.',
                                 'Optional: if you have a course or recorded lessons, set up the **Studio**. Start with [[studio]].',
@@ -130,7 +130,7 @@ const HelpContent = {
                                 ['الردود التلقائية', 'الكلمات المفتاحية، ورسائلها الخاصة، وردودها العلنية.'],
                                 ['جدولة المنشورات', 'طابور المنشورات المجدولة، والمنشور فعلياً على حساباتك.'],
                                 ['الاستوديو', 'كاروسيل من دروسك، من الفكرة إلى الجدولة.'],
-                                ['صندوق الرسائل', 'محادثات عملائك. كل محادثة تُفتح على أحدث رسالة، والرسائل الأقدم تظهر عندما تمرّر للأعلى. يمكنك أن ترد بنفسك، وأي رد يدوي يوقف الرد الآلي في تلك المحادثة.'],
+                                ['صندوق الرسائل', 'محادثات عملائك. كل محادثة تُفتح على أحدث رسالة، والرسائل الأقدم تظهر عندما تمرّر للأعلى. يمكنك أن ترد بنفسك، وأي رد يدوي يوقف المساعد في تلك المحادثة.'],
                                 ['مساعد الرسائل', 'شخصية المساعد، ومعلوماته، والنموذج، ومكان تجربته.'],
                                 ['التحليلات', 'أداء الأتمتة بالأرقام.'],
                                 ['النمو والتسويق', 'أرقام محتواك، وخطة مدرب النمو، وأدوات السيو.'],
@@ -145,7 +145,7 @@ const HelpContent = {
                                 ['Keyword replies', 'Keywords, their DMs and their public replies.'],
                                 ['Posts Scheduler', 'The queue of scheduled posts, and what is already live on your accounts.'],
                                 ['Studio', 'Carousels made from your lessons, from the idea to the schedule.'],
-                                ['DM Inbox', 'Your customer conversations. Each one opens at its newest message, and older messages load as you scroll up. You can reply yourself, and a manual reply pauses the AI in that conversation.'],
+                                ['DM Inbox', 'Your customer conversations. Each one opens at its newest message, and older messages load as you scroll up. You can reply yourself, and a manual reply pauses the assistant in that conversation.'],
                                 ['AI Settings', 'The assistant’s voice, what it knows, the model, and a sandbox to try it.'],
                                 ['Analytics', 'How the automation is performing, in numbers.'],
                                 ['Growth', 'How your content performs, the Growth Coach’s plan, and the SEO tools.'],
@@ -980,7 +980,7 @@ const HelpContent = {
                             'The DM assistant answers the direct messages people send you on Instagram and Messenger. Keyword replies ([[campaigns]]) work on comments; the assistant works on a message the person started themselves.',
                             { dl: [
                                 ['Who writes the reply', 'An AI model. It reads the last 8 messages of the conversation (12 for sales replies) and writes from what you put in your instructions and knowledge base: [[dm-assistant#voice]].'],
-                                ['What the follower sees', 'In the first reply of a conversation, and again once the last one is more than 7 days old, a short line in front of the reply saying it is an automated reply from the AI assistant.'],
+                                ['What the follower sees', 'In the first reply of a conversation, and again once the last one is more than 7 days old, a short line in front of the reply saying the reply is automated and written by AI.'],
                                 ['A photo, a voice note or a shared reel', 'It cannot open these, so it sends one fixed line asking for the question in words, and thanks anyone who mentions you in a story. A sticker gets no answer.'],
                                 ['When you reply by hand', 'The assistant pauses in that conversation only: [[dm-assistant#troubleshooting]].'],
                             ] },
@@ -992,7 +992,7 @@ const HelpContent = {
                     title: { ar: 'تشغيله لأول مرة', en: 'Switching it on' },
                     body: {
                         ar: [
-                            'افتح **مساعد الرسائل**، وفعّل **تشغيل الردّ الآلي**، واكتب **الشخصية والتعليمات**، ثم اضغط **احفظ التغييرات**. لا يردّ المساعد على أحد قبل أول حفظ، ولا ما دام المفتاح مطفأً. والمساحة التي ينشئها لك مسؤول المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
+                            'افتح **مساعد الرسائل**، وفعّل **المساعد يردّ على الرسائل الخاصة**، واكتب **الشخصية والتعليمات**، ثم اضغط **احفظ التغييرات**. لا يردّ المساعد على أحد قبل أول حفظ، ولا ما دام المفتاح مطفأً. والمساحة التي ينشئها لك مسؤول المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
                             { dl: [
                                 ['**بضعة تفاصيل أولًا**', 'في مساحة جاءت من رابط دعوة ([[onboarding]]) تظهر هذه النافذة حال تشغيلك المساعد، وتسألك **متى يسلّمك المساعد المحادثة؟** و**ما يقوله عند التسليم**. اكتبهما واضغط **احفظ وتابع**. ولا تسألك عن شيء حفظته من قبل. وإن كنت مشغّلاً لا مالكاً يظهر لك تنبيه بأن مالك مساحة العمل وحده يستطيع أن يملأها.'],
                                 ['من يستطيع التغيير؟', 'المالك والمشغّل يغيّران ويجرّبان. ودور «مُطّلع» يقرأ الإعدادات فقط: الصناديق مقفلة والأزرار معطّلة.'],
@@ -1000,7 +1000,7 @@ const HelpContent = {
                             ] },
                         ],
                         en: [
-                            'Open **DM assistant**, switch on **Turn on auto-replies**, write **Voice and instructions**, and press **Save changes**. The assistant answers nobody before the first save, or while the switch is off. A workspace the platform administrator creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
+                            'Open **DM assistant**, switch on **The assistant answers DMs**, write **Voice and instructions**, and press **Save changes**. The assistant answers nobody before the first save, or while the switch is off. A workspace the platform administrator creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
                             { dl: [
                                 ['**A few details first**', 'In a workspace that came from an invite link ([[onboarding]]) this window appears the first time you switch the assistant on. It asks **When should the assistant hand a chat to you?** and **What it says when it hands over**. Fill both in and press **Save and continue**. It never asks again about something you saved. If you are an Operator rather than the owner, you get a notice that only the workspace owner can fill it in.'],
                                 ['Who can change it', 'Owners and Operators can change the settings and run tests. A Viewer can read them: the boxes are locked and the buttons are off.'],
@@ -1065,7 +1065,7 @@ const HelpContent = {
                             'جرّب المساعد قبل أن يردّ على أحد: اكتب رسالة كأنك متابع واقرأ الرد. يعمل الاختبار على ما في الصفحة الآن حتى قبل الحفظ: نص **الشخصية والتعليمات** وقاعدة المعرفة، و**النموذج** و**درجة الإبداع**، و**محرّك الردّ** و**الرجوع إلى Gemini**.',
                             { ul: [
                                 'لا يرسل شيئاً إلى إنستجرام، ولا يغيّر شيئاً من إعداداتك المحفوظة.',
-                                'يعمل حتى لو كان **تشغيل الردّ الآلي** مطفأً.',
+                                'يعمل حتى لو كان **المساعد يردّ على الرسائل الخاصة** مطفأً.',
                                 'يجرّب الردود العادية فقط. مساعد المبيعات لا يظهر هنا: جرّبه من حساب آخر بوضع **تجريبية (المرسلون أدناه فقط)**: [[dm-assistant#sales]].',
                                 'تحت الرد سطر يقول من كتبه: Gemini، أو المزوّدون، أو أن المزوّد فشل (مع السبب) وأجاب Gemini بدله.',
                                 'كل رسالة تجريبية طلب حقيقي للنموذج، فتدخل في الحصة: [[ai-usage#save]].',
@@ -1076,7 +1076,7 @@ const HelpContent = {
                             'Try the assistant before it answers anyone: type a message as a follower would and read the reply. The test runs what is on the page now, even before you save: the text of **Voice and instructions** and the knowledge base, **Model** and **Temperature**, **Reply engine** and **Fall back to Gemini**. It is the **Assistant sandbox**.',
                             { ul: [
                                 'It sends nothing to Instagram and changes none of your saved settings.',
-                                'It works even while **Turn on auto-replies** is off.',
+                                'It works even while **The assistant answers DMs** is off.',
                                 'It tries the plain replies only. The sales assistant is not shown here: try it from a second account with **Sales replies** on **Test (only the senders below)**: [[dm-assistant#sales]].',
                                 'A line under the reply says who wrote it: Gemini, the AI providers, or that the provider failed (with the reason) and Gemini answered in its place.',
                                 'Every test message is a real request to the model, so it counts against your quota: [[ai-usage#save]].',
@@ -1241,7 +1241,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { dl: [
-                                ['المساعد لا يردّ على أحد', ['تأكد أن **تشغيل الردّ الآلي** مفعّل، وأنك ضغطت **احفظ التغييرات** مرة واحدة على الأقل.', 'وتأكد أن المحادثة نفسها ليست موقوفة: **الردّ الآلي متوقف** في **الرسائل**. أي ردّ منك بيدك يوقفه فيها، وتسليم المحادثة لك يوقفه كذلك.', 'وتأكد من ربط إنستجرام وفيسبوك: [[connect-meta]]. وإن انتهت حصة Gemini: [[ai-usage#quotas]].']],
+                                ['المساعد لا يردّ على أحد', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل، وأنك ضغطت **احفظ التغييرات** مرة واحدة على الأقل.', 'وتأكد أن المحادثة نفسها ليست موقوفة: **المساعد متوقف** في **الرسائل**. أي ردّ منك بيدك يوقفه فيها، وتسليم المحادثة لك يوقفه كذلك.', 'وتأكد من ربط إنستجرام وفيسبوك: [[connect-meta]]. وإن انتهت حصة Gemini: [[ai-usage#quotas]].']],
                                 ['استلم الشخص سطراً يقول إن رسالته عند شخص يتابعها', ['لم يستطع المساعد كتابة ردّ: فشل المزوّد ولم يكن هناك رجوع إلى Gemini، أو فشل Gemini أيضاً. تظهر المحادثة **بحاجة إليك** في **الرسائل**.', 'ردّ عليها بيدك. ويبقى المساعد يعمل لرسالته القادمة.']],
                                 ['مساعد المبيعات لا يردّ على حسابي التجريبي', 'تأكد أن **ردود المبيعات** على **تجريبية (المرسلون أدناه فقط)** أو **مفعّلة (للجميع)**، وأن المعرّف مكتوب في **مرسلو الاختبار** كما هو، أرقاماً فقط. ويجب أن يكون الحساب قد راسلك من قبل ليظهر له محادثة وترى معرّفه: [[dm-assistant#sales]].'],
                                 ['لا يذكر السعر', 'يجب أن يكون السعر مكتوباً في العرض مع تاريخ **السعر ساري حتى** لم يمضِ، وإلا يقول إن السعر الحالي في الصفحة: [[dm-assistant#sales]].'],
@@ -1252,7 +1252,7 @@ const HelpContent = {
                         ],
                         en: [
                             { dl: [
-                                ['The assistant is not answering anyone', ['Check that **Turn on auto-replies** is on and that you pressed **Save changes** at least once.', 'Check that the conversation itself is not paused: **AI paused** in the **Inbox**. A manual reply from you pauses it there, and so does handing the conversation to you.', 'Check that Instagram and Facebook are connected: [[connect-meta]]. And if your Gemini quota ran out: [[ai-usage#quotas]].']],
+                                ['The assistant is not answering anyone', ['Check that **The assistant answers DMs** is on and that you pressed **Save changes** at least once.', 'Check that the conversation itself is not paused: **Assistant paused** in the **Inbox**. A manual reply from you pauses it there, and so does handing the conversation to you.', 'Check that Instagram and Facebook are connected: [[connect-meta]]. And if your Gemini quota ran out: [[ai-usage#quotas]].']],
                                 ['The person got a line saying a person has their message', ['The assistant could not write a reply: the provider failed and there was no fall back to Gemini, or Gemini failed too. The conversation shows **Needs you** in the **Inbox**.', 'Answer it by hand. The assistant stays on for their next message.']],
                                 ['The sales assistant does not answer my test account', 'Check that **Sales replies** is on **Test (only the senders below)** or **On (everyone)**, and that the ID is in **Test senders** exactly as it is, numbers only. The account must have messaged you before, so a conversation exists and you can see its ID: [[dm-assistant#sales]].'],
                                 ['It never states the price', 'The price has to be written on the offer, with a date in **The price is valid until** that has not passed; otherwise it says the current price is on the page: [[dm-assistant#sales]].'],
@@ -1288,7 +1288,7 @@ const HelpContent = {
                                 ['ساخنة', 'من فتح شخص رابطك، أو قال إنه جاهز للشراء، أو وسمه المساعد عميلاً جاهزاً.'],
                                 ['الكل', 'كل المحادثات، الأحدث أولاً، وهو المكان الذي تبحث فيه عن شخص بعينه.'],
                             ] },
-                            'الزر **المزيد** يفتح صفاً ثانياً: **الردّ الآلي متوقف**، و**من الإعلانات**، و**تمّ التعامل**.',
+                            'الزر **المزيد** يفتح صفاً ثانياً: **المساعد متوقف**، و**من الإعلانات**، و**تمّ التعامل**.',
                             { note: 'البحث يشمل كل المحادثات مهما كان العرض المحدَّد، ويكتب تحت الخانة «البحث في كل المحادثات».' },
                         ],
                         en: [
@@ -1298,7 +1298,7 @@ const HelpContent = {
                                 ['Hot', 'Someone opened your link, said they are ready to buy, or the assistant flagged them as a hot lead.'],
                                 ['All', 'Every conversation, newest first. This is where you look for one particular person.'],
                             ] },
-                            '**More** opens a second row: **AI paused**, **From ads** and **Handled**.',
+                            '**More** opens a second row: **Assistant paused**, **From ads** and **Handled**.',
                             { note: 'A search looks through every conversation, whatever view is selected, and says “Searching all conversations” under the box.' },
                         ],
                     },
@@ -1311,21 +1311,21 @@ const HelpContent = {
                             'كل صف يعرض أهمّ شيء عنه فقط، بهذا الترتيب:',
                             { ol: [
                                 '**بحاجة إليك**: سلّمها المساعد إليك، مع السبب والوقت المتبقي للردّ.',
-                                '**بحاجة إلى ردّ**: الردّ الآلي متوقف والعميل كتب آخراً، مع الوقت المتبقي.',
+                                '**بحاجة إلى ردّ**: المساعد متوقف والعميل كتب آخراً، مع الوقت المتبقي.',
                                 '**ساخنة**: لا ينتظر ردّاً الآن لكنه يستحق نظرك.',
                                 '**تمّ التعامل**: وضعتَ عليها العلامة ولم يكتب العميل بعدها.',
                             ] },
-                            'السطر الخافت تحت الحالة يذكر ما ليس معتاداً فقط: أن الردّ الآلي متوقف في هذه المحادثة، أو أن المساعد متوقف كلياً، أو الإعلان الذي جاءت منه، أو مرحلتها في المبيعات.',
+                            'السطر الخافت تحت الحالة يذكر ما ليس معتاداً فقط: أن المساعد متوقف في هذه المحادثة، أو أنه متوقف كلياً، أو الإعلان الذي جاءت منه، أو مرحلتها في المبيعات.',
                         ],
                         en: [
                             'Each row shows only the most important thing about it, in this order:',
                             { ol: [
                                 '**Needs you**: the assistant handed it over, with the reason and the time left to reply.',
-                                '**Needs reply**: the AI is paused for it and the customer wrote last, with the time left.',
+                                '**Needs reply**: the assistant is paused for it and the customer wrote last, with the time left.',
                                 '**Hot**: nothing is waiting for a reply, but it is worth a look.',
                                 '**Handled**: you marked it, and the customer has not written since.',
                             ] },
-                            'The muted line under the status says only what is not the usual: the AI paused for this conversation, the assistant switched off altogether, the ad it came from, or its sales stage.',
+                            'The muted line under the status says only what is not the usual: the assistant paused for this conversation, switched off altogether, the ad it came from, or its sales stage.',
                         ],
                     },
                 },
@@ -1345,15 +1345,15 @@ const HelpContent = {
                 },
                 {
                     id: 'handled',
-                    title: { ar: 'تمّ التعامل، وإعادة الردّ الآلي', en: 'Mark handled, and handing back to the AI' },
+                    title: { ar: 'تمّ التعامل، وإعادة المحادثة إلى المساعد', en: 'Mark handled, and resuming the assistant' },
                     body: {
                         ar: [
                             'زرّ العلامة بجانب الصف يُخرج المحادثة من **المطلوب** وفي الحال، ويمكنك التراجع خلال لحظات. إن كتب العميل مرة أخرى عادت إلى قائمتك وحدها.',
-                            'الردّ اليدوي من هنا يوقف الردّ الآلي في تلك المحادثة. اضغط **أعد الردّ الآلي** حين تريد أن يتولاها المساعد من جديد.',
+                            'الردّ اليدوي من هنا يوقف المساعد في تلك المحادثة. اضغط **أعِدها إلى المساعد** حين تريد أن يتولاها المساعد من جديد.',
                         ],
                         en: [
                             'The check button beside a row takes the conversation out of **To do** at once, and you can undo it for a few seconds. If the customer writes again it comes back to your list by itself.',
-                            'A manual reply from here pauses the AI in that conversation. Press **Hand back to AI** when you want the assistant to take it again.',
+                            'A manual reply from here pauses the assistant in that conversation. Press **Resume assistant** when you want the assistant to take it again.',
                         ],
                     },
                 },
@@ -1914,7 +1914,7 @@ const HelpContent = {
                     title: { ar: 'كيف تضيف أذونات الإحصاءات', en: 'Adding the insights permissions' },
                     body: {
                         ar: [
-                            'أرقام الوصول والمشاهدات والحفظ والمشاركات تحتاج إلى إذنين في رمز ميتا، غير الأذونات التي يحتاجها الرد الآلي:',
+                            'أرقام الوصول والمشاهدات والحفظ والمشاركات تحتاج إلى إذنين في رمز ميتا، غير الأذونات التي تحتاجها الردود التلقائية والمساعد:',
                             { dl: [
                                 ['`instagram_manage_insights`', 'إحصاءات منشورات إنستجرام وحسابك: الوصول والمشاهدات والحفظ والمشاركات ومتوسط المشاهدة.'],
                                 ['`read_insights`', 'إحصاءات صفحة فيسبوك ومنشوراتها.'],
@@ -1927,7 +1927,7 @@ const HelpContent = {
                                 'في **الإعدادات** الصق الرمز الجديد في **تحديث رمز الوصول** واضغط **تحقّق واحفظ**.',
                                 'عد إلى صفحة **النمو والتسويق** واضغط **زامن الآن**.',
                             ] },
-                            { warn: 'ركّب الرمز الجديد قبل أن تلغي القديم. ميتا لا تلغي الرمز القديم عند إصدار رمز جديد، فيظل الرد الآلي يعمل طوال الوقت.' },
+                            { warn: 'ركّب الرمز الجديد قبل أن تلغي القديم. ميتا لا تلغي الرمز القديم عند إصدار رمز جديد، فيظل المساعد والردّ التلقائي يعملان طوال الوقت.' },
                             { tip: 'مقارنة المنافسين تستخدم ميزة Business Discovery في إنستجرام، وإن كان رمزك لا يسمح بها يظهر لك تنبيه في قسم **المنافسون** نفسه.' },
                         ],
                         en: [
@@ -3779,7 +3779,7 @@ const HelpContent = {
                                 ['صغير جدًا', 'تحتاج ميتا إلى نحو 1,000 شخص لعرض الإعلانات. أطِل المدة أو أضف مصادر. ويمكن أن يكون مصدرًا لجمهور مشابه متى بلغ 100 شخص.'],
                                 ['علّمته ميتا', 'رأت ميتا أن الجمهور يوحي بمعلومات حساسة، فلا يمكن استخدامه. احذفه وأنشئ جمهورًا باسم محايد.'],
                             ] },
-                            { warn: 'الأسماء محايدة دائمًا. تمنع شروط ميتا أي اسم أو معيار يوحي بالصحة أو الضائقة المالية أو الدين أو التوجه أو السياسة، ويرفض التطبيق هذه الأسماء. ولا تُستخدم تصنيفات الردّ الآلي لمحادثاتك الخاصة (مثل من تردد بسبب السعر) لبناء الجماهير أو تسميتها أبدًا.' },
+                            { warn: 'الأسماء محايدة دائمًا. تمنع شروط ميتا أي اسم أو معيار يوحي بالصحة أو الضائقة المالية أو الدين أو التوجه أو السياسة، ويرفض التطبيق هذه الأسماء. ولا تُستخدم تصنيفات المساعد لمحادثاتك الخاصة (مثل من تردد بسبب السعر) لبناء الجماهير أو تسميتها أبدًا.' },
                             { tip: 'قبل أول جمهور يجب أن يقبل مالك الحساب الإعلاني شروط الجماهير المخصصة من ميتا. لا تسمح ميتا بقبولها من خلال التطبيق، فإن لم تُقبل ظهر في تبويب الجماهير زر يفتح صفحة الشروط في ميتا.' },
                         ],
                         en: [
@@ -6623,7 +6623,7 @@ const HelpContent = {
                         en: [
                             'The product’s main AI is Google’s **Gemini**, used in three places:',
                             { dl: [
-                                ['DM replies', 'The AI assistant answers DMs with the model you choose in **DM assistant** → **Model**.'],
+                                ['DM replies', 'The assistant answers DMs with the model you choose in **DM assistant** → **Model**.'],
                                 ['Writing carousels', '**Generate carousel**, **Rewrite with AI**, **Write it again** and **Plan my week**, all on the server.'],
                                 ['Indexing lessons', 'On the worker on your computer, with the Gemini key in its config file.'],
                             ] },
@@ -7008,7 +7008,7 @@ const HelpContent = {
                                 ['**السجل** فارغ تماماً', 'التعليق الذي لا يطابق أي رد تلقائي لا يُسجَّل أصلاً. جرّب بكلمة رد تلقائي مفعّل.'],
                                 ['أشخاص وصلتهم رسالة لم يطلبوها', 'كلمة قصيرة تطابق داخل كلمات أخرى: [[campaigns#pitfall]].'],
                                 ['الرسالة وصلت والرد العلني لم يظهر', 'يحتاج الرد على تعليقات فيسبوك إلى صلاحية `pages_manage_engagement`: [[connect-meta#token-health]].'],
-                                ['المساعد لا يرد على الرسائل', ['تأكد أن **تشغيل الردّ الآلي** مفعّل في **مساعد الرسائل**.', 'وتأكد أن الرد الآلي ليس موقوفاً في المحادثة (**الردّ الآلي متوقف** في **الرسائل**). أي رد يدوي منك يوقفه في تلك المحادثة.', 'ولو انتهت حصة Gemini: [[ai-usage#quotas]].']],
+                                ['المساعد لا يرد على الرسائل', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل في **مساعد الرسائل**.', 'وتأكد أن المساعد ليس موقوفاً في المحادثة (**المساعد متوقف** في **الرسائل**). أي رد يدوي منك يوقفه في تلك المحادثة.', 'ولو انتهت حصة Gemini: [[ai-usage#quotas]].']],
                                 ['بعض الرسائل **فشلت** ومعها سبب عن الحد', 'الحد 180 رسالة في الساعة لكل حساب، ورسالة واحدة لكل شخص كل 24 ساعة.'],
                             ] },
                         ],
@@ -7025,7 +7025,7 @@ const HelpContent = {
                                 ['The **Log** is completely empty', 'A comment that matches no keyword reply is not recorded at all. Test with the keyword of an active keyword reply.'],
                                 ['People got a DM they never asked for', 'A short keyword is matching inside other words: [[campaigns#pitfall]].'],
                                 ['The DM arrived but the public reply didn’t', 'Replying to Facebook comments needs the `pages_manage_engagement` permission: [[connect-meta#token-health]].'],
-                                ['The AI assistant isn’t answering DMs', ['Check **Turn on auto-replies** is on in **DM assistant**.', 'Check the AI isn’t paused in that conversation (**AI paused** in the **Inbox**). Any manual reply from you pauses it there.', 'And if your Gemini quota ran out: [[ai-usage#quotas]].']],
+                                ['The assistant isn’t answering DMs', ['Check **The assistant answers DMs** is on in **DM assistant**.', 'Check the assistant isn’t paused in that conversation (**Assistant paused** in the **Inbox**). Any manual reply from you pauses it there.', 'And if your Gemini quota ran out: [[ai-usage#quotas]].']],
                                 ['Some DMs **Failed** with a note about a limit', 'The limits are 180 DMs an hour per account, and one DM per person every 24 hours.'],
                             ] },
                         ],
@@ -7074,7 +7074,7 @@ const HelpContent = {
                                 ['هل يجب أن أُبقي جهازي مفتوحاً؟', 'للردود التلقائية والرسائل والجدولة لا، كلها على الخادم وتعمل وجهازك مطفأ. الاستوديو فقط: الفهرسة والرسم يحتاجان إلى العامل على جهازك.'],
                                 ['هل يمكن أن يُنشر شيء دون موافقتي؟', 'لا. يُنشر المنشور حين تجدوله أنت، وتصدر الردود من ردودك التلقائية ومساعدك وتعليماتك.'],
                                 ['هل يعمل مع حساب إنستجرام شخصي؟', 'لا، يلزم حساب احترافي (أعمال أو صانع محتوى) متصل بصفحة فيسبوك: [[connect-meta#needs]].'],
-                                ['هل أستطيع إيقاف الرد الآلي لعميل معيّن؟', 'نعم. في **الرسائل** افتح المحادثة وأطفئ **المساعد في هذه المحادثة**. وأي رد يدوي منك يوقفه تلقائياً في تلك المحادثة.'],
+                                ['هل أستطيع إيقاف المساعد لعميل معيّن؟', 'نعم. في **الرسائل** افتح المحادثة وأطفئ **المساعد في هذه المحادثة**. وأي رد يدوي منك يوقفه تلقائياً في تلك المحادثة.'],
                                 ['هل أستطيع تغيير لغة اللوحة؟', 'نعم، من الزر أعلى الصفحة، أو من **الإعدادات** ← **حسابك**.'],
                             ] },
                         ],
@@ -7083,7 +7083,7 @@ const HelpContent = {
                                 ['Does my computer have to stay on?', 'Not for keyword replies, DMs or scheduling: they all run on the server, even with your computer off. Only the Studio needs it: indexing and drawing slides need the worker on your computer.'],
                                 ['Can anything be posted without my approval?', 'No. A post goes out when you schedule it, and replies come from your own keyword replies and your assistant, following your instructions.'],
                                 ['Does it work with a personal Instagram account?', 'No: you need a professional (Business or Creator) account connected to a Facebook Page. See [[connect-meta#needs]].'],
-                                ['Can I stop the AI for one customer?', 'Yes. In the **Inbox**, open the conversation and switch off **AI assistant for this conversation**. A manual reply from you pauses it there too.'],
+                                ['Can I stop the assistant for one customer?', 'Yes. In the **Inbox**, open the conversation and switch off **Assistant for this conversation**. A manual reply from you pauses it there too.'],
                                 ['Can I change the dashboard’s language?', 'Yes, with the button at the top of the page, or in **Settings** → **You**.'],
                             ] },
                         ],

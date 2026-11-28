@@ -11,7 +11,7 @@
  *   concept                      English                  Arabic                              retired
  *   a tenant, as a person sees   Workspace                «مساحة العمل»                       tenant, client; «مستأجر»; «مالك الحساب»
  *   comment automation           Keyword reply            «ردّ تلقائي» / «الردود التلقائية»   campaign, «حملة»  (ads keep both words)
- *   the DM bot                   assistant                «المساعد»                           agent, «الوكيل»
+ *   the DM bot                   assistant                «المساعد»                           agent, «الوكيل», «الردّ الآلي»; "AI active", "AI replies", "hand back to AI" (R1-X1)
  *   Instagram                    Instagram                «إنستجرام» (the majority: 300 to 84) «إنستغرام»
  *   something the owner must do  Needs you                «بحاجة إليك»                        «يحتاج إليك», «تحتاج إليك», «بانتظارك»
  *   connected                    Connected                «متصل»                              «مربوط»
@@ -67,6 +67,8 @@ const ar = (stems) => new RegExp(foldArabic(`${AR_LEFT}${AR_CLITIC}(?:${stems})$
 /** An English word or phrase, whole-word and case-insensitive. */
 const en = (src) => new RegExp(`(?<![{\\p{L}\\p{N}_-])(?:${src})(?![\\p{L}\\p{N}_{])`, 'iu');
 const NEVER = /(?!x)x/;
+/** "AI" used as the DM bot's name, as phrases (a bare "AI" is also a product name: "AI providers", "Meta Business AI", "AI usage"). */
+const ASSISTANT_AS_AI = '(?<!Business )AI[\\s\\u00a0]+(?:active|paused|replies|reply|auto-repl(?:y|ies)|assistant|is[\\s\\u00a0]+(?:answering|paused|off|on))|(?:pauses?|pausing|resum(?:e|es|ing)|hand(?:s|ed|ing)?[\\s\\u00a0]+(?:it[\\s\\u00a0]+)?back[\\s\\u00a0]+to)[\\s\\u00a0]+(?:the[\\s\\u00a0]+)?AI';
 
 /** The dictionary key families of the ads product (and the Ads Help article, `help:ads`), where "campaign" / «حملة» is the right word. */
 export const ADS_KEYS = ['ads.', 'adsCreate.', 'adsResults.', 'adsAdmin.', 'adsClient.', 'adsBuilder.', 'settings.ads.', 'boost.', 'nav.ads', 'page.ads', 'ops.ai.purpose.ads_', 'tenantLegal.', 'help:ads'];
@@ -88,6 +90,8 @@ export const RULES = [
     { id: 'client', use: 'say "workspace": a "client" is one of the people who message you, or an OAuth client, never a workspace', en: en('clients?'), ar: ar('عميل|عملاء|العميل|العملاء'), arKeys: WORKSPACE_AS_CLIENT_KEYS },
     { id: 'campaign', use: 'say "keyword reply" / «ردّ تلقائي»: "campaign" / «حملة» is for ads only', en: en('campaigns?'), ar: ar('حملة|حملات|حملتك|حملتي|حملته|حملتها'), exceptKeys: ADS_KEYS },
     { id: 'agent', use: 'say "assistant" / «المساعد» for the DM bot', en: en('agents?'), ar: ar('وكيل|وكلاء|الوكيل|الوكلاء') },
+    { id: 'assistant-name-ar', use: 'say «المساعد» for the DM bot: «الردّ الآلي» was a third name for it (R1-X1); keyword replies are «ردّ تلقائي»', en: NEVER, ar: ar('رد[\\s\\u00a0]+الالي') },
+    { id: 'assistant-name-en', use: 'say "assistant" for the DM bot, never "AI" ("AI active", "AI replies", "hand back to AI"): "AI" stays for the providers, the model and Meta Business AI (R1-X1)', en: en(ASSISTANT_AS_AI), ar: NEVER },
     { id: 'instagram', use: 'one Arabic spelling of Instagram: «إنستجرام», the majority (300 of 384 before the pass)', en: NEVER, ar: ar('انستغرام') },
     { id: 'connected', use: 'say «متصل» for connected: «مربوط» is retired (SA-20)', en: NEVER, ar: ar('مربوط|مربوطة|مربوطين|مربوطان|مربوطتين') },
     { id: 'needs-you', use: 'one word for "the owner must act": «بحاجة إليك» (it needs no gender agreement and matches «بحاجة إلى ردّ»)', en: NEVER, ar: new RegExp(foldArabic(`${AR_LEFT}(?:[يت]حتاج(?:ان)?|احتاجت|احتاجوا)[\\s\\u00a0]+اليك${AR_RIGHT}|${AR_LEFT}${AR_CLITIC}(?:بانتظارك|يحتاجك|تحتاجك)${AR_RIGHT}`), 'u') },
