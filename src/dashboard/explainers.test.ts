@@ -2089,3 +2089,80 @@ describe('Explainers: housekeeping', () => {
         assert.match(api, /approveExplainer: \(id, version\) => [\s\S]*?JSON\.stringify\(\{ version \}\)/, 'Approve sends the version');
     });
 });
+
+describe('Explainers: removed files and locked pictures (EXPLAINERS-L1, EXPLAINERS-L2)', () => {
+    const AUDIO = { url: '/api/uploads/a1', media_id: 'a1', duration: 82.4, voice: 'v', version: 3, words_version: 3, fallback: false };
+    const RENDER = { vertical_url: '/api/uploads/v1', horizontal_url: '/api/uploads/h1', cover_url: '/api/uploads/c1', duration: 82, sound_mode: 'sfx', version: 3, job_id: 'j' };
+    const timed = (): Json[] => [scene(0, { start_s: 0, end_s: 4, picture: picture(1), pictures: [picture(2)], draw_status: 'done' }), scene(1, { start_s: 4, end_s: 9, draw_status: 'done', picture: picture(3) })];
+    const files = (gone: string[], over: Json = {}): Json => ({ grace_days: 30, kept_until: null, gone, ...over });
+    const SCHED = { scheduled_time: '2026-10-25T10:00:00Z', group_id: 'g', row_ids: ['p1'] };
+    const goneAll = ['audio', 'vertical', 'horizontal', 'cover'];
+
+    for (const lang of ['en', 'ar'] as const) {
+        it(`${lang}: a removed voice file has no player and no "play from here", and one line says so with the server's days`, () => {
+            const w = world({ lang });
+            open(w, { status: 'scheduled', audio: AUDIO, render: RENDER, scenes: timed(), schedule: SCHED, files: files(goneAll) }, 'voice');
+            const markup = String(w.P.voiceMarkup());
+            assert.equal(markup.includes('<audio'), false);
+            assert.equal(markup.includes('explainers:playFrom'), false);
+            assert.ok(text(markup).includes(w.t('explainers.files.removed', { days: w.h.UI.formatNumber(30) })));
+            assert.ok(!markup.includes('/api/uploads/a1'));
+            // Present again: the player and the buttons are back.
+            open(w, { status: 'scheduled', audio: AUDIO, render: RENDER, scenes: timed(), schedule: SCHED, files: files([]) }, 'voice');
+            const present = String(w.P.voiceMarkup());
+            assert.ok(present.includes('<audio') && present.includes('explainers:playFrom'));
+            assert.equal(text(present).includes(w.t('explainers.files.removed', { days: w.h.UI.formatNumber(30) })), false);
+        });
+
+        it(`${lang}: removed videos have no player, no poster and no download, and the line appears once`, () => {
+            const w = world({ lang });
+            open(w, { status: 'scheduled', audio: AUDIO, render: RENDER, scenes: timed(), schedule: SCHED, files: files(goneAll) }, 'video');
+            const markup = String(w.P.videoMarkup());
+            assert.equal(markup.includes('<video'), false);
+            assert.equal(markup.includes('<img'), false);
+            assert.equal(/\sdownload=/.test(markup), false);
+            assert.ok(!markup.includes('/api/uploads/'));
+            const line = w.t('explainers.files.removed', { days: w.h.UI.formatNumber(30) });
+            assert.equal(text(markup).split(line).length - 1, 1);
+        });
+    }
+
+    it('the days come from the server: another number is said as sent, and the browser holds no 30', () => {
+        const w = world();
+        open(w, { status: 'scheduled', audio: AUDIO, render: RENDER, scenes: timed(), schedule: SCHED, files: files(goneAll, { grace_days: 45 }) }, 'video');
+        assert.ok(text(w.P.videoMarkup()).includes('removed 45 days after posting'));
+    });
+
+    it('the Arabic line is the agreed sentence', () => {
+        const w = world({ lang: 'ar' });
+        assert.equal(w.t('explainers.files.removed', { days: '30' }), 'حُذفت ملفات الصوت والفيديو بعد 30 يومًا من النشر، وتبقى المنشورات قائمة على كل منصة.');
+        assert.equal(w.t('explainers.pictures.lockedPosted'), 'نُشر هذا الشرح، فلم يعد تعديل صوره متاحًا.');
+    });
+
+    it('before the removal the Publish step says when, in the workspace’s zone', () => {
+        const w = world();
+        w.h.UI.setZone('Asia/Kuwait');
+        const keptUntil = '2026-11-24T22:30:00.000Z';
+        open(w, { status: 'scheduled', audio: AUDIO, render: RENDER, scenes: timed(), schedule: SCHED, files: files([], { kept_until: keptUntil }) }, 'publish');
+        w.P.rowsLoaded = true;
+        const when = w.h.UI.formatDateTime(keptUntil, { zone: true, weekday: true });
+        assert.ok(when.includes('25'), `Kuwait is already on the 25th: ${when}`);
+        assert.ok(text(w.P.scheduledMarkup()).includes(w.t('explainers.files.keptUntil', { date: w.P.lri(when) })));
+        // Gone: nothing promises a date any more.
+        open(w, { status: 'scheduled', audio: AUDIO, render: RENDER, scenes: timed(), schedule: SCHED, files: files(['audio'], { kept_until: keptUntil }) }, 'publish');
+        assert.equal(text(w.P.scheduledMarkup()).includes(w.t('explainers.files.keptUntil', { date: w.P.lri(when) })), false);
+    });
+
+    it('picturesEditable is false once the server says a post is published, and the step says why with no edit controls', () => {
+        const w = world();
+        open(w, { status: 'scheduled', audio: AUDIO, scenes: timed(), schedule: SCHED, pictures_locked: true }, 'pictures');
+        assert.equal(w.P.picturesEditable(), false);
+        const markup = String(w.P.picturesMarkup());
+        assert.ok(text(markup).includes('This explainer has gone out, so its pictures are locked.'));
+        assert.equal(markup.includes('explainers:redraw'), false);
+        assert.equal(markup.includes('explainers:pick'), false);
+        open(w, { status: 'scheduled', audio: AUDIO, scenes: timed(), schedule: SCHED, pictures_locked: false }, 'pictures');
+        assert.equal(w.P.picturesEditable(), true);
+        assert.ok(String(w.P.picturesMarkup()).includes('explainers:redraw'));
+    });
+});
