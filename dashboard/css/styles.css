@@ -5367,6 +5367,7 @@ button.chip-more:focus-visible { outline: 2px solid var(--accent); outline-offse
    wraps the pair as one row rather than stranding the button. */
 .activity-search { display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap; min-inline-size: 0; }
 .activity-search .field[type='search'] { flex: 1 1 auto; }
+.activity-range { inline-size: max-content; max-inline-size: 100%; }
 @media (max-width: 768px) {
     .activity-search { inline-size: 100%; }
 }

@@ -211,7 +211,7 @@ describe('Settings → webhook handshake and scopes', () => {
 });
 
 describe('Activity — deep links, search, errors, export (V1 V2 V3 V5 V6)', () => {
-    it('seeds the filters from #/activity?campaign=…&outcome=actionable (an old status=FAILED too) and strips them', () => {
+    it('seeds the filters from #/activity?campaign=…&outcome=actionable (an old status=FAILED too) and leaves the address alone (logRange.test.ts: loadData rewrites it)', () => {
         const { ActivityPage, replaced } = load('ar', { campaign: 'c-1', outcome: 'actionable', platform: 'instagram' });
         ActivityPage.currentSearch = 'stale';
         assert.equal(ActivityPage.seedFromHash(), true);
@@ -220,7 +220,8 @@ describe('Activity — deep links, search, errors, export (V1 V2 V3 V5 V6)', () 
         assert.equal(ActivityPage.currentPlatform, 'instagram');
         assert.equal(ActivityPage.currentSearch, '', 'a link describes a whole view');
         assert.equal(ActivityPage.currentPage, 1);
-        assert.deepEqual(replaced, ['/dashboard#/activity']);
+        // LOG-L1: the link is no longer stripped; `loadData` writes the view back into the address on every change.
+        assert.deepEqual(replaced, []);
         // An old link or bookmark with `status=` is read as the outcome that means the same: the filter shows it, so it never filters invisibly.
         const old = load('ar', { status: 'failed' }).ActivityPage;
         old.seedFromHash();
