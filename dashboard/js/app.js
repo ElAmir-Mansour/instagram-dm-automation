@@ -196,7 +196,7 @@ const App = {
     },
 
     /** Must match the `?v=` the rest of the assets are served with. */
-    ASSET_VERSION: '13.36',
+    ASSET_VERSION: '13.37',
 
     _modules: Object.create(null),
 
@@ -1485,6 +1485,7 @@ const App = {
         if (app) app.classList.toggle('setup-mode', this.needsSetup());
 
         this.renderTenantSwitcher();
+        this.renderSidebarWorkspace();
         this.renderRoleBadge();
         this.renderIdentity();
 
@@ -1779,6 +1780,30 @@ const App = {
     /** Opening a Studio screen: ask again unless the answer is fresh. */
     refreshStudioAttentionIfStale() {
         if (Date.now() - this._studioAttentionAt >= this.STUDIO_ATTENTION_FRESH_MS) this.refreshAttention();
+    },
+
+    /**
+     * The workspace this session acts in, as a line under the product name in the sidebar header (R4-F6). The sidebar is also the phone drawer,
+     * so a phone, where the chip shrinks to one letter, still names it. Runs with every `applyChrome()`, which a workspace switch reaches
+     * through `refreshSession()`. A long name is cut by CSS and complete in the `title`; no workspace (setup mode) hides the line.
+     */
+    renderSidebarWorkspace() {
+        const line = document.getElementById('sidebar-workspace');
+        if (!line) return;
+        const header = line.parentElement;
+        const tenant = this.session && this.session.available && !this.needsSetup() ? this.currentTenant() : null;
+        const name = tenant ? String(tenant.name || tenant.id || '').trim() : '';
+        if (!name) {
+            line.textContent = '';
+            line.removeAttribute('title');
+            line.classList.add('hidden');
+            if (header) header.classList.remove('has-workspace');
+            return;
+        }
+        line.textContent = t('app.workspaceLine', { name });
+        line.setAttribute('title', name);
+        line.classList.remove('hidden');
+        if (header) header.classList.add('has-workspace');
     },
 
     /**

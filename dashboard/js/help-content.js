@@ -1458,20 +1458,20 @@ const HelpContent = {
                             { ol: [
                                 'تأكّد أن إنستجرام وفيسبوك متصلان في الإعدادات ← القنوات.',
                                 'اطلب من شخص آخر أن يكتب أي كلمة تعليقًا على منشور حديث في حسابك. تعليقك أنت يصل أيضًا، لكنه لا يجرّب الردّ، لأن المساعد لا يردّ على تعليقات حسابك نفسه.',
-                                'انتظر بضع ثوانٍ ثم افتح صفحة اليوم من جديد.',
+                                'ابقَ في صفحة اليوم: تتحقق القائمة كل 15 ثانية لمدة تصل إلى 10 دقائق، ثم تعرض «وصل تعليقك التجريبي». إن توقفت عن التحقق فاضغط «تحقّق مرة أخرى».',
                                 'حين يصل التعليق يصير البند ✓ ويبقى كذلك، حتى بعد أن تُنظَّف سجلات التعليق القديمة.',
                             ] },
-                            { tip: 'إن لم يتغيّر البند بعد خمس دقائق فاطلب من مدير حسابك أن يفحص اشتراكات ميتا. هذا الفحص هو الدليل الوحيد على أن الأحداث تصل فعلًا إلى مساحتك.' },
+                            { tip: 'إن لم يتغيّر البند بعد عشر دقائق فاطلب من مدير حسابك أن يفحص اشتراكات ميتا. هذا الفحص هو الدليل الوحيد على أن الأحداث تصل فعلًا إلى مساحتك.' },
                         ],
                         en: [
                             'This test proves that Instagram comments reach your workspace. It tests receiving, not replying.',
                             { ol: [
                                 'Check that Instagram and Facebook show as connected in Settings → Channels.',
                                 'Ask someone else to write any word as a comment on a recent post of your account. Your own comment arrives too, but it does not test the reply, because the assistant does not answer comments from your own account.',
-                                'Wait a few seconds, then open Today again.',
+                                'Stay on Today: the checklist checks every 15 seconds for up to 10 minutes, then shows “Your test comment arrived”. If it stops checking, press Check again.',
                                 'When the comment arrives the item turns ✓ and stays that way, even after old comment records are cleaned up.',
                             ] },
-                            { tip: 'If the item has not changed after five minutes, ask your account manager to check Meta’s subscriptions. This check is the only proof that events really reach your workspace.' },
+                            { tip: 'If the item has not changed after ten minutes, ask your account manager to check Meta’s subscriptions. This check is the only proof that events really reach your workspace.' },
                         ],
                     },
                 },
@@ -1494,10 +1494,10 @@ const HelpContent = {
                     title: { ar: 'حين تصبح على الهواء', en: 'When you are live' },
                     body: {
                         ar: [
-                            'حين يتمّ كل بند مطلوب تتحوّل البطاقة إلى سطر واحد: «أنت الآن على الهواء». يبقى ثلاثة أيام ثم يختفي وحده.',
+                            'حين يتمّ كل بند مطلوب تتحوّل البطاقة إلى سطر واحد: «انطلقت مساحة عملك». يبقى ثلاثة أيام ثم يختفي وحده.',
                         ],
                         en: [
-                            'When every required item is done the card becomes one line, “You’re live”. It stays for three days and then goes away by itself.',
+                            'When every required item is done the card becomes one line, “Your workspace is live”. It stays for three days and then goes away by itself.',
                         ],
                     },
                 },
