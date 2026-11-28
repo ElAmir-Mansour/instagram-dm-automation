@@ -192,7 +192,7 @@ describe('Inbox — who wrote an outbound message (I4)', () => {
             assert.ok(ai.includes(`<span class="sender-tag sender-tag--ai">${s.t('inbox.senderAi')}</span>`));
             assert.ok(ai.includes('message-row row-outbound message-row--tagged'));
             assert.ok(ai.indexOf('sender-tag') < ai.indexOf('message-bubble'), 'outside and above the gradient bubble');
-            assert.equal(s.t('inbox.senderAi'), lang === 'ar' ? 'الذكاء الاصطناعي' : 'AI');
+            assert.equal(s.t('inbox.senderAi'), lang === 'ar' ? 'المساعد' : 'Assistant');
 
             const you = String(I.messageBubble({ id: 2, direction: 'outbound', sender: 'operator', text: 'y', created_at: new Date().toISOString() }));
             assert.ok(you.includes(`<span class="sender-tag sender-tag--operator">${s.t('inbox.senderOperator')}</span>`));
