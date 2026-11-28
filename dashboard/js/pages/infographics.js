@@ -13,9 +13,18 @@
  *
  * ─── Nothing typed is lost to a poll ────────────────────────────────────────
  * While anything is being written or rendered, GET /studio/infographics every 5 s, only while
- * the tab is visible. A poll repaints the list alone: the New form and the Brand form are
- * painted once per visit and keep what was typed, and the editor is a modal the list never
- * touches.
+ * the tab is visible; with nothing in progress, coming back to the tab reads nothing. A poll
+ * patches the list's cards by id (`Motion.patchList`) and never redraws one that holds focus
+ * or an open "Likely comments", so a playing GIF, a focused button and an open disclosure stay.
+ * The New form and the Brand form are painted once per visit and keep what was typed, and the
+ * editor is a modal the list never touches.
+ *
+ * ─── Nothing moves by itself ────────────────────────────────────────────────
+ * A card shows its still cover with a Play button (WCAG 2.2.2). The GIF is not requested until
+ * Play is pressed, and Pause brings the cover back. Where the cover is gone (the retention sweep
+ * removes the MP4 and the cover once the post has gone out), a plain tile with the title stands
+ * in; the list read says which files are gone (`mp4_missing`, `cover_missing`), so no element
+ * ever points at a file that answers 404.
  *
  * ─── The caption is about the GIF ───────────────────────────────────────────
  * The server refuses to schedule a caption that doesn't name every column the GIF shows. The
@@ -31,6 +40,8 @@ const InfographicsPage = {
     DIAGRAMS: ['docs', 'chunk-db', 'topk', 'augment', 'window', 'preload', 'kv', 'instant', 'graph', 'graph-build', 'hops', 'grounded', 'chat', 'loop', 'icon'],
 
     items: [],
+    /** The ids whose GIF is playing: a card's Play/Pause state, kept across polls and patches. Nothing is in it on arrival. */
+    playing: new Set(),
     listError: null,
     worker: null,
     brand: null,
@@ -56,6 +67,7 @@ const InfographicsPage = {
     resetTenantState() {
         this.destroy();
         this.items = [];
+        this.playing = new Set();
         this.listError = null;
         this.worker = null;
         this.jobs = null;
@@ -91,7 +103,10 @@ const InfographicsPage = {
             return;
         }
         const gate = Motion.beginLoad(container, () => html`${Motion.cardGrid(3, 2)}${Motion.busy()}`);
-        const [list, settings, status] = await Promise.allSettled([API.getInfographics(), API.getStudioSettings(), API.getStudioStatus()]);
+        // The page's own stylesheet (the Play button, the tile): asked for here because this entry has no `css: true` of its own.
+        const styled = typeof App !== 'undefined' && typeof App.loadPageCss === 'function'
+            ? App.loadPageCss('infographics', { css: true, src: 'infographics' }) : Promise.resolve();
+        const [list, settings, status] = await Promise.allSettled([API.getInfographics(), API.getStudioSettings(), API.getStudioStatus(), styled]);
         if (!this.alive(seq)) return;
         gate.done();
         this.acceptList(list);
@@ -118,6 +133,7 @@ const InfographicsPage = {
             </details>
         `);
         UI.icons(container);
+        this.bindList();
         this.bindVisibility(seq);
         this.schedulePoll(seq);
     },
@@ -127,6 +143,7 @@ const InfographicsPage = {
             const rows = result.value && Array.isArray(result.value.infographics) ? result.value.infographics : [];
             this.items = rows.filter((r) => r && typeof r.id === 'string');
             this.listError = null;
+            for (const id of [...this.playing]) if (!this.items.some((i) => i.id === id)) this.playing.delete(id);
         } else {
             this.listError = result.reason || new Error(t('error.unexpected'));
         }
@@ -149,7 +166,11 @@ const InfographicsPage = {
 
     bindVisibility(seq) {
         if (this._onVisible) document.removeEventListener('visibilitychange', this._onVisible);
-        this._onVisible = () => { if (document.visibilityState === 'visible') this.poll(seq); };
+        // Coming back to the tab re-reads only when something is being written or rendered: with nothing in progress there is
+        // nothing that could have changed, and each read costs two requests.
+        this._onVisible = () => {
+            if (document.visibilityState === 'visible' && this.items.some((i) => this.open(i))) this.poll(seq);
+        };
         document.addEventListener('visibilitychange', this._onVisible);
     },
 
@@ -164,12 +185,36 @@ const InfographicsPage = {
         this.schedulePoll(seq);
     },
 
-    paintList() {
+    /**
+     * The list, patched by card id. A card that holds focus or an open "Likely comments" keeps its element as it is and is brought up to
+     * date once focus leaves or the disclosure closes (`bindList`); a card whose content did not change is not touched at all, so its
+     * `<img>` keeps playing. `force` names a card the person just acted on (its own answer must show).
+     */
+    paintList(opts) {
+        this._force = opts && opts.force ? opts.force : null;
+        this._deferred = false;
         const list = document.getElementById('ig-list');
         if (list) {
-            list.innerHTML = esc(this.listMarkup());
-            UI.icons(list);
+            const grid = document.getElementById('ig-grid');
+            if (!this.items.length || !grid || !grid.children) {
+                // An empty state or an error, or the first cards: one plain paint (its cards carry their keys already).
+                list.innerHTML = esc(this.listMarkup());
+                UI.icons(list);
+            } else {
+                Motion.patchList(grid, this.items, {
+                    key: (item) => item.id,
+                    signature: (item) => this.heldSignature(grid, item),
+                    create: () => document.createElement('article'),
+                    update: (el, item) => {
+                        el.className = 'surface ig-card';
+                        el.dataset.id = item.id;
+                        el.dataset.focusKey = `ig-${item.id}`;
+                        el.innerHTML = esc(this.cardInner(item));
+                    },
+                });
+            }
         }
+        this._force = null;
         const worker = document.getElementById('ig-worker');
         if (worker) {
             worker.innerHTML = esc(this.workerMarkup());
@@ -185,6 +230,45 @@ const InfographicsPage = {
                 ${Shell.areaNav('studio', 'infographics')}
             </div>
         `;
+    },
+
+    /** Everything a card draws from, as one string: it changes only when the card's picture would. */
+    cardSignature(item) {
+        const text = JSON.stringify([item, this.playing.has(item.id), !!(this.worker && this.worker.online)]);
+        let h = 5381;
+        for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+        return `${text.length}.${h.toString(36)}`;
+    },
+
+    /** Does this card hold focus or an open disclosure? Then a patch must leave it as it is. */
+    holdsCard(el) {
+        const active = document.activeElement;
+        if (active && el.contains && el.contains(active)) return true;
+        return !!(el.querySelector && el.querySelector('details[open]'));
+    },
+
+    /** The signature `Motion.patchList` compares: a held card keeps its stored one (so it is not redrawn), and says it is behind. */
+    heldSignature(grid, item) {
+        const fresh = this.cardSignature(item);
+        if (this._force === item.id) return fresh;
+        const card = Array.from(grid.children).find((c) => c.dataset && c.dataset.rowKey === item.id);
+        if (card && card.dataset.rowSig !== fresh && this.holdsCard(card)) {
+            this._deferred = true;
+            return card.dataset.rowSig;
+        }
+        return fresh;
+    },
+
+    /** Once, per paint of the page: a card that was held back catches up when focus leaves it or its disclosure closes. */
+    bindList() {
+        const list = document.getElementById('ig-list');
+        if (!list || typeof list.addEventListener !== 'function') return;
+        const catchUp = () => {
+            if (!this._deferred) return;
+            setTimeout(() => { if (this._deferred && this.alive(this._seq)) this.paintList(); }, 0);
+        };
+        list.addEventListener('focusout', catchUp);
+        list.addEventListener('toggle', catchUp, true);
     },
 
     /** What the Mac chip also needs from the status read: the queue and whether Claude on the Mac is signed in. */
@@ -261,7 +345,7 @@ const InfographicsPage = {
         if (!this.items.length) {
             return html`<div class="surface pad-5">${Admin.emptyState('images', t('infographics.empty.title'), t('infographics.empty.body'))}</div>`;
         }
-        return html`<div class="ig-grid">${this.items.map((item) => this.cardMarkup(item))}</div>`;
+        return html`<div class="ig-grid" id="ig-grid">${this.items.map((item) => this.cardMarkup(item))}</div>`;
     },
 
     statusBadge(item) {
@@ -283,27 +367,57 @@ const InfographicsPage = {
         return `${base}-${item.theme}.${ext}`;
     },
 
-    cardMarkup(item) {
+    /** The still cover, or (where it is gone, or was never there) a plain tile with the title. */
+    stillMarkup(item) {
+        const r = item.render || null;
+        const cover = r && !item.cover_missing ? safeUrl(r.cover_url) : '';
+        if (cover) return html`<img class="ig-cover" src="${cover}" alt="${item.headline}" loading="lazy" width="720" height="900">`;
+        return html`<div class="ig-tile"><span class="ig-tile-title" dir="auto">${item.headline}</span></div>`;
+    },
+
+    /**
+     * What the preview area shows. A ready or scheduled card is its cover and a Play button; the GIF is an `<img>` that exists only while
+     * playing, so it is never requested before Play is pressed and nothing moves by itself (WCAG 2.2.2).
+     */
+    previewMarkup(item) {
         const r = item.render || null;
         const gif = r ? safeUrl(r.gif_url) : '';
+        if (gif && (item.status === 'ready' || item.status === 'scheduled')) {
+            const on = this.playing.has(item.id);
+            const picture = on
+                ? html`<img class="ig-gif" src="${gif}" alt="${item.headline}" width="720" height="900">`
+                : this.stillMarkup(item);
+            return html`${picture}<button type="button" class="btn btn-secondary btn-sm ig-play" data-action="infographics:togglePlay" data-id="${item.id}"
+                    aria-pressed="${on ? 'true' : 'false'}" aria-label="${t(on ? 'infographics.pause.aria' : 'infographics.play.aria', { title: item.headline })}">
+                <i data-lucide="${on ? 'pause' : 'play'}" aria-hidden="true"></i> ${t(on ? 'infographics.pause' : 'infographics.play')}</button>`;
+        }
+        if (item.status === 'failed') {
+            return html`<div class="ig-wait ig-wait-failed"><i data-lucide="alert-triangle" aria-hidden="true"></i><span>${t('infographics.failed')}</span></div>`;
+        }
+        return html`<div class="ig-wait"><span class="spinner" aria-hidden="true"></span><span>${this.progressText(item)}</span></div>`;
+    },
+
+    cardMarkup(item) {
+        // The card carries its key and signature from its first paint, so the first patch recognises it instead of rebuilding it.
+        return html`<article class="surface ig-card" data-id="${item.id}" data-focus-key="ig-${item.id}" data-row-key="${item.id}" data-row-sig="${this.cardSignature(item)}">${this.cardInner(item)}</article>`;
+    },
+
+    cardInner(item) {
+        const r = item.render || null;
         const id = item.id;
         const ready = item.status === 'ready';
-        const preview = gif && (ready || item.status === 'scheduled')
-            ? html`<img src="${gif}" alt="${item.headline}" loading="lazy" width="720" height="900">`
-            : item.status === 'failed'
-                ? html`<div class="ig-wait ig-wait-failed"><i data-lucide="alert-triangle" aria-hidden="true"></i><span>${t('infographics.failed')}</span></div>`
-                : html`<div class="ig-wait"><span class="spinner" aria-hidden="true"></span><span>${this.progressText(item)}</span></div>`;
         const when = item.schedule && item.schedule.scheduled_time ? item.schedule.scheduled_time : null;
+        // The MP4 and the cover are removed once the post has gone out; the list read says so, and a dead download is never drawn.
+        const mp4Gone = !!(r && item.mp4_missing);
         const downloads = r ? html`
             <a class="btn btn-secondary btn-sm" href="${safeUrl(r.gif_url)}" download="${this.fileName(item, 'gif')}">
                 <i data-lucide="download" aria-hidden="true"></i> ${t('infographics.action.gif')}</a>
-            <a class="btn btn-secondary btn-sm" href="${safeUrl(r.mp4_url)}" download="${this.fileName(item, 'mp4')}">
-                <i data-lucide="film" aria-hidden="true"></i> ${t('infographics.action.mp4')}</a>
+            ${mp4Gone ? '' : html`<a class="btn btn-secondary btn-sm" href="${safeUrl(r.mp4_url)}" download="${this.fileName(item, 'mp4')}">
+                <i data-lucide="film" aria-hidden="true"></i> ${t('infographics.action.mp4')}</a>`}
         ` : '';
         const other = item.theme === 'dark' ? 'light' : 'dark';
         return html`
-            <article class="surface ig-card" data-id="${id}" data-focus-key="ig-${id}">
-                <div class="ig-preview ig-preview-${this.THEMES.includes(item.theme) ? item.theme : 'dark'}">${preview}</div>
+                <div class="ig-preview ig-preview-${this.THEMES.includes(item.theme) ? item.theme : 'dark'}">${this.previewMarkup(item)}</div>
                 <div class="ig-body">
                     <h3 class="ig-title" dir="auto">${item.headline || item.topic}</h3>
                     <div class="ig-meta">
@@ -320,6 +434,7 @@ const InfographicsPage = {
                     ${when ? html`<p class="ig-when"><i data-lucide="calendar-check" aria-hidden="true"></i>
                         ${t('infographics.scheduledFor', { when: this.zoneLabel(when) })}
                         <a href="#/posts">${t('infographics.openPosts')}</a></p>` : ''}
+                    ${mp4Gone ? html`<p class="ig-removed"><i data-lucide="info" aria-hidden="true"></i> ${t('infographics.mp4Removed')}</p>` : ''}
                     <div class="ig-actions">
                         ${ready ? UI.button({ variant: 'primary', size: 'sm', icon: 'calendar-check', label: t('infographics.action.schedule'), action: 'infographics:openSchedule', data: { id } }) : ''}
                         ${downloads}
@@ -330,7 +445,6 @@ const InfographicsPage = {
                         ${UI.button({ variant: 'ghost', size: 'sm', icon: 'trash-2', ariaLabel: t('infographics.action.delete'), action: 'infographics:remove', data: { id } })}
                     </div>
                 </div>
-            </article>
         `;
     },
 
@@ -362,8 +476,12 @@ const InfographicsPage = {
     put(item) {
         if (!item || typeof item.id !== 'string') return;
         const at = this.items.findIndex((i) => i.id === item.id);
+        // A single-row answer does not say which files are gone: the same files are as gone as the list said.
+        const was = at === -1 ? null : this.items[at];
+        if (was && was.render && item.render && item.mp4_missing === undefined && was.render.mp4_url === item.render.mp4_url) item.mp4_missing = was.mp4_missing;
+        if (was && was.render && item.render && item.cover_missing === undefined && was.render.cover_url === item.render.cover_url) item.cover_missing = was.cover_missing;
         if (at === -1) this.items.unshift(item); else this.items[at] = item;
-        this.paintList();
+        this.paintList({ force: item.id });
         this.schedulePoll(this._seq);
     },
 
@@ -791,6 +909,23 @@ const InfographicsPage = {
 };
 
 UI.registerActions('infographics', {
+    /** Play or Pause one card's GIF, in place: only its preview is rewritten, so nothing else on the card moves or loses focus. */
+    togglePlay(el) {
+        const P = InfographicsPage;
+        const id = el.dataset.id;
+        const item = P.find(id);
+        if (!item) return;
+        if (P.playing.has(id)) P.playing.delete(id); else P.playing.add(id);
+        const card = el.closest ? el.closest('.ig-card') : null;
+        const preview = card && card.querySelector ? card.querySelector('.ig-preview') : null;
+        if (!preview) return;
+        preview.innerHTML = esc(P.previewMarkup(item));
+        UI.icons(preview);
+        card.dataset.rowSig = P.cardSignature(item);
+        const again = card.querySelector('[data-action="infographics:togglePlay"]');
+        if (again && typeof again.focus === 'function') again.focus();
+    },
+
     async create(form, event) {
         event.preventDefault();
         const P = InfographicsPage;
