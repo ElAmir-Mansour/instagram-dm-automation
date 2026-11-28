@@ -5172,6 +5172,17 @@ details.cover-step[open] > summary { margin-block-end: var(--space-2); }
 /* O8: what is broken spans the row; what is merely worth knowing shares one. */
 .briefing-list .alert-danger { grid-column: 1 / -1; }
 
+/* R1-T15: the info cards are a quieter group under the count: a plain summary line, no box, folded on phones (the page sets `open` off a phone). */
+.briefing-more { margin-block-start: var(--space-3); }
+.briefing-more > summary {
+    cursor: pointer; color: var(--text-muted); font-size: var(--fs-100); font-weight: 600;
+    padding-block: var(--space-2); list-style-position: inside;
+}
+.briefing-more > summary:focus-visible { outline: 2px solid var(--focus-ring, currentColor); outline-offset: 2px; }
+.briefing-more-count { margin-inline-start: var(--space-1); font-weight: 400; }
+.briefing-more[open] > summary { margin-block-end: var(--space-2); }
+
+
 /* O1 + G1: the content region between the briefing and the tiles. */
 .growth-strip { margin-block-end: var(--space-5); }
 .growth-strip .stats-grid { margin-block-end: var(--space-3); }
