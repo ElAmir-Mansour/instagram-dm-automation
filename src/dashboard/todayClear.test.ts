@@ -117,6 +117,14 @@ describe('the heartbeat (DW-T2, R1-T6): is it working, comments and messages apa
         assert.equal(parts.find((p: Json) => p.key === 'dms').level, 'ok');
     });
 
+    it('a quiet day without DMs is neutral, never amber: only the comment path warns', () => {
+        const { O } = rig();
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastDmJobAt: ago(2 * DAY) }) }))));
+        const dms = parts.find((p: Json) => p.key === 'dms');
+        assert.equal(dms.level, 'info');
+        assert.equal(dms.text, 'No messages lately · last DM 4 days ago');
+    });
+
     it('after three days with no comment delivery for a connected Instagram account, warns and sends the platform admin to the events card', () => {
         const { O } = rig();
         const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(3 * DAY + HOUR) }) }))));
@@ -136,7 +144,7 @@ describe('the heartbeat (DW-T2, R1-T6): is it working, comments and messages apa
         h.run<Json>('App').isAdmin = () => false;
         const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: null }) }))));
         const warn = parts.find((p: Json) => p.key === 'comments_silent');
-        assert.equal(warn.text, 'No comments have arrived from Instagram in the last 7 days — Ask your platform admin to check where Meta sends your events');
+        assert.equal(warn.text, 'No comments have arrived from Instagram in the last 7 days — ask your platform admin to check where Meta sends your events');
         assert.equal(warn.href, '');
     });
 

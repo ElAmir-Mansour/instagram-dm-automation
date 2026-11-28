@@ -655,7 +655,7 @@
     'overview.heartbeat.commentsSilent': 'No comments have arrived from Instagram for {age}',
     'overview.heartbeat.commentsSilentNone': 'No comments have arrived from Instagram in the last 7 days',
     'overview.heartbeat.silentAdmin': 'check where Meta sends your events',
-    'overview.heartbeat.silentAsk': 'Ask your platform admin to check where Meta sends your events',
+    'overview.heartbeat.silentAsk': 'ask your platform admin to check where Meta sends your events',
     'overview.heartbeat.workerOnline': 'Mac worker online',
     'overview.heartbeat.workerOffline': 'Mac worker offline for {age}',
     'overview.age.minutes_one': '1 minute',

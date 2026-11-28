@@ -929,7 +929,8 @@ const OverviewPage = {
             const last = dm ? t('overview.heartbeat.lastDm', { age: dm }) : t('overview.heartbeat.noDm');
             const gap = ageOf(beat.lastDmJobAt);
             const arriving = gap !== null && gap < this.EVENTS_FRESH_MS;
-            parts.push({ key: 'dms', level: arriving ? 'ok' : 'warn', icon: 'send-horizontal',
+            // A quiet day without DMs is normal, so it is neutral, never amber: only the comment path has a silence warning (R1-T15: colour only what needs action).
+            parts.push({ key: 'dms', level: arriving ? 'ok' : 'info', icon: 'send-horizontal',
                 text: t(arriving ? 'overview.heartbeat.messagesOk' : 'overview.heartbeat.messagesQuiet', { last }),
                 href: '#/inbox?filter=all' });
         }
