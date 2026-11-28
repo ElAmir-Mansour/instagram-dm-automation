@@ -171,14 +171,27 @@ const MetaConnect = {
         });
     },
 
+    /** A channel with no delivery for this long is shown as quiet, not as arriving (the same three days as Today's warning). */
+    COMMENTS_SILENT_MS: 3 * 24 * 60 * 60 * 1000,
+
     /**
-     * Whether events are arriving, from the workspace's own health (`GET /api/health/tenant`: the newest comment, message or delivery),
+     * Whether comments and messages are arriving, from the workspace's own health (`GET /api/health/tenant`: the newest comment and message deliveries),
      * not from how the connection was made. Without a health answer it falls back to the subscription state, as before.
      */
     arrivingValue(c, health) {
         const at = health && (health.lastWebhookAt || health.last_webhook_at);
         // A connection made with Facebook whose Page is not subscribed is a fault whatever the history says.
         if (c.via === 'login' && !c.webhookSubscribed) return this.webhookPill(c);
+        // Comments and messages apart (R1-T6): the newest delivery of each kind, from `jobs`. A server that does not send them yet keeps the single line below.
+        if (health && ('lastCommentJobAt' in health || 'lastDmJobAt' in health)) {
+            const line = (iso, key, none) => {
+                const ms = iso ? new Date(iso).getTime() : NaN;
+                if (Number.isNaN(ms)) return html`<span class="text-meta" data-arriving="${key}">${t(none)}</span>`;
+                const fresh = Date.now() - ms < this.COMMENTS_SILENT_MS;
+                return html`<span class="${fresh ? 'health-pill health-fresh' : 'text-meta'}" data-arriving="${key}">${fresh ? html`<i data-lucide="check-circle" aria-hidden="true"></i> ` : ''}${t(`meta.arriving.${key}`, { age: UI.relativeAge(iso).text })}</span>`;
+            };
+            return html`<span class="arriving-lines">${line(health.lastCommentJobAt, 'comments', 'meta.arriving.noComments')}<br>${line(health.lastDmJobAt, 'messages', 'meta.arriving.noMessages')}</span>`;
+        }
         if (health && at && !Number.isNaN(new Date(at).getTime())) {
             return html`<span class="health-pill health-fresh"><i data-lucide="check-circle" aria-hidden="true"></i> ${t('meta.arriving.yes', { age: UI.relativeAge(at).text })}</span>`;
         }
@@ -445,8 +458,16 @@ const MetaConnect = {
             const optional = (Array.isArray(o.missingRequired) ? o.missingRequired : []).filter((f) => !critical.includes(f));
             if (optional.length > 0) lines.push({ warn: true, text: t('meta.events.missingFields', { fields: this.ltrText(optional.join(', ')) }) });
             if (Object.prototype.hasOwnProperty.call(this.EVENT_LAST, o.object)) {
-                const at = last[this.EVENT_LAST[o.object]];
-                lines.push({ warn: false, text: at ? t('meta.events.lastEvent', { age: UI.relativeAge(at).text }) : t('meta.events.lastEventNone') });
+                const platform = this.EVENT_LAST[o.object];
+                const at = last[platform];
+                const kinds = last.byKind && last.byKind[platform];
+                if (kinds && typeof kinds === 'object') {
+                    // Instagram and the Page: comments and messages apart, so busy DMs cannot hide a silent comment path (R1-T6). WhatsApp keeps its single line.
+                    const age = (iso) => (iso ? UI.relativeAge(iso).text : t('meta.events.lastKindNone'));
+                    lines.push({ warn: false, text: t('meta.events.lastKinds', { comment: age(kinds.comment), message: age(kinds.message) }) });
+                } else {
+                    lines.push({ warn: false, text: at ? t('meta.events.lastEvent', { age: UI.relativeAge(at).text }) : t('meta.events.lastEventNone') });
+                }
             }
             return Object.assign({ object: o.object, name: this.eventObjectName(o.object), lines }, state);
         });

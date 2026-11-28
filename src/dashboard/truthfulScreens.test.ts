@@ -213,7 +213,7 @@ describe('Results: one window on the screen (DW-R2)', () => {
 /** `GET /api/admin/tenants/:id` as src/routes/admin.ts builds it: the creator row, then `counts`, `health`, `members` NESTED. */
 const HEALTH: TenantHealth = {
     tenantId: UUID_A, tokenStatus: 'valid', tokenLastCheckedAt: ago(3 * HOUR), tokenError: null, tokenExpiresAt: null, dataAccessExpiresAt: inDays(61),
-    lastWebhookAt: ago(11 * HOUR), lastCommentAt: ago(30 * HOUR), lastInboundDmAt: ago(4 * DAY), dmThisHour: 3, dmCeiling: 180,
+    lastWebhookAt: ago(11 * HOUR), lastCommentAt: ago(30 * HOUR), lastInboundDmAt: ago(4 * DAY), lastCommentJobAt: ago(30 * HOUR), lastDmJobAt: ago(11 * HOUR), instagramConnected: true, dmThisHour: 3, dmCeiling: 180,
     queue: { pending: 1, running: 0, failed: 2, oldestPendingAt: null }, postsPending: 344, postsFailed7d: 2, postsFailed: 3,
 };
 const COUNTS: TenantCounts = { campaigns: 66, activeCampaigns: 59, scheduledPosts: 344, conversations: 12, interactions: 111, messages: 800 };
@@ -475,6 +475,15 @@ describe('the Instagram & Facebook card: one status line, ids behind a button, h
         assert.ok(text(withHealth).includes(h.t('meta.arriving.yes', { age: h.t('common.ago', { value: h.t('common.hours', { n: 11 }) }) })), text(withHealth));
         const none = String(M.settingsBody(byToken(), { canAdminister: true, health: { lastWebhookAt: null } }));
         assert.ok(none.includes(h.t('meta.arriving.none')));
+        // Comments and messages apart (R1-T6): busy messages do not make the comment line read as arriving.
+        const split = String(M.settingsBody(byToken(), { canAdminister: true, health: { lastWebhookAt: ago(HOUR), lastCommentJobAt: ago(5 * DAY), lastDmJobAt: ago(2 * HOUR) } }));
+        const lines = text(split);
+        assert.ok(lines.includes(h.t('meta.arriving.messages', { age: h.t('common.ago', { value: h.t('common.hours', { n: 2 }) }) })), lines);
+        assert.ok(lines.includes(h.t('meta.arriving.comments', { age: h.t('common.ago', { value: h.t('common.days', { n: 5 }) }) })), lines);
+        assert.ok(/data-arriving="comments"/.test(split) && /data-arriving="messages"/.test(split));
+        assert.equal(/data-arriving="comments"[^>]*>[^<]*<i data-lucide="check-circle"/.test(split), false, 'a comment path quiet for 5 days is not a green tick');
+        const empty = text(String(M.settingsBody(byToken(), { canAdminister: true, health: { lastCommentJobAt: null, lastDmJobAt: null } })));
+        assert.ok(empty.includes(h.t('meta.arriving.noComments')) && empty.includes(h.t('meta.arriving.noMessages')));
         // No health answer at all: what the connection itself says, as before.
         assert.ok(String(M.settingsBody(byToken(), { canAdminister: true })).includes(h.t('meta.webhook.byOperator')));
         assert.equal(h.t('meta.fact.webhook').includes(' us'), false);

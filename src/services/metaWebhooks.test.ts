@@ -851,6 +851,7 @@ describe('checkMetaWebhooks: telling the owner, once a day per problem', () => {
 // ─── Where the last events went ─────────────────────────────────────────────────────────
 
 describe('readLastEvents: the newest delivery per platform, for one tenant', () => {
+    const NONE = { instagram: null, facebook: null, whatsapp: null, byKind: { instagram: { comment: null, message: null }, facebook: { comment: null, message: null } } };
     const job = (tenant_key: string | null, at: string, kind = 'comment.process') => db.jobs.push({ kind, tenant_key, created_at: new Date(at) });
 
     it('keeps the platforms apart: an Instagram account id, a Page id and a WhatsApp number each have their own', async () => {
@@ -861,7 +862,13 @@ describe('readLastEvents: the newest delivery per platform, for one tenant', () 
         job('200000000000001', '2026-10-30T11:00:00Z');
         job('109000000000001', '2026-10-30T08:00:00Z', 'dm.process');
         job('300000000000001', '2026-10-30T08:30:00Z', 'wa.event');
-        assert.deepEqual(await readLastEvents(TENANT_A), { instagram: '2026-10-30T10:30:00.000Z', facebook: '2026-10-30T11:00:00.000Z', whatsapp: '2026-10-30T08:30:00.000Z' });
+        assert.deepEqual(await readLastEvents(TENANT_A), {
+            instagram: '2026-10-30T10:30:00.000Z', facebook: '2026-10-30T11:00:00.000Z', whatsapp: '2026-10-30T08:30:00.000Z',
+            byKind: {
+                instagram: { comment: '2026-10-30T09:00:00.000Z', message: '2026-10-30T10:30:00.000Z' },
+                facebook: { comment: '2026-10-30T11:00:00.000Z', message: null },
+            },
+        });
     });
 
     it('is null for a platform nothing has arrived on, and never shows another tenant\'s deliveries or a job that is not a delivery', async () => {
@@ -871,21 +878,30 @@ describe('readLastEvents: the newest delivery per platform, for one tenant', () 
         job('200000000000002', '2026-10-30T11:00:00Z');
         job('17841400000000001', '2026-10-30T11:30:00Z', 'dm.followup');
         job(null, '2026-10-30T11:45:00Z');
-        assert.deepEqual(await readLastEvents(TENANT_A), { instagram: null, facebook: null, whatsapp: null });
+        assert.deepEqual(await readLastEvents(TENANT_A), NONE);
     });
 
     it('answers with nulls and no query for jobs when the tenant has no id at all, and null for a tenant that does not exist', async () => {
         db.addCreator(TENANT_A);
-        assert.deepEqual(await readLastEvents(TENANT_A), { instagram: null, facebook: null, whatsapp: null });
+        assert.deepEqual(await readLastEvents(TENANT_A), NONE);
         assert.equal(db.statements.some((s) => /FROM jobs/.test(s.sql)), false);
         assert.equal(await readLastEvents(TENANT_B), null);
+    });
+
+    it('keeps comments and messages apart on one platform: a busy DM path does not date the comment path', async () => {
+        db.addCreator(TENANT_A, { instagram_page_id: '17841400000000001' });
+        job('17841400000000001', '2026-10-20T09:00:00Z');
+        job('17841400000000001', '2026-10-30T11:00:00Z', 'dm.process');
+        const got = await readLastEvents(TENANT_A);
+        assert.deepEqual(got?.byKind.instagram, { comment: '2026-10-20T09:00:00.000Z', message: '2026-10-30T11:00:00.000Z' });
+        assert.equal(got?.instagram, '2026-10-30T11:00:00.000Z');
     });
 
     it('still answers for Instagram and Facebook when WhatsApp\'s table is not there', async () => {
         db.addCreator(TENANT_A, { instagram_page_id: '17841400000000001' });
         job('17841400000000001', '2026-10-30T10:00:00Z');
         db.failOn = /platform_connections/;
-        assert.deepEqual(await readLastEvents(TENANT_A), { instagram: '2026-10-30T10:00:00.000Z', facebook: null, whatsapp: null });
+        assert.deepEqual(await readLastEvents(TENANT_A), { ...NONE, instagram: '2026-10-30T10:00:00.000Z', byKind: { ...NONE.byKind, instagram: { comment: '2026-10-30T10:00:00.000Z', message: null } } });
     });
 });
 
