@@ -26,7 +26,7 @@ import {
 } from './infographicSpec.js';
 import { answerToWritten, layerWriteSchema, writeInfographicOnServer } from './infographicWriter.js';
 import {
-    copyInfographic, createInfographic, deleteInfographic, nextInfographicSlot, normaliseSpec, renderPayload, rerenderInfographic, scheduleInfographic, updateInfographic,
+    copyInfographic, createInfographic, deleteInfographic, listInfographics, nextInfographicSlot, normaliseSpec, renderPayload, rerenderInfographic, scheduleInfographic, updateInfographic,
 } from './infographics.js';
 import { completeJob, failJob, STUDIO_JOB_KINDS } from './jobs.js';
 import { ELAMIR_SETTINGS } from './testFixtures.js';
@@ -1144,5 +1144,31 @@ describe('every queue site carries the tenant\'s stored logo (docs: contract §4
         await createInfographic(TENANT, { topic: 'RAG vs CAG vs KAG', language: 'ar' });
         await copyInfographic(TENANT, ID, {});
         for (const job of db.ran(/^INSERT INTO studio_jobs/)) assert.equal(JSON.stringify(JSON.parse(job.params[2]).brand).includes('logo'), false);
+    });
+});
+
+describe('the list says which files are gone (INFOGRAPHICS-L2), with one query', () => {
+    const idOf = (n: number): string => `${String(n).repeat(8)}-1111-4111-8111-111111111111`;
+    const present = (...ns: number[]) => db.routes.push([/FROM media_uploads WHERE id = ANY/, () => ({ rows: ns.map((n) => ({ id: idOf(n) })) })]);
+
+    it('marks a gone MP4 and a gone cover, and asks the database once for the whole list', async () => {
+        db.routes.unshift([/^SELECT i\.id, i\.topic/, () => ({ rows: [
+            { ...row, job_status: null, job_progress: null },
+            { ...row, id: 'b', render: { ...(row.render as object), mp4_url: up(4), cover_url: up(5), gif_url: up(6) }, job_status: null, job_progress: null },
+            { ...row, id: 'c', status: 'writing', render: null, job_status: 'running', job_progress: null },
+        ] })]);
+        present(2, 4, 6); // row 1: GIF only (mp4 1 and cover 3 are gone); row 2: mp4 4 there, cover 5 gone
+        const list = await listInfographics(TENANT);
+        assert.equal(db.ran(/FROM media_uploads/).length, 1, 'one query for every file of every card');
+        assert.deepEqual([list[0]!.mp4_missing, list[0]!.cover_missing], [true, true]);
+        assert.deepEqual([list[1]!.mp4_missing, list[1]!.cover_missing], [false, true]);
+        assert.equal(list[2]!.mp4_missing, undefined, 'a card with no render has nothing to mark');
+    });
+
+    it('still lists the cards when the check itself fails', async () => {
+        db.routes.push([/FROM media_uploads WHERE id = ANY/, () => { throw new Error('db down'); }]);
+        const list = await listInfographics(TENANT);
+        assert.equal(list.length, 1);
+        assert.equal(list[0]!.mp4_missing, undefined);
     });
 });

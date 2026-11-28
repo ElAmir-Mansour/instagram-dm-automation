@@ -1,0 +1,36 @@
+/*
+ * Infographics: the rules only the card's still cover, Play button and plain tile use.
+ *
+ * Loaded by InfographicsPage.render through App.loadPageCss, with the same ?v= (the page's entry in App.pages has no `css: true` of its own, so the
+ * page asks the shell for it). The rest of the page's rules (.ig-card, .ig-preview ...) stay in styles.css.
+ *
+ * Colours inside the preview are the tenant's own theme (dark or light), as in styles.css; the Play button is the shared .btn, drawn over the
+ * picture at the logical end-bottom corner, so it sits on the correct side in Arabic.
+ */
+.ig-preview { position: relative; }
+.ig-cover { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.ig-play {
+    position: absolute;
+    inset-block-end: var(--space-3);
+    inset-inline-start: var(--space-3);
+}
+.ig-tile {
+    inline-size: 100%;
+    block-size: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+    text-align: center;
+    box-sizing: border-box;
+}
+.ig-tile-title {
+    color: #E7EAF0;
+    font-size: var(--fs-300);
+    font-weight: var(--fw-semibold);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.ig-preview-light .ig-tile-title { color: #1E2933; }
+.ig-removed { margin: 0; display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--fs-200); color: var(--text-muted); }
+.ig-removed [data-lucide], .ig-removed svg { inline-size: 16px; block-size: 16px; flex: none; margin-block-start: 2px; }

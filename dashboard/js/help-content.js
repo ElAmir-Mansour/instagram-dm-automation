@@ -5661,8 +5661,8 @@ const HelpContent = {
                             'الإنفوجرافيك هنا مقارنة متحركة بين شيئين أو ثلاثة، مثل «RAG vs CAG vs KAG». يأخذ كل شيء عموداً فيه: اسمه، ونوع المشكلة التي يناسبها، وملاحظة من سطر، وثلاث خطوات بالضبط، لكل خطوة رسم صغير متحرك. ويُرسم بهويتك أنت، ويخرج منه ثلاثة ملفات:',
                             { dl: [
                                 ['MP4', 'الفيديو الذي تنشره **جدولة** على إنستجرام وفيسبوك، وعلى يوتيوب إذا اخترته.'],
-                                ['GIF', 'لأي مكان يقبل GIF مثل لينكدإن وإكس. لا يُنشر عنك أبداً: حمّله بزر **GIF**.'],
-                                ['الغلاف', 'الصورة الثابتة التي مع الـ MP4: غلافه في إنستجرام وفيسبوك، وصورته المصغّرة في يوتيوب.'],
+                                ['GIF', 'لأي مكان يقبل GIF مثل لينكدإن وإكس. لا يُنشر عنك أبداً: حمّله بزر **GIF**. وفي القائمة تظهر البطاقة بغلافها الثابت، ولا يتحرك الـ GIF إلا إذا ضغطت «شغّل»، ويتوقف إذا ضغطت «أوقِف مؤقتًا».'],
+                                ['الغلاف', 'الصورة الثابتة التي مع الـ MP4: غلافه في إنستجرام وفيسبوك، وصورته المصغّرة في يوتيوب. بعد النشر يُحذف ملف MP4 والغلاف، ويبقى الـ GIF ما دام الإنفوجرافيك موجودًا، فتعرض البطاقة مربعًا بعنوانه بدل الغلاف وتخفي تنزيل MP4.'],
                             ] },
                             'تُكتب الصفحة ووصفها معاً من المحتوى نفسه، فيبقى الوصف مطابقاً للـ GIF دائماً.',
                             { note: 'الإنفوجرافيك للمالك والمشغّل. وإذا كان دورك «مُطّلع» فسترى رسالة تقول إنه لا يناسب دورك.' },
@@ -5671,8 +5671,8 @@ const HelpContent = {
                             'An infographic here is an animated comparison of two or three things, such as “RAG vs CAG vs KAG”. Every thing gets a column: its name, the kind of problem it suits, a one-line note and exactly three steps, each with a small animated diagram. It is drawn in your own brand and comes out as three files:',
                             { dl: [
                                 ['MP4', 'The video that **Schedule** posts to Instagram and Facebook, and to YouTube when you choose it.'],
-                                ['GIF', 'For anywhere that takes a GIF, such as LinkedIn and X. It is never posted for you: download it with **GIF**.'],
-                                ['Cover', 'The still image that goes with the MP4: its cover on Instagram and Facebook, and its thumbnail on YouTube.'],
+                                ['GIF', 'For anywhere that takes a GIF, such as LinkedIn and X. It is never posted for you: download it with **GIF**. In the list a card shows its still cover, and the GIF moves only when you press “Play” and stops when you press “Pause”.'],
+                                ['Cover', 'The still image that goes with the MP4: its cover on Instagram and Facebook, and its thumbnail on YouTube. After posting, the MP4 and the cover are removed and the GIF stays while the infographic does, so the card shows a tile with its title instead of the cover and hides the MP4 download.'],
                             ] },
                             'The page and its caption are written together from the same content, so the caption always describes the GIF.',
                             { note: 'Infographics are for owners and operators. With the Viewer role you see a message saying it does not fit your role.' },
