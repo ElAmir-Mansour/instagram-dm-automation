@@ -76,6 +76,16 @@
 .golive-item--done .golive-item-title { font-weight: var(--fw-regular); color: var(--text-muted); }
 .golive-detail, .golive-why { font-size: var(--fs-100); color: var(--text-muted); overflow-wrap: anywhere; }
 .golive-optional, .golive-help { margin: 0; font-size: var(--fs-100); color: var(--text-muted); }
+/* The three groups and the open step (R1-T1, R1-T2). The next item is the only one with room around it; done items stay one line. */
+.golive-next { margin: 0; font-weight: var(--fw-semibold); color: var(--text-strong); }
+.golive-group { display: grid; gap: var(--space-2); }
+.golive-group-title { margin: 0; font-size: var(--fs-100); font-weight: var(--fw-semibold); color: var(--text-muted); }
+.golive-item--next { padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-raised); }
+.golive-item--blocked .golive-item-title, .golive-item--later .golive-item-title { color: var(--text-muted); font-weight: var(--fw-regular); }
+.golive-blocked { overflow-wrap: anywhere; }
+.golive-steps { margin: var(--space-2) 0 0; padding-inline-start: var(--space-5); display: grid; gap: var(--space-1); }
+.golive-listen { margin: var(--space-2) 0 0; font-size: var(--fs-100); color: var(--text-muted); }
+.golive-arrived { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--success-text); font-weight: var(--fw-semibold); }
 .golive-card--live { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); }
 .golive-live-line { margin: 0; }
 .orientation-card p { margin: 0; }
