@@ -447,7 +447,7 @@ const AiSettingsPage = {
 
     /** The card's own error, drawn here (not by the module): a module that could not be fetched is the very case it is for. */
     iceBreakersFailure(error) {
-        const message = (error && error.message) || t('iceb.moduleFailed');
+        const message = UI.errorText(error || new Error(t('iceb.moduleFailed'))).sentence;
         return html`
             <section class="section" id="iceb-card">
                 <h2 class="section-title">${t('iceb.title')}</h2>
@@ -578,7 +578,7 @@ const AiSettingsPage = {
                     host,
                     {
                         title: t('ai.loadErrorTitle'),
-                        message: err.message,
+                        error: err,
                         hint: t('ai.loadErrorHint'),
                     },
                     () => { host.innerHTML = ''; this.loadSettings(); }
@@ -1659,7 +1659,7 @@ const AiSettingsPage = {
             UI.toast(t('muse.saved'), 'success');
         } catch (err) {
             console.error('Save Meta vision error:', err);
-            UI.toast((err && err.message) || t('muse.saveFailed'), 'error');
+            UI.toast(UI.errorText(err, 'muse.saveFailed').sentence, 'error');
             if (page === this._seq) this.refreshMuseDirty();
         } finally {
             restore();
@@ -1787,7 +1787,7 @@ const AiSettingsPage = {
     museLibError(err) {
         const code = err && typeof err.code === 'string' ? err.code : '';
         if (this.MUSE_LIB_ERRORS.includes(code)) return t(`muse.lib.e.${code}`);
-        return (err && typeof err.message === 'string' && err.message) || t('muse.lib.indexFailed');
+        return UI.errorText(err, 'muse.lib.indexFailed').sentence;
     },
 
     /** What "Index my reels" came to, from the 202's counts: how many were queued and about what that costs, or why none were. */
@@ -2074,7 +2074,7 @@ const AiSettingsPage = {
             result = await API.getMuseLibrary();
         } catch (err) {
             console.error('Video library load error:', err);
-            failure = (err && typeof err.message === 'string' && err.message) || t('muse.lib.loadFailed');
+            failure = UI.errorText(err, 'muse.lib.loadFailed').sentence;
         }
         if (page !== this._seq || lib !== this._museLib || mine !== lib.asks) return;
         if (failure) {
@@ -2291,7 +2291,7 @@ const AiSettingsPage = {
             UI.toast(t('ai.saved'), 'success');
         } catch (err) {
             console.error('Save Settings Error:', err);
-            UI.toast(this.variantsErrorText(err) || err.message || t('ai.saveFailed'), 'error');
+            UI.toast(this.variantsErrorText(err) || UI.errorText(err, 'ai.saveFailed').sentence, 'error');
             // Whatever did save is no longer unsaved: the note beside Save says what is still left.
             this.refreshDirty();
         } finally {
@@ -2441,7 +2441,7 @@ const AiSettingsPage = {
      * off" case to word: the box answers while the assistant is off (`decideAgent`, `isSandbox`), so a 409 here is never that.
      */
     sandboxErrorText(err) {
-        return (err && err.message) || t('ai.errorReply');
+        return err && (err.message || err.code) ? UI.errorText(err).sentence : t('ai.errorReply');
     },
 
     /** Quick replies and carousels come back from Gemini — model output, escaped. */

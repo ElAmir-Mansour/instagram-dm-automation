@@ -93,7 +93,7 @@ const Admin = {
         }
         UI.renderError(container, {
             title: failedTitle || t('admin.loadFailed'),
-            message: (err && err.message) || t('error.unexpected'),
+            error: err || new Error(t('error.unexpected')),
             hint: t('admin.loadFailedHint'),
         }, typeof retry === 'function' ? retry : null);
     },
@@ -138,7 +138,7 @@ const Admin = {
     /** The delegated dispatcher only catches synchronous throws. */
     report(promise) {
         if (promise && typeof promise.catch === 'function') {
-            promise.catch((err) => UI.toast((err && err.message) || t('common.error'), 'error'));
+            promise.catch((err) => UI.toast(UI.errorText(err).sentence, 'error'));
         }
         return promise;
     },
@@ -356,10 +356,9 @@ const Admin = {
      */
     describeWriteError(err, fallbackKey) {
         if (err && err.status === 409) {
-            const detail = (err.body && (err.body.error || err.body.message)) || '';
-            return t('tenantDetail.claimed') + (detail ? ` (${detail})` : '');
+            return t('tenantDetail.claimed');
         }
-        return (err && err.message) || t(fallbackKey || 'common.error');
+        return UI.errorText(err).sentence;
     },
 
     // ─── Modules (U3, contract §3.2): the picker the New workspace dialog and the tenant's Modules card share ───
@@ -654,7 +653,7 @@ const HealthStrip = {
             host.innerHTML = esc(html`
                 <section class="health-strip surface">
                     <h2 class="health-strip-title">${t('health.title')}</h2>
-                    ${UI.errorStrip(t('health.failed', { message: (err && err.message) || t('error.unexpected') }), t('health.failedHint'))}
+                    ${UI.errorStrip(t('health.failed', { message: UI.errorText(err).sentence }), t('health.failedHint'))}
                     <button type="button" class="btn btn-secondary btn-sm" data-action="health:reload">
                         <i data-lucide="rotate-cw" aria-hidden="true"></i> ${t('common.retry')}
                     </button>
@@ -784,7 +783,7 @@ const HealthStrip = {
             btn.disabled = false;
             btn.innerHTML = original;
             UI.icons(btn);
-            UI.toast((err && err.message) || t('health.recheckFailed'), 'error');
+            UI.toast(UI.errorText(err, 'health.recheckFailed').sentence, 'error');
         }
     },
 

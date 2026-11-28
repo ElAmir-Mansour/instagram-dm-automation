@@ -1187,6 +1187,9 @@ const UI = {
             icon = 'alert-circle',
             // Markup kept above the panel (SafeHtml: a string is shown as text): a page whose view switch must survive its own failure.
             before = '',
+            // The failure itself (an Error, a text, `{code, message, at}`): drawn by `UI.failure` as a sentence, a next step and the raw
+            // text behind Details, instead of `message` (R4-F4). `message` stays for a panel that words its own sentence.
+            error = null,
         } = options || {};
 
         container.innerHTML = esc(html`
@@ -1194,7 +1197,7 @@ const UI = {
             <div class="error-panel surface" role="alert">
                 <div class="error-panel-icon"><i data-lucide="${icon}" aria-hidden="true"></i></div>
                 <h3>${title}</h3>
-                <p class="error-panel-message" dir="auto">${message}</p>
+                ${error ? html`<div class="error-panel-message">${UI.failure(error)}</div>` : html`<p class="error-panel-message" dir="auto">${message}</p>`}
                 ${hint ? html`<p class="error-panel-hint">${hint}</p>` : ''}
                 <button type="button" class="btn btn-secondary btn-sm" data-retry-btn>
                     <i data-lucide="rotate-cw" aria-hidden="true"></i> ${t('common.retry')}
@@ -1477,11 +1480,13 @@ const UI = {
      *   details   what is behind the sentence, for the person who wants it or has to report it: the server's own words when they were
      *             replaced by a sentence, and the code with the HTTP status. '' when there is nothing more to say.
      *
-     * The server's text reaches the screen untranslated only as the sentence's last-resort fallback or inside `details`.
+     * The server's text reaches the screen untranslated only as the sentence's last-resort fallback or inside `details`. A text this dashboard
+     * names (`FAILURE_PATTERNS`), a Meta error with a `(#100)` number and the 403/404 copy of `describeHttpError` are said in the interface
+     * language, the server's words behind `details`. `fallbackKey` is a page's own sentence (a dictionary key) for an error that carries no words.
      * `err.params` fill the `{placeholders}`; a string or number is isolated (first-strong) so a Latin value never reorders an Arabic
      * sentence, and anything else is dropped. `count` stays a number: it is how a plural family picks its form.
      */
-    errorText(err) {
+    errorText(err, fallbackKey) {
         const code = err && typeof err.code === 'string' ? err.code : '';
         let raw = '';
         if (typeof err === 'string') raw = err;
@@ -1503,12 +1508,38 @@ const UI = {
                 if (todo !== nextKey) next = todo;
             }
         }
+        // No code the catalogue knows: a text this dashboard names (`FAILURE_PATTERNS`), a Meta error it can say, or the status copy of
+        // `describeHttpError` says its own sentence, and the server's words stay behind Details (R1-X3, R4-F4). Any other text is
+        // still the sentence, as it always was.
+        let status = '';
+        if (!sentence && raw) {
+            const named = UI.failureCode(raw);
+            // A Meta error is told by its `(#100)` number; a bare "code 10000" is as likely Cloudflare's or Google's, so it is left as it is.
+            const isMeta = /\(#-?\d+\)/.test(raw);
+            const meta = named || !isMeta ? '' : UI.explainMetaError(raw);
+            const httpKey = err && typeof err === 'object' && (err.status === 403 || err.status === 404) && raw === t(`http.${err.status}`) ? `http.${err.status}` : '';
+            if (named) {
+                const space = t(`errors.${named}`) !== `errors.${named}` ? 'errors' : 'failure';
+                sentence = t(`${space}.${named}`);
+                const todo = t(`${space}.${named}.next`);
+                if (todo !== `${space}.${named}.next`) next = todo;
+            } else if (meta) {
+                sentence = meta;
+            } else if (isMeta) {
+                sentence = t('failure.META_GENERIC');
+                next = t('failure.META_GENERIC.next');
+            } else if (httpKey) {
+                sentence = t(httpKey);
+                status = `HTTP ${err.status}`;
+            }
+        }
         const translated = sentence !== '';
-        if (!translated) sentence = raw || t('common.error');
+        if (!translated) sentence = raw || (fallbackKey && t(fallbackKey) !== fallbackKey ? t(fallbackKey) : t('common.error'));
 
         const details = [];
         if (translated && raw && raw !== sentence) details.push(raw);
         if (code) details.push(err.status ? `${code} (HTTP ${err.status})` : code);
+        if (status) details.push(status);
         return { sentence, next, details: details.join('\n') };
     },
 
@@ -1647,6 +1678,25 @@ const UI = {
         [/out of memory|\bENOMEM\b/i, 'MAC_OUT_OF_MEMORY'],
         [/high demand|internal error encountered|model is overloaded|\b503\b[^.]*gemini|gemini[^.]*\b503\b/i, 'GEMINI_BUSY'],
         [/gemini request failed[^.]*invalid argument|request contains an invalid argument/i, 'AI_REQUEST_REFUSED'],
+        // The write routes of the messages pages (api.ts, whatsapp.ts, invites.ts): their sentences, so a failed save never shows the server's English (R1-X3).
+        [/trigger_keyword and dm_template are required/i, 'CAMPAIGN_FIELDS_REQUIRED'],
+        [/^(?:(?:campaign|scheduled post|conversation|invite) )?not found\.?$/i, 'ITEM_NOT_FOUND'],
+        [/^message text is required/i, 'MESSAGE_REQUIRED'],
+        [/^system prompt is required/i, 'AI_PROMPT_REQUIRED'],
+        [/^unknown model\b/i, 'AI_MODEL_UNKNOWN'],
+        [/^temperature must be/i, 'AI_TEMPERATURE_RANGE'],
+        [/the ai agent is turned off/i, 'AI_AGENT_OFF'],
+        [/the ai providers engine failed/i, 'AI_ENGINE_FAILED'],
+        [/^too many (?:login )?attempts/i, 'TOO_MANY_ATTEMPTS'],
+        [/^invalid (?:email or )?password/i, 'LOGIN_INVALID'],
+        [/new password is the same as the current/i, 'PASSWORD_SAME'],
+        [/could not (?:open|use) this link/i, 'INVITE_LINK_FAILED'],
+        [/a whatsapp message is at most \d+ characters/i, 'WHATSAPP_TEXT_TOO_LONG'],
+        [/whatsapp did not accept the message/i, 'WHATSAPP_NOT_ACCEPTED'],
+        [/^whatsapp is not connected/i, 'WHATSAPP_NOT_CONNECTED'],
+        [/^meta could not be reached|^meta did not confirm/i, 'META_UNREACHABLE'],
+        [/download link expired/i, 'EXPORT_LINK_EXPIRED'],
+        [/^failed to (?:create|update|delete|save|toggle|publish|retry|refresh|fetch|read|check|send|handle|export|build|obtain|switch|change)\b/i, 'SERVER_ACTION_FAILED'],
     ]),
 
     /** Meta's own wording for an error nothing above names: `(#100) …`, `… (Code: -1)`. The common codes are `explainMetaError`'s, tried first. */
@@ -1705,6 +1755,12 @@ const UI = {
         const meta = UI.explainMetaError(raw);
         if (meta) return done('META', meta, '', '');
         if (UI.META_GENERIC_TEXT.test(raw)) return done('META_GENERIC', t('failure.META_GENERIC'), t('failure.META_GENERIC.next'), '');
+        // 2b. the copy of a 403 / 404 answered with no sentence of the server's own (`describeHttpError`): its own words, the status behind Details.
+        const httpStatus = own && (own.status === 403 || own.status === 404) ? own.status : 0;
+        if (httpStatus && raw === t(`http.${httpStatus}`)) {
+            const said = t(`http.${httpStatus}`);
+            return { code: `http.${httpStatus}`, sentence: said, next: '', details: `HTTP ${httpStatus}`, at, translated: true };
+        }
         // 3. generic. The code a server sent that this catalogue does not know goes behind Details with the text.
         const extra = code ? (own.status ? `${code} (HTTP ${own.status})` : code) : '';
         return done('', t('failure.generic'), t('failure.generic.next'), extra);
@@ -2111,7 +2167,7 @@ const UI = {
             handler(el, event);
         } catch (err) {
             console.error(`Handler "${key}" failed:`, err);
-            UI.toast(err && err.message ? err.message : t('common.error'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2566,7 +2622,7 @@ const UI = {
      * be said out loud rather than written to an element that no longer exists.
      */
     showConfirmError(err) {
-        const message = (err && err.message) || t('common.error');
+        const message = UI.errorText(err).sentence;
         const host = document.getElementById('admin-confirm-error');
         if (!host) {
             UI.toast(message, 'error');
@@ -2696,10 +2752,10 @@ const UI = {
                     try {
                         const r = typeof o.onUndo === 'function' ? o.onUndo() : undefined;
                         if (r && typeof r.then === 'function') {
-                            r.then(null, (err) => UI.toast((err && err.message) || t('common.error'), 'error'));
+                            r.then(null, (err) => UI.toast(UI.errorText(err).sentence, 'error'));
                         }
                     } catch (err) {
-                        UI.toast((err && err.message) || t('common.error'), 'error');
+                        UI.toast(UI.errorText(err).sentence, 'error');
                     }
                 },
             },
@@ -3063,7 +3119,7 @@ const UI = {
             await entry.onReplace(value);
         } catch (err) {
             restore();
-            say((err && err.message) || t('common.error'));
+            say(UI.errorText(err).sentence);
             return undefined;
         }
         // The value does not stay in the page, and the field says what is stored now.
@@ -3104,7 +3160,7 @@ const UI = {
         if (!clip || typeof clip.writeText !== 'function') return;
         clip.writeText(value).then(
             () => UI.toast(t('common.copied')),
-            (err) => UI.toast((err && err.message) || t('common.error'), 'error'),
+            (err) => UI.toast(UI.errorText(err).sentence, 'error'),
         );
     },
 
@@ -3198,7 +3254,7 @@ const UI = {
             entry.onChange(Object.assign({}, entry.value));
         } catch (err) {
             console.error('Filter change failed:', err);
-            UI.toast(err && err.message ? err.message : t('common.error'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -3573,7 +3629,7 @@ const ProfileAsk = {
             state.profile = (read && read.profile) || {};
             state.version = read && read.version !== undefined ? read.version : null;
         } catch (err) {
-            UI.toast((err && err.message) || t('profileAsk.loadFailed'), 'error');
+            UI.toast(UI.errorText(err, 'profileAsk.loadFailed').sentence, 'error');
             return false;
         }
         if (this._open !== state) return false;
@@ -3745,7 +3801,7 @@ const ProfileAsk = {
                 return;
             }
             const problems = body && Array.isArray(body.problems) && body.problems.length ? body.problems.slice(0, 3).join(' ') : '';
-            state.error = problems || (err && err.message) || t('profileAsk.saveFailed');
+            state.error = problems || UI.errorText(err, 'profileAsk.saveFailed').sentence;
             this._redraw(state, values);
             return;
         }

@@ -66,7 +66,7 @@ const CampaignsPage = {
         } catch (err) {
             if (!live()) return;
             gate.done();
-            UI.renderError(container, { title: t('error.pageTitle'), message: err.message }, () => this.render());
+            UI.renderError(container, { title: t('error.pageTitle'), error: err }, () => this.render());
             return;
         }
         if (!live()) return;
@@ -1080,13 +1080,13 @@ const CampaignsPage = {
      * no field was marked. Posts already does this right; same shape here.
      */
     showFormError(err) {
-        const message = (err && err.message) || t('error.unexpected');
+        const { sentence: message, next } = UI.errorText(err);
         const host = document.getElementById('campaign-form-error');
         if (!host) { UI.toast(message, 'error'); return; }
         const form = document.getElementById('campaign-form');
         UI.clearInvalid(form);
         const stripId = 'campaign-form-error-strip';
-        host.innerHTML = esc(UI.errorStrip(message, '', stripId));
+        host.innerHTML = esc(UI.errorStrip(message, next, stripId));
         UI.icons(host);
         const trigger = err && err.status === 400 ? document.getElementById('campaign-trigger') : null;
         if (trigger) UI.markInvalid(trigger, stripId);
@@ -1157,7 +1157,7 @@ const CampaignsPage = {
                 is_active: isChecked,
             }),
             revert: () => paint(previous),
-            onError: (err) => UI.toast((err && err.message) || t('common.error'), 'error'),
+            onError: (err) => UI.toast(UI.errorText(err).sentence, 'error'),
         });
     },
 
@@ -1210,7 +1210,7 @@ const CampaignsPage = {
                 this.renderGrid();
                 paintCount();
             },
-            onError: (err) => UI.toast((err && err.message) || t('campaigns.deleteFailed'), 'error'),
+            onError: (err) => UI.toast(UI.errorText(err, 'campaigns.deleteFailed').sentence, 'error'),
         });
     },
 
@@ -1275,7 +1275,7 @@ const CampaignsPage = {
             }
         } catch (err) {
             this.togglePicker(picker, btn, true);
-            picker.innerHTML = esc(html`<p class="post-picker-note is-error" dir="auto">${t('campaigns.postPickerFailed', { message: err.message })}</p>`);
+            picker.innerHTML = esc(html`<p class="post-picker-note is-error" dir="auto">${t('campaigns.postPickerFailed', { message: UI.errorText(err).sentence })}</p>`);
         } finally {
             restore();
         }
@@ -1354,7 +1354,7 @@ const CampaignsPage = {
                 if (loaded === null) return;
                 this.showBulkImportModal(uniqueCourses, loaded.seeds, loaded.fallback);
             } catch (err) {
-                UI.toast(t('campaigns.bulk.parseError', { message: err.message }), 'error');
+                UI.toast(t('campaigns.bulk.parseError', { message: UI.errorText(err).sentence }), 'error');
             }
         };
         reader.readAsText(file);
@@ -1598,7 +1598,7 @@ const CampaignsPage = {
                 successCount++;
             } catch (err) {
                 console.error('Bulk Import error:', err);
-                lastError = err.message;
+                lastError = UI.errorText(err).sentence;
                 failCount++;
             }
         }

@@ -605,7 +605,8 @@ describe('AI settings — the follow-up delay (S9)', () => {
             const { AiSettingsPage, order, toasts } = await savedFollowup('10', { saveSalesFollowup: async () => { throw new Error('Failed to save the follow-up delay.'); } });
             assert.deepEqual(order, ['agent']);
             assert.equal(toasts.at(-1)!.type, 'error');
-            assert.match(toasts.at(-1)!.message, /follow-up delay/);
+            // R1-X3: the server's "Failed to save the follow-up delay." is said as a sentence of ours, never in its own English.
+            assert.equal(toasts.at(-1)!.message, 'The server could not finish that.');
             assert.equal(AiSettingsPage.followupDirty(), true);
         });
     });

@@ -264,7 +264,7 @@ const InviteCard = {
         if (known.includes(code)) return t(`invites.err.${code}`);
         // The Team routes' own refusals (U3), worded by the Team screen.
         if (['LAST_OWNER', 'MEMBER_IS_ADMIN', 'MEMBER_NOT_FOUND', 'ROLE_INVALID', 'NO_USER_ACCOUNT'].includes(code)) return t(`settings.team.err.${code}`);
-        return (err && err.message) || t('invites.err.generic');
+        return err && (err.message || err.code) ? UI.errorText(err).sentence : t('invites.err.generic');
     },
 
     async create(form, event) {

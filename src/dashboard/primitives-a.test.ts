@@ -501,7 +501,7 @@ describe('the one-section rule', () => {
         const at = src.indexOf('═══ UX F4 · Primitives A');
         assert.ok(src.lastIndexOf('fromLocalInputValue(value) {', at) > 0 && src.lastIndexOf('fromLocalInputValue(value) {', at) < at, 'after the formatting helpers');
         assert.ok(src.indexOf('nextCronRun(fromIso) {') > at, 'and before the rest');
-        for (const name of ['errorText(err) {', 'errorHtml(err) {', 'statusPill(family, state, opts) {', 'zone(candidate) {', 'zoneTime(value, opts) {', 'zoneCity(zone) {', 'zoneInput(value, zone) {', 'setZone(zone) {']) {
+        for (const name of ['errorText(err, fallbackKey) {', 'errorHtml(err) {', 'statusPill(family, state, opts) {', 'zone(candidate) {', 'zoneTime(value, opts) {', 'zoneCity(zone) {', 'zoneInput(value, zone) {', 'setZone(zone) {']) {
             assert.equal(src.split(name).length - 1, 1, `${name} is defined once`);
             assert.ok(src.indexOf(name) > at, `${name} sits inside the section`);
         }

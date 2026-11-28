@@ -588,7 +588,7 @@ const Motion = {
         } catch (err) {
             try { if (typeof revert === 'function') revert(err); } catch (e) { console.error('Rollback failed:', e); }
             if (typeof onError === 'function') onError(err);
-            else UI.toast((err && err.message) || t('common.error'), 'error');
+            else UI.toast(UI.errorText(err).sentence, 'error');
             return null;
         }
     },

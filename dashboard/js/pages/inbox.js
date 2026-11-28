@@ -1101,7 +1101,7 @@ const InboxPage = {
                 <p class="inbox-count" role="status"><span class="spinner spinner-sm" aria-hidden="true"></span> ${t('inbox.refreshing')}</p>
             `);
         } else {
-            const hint = err && err.isNetworkError ? t('error.network') : (err && err.message) || '';
+            const hint = err && err.isNetworkError ? t('error.network') : err ? UI.errorText(err).sentence : '';
             host.innerHTML = esc(html`
                 <div class="inline-error" role="alert" id="threads-stale-strip">
                     <i data-lucide="alert-circle" aria-hidden="true"></i>
@@ -1250,7 +1250,7 @@ const InboxPage = {
                 container.removeAttribute('aria-label');
                 UI.renderError(
                     container,
-                    { title: t('inbox.threadsErrorTitle'), message: err.message },
+                    { title: t('inbox.threadsErrorTitle'), error: err },
                     () => this.loadThreads()
                 );
             }
@@ -2364,7 +2364,7 @@ const InboxPage = {
                 // message, and the log is append-only.
                 UI.renderError(
                     host,
-                    { title: t('inbox.messagesErrorTitle'), message: err.message },
+                    { title: t('inbox.messagesErrorTitle'), error: err },
                     () => this.loadMessages(id, { scroll: true })
                 );
             }
@@ -3475,7 +3475,7 @@ const InboxPage = {
             revert: () => paint(previous, true),
             onError: (err) => {
                 console.error('Toggle Bot Error:', err);
-                UI.toast((err && err.message) || t('inbox.botFailed'), 'error');
+                UI.toast(UI.errorText(err, 'inbox.botFailed').sentence, 'error');
             },
         }).then((result) => {
             this.pendingBotState.delete(id);

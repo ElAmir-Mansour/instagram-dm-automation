@@ -442,8 +442,8 @@ const InvitePage = {
 };
 
 UI.registerActions('invite', {
-    submit: (el, e) => { const p = InvitePage.submit(el, e); if (p && p.catch) p.catch((err) => UI.toast((err && err.message) || t('error.unexpected'), 'error')); },
-    addToAccount: (el) => { const p = InvitePage.addToAccount(el); if (p && p.catch) p.catch((err) => UI.toast((err && err.message) || t('error.unexpected'), 'error')); },
+    submit: (el, e) => { const p = InvitePage.submit(el, e); if (p && p.catch) p.catch((err) => UI.toast(UI.errorText(err).sentence, 'error')); },
+    addToAccount: (el) => { const p = InvitePage.addToAccount(el); if (p && p.catch) p.catch((err) => UI.toast(UI.errorText(err).sentence, 'error')); },
     toggleReveal: (el) => InvitePage.toggleReveal(el),
     suggest: () => InvitePage.suggest(),
     goSignIn: () => InvitePage.goSignIn(),

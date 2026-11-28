@@ -1409,7 +1409,7 @@ const WelcomePage = {
             window.location.href = url;
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('welcome.err.generic'), 'error');
+            UI.toast(UI.errorText(err, 'welcome.err.generic').sentence, 'error');
         }
     },
 
@@ -1909,7 +1909,7 @@ const WelcomePage = {
             }
             if (err && err.status === 400 && code === 'PROFILE_INVALID') {
                 this.state.problems = err.body && Array.isArray(err.body.problems) ? err.body.problems.map(String) : [];
-                if (!this.state.problems.length) this.state.problems = [String(err.message || '')];
+                if (!this.state.problems.length) this.state.problems = [UI.errorText(err).sentence];
                 this.paint(true);
                 return 'invalid';
             }
@@ -2221,7 +2221,7 @@ WelcomePage.defineSteps();
 /** Run an async handler without leaving a rejection behind: a refusal is a toast. */
 const welcomeRun = (promise) => {
     if (promise && typeof promise.catch === 'function') {
-        promise.catch((err) => UI.toast((err && err.message) || t('error.unexpected'), 'error'));
+        promise.catch((err) => UI.toast(UI.errorText(err).sentence, 'error'));
     }
 };
 
