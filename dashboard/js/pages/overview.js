@@ -126,6 +126,7 @@ const OverviewPage = {
 
     destroy() {
         this._seq++;
+        this.stopGoLiveListen();
         if (this.onVisibilityChange) {
             document.removeEventListener('visibilitychange', this.onVisibilityChange);
             this.onVisibilityChange = null;
@@ -240,6 +241,7 @@ const OverviewPage = {
         const seq = this._seq;
         const live = () => seq === this._seq && !!document.getElementById('page-container');
         this._renderedAt = Date.now();
+        this._arrived = false;
 
         // Painted by App.navigate on a navigation; painted here on a retry or
         // a theme change, where the container holds something else.
@@ -403,7 +405,7 @@ const OverviewPage = {
                             ${rows.map((i) => html`
                                 <tr>
                                     <td>${UI.userCell(i)}</td>
-                                    <td dir="auto">${i.trigger_keyword || '—'}</td>
+                                    <td dir="auto">${this.keywordList(i.trigger_keyword) || '—'}</td>
                                     <td>
                                         ${UI.outcomePill(i)}
                                         ${i.status === 'FAILED' && i.error_log ? UI.failure({ message: i.error_log, at: i.updated_at }, { next: false }) : ''}
@@ -485,10 +487,17 @@ const OverviewPage = {
         if (!value || value.show !== true || !Array.isArray(value.items)) {
             this._goLiveShown = false;
             this._goLive = null;
+            this.stopGoLiveListen();
             return;
         }
         this._goLiveShown = true;
         this._goLive = value;
+        // Listening for the test comment (R1-T2): started once Instagram is connected and the comment is still to come, never twice.
+        if (this.goLiveWaitsForComment(value)) {
+            if (!this._listen) this.startGoLiveListen();
+        } else {
+            this.stopGoLiveListen();
+        }
         host.innerHTML = esc(this.renderGoLive(value));
         UI.icons(host);
         // One to-do card, not two: the profile card may have landed first.
@@ -503,6 +512,16 @@ const OverviewPage = {
         return name.slice(0, 80);
     },
 
+    /**
+     * A keyword reply's stored `trigger_keyword` as a list people read (CROSS-L2): split on both commas, as `triggerKeywords`
+     * (`src/services/matching.ts`) does, then joined with «، » in Arabic and ", " in English, whatever the owner typed between them.
+     */
+    keywordList(trigger) {
+        if (typeof trigger !== 'string') return '';
+        const sep = typeof I18N !== 'undefined' && I18N.lang === 'ar' ? '، ' : ', ';
+        return trigger.split(/[,،]/).map((k) => k.trim()).filter(Boolean).join(sep);
+    },
+
     /** Where an item's button goes: a dashboard hash (`#/settings?s=team`) as the page and its query, or null when it is not a screen of this dashboard. */
     goLiveTarget(href) {
         if (typeof href !== 'string') return null;
@@ -511,35 +530,90 @@ const OverviewPage = {
         return this.isOpenablePage(m[1]) ? { target: m[1], query: m[2] || '' } : null;
     },
 
-    renderGoLiveItem(item) {
-        const done = item.done === true;
+    /**
+     * The three groups of the checklist (R1-T1), in the order they are drawn, with the item ids each holds. An id the answer does not carry (its
+     * module is off) is skipped, and a group with none is not drawn. The ids are the server's own (`GOLIVE_ITEMS`, `src/services/goLive.ts`).
+     */
+    GOLIVE_GROUPS: [
+        { id: 'connect', items: ['profile', 'meta', 'test_comment'] },
+        { id: 'switch', items: ['first_reply_on', 'assistant_tested'] },
+        { id: 'team', items: ['team', 'alerts_chosen'] },
+    ],
+
+    /** Items that cannot be started until Instagram and Facebook are connected: a comment to receive, a keyword reply to switch on. */
+    GOLIVE_NEEDS_META: ['test_comment', 'first_reply_on'],
+
+    /** How often the test comment is looked for, and for how long (R1-T2). */
+    GOLIVE_LISTEN_MS: 15000,
+    GOLIVE_LISTEN_TICKS: 40,
+
+    /** The id of the first item not done, in the order the groups draw them, or ''. */
+    goLiveNextId(items) {
+        const byId = {};
+        items.forEach((i) => { byId[i.id] = i; });
+        for (const g of this.GOLIVE_GROUPS) {
+            for (const id of g.items) {
+                if (byId[id] && byId[id].done !== true) return id;
+            }
+        }
+        return '';
+    },
+
+    /** Is Instagram and Facebook connected, as the checklist knows it? (`meta` done). */
+    goLiveMetaDone(items) {
+        const meta = items.find((i) => i.id === 'meta');
+        return !!meta && meta.done === true;
+    },
+
+    /** The listening block of the test-comment step: three steps, and what the page is doing about them. */
+    renderGoLiveListen() {
+        const listen = this._listen;
+        const waiting = !!listen && listen.state === 'listening';
+        return html`
+            <ol class="golive-steps">
+                <li>${t('golive.test.step1')}</li>
+                <li>${t('golive.test.step2')}</li>
+                <li>${t('golive.test.step3')}</li>
+            </ol>
+            <p class="golive-listen" role="status" data-listening="${waiting ? 'true' : 'false'}">
+                ${waiting ? t('golive.test.waiting') : t('golive.test.stopped')}
+            </p>
+            ${waiting ? '' : html`<button type="button" class="btn btn-primary btn-sm" data-action="overview:listenAgain">${t('golive.test.again')}</button>`}
+        `;
+    },
+
+    /** One checklist row. `state`: 'done', 'next' (open, with the one primary button), 'blocked' (Instagram first) or 'later' (a title line). */
+    renderGoLiveItem(item, state, ctx) {
+        const done = state === 'done';
+        const next = state === 'next';
         const id = item.id;
         let action = '';
-        if (!done) {
+        if (next) {
             if (id === 'profile') {
                 // Only the platform admin opens a workspace's setup from here (as the profile card does); the tenant is sent there by the gate.
                 if (typeof App !== 'undefined' && typeof App.isAdmin === 'function' && App.isAdmin()) {
-                    action = html`<button type="button" class="btn btn-secondary btn-sm" data-action="overview:wizard">${t('golive.do.profile')}</button>`;
+                    action = html`<button type="button" class="btn btn-primary btn-sm" data-action="overview:wizard">${t('golive.do.profile')}</button>`;
                 }
-            } else if (id === 'test_comment') {
-                action = UI.helpLink('go-live#test-comment', t('golive.do.test_comment'));
-            } else {
+            } else if (id !== 'test_comment') {
                 const to = this.goLiveTarget(item.href);
                 if (to) {
-                    action = html`<button type="button" class="btn btn-secondary btn-sm" data-action="app:navigate" data-target="${to.target}"${to.query ? html` data-query="${to.query}"` : ''}>${t(`golive.do.${id}`)}</button>`;
+                    action = html`<button type="button" class="btn btn-primary btn-sm" data-action="app:navigate" data-target="${to.target}"${to.query ? html` data-query="${to.query}"` : ''}>${t(`golive.do.${id}`)}</button>`;
                 }
             }
         }
         const handle = item.detail && typeof item.detail.handle === 'string' ? item.detail.handle : '';
         const why = `golive.item.${id}.why`;
+        const listening = next && id === 'test_comment' && ctx.metaDone;
         return html`
-            <li class="golive-item${done ? ' golive-item--done' : ''}" data-item="${id}" data-done="${done ? 'true' : 'false'}">
+            <li class="golive-item golive-item--${state}" data-item="${id}" data-done="${done ? 'true' : 'false'}"${next ? html` data-next="true" aria-current="step"` : ''}${state === 'blocked' ? html` data-blocked="true"` : ''}>
                 <span class="golive-mark" aria-hidden="true">${done ? '✓' : '○'}</span>
                 <div class="golive-item-body">
                     <span class="golive-item-title">${t(`golive.item.${id}`)}</span>
                     <span class="sr-only">${t(done ? 'golive.done' : 'golive.todo')}</span>
                     ${handle ? html`<span class="golive-detail" dir="ltr">@${handle}</span>` : ''}
-                    ${!done && t(why) !== why ? html`<span class="golive-why">${t(why)}</span>` : ''}
+                    ${next && t(why) !== why ? html`<span class="golive-why">${t(why)}</span>` : ''}
+                    ${state === 'blocked' ? html`<span class="golive-why golive-blocked">${t('golive.blocked')}</span>` : ''}
+                    ${listening ? this.renderGoLiveListen() : ''}
                 </div>
                 ${action}
             </li>
@@ -562,6 +636,19 @@ const OverviewPage = {
         const counts = { done: UI.formatNumber(done), total: UI.formatNumber(total) };
         const title = name ? t('golive.title', Object.assign({ name }, counts)) : t('golive.titleNoName', counts);
         const optional = (Array.isArray(v.optional) ? v.optional : []).filter((o) => o && this.GOLIVE_OPTIONAL.indexOf(o.id) !== -1 && o.done !== true);
+        const nextId = this.goLiveNextId(items);
+        const ctx = { metaDone: this.goLiveMetaDone(items) };
+        const byId = {};
+        items.forEach((i) => { byId[i.id] = i; });
+        const stateOf = (item) => {
+            if (item.done === true) return 'done';
+            if (item.id === nextId) return 'next';
+            if (!ctx.metaDone && this.GOLIVE_NEEDS_META.indexOf(item.id) !== -1) return 'blocked';
+            return 'later';
+        };
+        const groups = this.GOLIVE_GROUPS
+            .map((g, n) => ({ id: g.id, n: n + 1, rows: g.items.filter((id) => byId[id]).map((id) => byId[id]) }))
+            .filter((g) => g.rows.length > 0);
         return html`
             <section class="golive-card surface" aria-labelledby="golive-title">
                 <div class="golive-head">
@@ -569,7 +656,14 @@ const OverviewPage = {
                     <button type="button" class="btn btn-ghost btn-sm" data-action="overview:hideGoLive">${t('golive.hide')}</button>
                 </div>
                 <progress class="studio-meter golive-meter" max="${Math.max(1, total)}" value="${Math.min(done, Math.max(1, total))}" aria-label="${title}"></progress>
-                <ul class="golive-items">${items.map((i) => this.renderGoLiveItem(i))}</ul>
+                ${this._arrived ? html`<p class="golive-arrived" role="status"><i data-lucide="check-circle" aria-hidden="true"></i> ${t('golive.test.arrived')}</p>` : ''}
+                ${nextId ? html`<p class="golive-next" data-next-line="true">${t('golive.next', { item: t(`golive.item.${nextId}`) })}</p>` : ''}
+                ${groups.map((g) => html`
+                    <div class="golive-group" data-group="${g.id}">
+                        <h3 class="golive-group-title">${t(`golive.group.${g.id}`, { n: UI.formatNumber(g.n) })}</h3>
+                        <ul class="golive-items">${g.rows.map((i) => this.renderGoLiveItem(i, stateOf(i), ctx))}</ul>
+                    </div>
+                `)}
                 ${optional.length > 0 ? html`
                     <p class="golive-optional">${t('golive.optional')}
                         ${optional.map((o) => {
@@ -584,12 +678,104 @@ const OverviewPage = {
         `;
     },
 
+    // ─── Listening for the test comment (R1-T2) ──────────────────────────────
+
+    /** Is the test comment still to come, with Instagram connected, in the answer on the page? */
+    goLiveWaitsForComment(value) {
+        if (!value || value.show !== true || !Array.isArray(value.items) || value.live === true) return false;
+        const comment = value.items.find((i) => i && i.id === 'test_comment');
+        const meta = value.items.find((i) => i && i.id === 'meta');
+        return !!comment && comment.done !== true && !!meta && meta.done === true;
+    },
+
+    /**
+     * Stops the timer and the visibility listener. With `'stopped'` the block stays and offers Check again; with nothing the listening is
+     * forgotten altogether (the comment arrived, the card is gone, or the page was left).
+     */
+    stopGoLiveListen(state) {
+        const listen = this._listen;
+        if (!listen) return;
+        if (listen.timer) { clearInterval(listen.timer); listen.timer = null; }
+        if (listen.onHidden) { document.removeEventListener('visibilitychange', listen.onHidden); listen.onHidden = null; }
+        listen.state = state || 'idle';
+        if (!state) this._listen = null;
+    },
+
+    /** Draws the card again from the last answer, without asking (the listening block changed). */
+    redrawGoLive() {
+        const host = this.region('golive');
+        if (!host || !this._goLive) return;
+        host.innerHTML = esc(this.renderGoLive(this._goLive));
+        UI.icons(host);
+    },
+
+    /** Starts listening: one re-read every 15 s while the page is visible, for at most 10 minutes. */
+    startGoLiveListen() {
+        this.stopGoLiveListen();
+        const seq = this._seq;
+        const listen = { state: 'listening', ticks: 0, timer: null, onHidden: null, busy: false };
+        this._listen = listen;
+        if (document.visibilityState === 'hidden') {
+            listen.state = 'stopped';
+            return;
+        }
+        listen.onHidden = () => {
+            if (document.visibilityState !== 'hidden') return;
+            this.stopGoLiveListen('stopped');
+            this.redrawGoLive();
+        };
+        document.addEventListener('visibilitychange', listen.onHidden);
+        listen.timer = setInterval(() => {
+            if (this._listen !== listen || listen.state !== 'listening' || seq !== this._seq) return;
+            listen.ticks += 1;
+            this.readGoLiveAgain(listen, seq).then(() => {
+                if (this._listen === listen && listen.state === 'listening' && listen.ticks >= this.GOLIVE_LISTEN_TICKS) {
+                    this.stopGoLiveListen('stopped');
+                    this.redrawGoLive();
+                }
+            });
+        }, this.GOLIVE_LISTEN_MS);
+    },
+
+    /** One re-read. A failed read changes nothing on the page (the next tick tries again); a changed answer redraws the card. */
+    async readGoLiveAgain(listen, seq) {
+        if (listen.busy) return;
+        listen.busy = true;
+        try {
+            const res = await this._settle(API.getGoLive());
+            if (this._listen !== listen || seq !== this._seq || res.status !== 'fulfilled') return;
+            const value = res.value;
+            const before = this._goLive;
+            const wasWaiting = this.goLiveWaitsForComment(before);
+            if (!this.goLiveWaitsForComment(value)) {
+                this.stopGoLiveListen();
+                if (wasWaiting && value && value.show === true) this._arrived = true;
+                this.fillGoLive(res);
+                return;
+            }
+            const sig = (v) => v.items.map((i) => `${i.id}:${i.done === true ? 1 : 0}`).join(',');
+            if (before && sig(before) !== sig(value)) this.fillGoLive(res);
+        } finally {
+            listen.busy = false;
+        }
+    },
+
+    /** "Check again": listens for another ten minutes, and looks once at once. */
+    listenAgain() {
+        if (!this.goLiveWaitsForComment(this._goLive)) return;
+        this.startGoLiveListen();
+        this.redrawGoLive();
+        const listen = this._listen;
+        if (listen && listen.state === 'listening') this.readGoLiveAgain(listen, this._seq);
+    },
+
     /** Hide the checklist, with an Undo: the request is sent at once, and Undo asks for it back. */
     async hideGoLive(el) {
         const restore = typeof UI.actionBusy === 'function' ? UI.actionBusy(el) : () => {};
         if (!restore) return;
         try {
             await API.dismissGoLive();
+            this.stopGoLiveListen();
             const host = this.region('golive');
             if (host) host.innerHTML = '';
             this._goLiveShown = false;
@@ -1868,6 +2054,7 @@ UI.registerActions('overview', {
     clear: (el) => OverviewPage.clear(el),
     ask: (el) => OverviewPage.askProfile(el),
     wizard: () => OverviewPage.openWizard(),
+    listenAgain: () => OverviewPage.listenAgain(),
     hideGoLive: (el) => { OverviewPage.hideGoLive(el).catch((err) => console.warn('Hiding the checklist failed:', err)); },
     closeOrientation: () => OverviewPage.closeOrientation(),
 });

@@ -9,6 +9,7 @@ import type { ExplainerDraft, ExplainerRow } from '../../db/rows.js';
 import { setLogSink } from '../../utils/log.js';
 import { brandColours, NO_BRAND } from '../brand/resolve.js';
 import { MacBrainRefused } from '../macBrain.js';
+import { EXPLAINER_FILES_GRACE_DAYS } from '../retention.js';
 import { defaultProfile } from '../profile/defaults.js';
 import { StudioError } from '../studio/common.js';
 import { getStudioSettings } from '../studio/settings.js';
@@ -1156,5 +1157,54 @@ describe('the render payload and the Brand Kit', () => {
         assert.deepEqual(Object.keys(p.brand).at(-1), 'logo');
         assert.deepEqual(p.brand.logo, LOGO);
         assert.equal(p.title_color, '#FFD43B', 'the switch is off');
+    });
+});
+
+// ─── Removed files and a locked set of pictures (EXPLAINERS-L1, EXPLAINERS-L2) ──────────────────────────────
+
+describe('getExplainer: removed files and the lock on pictures', () => {
+    const SCHEDULED_AT = '2026-10-25T10:00:00.000Z';
+    const AUDIO = { url: up(1), media_id: id(1), duration: 70, voice: 'x', version: 1, words_version: 1, fallback: false };
+    const RENDER = { vertical_url: up(2), horizontal_url: up(3), cover_url: up(4), duration: 70, version: 1, sound_mode: 'sfx' };
+    const scheduled = (over: Partial<ExplainerRow> = {}) => draftExplainer({
+        status: 'scheduled', audio: AUDIO as never, render: RENDER as never, schedule: { scheduled_time: SCHEDULED_AT, group_id: id(7), row_ids: [id(5)] }, ...over,
+    });
+    const upload = (n: number) => world.uploads.set(id(n), { id: id(n), creator_id: TENANT, mime_type: 'video/mp4', storage_path: null });
+    const post = (status: string) => world.posts.push({ id: id(5), creator_id: TENANT, platform: 'instagram', status, scheduled_time: SCHEDULED_AT });
+
+    it('flags the files that are gone with ONE media query, and sends the days from retention', async () => {
+        for (const n of [1, 2]) upload(n);
+        scheduled();
+        const view = await getExplainer(TENANT, EXPLAINER);
+        assert.deepEqual(view.files.gone, ['horizontal', 'cover']);
+        assert.equal(view.files.grace_days, EXPLAINER_FILES_GRACE_DAYS);
+        assert.equal(world.db.ran(/FROM media_uploads/).length, 1, 'one query for all four files');
+    });
+
+    it('says nothing is gone while every file exists, and asks only a scheduled explainer', async () => {
+        for (const n of [1, 2, 3, 4]) upload(n);
+        scheduled();
+        assert.deepEqual((await getExplainer(TENANT, EXPLAINER)).files.gone, []);
+        world.explainers.set(EXPLAINER, { ...world.explainer(), status: 'ready' });
+        world.uploads.clear();
+        const before = world.db.ran(/FROM media_uploads/).length;
+        assert.deepEqual((await getExplainer(TENANT, EXPLAINER)).files.gone, [], 'before it is scheduled nothing deletes a file, so a missing one is not "removed"');
+        assert.equal(world.db.ran(/FROM media_uploads/).length, before, 'and it is not even asked');
+    });
+
+    it('says when the files will be removed: the scheduled time plus the grace days', async () => {
+        scheduled();
+        const view = await getExplainer(TENANT, EXPLAINER);
+        assert.equal(view.files.kept_until, new Date(Date.parse(SCHEDULED_AT) + EXPLAINER_FILES_GRACE_DAYS * 86_400_000).toISOString());
+        world.explainers.set(EXPLAINER, { ...world.explainer(), status: 'ready', schedule: null });
+        assert.equal((await getExplainer(TENANT, EXPLAINER)).files.kept_until, null, 'kept without a limit until it is scheduled');
+    });
+
+    it('locks the pictures as soon as ANY post is PUBLISHED, and not before', async () => {
+        scheduled();
+        post('PENDING');
+        assert.equal((await getExplainer(TENANT, EXPLAINER)).pictures_locked, false);
+        world.posts[0]!.status = 'PUBLISHED';
+        assert.equal((await getExplainer(TENANT, EXPLAINER)).pictures_locked, true);
     });
 });
