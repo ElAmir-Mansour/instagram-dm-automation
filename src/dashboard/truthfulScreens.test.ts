@@ -213,7 +213,7 @@ describe('Results: one window on the screen (DW-R2)', () => {
 /** `GET /api/admin/tenants/:id` as src/routes/admin.ts builds it: the creator row, then `counts`, `health`, `members` NESTED. */
 const HEALTH: TenantHealth = {
     tenantId: UUID_A, tokenStatus: 'valid', tokenLastCheckedAt: ago(3 * HOUR), tokenError: null, tokenExpiresAt: null, dataAccessExpiresAt: inDays(61),
-    lastWebhookAt: ago(11 * HOUR), lastCommentAt: ago(30 * HOUR), lastInboundDmAt: ago(4 * DAY), lastCommentJobAt: ago(30 * HOUR), lastDmJobAt: ago(11 * HOUR), instagramConnected: true, dmThisHour: 3, dmCeiling: 180,
+    lastWebhookAt: ago(11 * HOUR), lastCommentAt: ago(30 * HOUR), lastInboundDmAt: ago(4 * DAY), lastCommentJobAt: ago(30 * HOUR), lastDmJobAt: ago(11 * HOUR), lastInstagramCommentJobAt: ago(30 * HOUR), instagramConnected: true, dmThisHour: 3, dmCeiling: 180,
     queue: { pending: 1, running: 0, failed: 2, oldestPendingAt: null }, postsPending: 344, postsFailed7d: 2, postsFailed: 3,
 };
 const COUNTS: TenantCounts = { campaigns: 66, activeCampaigns: 59, scheduledPosts: 344, conversations: 12, interactions: 111, messages: 800 };
