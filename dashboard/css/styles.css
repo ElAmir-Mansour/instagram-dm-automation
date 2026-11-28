@@ -5401,6 +5401,12 @@ button.chip-more:focus-visible { outline: 2px solid var(--accent); outline-offse
 .variant-card .form-group { margin: 0; }
 .variant-text { min-block-size: 64px; }
 .variant-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+/* The DM assistant's engine room (R1-A2): the platform admin's, folded; and the line under the main switch that says who answers. */
+.ai-engine-fold { margin-block: var(--space-4); }
+.ai-engine-fold > summary { cursor: pointer; font-weight: var(--fw-semibold); min-block-size: var(--tap-target); display: flex; align-items: center; }
+.ai-engine-fold[open] > summary { margin-block-end: var(--space-3); }
+.ai-gemini-group > h4 { margin-block: var(--space-4) var(--space-2); }
+.ai-status { margin-block-start: var(--space-1); }
 
 /* ─── Meta vision (beta): the owner's card under the agent's form and the sandbox (docs/specs/005-muse-sees T038) ─────────────── */
 /* The grid is two columns; the card is a row of its own, as wide as both. What is inside stays at a readable measure. */

@@ -578,6 +578,8 @@ const API = {
     // AI settings
     getAiSettings: () => API.request('/settings/ai'),
     saveAiSettings: (data) => API.request('/settings/ai', { method: 'POST', body: JSON.stringify(data) }),
+    // The DM assistant's main switch on its own: it acts at once and writes nothing but the switch (`POST /settings/ai/active`).
+    setAiActive: (data) => API.request('/settings/ai/active', { method: 'POST', body: JSON.stringify(data) }),
     testAiSettings: (data) => API.request('/settings/ai/test', { method: 'POST', body: JSON.stringify(data) }),
     // The follow-up delay after a sales DM's link (S9): a platform-wide setting, so a platform admin's alone.
     getSalesFollowup: () => API.request('/settings/sales-followup'),

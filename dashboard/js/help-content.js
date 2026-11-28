@@ -996,7 +996,7 @@ const HelpContent = {
                     title: { ar: 'تشغيله لأول مرة', en: 'Switching it on' },
                     body: {
                         ar: [
-                            'افتح **مساعد الرسائل**، وفعّل **المساعد يردّ على الرسائل الخاصة**، واكتب **الشخصية والتعليمات**، ثم اضغط **احفظ التغييرات**. لا يردّ المساعد على أحد قبل أول حفظ، ولا ما دام المفتاح مطفأً. والمساحة التي ينشئها لك مسؤول المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
+                            'افتح **مساعد الرسائل**. مفتاح **المساعد يردّ على الرسائل الخاصة** في أعلى الصفحة يعمل في الحال: يُحفظ بمجرد أن تحرّكه، ويظهر لك زر تراجع عند إيقافه، والسطر تحته يقول من يجيب الآن وبأي نموذج. ثم اكتب **الشخصية والتعليمات** واضغط **احفظ التغييرات**: هذا وحده ما ينتظر الحفظ، ولا يحفظ المفتاحُ ما كتبته ولا يمحوه. لا يردّ المساعد على أحد ما دام المفتاح مطفأً، ولا قبل أن تحفظ أو تشغّله أول مرة. والمساحة التي ينشئها لك مسؤول المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
                             { dl: [
                                 ['**بضعة تفاصيل أولًا**', 'في مساحة جاءت من رابط دعوة ([[onboarding]]) تظهر هذه النافذة حال تشغيلك المساعد، وتسألك **متى يسلّمك المساعد المحادثة؟** و**ما يقوله عند التسليم**. اكتبهما واضغط **احفظ وتابع**. ولا تسألك عن شيء حفظته من قبل. وإن كنت مشغّلاً لا مالكاً يظهر لك تنبيه بأن مالك مساحة العمل وحده يستطيع أن يملأها.'],
                                 ['من يستطيع التغيير؟', 'المالك والمشغّل يغيّران ويجرّبان. ودور «مُطّلع» يقرأ الإعدادات فقط: الصناديق مقفلة والأزرار معطّلة.'],
@@ -1004,7 +1004,7 @@ const HelpContent = {
                             ] },
                         ],
                         en: [
-                            'Open **DM assistant**, switch on **The assistant answers DMs**, write **Voice and instructions**, and press **Save changes**. The assistant answers nobody before the first save, or while the switch is off. A workspace the platform administrator creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
+                            'Open **DM assistant**. The **The assistant answers DMs** switch at the top acts at once: it saves the moment you move it, you get an Undo when you turn it off, and the line under it says who answers now and with which model. Then write **Voice and instructions** and press **Save changes**: that is the only part that waits for Save, and the switch neither saves nor discards what you typed. The assistant answers nobody while the switch is off, or before you have saved or switched it on for the first time. A workspace the platform administrator creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
                             { dl: [
                                 ['**A few details first**', 'In a workspace that came from an invite link ([[onboarding]]) this window appears the first time you switch the assistant on. It asks **When should the assistant hand a chat to you?** and **What it says when it hands over**. Fill both in and press **Save and continue**. It never asks again about something you saved. If you are an Operator rather than the owner, you get a notice that only the workspace owner can fill it in.'],
                                 ['Who can change it', 'Owners and Operators can change the settings and run tests. A Viewer can read them: the boxes are locked and the buttons are off.'],
@@ -1042,19 +1042,19 @@ const HelpContent = {
                     title: { ar: 'محرّك الردّ والنموذج', en: 'The reply engine and the model' },
                     body: {
                         ar: [
-                            '**محرّك الردّ** يحدد من يكتب الردود:',
+                            'هذه الضوابط لمسؤول المنصة وحده، وتجدها مطوية تحت **المحرّك (متقدّم)**. أما غيره فيرى سطرًا واحدًا، «يجيب بـ»، يسمّي من يكتب الردود. و**محرّك الردّ** يحدد من يكتب الردود:',
                             { dl: [
-                                ['**Gemini (الحالي)**', 'الطريقة المعتادة، بنموذج Gemini الذي تختاره في **النموذج**. و**درجة الإبداع** من 0 (ثابت ومتوقع) إلى 1 (متنوّع).'],
-                                ['**مزوّدو الذكاء الاصطناعي**', 'يكتب الرد مزوّد أعدّه مسؤول المنصة في **التشغيل** ← **مزوّدو الذكاء الاصطناعي**، في مسار «الردّ على الرسائل الخاصة»، وحدوده وميزانيته من هناك. وعندها يخصّ **النموذج** و**درجة الإبداع** الرجوع إلى Gemini فقط.'],
+                                ['**Gemini (الأصلي)**', 'الطريقة المعتادة، بنموذج Gemini الذي تختاره في **النموذج**. و**درجة الإبداع** من 0 (ثابت ومتوقع) إلى 1 (متنوّع).'],
+                                ['**مزوّدو الذكاء الاصطناعي**', 'يكتب الرد مزوّد أعدّه مسؤول المنصة في **التشغيل** ← **مزوّدو الذكاء الاصطناعي**، في مسار «الردّ على الرسائل الخاصة»، وحدوده وميزانيته من هناك. وعندها يخصّ **النموذج** و**درجة الإبداع** الرجوع إلى Gemini فقط، وهما تحت **الاحتياطي (Gemini)**.'],
                             ] },
                             'إن اخترت المزوّدين يظهر **الرجوع إلى Gemini**، وهو مفعّل من الأصل: إن فشل المزوّد (لا يوجد مفتاح، أو انقطاع، أو انتهت المهلة، أو انتهت الميزانية) يجيب Gemini مرة واحدة بدله. وإن أوقفته، أو فشل Gemini أيضاً، يصل الشخص سطر واحد يقول إن رسالته أصبحت عند شخص يتابعها (سطر التسليم الذي كتبته في **ما يقوله عند التسليم**، أو سطر جاهز إن لم تكتب)، وتظهر المحادثة **بحاجة إليك** في **الرسائل**، ويبقى المساعد يعمل لرسالته القادمة.',
                             { note: 'حدود Gemini، وخصوصية الخطة المجانية، شرحها في [[ai-usage]].' },
                         ],
                         en: [
-                            'The **Reply engine** decides who writes the replies:',
+                            'These controls belong to the platform administrator, folded under **Engine (advanced)**. Everyone else sees one line, “Answers with: …”, naming what writes the replies. The **Reply engine** decides who writes the replies:',
                             { dl: [
-                                ['**Gemini (current)**', 'The usual way, with the Gemini model you choose in **Model**. **Temperature** runs from 0 (steady and predictable) to 1 (varied).'],
-                                ['**AI providers**', 'A provider the platform administrator set up in **Operations** → **AI providers**, on the “Direct-message replies” route, writes the reply, and its limits and budget come from there. **Model** and **Temperature** then apply to the fallback to Gemini only.'],
+                                ['**Gemini (original)**', 'The usual way, with the Gemini model you choose in **Model**. **Temperature** runs from 0 (steady and predictable) to 1 (varied).'],
+                                ['**AI providers**', 'A provider the platform administrator set up in **Operations** → **AI providers**, on the “Direct-message replies” route, writes the reply, and its limits and budget come from there. **Model** and **Temperature** then apply to the fallback to Gemini only, under **Fallback (Gemini)**.'],
                             ] },
                             'When you choose AI providers, **Fall back to Gemini** appears, switched on from the start: if the provider fails (no key, an outage, a timeout or a spent budget), Gemini answers once in its place. If you switch it off, or Gemini fails too, the person gets one line saying a person has their message (the hand-over line you wrote in **What it says when it hands over**, or a ready-made one if you did not), the conversation shows **Needs you** in the **Inbox**, and the assistant stays on for their next message.',
                             { note: 'Gemini’s limits, and the privacy of the free plan, are explained in [[ai-usage]].' },
@@ -1147,7 +1147,7 @@ const HelpContent = {
                                 'نافذة الرد في ميتا، وهي 24 ساعة من آخر رسالة منه، ما زالت مفتوحة: المساعد لا يرسل بعد مرور 23 ساعة.',
                                 'ولا تُرسل إلا واحدة لكل محادثة، مهما أرسل المساعد من روابط.',
                             ] },
-                            'المدة في **المتابعة بعد الرابط (بالدقائق)**: من 0 إلى 1320 دقيقة (22 ساعة)، والافتراضي 240، والصفر يوقف المتابعة. يظهر هذا الحقل لمسؤول المنصة وحده لأنه إعداد واحد لكل المساحات على المنصة، ويظهر عندما لا تكون **ردود المبيعات** متوقفة.',
+                            'المدة في **المتابعة بعد الرابط (بالدقائق)**: من 0 إلى 1320 دقيقة (22 ساعة)، والافتراضي 240، والصفر يوقف المتابعة. يجده مسؤول المنصة وحده في **الإعدادات** ← **المنصة** ← **متابعة الرسائل الخاصة**، لا في صفحة المساعد، لأنه إعداد واحد ينطبق على كل المساحات.',
                         ],
                         en: [
                             'After the sales assistant has sent a link, one short, pressure-free nudge goes out 4 hours later (the default). It is sent only if all of these still hold when it is due:',
@@ -1157,7 +1157,7 @@ const HelpContent = {
                                 'Meta’s reply window, 24 hours from their last message, is still open: the assistant never sends after 23 hours.',
                                 'And only one is ever sent per conversation, however many links the assistant sent.',
                             ] },
-                            'The delay is **Follow-up after the link (minutes)**: from 0 to 1,320 minutes (22 hours), 240 by default, and 0 turns follow-ups off. Only the platform administrator sees this field, because it is one setting for every workspace on the platform, and it shows while **Sales replies** is not off.',
+                            'The delay is **Follow-up after the link (minutes)**: from 0 to 1,320 minutes (22 hours), 240 by default, and 0 turns follow-ups off. Only the platform administrator finds it, in **Settings** → **Platform** → **DM follow-up**, not on the assistant page, because it is one setting that applies to every workspace.',
                         ],
                     },
                 },
@@ -1245,7 +1245,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { dl: [
-                                ['المساعد لا يردّ على أحد', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل، وأنك ضغطت **احفظ التغييرات** مرة واحدة على الأقل.', 'وتأكد أن المحادثة نفسها ليست موقوفة: **المساعد متوقف** في **الرسائل**. أي ردّ منك بيدك يوقفه فيها، وتسليم المحادثة لك يوقفه كذلك.', 'وتأكد من ربط إنستجرام وفيسبوك: [[connect-meta]]. وإن انتهت حصة Gemini: [[ai-usage#quotas]].']],
+                                ['المساعد لا يردّ على أحد', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل (السطر تحته يبدأ بـ«يعمل»)، وأنك حفظت أو شغّلته مرة واحدة على الأقل.', 'وتأكد أن المحادثة نفسها ليست موقوفة: **المساعد متوقف** في **الرسائل**. أي ردّ منك بيدك يوقفه فيها، وتسليم المحادثة لك يوقفه كذلك.', 'وتأكد من ربط إنستجرام وفيسبوك: [[connect-meta]]. وإن انتهت حصة Gemini: [[ai-usage#quotas]].']],
                                 ['استلم الشخص سطراً يقول إن رسالته عند شخص يتابعها', ['لم يستطع المساعد كتابة ردّ: فشل المزوّد ولم يكن هناك رجوع إلى Gemini، أو فشل Gemini أيضاً. تظهر المحادثة **بحاجة إليك** في **الرسائل**.', 'ردّ عليها بيدك. ويبقى المساعد يعمل لرسالته القادمة.']],
                                 ['مساعد المبيعات لا يردّ على حسابي التجريبي', 'تأكد أن **ردود المبيعات** على **تجريبية (المرسلون أدناه فقط)** أو **مفعّلة (للجميع)**، وأن المعرّف مكتوب في **مرسلو الاختبار** كما هو، أرقاماً فقط. ويجب أن يكون الحساب قد راسلك من قبل ليظهر له محادثة وترى معرّفه: [[dm-assistant#sales]].'],
                                 ['لا يذكر السعر', 'يجب أن يكون السعر مكتوباً في العرض مع تاريخ **السعر ساري حتى** لم يمضِ، وإلا يقول إن السعر الحالي في الصفحة: [[dm-assistant#sales]].'],
@@ -1256,7 +1256,7 @@ const HelpContent = {
                         ],
                         en: [
                             { dl: [
-                                ['The assistant is not answering anyone', ['Check that **The assistant answers DMs** is on and that you pressed **Save changes** at least once.', 'Check that the conversation itself is not paused: **Assistant paused** in the **Inbox**. A manual reply from you pauses it there, and so does handing the conversation to you.', 'Check that Instagram and Facebook are connected: [[connect-meta]]. And if your Gemini quota ran out: [[ai-usage#quotas]].']],
+                                ['The assistant is not answering anyone', ['Check that **The assistant answers DMs** is on (the line under it starts with “On”) and that you saved or switched it on at least once.', 'Check that the conversation itself is not paused: **Assistant paused** in the **Inbox**. A manual reply from you pauses it there, and so does handing the conversation to you.', 'Check that Instagram and Facebook are connected: [[connect-meta]]. And if your Gemini quota ran out: [[ai-usage#quotas]].']],
                                 ['The person got a line saying a person has their message', ['The assistant could not write a reply: the provider failed and there was no fall back to Gemini, or Gemini failed too. The conversation shows **Needs you** in the **Inbox**.', 'Answer it by hand. The assistant stays on for their next message.']],
                                 ['The sales assistant does not answer my test account', 'Check that **Sales replies** is on **Test (only the senders below)** or **On (everyone)**, and that the ID is in **Test senders** exactly as it is, numbers only. The account must have messaged you before, so a conversation exists and you can see its ID: [[dm-assistant#sales]].'],
                                 ['It never states the price', 'The price has to be written on the offer, with a date in **The price is valid until** that has not passed; otherwise it says the current price is on the page: [[dm-assistant#sales]].'],

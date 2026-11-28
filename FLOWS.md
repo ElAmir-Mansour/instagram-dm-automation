@@ -812,7 +812,7 @@ One short nudge, a few hours after a sales DM sent a link, to someone who has no
 `sales_mode = 'off'` (and a test sender who is not on the list) queues nothing.
 
 1. **Queued** by `scheduleFollowup`: one `dm.followup` job per link SENT, `run_after` = the link's time + `dm.sales.followup_minutes` (an operator
-   setting, 0 to 1320, default 240, 0 is off; edited by a platform admin on the AI settings screen, `POST /api/settings/sales-followup`), and
+   setting, 0 to 1320, default 240, 0 is off; edited by a platform admin in Settings → Platform → DM follow-up, `POST /api/settings/sales-followup`), and
    `dedupe_key = dm-followup:<conversation>:<message that held the link>`, so a re-run recording cannot queue a second. It never throws: a queue
    that fails costs the nudge (`dm.followup_schedule_failed`), never a retry of the turn that already answered.
 2. **Drained** like any job (the Heroku worker, the GitHub schedule, the daily cron): the handler is `runFollowup`

@@ -21,6 +21,8 @@ import {
 } from '../services/instagram.js';
 import { DEFAULT_MODEL, resolveModel, starterPersona, SUPPORTED_MODELS } from '../services/ai.js';
 import { DEFAULT_DM_ENGINE, DEFAULT_GEMINI_FALLBACK, DM_ENGINES, generateDmReply, isDmEngine, type DmEngine } from '../services/dmEngine.js';
+import { describeDmAnswering } from '../services/dmAnswering.js';
+import { resolveRoute } from '../services/aiProviders/route.js';
 import { DEFAULT_SALES_MODE, isSalesMode, parseTestSenders, SALES_MODES, type SalesMode } from '../services/dmSales/mode.js';
 import { FOLLOWUP_MINUTES_DEFAULT, FOLLOWUP_MINUTES_MAX, FOLLOWUP_MINUTES_MIN, followupMinutesInput } from '../services/dmSales/followup.js';
 import { getFollowupMinutes } from '../services/dmSales/followupJob.js';
@@ -4525,6 +4527,8 @@ router.get('/settings/ai', async (req, res) => {
         // agent's settings, and what it could not read is never shown as "everything off".
         const muse = await loadMuseView(creatorId);
         if (agentRes.rows.length === 0) {
+            const defaults = { configured: false, is_active: true, engine: DEFAULT_DM_ENGINE, gemini_fallback: DEFAULT_GEMINI_FALLBACK, sales_mode: DEFAULT_SALES_MODE, sales_test_senders: [], model: DEFAULT_MODEL };
+            const answering = await describeDmAnswering(defaults, () => resolveRoute('dm', creatorId));
             // In the language this tenant's DMs speak (its profile's `dm` surface), not the owner's by default.
             const { language } = await profileContextOrLegacy(creatorId, 'dm');
             res.json({
@@ -4538,6 +4542,7 @@ router.get('/settings/ai', async (req, res) => {
                 sales_mode: DEFAULT_SALES_MODE,
                 sales_test_senders: [],
                 muse,
+                answering,
             });
             return;
         }
@@ -4546,7 +4551,11 @@ router.get('/settings/ai', async (req, res) => {
         // list no longer has falls back at reply time, and the dashboard's picker holds only
         // that list's options, so the raw value would render as an empty selection.
         const agent = agentRes.rows[0];
-        res.json({ ...agent, model: resolveModel(agent.model), muse });
+        const model = resolveModel(agent.model);
+        // Who answers right now, resolved on the server (`services/dmAnswering.ts`): the page's status line and the read-only "Answers with" line
+        // are built from this, so a part the server cannot resolve is `null` and the page leaves it out.
+        const answering = await describeDmAnswering({ ...agent, model }, () => resolveRoute('dm', creatorId));
+        res.json({ ...agent, model, muse, answering });
     } catch (err) {
         log('error', 'api.ai_settings_read_failed', describeError(err));
         res.status(500).json({ error: 'Failed to fetch AI settings.' });
@@ -4616,6 +4625,9 @@ router.post('/settings/ai', canOperate, async (req, res) => {
         }
 
         const creatorId = getTenantId(req);
+        // The model and the temperature are the platform admin's controls (R1-A2): a save from a page that hides them names neither, and then an
+        // EXISTING row keeps its stored model and temperature (they are not in the update list). A body that names either is the statement it always was.
+        const keepModelAndTemperature = model === undefined && temperature === undefined;
 
         // `parseFloat(temperature) || 0.7` silently rewrote a deliberate 0 — the setting that
         // makes replies reproducible — into the default.
@@ -4650,7 +4662,7 @@ router.post('/settings/ai', canOperate, async (req, res) => {
              VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')})
              ON CONFLICT (creator_id) 
              DO UPDATE SET 
-                ${columns.slice(1).map((c) => `${c} = EXCLUDED.${c}`).join(',\n                ')}
+                ${columns.slice(1).filter((c) => !keepModelAndTemperature || (c !== 'model' && c !== 'temperature')).map((c) => `${c} = EXCLUDED.${c}`).join(',\n                ')}
              RETURNING *`,
             values
         );
@@ -4664,7 +4676,10 @@ router.post('/settings/ai', canOperate, async (req, res) => {
             });
         }
 
-        res.json(result.rows[0]);
+        // Who answers after this save, resolved on the server like the GET's: a save can change the engine and the sales mode, which the status line shows.
+        const saved = result.rows[0];
+        const answering = saved ? await describeDmAnswering({ ...saved, model: resolveModel(saved.model) }, () => resolveRoute('dm', creatorId)) : undefined;
+        res.json(answering ? { ...saved, answering } : saved);
     } catch (err) {
         if (err instanceof ProfileIncomplete) {
             res.status(err.status).json(profileIncompleteBody(err));
@@ -4683,6 +4698,44 @@ router.post('/settings/ai', canOperate, async (req, res) => {
             return;
         }
         log('error', 'api.ai_settings_update_failed', describeError(err));
+        res.status(500).json({ error: 'Failed to update AI settings.' });
+    }
+});
+
+/**
+ * The DM assistant's main switch on its own (R1-A1): the page's switch acts at once, so it cannot go through `POST /settings/ai`, which writes the
+ * prompt, the knowledge and the model from the body (a switch-only body would blank them, or be refused for lacking a prompt). This writes ONE column,
+ * `is_active`, and nothing else: an existing row's other columns are never in the statement, and a tenant with no row yet gets one holding only what the
+ * screen already shows (the starter persona, an empty knowledge base, the columns' defaults). Turning it ON asks the agent gate exactly as the full save
+ * does (`assertDmSwitchOn`: only when it was not on already), so a 409 `PROFILE_INCOMPLETE` leaves the switch where it was and writes nothing.
+ */
+router.post('/settings/ai/active', canOperate, async (req, res) => {
+    try {
+        const active = req.body?.is_active;
+        if (typeof active !== 'boolean') {
+            res.status(400).json({ error: 'is_active must be true or false.' });
+            return;
+        }
+        const creatorId = getTenantId(req);
+        if (active) await assertDmSwitchOn(creatorId);
+        const { language } = await profileContextOrLegacy(creatorId, 'dm');
+        const result = await pool.query(
+            `INSERT INTO ai_agents (creator_id, system_prompt, knowledge_base, is_active)
+             VALUES ($1, $2, '', $3)
+             ON CONFLICT (creator_id) DO UPDATE SET is_active = EXCLUDED.is_active
+             RETURNING *`,
+            [creatorId, starterPersona(language.code), active]
+        );
+        log('info', 'dm.switch_set', { creator_id: creatorId, is_active: active });
+        const agent = result.rows[0] ?? { is_active: active };
+        const answering = await describeDmAnswering({ ...agent, model: resolveModel(agent.model) }, () => resolveRoute('dm', creatorId));
+        res.json({ is_active: agent.is_active !== false, answering });
+    } catch (err) {
+        if (err instanceof ProfileIncomplete) {
+            res.status(err.status).json(profileIncompleteBody(err));
+            return;
+        }
+        log('error', 'api.ai_switch_failed', describeError(err));
         res.status(500).json({ error: 'Failed to update AI settings.' });
     }
 });
