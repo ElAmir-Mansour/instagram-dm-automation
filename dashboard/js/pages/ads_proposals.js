@@ -91,7 +91,7 @@ const AdsProposalsPage = {
                 this.paint();
             } else {
                 this.view = 'failed';
-                UI.renderError(container, { title: t('ads.proposals.loadFailed'), message: (err && err.message) || t('error.unexpected'), hint: t('admin.loadFailedHint') }, () => this.load());
+                UI.renderError(container, { title: t('ads.proposals.loadFailed'), message: UI.failureLine(err), hint: t('admin.loadFailedHint') }, () => this.load());
             }
             return false;
         }
@@ -229,9 +229,11 @@ const AdsProposalsPage = {
         const known = ['AI_NOT_CONFIGURED', 'NOT_WIRED', 'POLICY_BLOCKED', 'OVER_MONTHLY_CAP', 'OVER_DAILY_MAX', 'BELOW_META_MINIMUM', 'ADS_DISABLED', 'ADS_NOT_CONFIGURED', 'META_ERROR', 'INVALID', 'RATE_LIMITED'];
         if (code && known.includes(code)) {
             const words = t(`ads.proposals.err.${code}`);
-            return code === 'META_ERROR' || code === 'INVALID' ? `${words} ${(err && err.message) || ''}`.trim() : words;
+            if (code !== 'META_ERROR' && code !== 'INVALID') return words;
+            const known = UI.failureParts(err);
+            return known.translated ? `${words} ${known.sentence}` : words;
         }
-        return (err && err.message) || t('error.unexpected');
+        return UI.failureLine(err);
     },
 
     // ─── Markup ──────────────────────────────────────────────────────────────

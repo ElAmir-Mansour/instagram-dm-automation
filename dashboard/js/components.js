@@ -1618,6 +1618,25 @@ const UI = {
         // A DM refused for Meta's messaging window (code 10, subcode 2018278 on Messenger or 2534022 on Instagram). Said before every Meta pattern: code 10 alone
         // reads as "permission", which a closed window is not (R1-I1).
         [/outside (?:of )?(?:the )?allowed window|\b(?:2018278|2534022)\b/i, 'DM_WINDOW_CLOSED'],
+        // Ads, Settings and the admin pages (R4-S7, ADS-6): the sentences the ads routes send, which Meta's or the server's English must not stand in for.
+        [/no longer accepts the ads token/i, 'ADS_TOKEN_REFUSED'],
+        [/paste a system-user token first/i, 'ADS_TOKEN_MISSING'],
+        [/set the ad account, the ads token|connect the ad account first|set the ad account first/i, 'ADS_NOT_SET_UP'],
+        [/over your monthly cap|bring this month to/i, 'ADS_OVER_MONTHLY_CAP'],
+        [/max(?:imum)? daily budget|over the daily maximum/i, 'ADS_OVER_DAILY_MAX'],
+        [/limit for this ad account is reached|allows \d+ budget changes an hour/i, 'ADS_META_LIMIT'],
+        [/no payment method/i, 'ADS_NO_PAYMENT'],
+        [/meta would reject this text/i, 'ADS_POLICY_BLOCKED'],
+        [/read the warnings about the text/i, 'ADS_POLICY_WARNINGS'],
+        [/still processing this video/i, 'ADS_VIDEO_PROCESSING'],
+        [/could not process this video/i, 'ADS_VIDEO_FAILED'],
+        [/\blocked (?:for this workspace )?until\b|legal sign-off covers/i, 'ADS_LOCKED_LEGAL'],
+        [/custom audience terms/i, 'ADS_AUDIENCE_TERMS'],
+        [/not in (?:your|this) ad account|no such (?:object|campaign|audience|test) /i, 'ADS_NOT_YOURS'],
+        [/\bconfirm (?:it|the start|the deletion)\b/i, 'ADS_NEEDS_CONFIRM'],
+        [/ads are not available for this account/i, 'ADS_UNAVAILABLE'],
+        [/^meta did not answer\.?$/i, 'META_NO_ANSWER'],
+        [/^failed to [a-z ]+\.$/i, 'SERVER_FAILED'],
         [/payload too large|exceeded the maximum allowed size|"statusCode"\s*:\s*"?413\b|\bHTTP\s*413\b/i, 'STORAGE_FILE_TOO_LARGE'],
         // Claude on the Mac signed out: whole sign-in messages, so a script ABOUT oauth that failed is not taken for one (writing.ts SIGN_IN_FAILURES).
         [/failed to authenticate|oauth (?:session|token) (?:has )?expired|\bnot logged in\b|please run \/login|invalid api key\s*[·\-–—]\s*please run|\bauthentication_error\b/i, 'MAC_SIGNED_OUT'],

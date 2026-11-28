@@ -734,7 +734,7 @@ const AdsBuilder = {
         this.busyLabel('adsb-review-btn', false);
         if (st.rev !== rev) { this.syncCreate(); return; } // the form changed while Meta was being asked
         if (failure || !answer) {
-            this.showError((failure && failure.message) || t('error.unexpected'), failure && failure.body && failure.body.field);
+            this.showError(UI.failureLine(failure), failure && failure.body && failure.body.field);
             this.syncCreate();
             return;
         }
@@ -781,7 +781,7 @@ const AdsBuilder = {
                 lines.push(html`<p data-adsb="minimum"><i data-lucide="info" aria-hidden="true"></i> <span>${t('adsBuilder.review.minimum', { min: money(a.meta.minimumBudget) })}</span></p>`);
             }
             if (a.meta.ok === false) {
-                lines.push(html`<p data-adsb="meta-error"><i data-lucide="alert-circle" aria-hidden="true"></i> <span class="text-danger" dir="auto">${t('adsBuilder.review.metaError', { error: a.meta.error || t('adsBuilder.review.metaNoReason') })}</span></p>`);
+                lines.push(html`<div data-adsb="meta-error"><i data-lucide="alert-circle" aria-hidden="true"></i> <span class="text-danger" dir="auto">${t('adsBuilder.review.metaError')}</span> ${a.meta.error ? UI.failure(a.meta.error) : html`<span class="form-hint">${t('adsBuilder.review.metaNoReason')}</span>`}</div>`);
             } else if (a.meta.ok === true) {
                 lines.push(html`<p data-adsb="meta-ok"><i data-lucide="check-circle" aria-hidden="true"></i> <span class="text-success">${t('adsBuilder.review.metaOk')}</span></p>`);
             }
@@ -865,14 +865,14 @@ const AdsBuilder = {
         if ((code === 'POLICY_BLOCKED' || code === 'POLICY_WARNINGS') && Array.isArray(body.findings)) {
             st.policy = { blocked: code === 'POLICY_BLOCKED', findings: body.findings };
             this.paintPolicy();
-            this.showError((err && err.message) || t('adsBuilder.err.policyBlocked'), '');
+            this.showError(t('adsBuilder.err.policyBlocked'), '');
             return;
         }
         if (this.BUDGET_CODES.includes(code)) {
-            this.showBudgetError((err && err.message) || t('error.unexpected'));
+            this.showBudgetError(UI.failureLine(err));
             return;
         }
-        this.showError((err && err.message) || t('error.unexpected'), body.field);
+        this.showError(UI.failureLine(err), body.field);
     },
 
     /** The dialog after the draft exists: it is PAUSED, and nothing is spent until Activate on the Ads screen. */

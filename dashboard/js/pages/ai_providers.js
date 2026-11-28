@@ -258,6 +258,11 @@ const AiProvidersView = {
         return { ok: true, patch: { routing: { [purpose]: { provider, model, effort } } } };
     },
 
+    /** What a toast says when a save failed: the reason in plain words when this dashboard knows it, else the save's own sentence. Never the provider's text. */
+    failedText(err, key) {
+        return UI.failureParts(err).translated ? UI.failureLine(err) : `${t(key)} ${t('failure.generic.next')}`;
+    },
+
     /** A Test or Check answer as the card says it: green or red, with the error's code and the provider's own words. */
     verdict(result) {
         const r = result || {};
@@ -266,7 +271,7 @@ const AiProvidersView = {
                 elapsedMs: r.elapsedMs === undefined ? null : r.elapsedMs, usd: typeof r.usd === 'number' ? r.usd : null, warning: r.warning || null };
         }
         const error = r.error || {};
-        return { ok: false, code: error.kind ? String(error.kind) : 'unknown', message: error.message ? String(error.message) : null,
+        return { ok: false, code: error.kind ? String(error.kind) : 'unknown', message: error.message ? String(error.message) : null, errorCode: typeof error.code === 'string' ? error.code : '',
             provider: r.provider || null, model: r.model || null, elapsedMs: r.elapsedMs === undefined ? null : r.elapsedMs, usd: null, warning: null };
     },
 
@@ -459,14 +464,20 @@ const AiProviders = {
         return this.ai ? this.renderLoaded() : this.renderUnloaded();
     },
 
+    /** Why a read failed, after the card's own sentence: the reason we can say, and the provider's or server's text only behind Details. */
+    whyFailed(err) {
+        const parts = UI.failureParts(err);
+        return html`${parts.translated ? html`<span class="inline-error-hint" dir="auto">${parts.sentence}</span>` : ''}${UI.failureDetails(err)}`;
+    },
+
     /** The AI settings could not be read: say so with a retry, and keep the Gemini key where it was. */
     renderUnloaded() {
-        const message = this.aiError ? this.aiError.message : '';
         return html`
             <div class="inline-error aip-load-error" role="alert">
                 <i data-lucide="alert-circle" aria-hidden="true"></i>
                 <div>
-                    <strong dir="auto">${t('ops.ai.loadFailed', { message })}</strong>
+                    <strong dir="auto">${t('ops.ai.loadFailed')}</strong>
+                    ${this.whyFailed(this.aiError)}
                     <span class="inline-error-hint">${t('ops.ai.loadFailedHint')}</span>
                 </div>
             </div>
@@ -644,7 +655,7 @@ const AiProviders = {
      */
     keyBlock(p, notice) {
         if (p.id === 'gemini' && this.geminiError) {
-            return html`<p class="form-hint text-warning" dir="auto">${t('ops.gemini.loadFailed', { message: this.geminiError.message })}</p>`;
+            return html`<p class="form-hint text-warning" dir="auto">${t('ops.gemini.loadFailed')}</p>${this.whyFailed(this.geminiError)}`;
         }
         if (p.id === 'gemini' && !this.gemini) return html``;
         const v = this.keyView(p);
@@ -768,7 +779,7 @@ const AiProviders = {
         }
         return html`
             <span class="badge badge-danger"><i data-lucide="alert-circle" aria-hidden="true"></i> ${t('ops.ai.checkFailed')} <code>${v.code}</code></span>
-            ${v.message ? html`<span class="aip-error" dir="auto">${v.message}</span>` : ''}
+            ${v.message ? html`<span class="aip-error">${UI.failure({ message: v.message, code: v.errorCode })}</span>` : ''}
         `;
     },
 
@@ -777,7 +788,7 @@ const AiProviders = {
         const m = this.models[id];
         if (!m) return t('ops.ai.defaultModelHint');
         if (m.status === 'loading') return t('ops.ai.modelsLoading');
-        if (m.status === 'error') return html`<span class="text-warning" dir="auto">${t('ops.ai.modelsFailed', { message: m.message || '' })}</span>`;
+        if (m.status === 'error') return html`<span class="text-warning" dir="auto">${t('ops.ai.modelsFailed')}</span>${UI.failureDetails({ message: m.message, code: m.code })}`;
         return t(m.truncated ? 'ops.ai.modelsLoadedMore' : 'ops.ai.modelsLoaded', { count: UI.formatNumber(m.list.length) });
     },
 
@@ -876,7 +887,7 @@ const AiProviders = {
         }
         return html`
             <span class="badge badge-danger"><i data-lucide="alert-circle" aria-hidden="true"></i> ${t('ops.ai.test.failed')} <code>${v.code}</code></span>
-            ${v.message ? html`<span class="aip-error" dir="auto">${v.message}</span>` : ''}
+            ${v.message ? html`<span class="aip-error">${UI.failure({ message: v.message, code: v.errorCode })}</span>` : ''}
         `;
     },
 
@@ -980,7 +991,7 @@ const AiProviders = {
         const totals = this.usage || (this.ai && this.ai.spend) || null;
         const header = html`<h3 class="aip-subtitle">${t('ops.ai.spend')}</h3>`;
         if (this.usageError && !totals) {
-            return html`${header}<p class="form-hint text-warning" dir="auto">${t('ops.ai.spend.failed', { message: this.usageError.message })}</p>`;
+            return html`${header}<p class="form-hint text-warning" dir="auto">${t('ops.ai.spend.failed')}</p>${this.whyFailed(this.usageError)}`;
         }
         if (!totals) return html`${header}`;
 
@@ -1034,7 +1045,7 @@ const AiProviders = {
                                 <strong>${UI.ltr(AiProvidersView.usd(r.usd))}</strong>
                             </div>
                         </li>`)}</ul>`}
-            ` : html`<p class="form-hint text-warning" dir="auto">${t('ops.ai.spend.failed', { message: this.usageError ? this.usageError.message : '' })}</p>`}
+            ` : html`<p class="form-hint text-warning" dir="auto">${t('ops.ai.spend.failed')}</p>${this.whyFailed(this.usageError)}`}
         `;
     },
 
@@ -1069,7 +1080,7 @@ const AiProviders = {
         } catch (err) {
             // Kept in the field, so a typo can be fixed rather than pasted again.
             restore();
-            UI.toast((err && err.message) || t('ops.ai.key.saveFailed'), 'error');
+            UI.toast(AiProvidersView.failedText(err, 'ops.ai.key.saveFailed'), 'error');
         }
     },
 
@@ -1091,7 +1102,7 @@ const AiProviders = {
         } catch (err) {
             // Kept in the field, so a typo can be fixed rather than pasted again.
             restore();
-            UI.toast((err && err.message) || t('ops.gemini.saveFailed'), 'error');
+            UI.toast(AiProvidersView.failedText(err, 'ops.gemini.saveFailed'), 'error');
         }
     },
 
@@ -1170,7 +1181,7 @@ const AiProviders = {
         try {
             this.checks[id] = await API.testAi({ provider: id });
         } catch (err) {
-            this.checks[id] = { ok: false, error: { kind: 'request', message: (err && err.message) || t('common.error') } };
+            this.checks[id] = { ok: false, error: { kind: 'request', message: (err && err.message) || '', code: err && err.code } };
         } finally {
             restore();
         }
@@ -1199,7 +1210,7 @@ const AiProviders = {
             const list = result && Array.isArray(result.models) ? result.models.filter((m) => typeof m === 'string') : [];
             this.models[id] = { status: 'ready', list, truncated: !!(result && result.truncated), message: '' };
         } catch (err) {
-            this.models[id] = { status: 'error', list: [], truncated: false, message: (err && err.message) || t('common.error') };
+            this.models[id] = { status: 'error', list: [], truncated: false, message: (err && err.message) || '', code: err && err.code };
         }
         this.paint(`aip-models-note-${id}`, this.modelsNote(id));
         this.paintDatalists();
@@ -1220,7 +1231,7 @@ const AiProviders = {
         } catch (err) {
             input.checked = !want;
             input.disabled = false;
-            UI.toast((err && err.message) || t('ops.ai.saveFailed'), 'error');
+            UI.toast(AiProvidersView.failedText(err, 'ops.ai.saveFailed'), 'error');
         }
     },
 
@@ -1251,7 +1262,7 @@ const AiProviders = {
             this.paintDatalists();
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('ops.ai.saveFailed'), 'error');
+            UI.toast(AiProvidersView.failedText(err, 'ops.ai.saveFailed'), 'error');
         }
     },
 
@@ -1338,7 +1349,7 @@ const AiProviders = {
             this.syncRouteDirty(form, purpose);
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('ops.ai.saveFailed'), 'error');
+            UI.toast(AiProvidersView.failedText(err, 'ops.ai.saveFailed'), 'error');
         }
     },
 
@@ -1351,7 +1362,7 @@ const AiProviders = {
         try {
             this.tests[purpose] = await API.testAi({ purpose });
         } catch (err) {
-            this.tests[purpose] = { ok: false, error: { kind: 'request', message: (err && err.message) || t('common.error') } };
+            this.tests[purpose] = { ok: false, error: { kind: 'request', message: (err && err.message) || '', code: err && err.code } };
         } finally {
             restore();
         }
@@ -1381,7 +1392,7 @@ const AiProviders = {
             this.paintWarnings();
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('ops.ai.saveFailed'), 'error');
+            UI.toast(AiProvidersView.failedText(err, 'ops.ai.saveFailed'), 'error');
         }
     },
 
@@ -1410,7 +1421,7 @@ const AiProviders = {
             this.paintWarnings();
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('ops.ai.saveFailed'), 'error');
+            UI.toast(AiProvidersView.failedText(err, 'ops.ai.saveFailed'), 'error');
         }
     },
 
@@ -1439,7 +1450,7 @@ const AiProviders = {
             this.paintWarnings();
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('ops.ai.saveFailed'), 'error');
+            UI.toast(AiProvidersView.failedText(err, 'ops.ai.saveFailed'), 'error');
         }
     },
 

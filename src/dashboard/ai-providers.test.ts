@@ -750,7 +750,7 @@ describe('AI providers card — keys', () => {
         assert.equal(form.field.value, key, 'kept');
         assert.equal(form.submit.disabled, false, 'and the button works again');
         assert.equal(region.innerHTML, '', 'no repaint, which would drop the paste');
-        assert.deepEqual(s.toasts, [{ message: 'OpenAI refused this key: Incorrect API key provided.', type: 'error' }]);
+        assert.deepEqual(s.toasts, [{ message: `${s.t('ops.ai.key.saveFailed')} ${s.t('failure.generic.next')}`, type: 'error' }]);
     });
 
     it('says a key saved with a warning (a custom endpoint with no model list) in the same toast', async () => {
@@ -815,7 +815,7 @@ describe('AI providers card — keys', () => {
         await s.Card.toggleEnabled(failing);
         assert.equal(failing.checked, false, 'back to what is saved');
         assert.equal(failing.disabled, false);
-        assert.deepEqual(s.toasts.at(-1), { message: 'Nothing to change.', type: 'error' });
+        assert.deepEqual(s.toasts.at(-1), { message: `${s.t('ops.ai.saveFailed')} ${s.t('failure.generic.next')}`, type: 'error' });
     });
 
     it('saves a provider\'s default model, and Custom\'s endpoint with it; a model the server would refuse is not sent', async () => {
@@ -978,7 +978,7 @@ describe('AI providers card — routing', () => {
         s.api.saveAdminAi = () => Promise.reject(new Error('routing.tenant_studio.model is not a model id.'));
         const form = routeForm('tenant_studio', { provider: 'openai', model: 'ok-model', effort: 'low' });
         await s.Card.saveRoute(form, event);
-        assert.deepEqual(s.toasts, [{ message: 'routing.tenant_studio.model is not a model id.', type: 'error' }]);
+        assert.deepEqual(s.toasts, [{ message: `${s.t('ops.ai.saveFailed')} ${s.t('failure.generic.next')}`, type: 'error' }]);
         assert.equal(form.model.value, 'ok-model');
         assert.equal(form.submit.disabled, false);
     });
@@ -1316,7 +1316,7 @@ describe('AI providers card — the Gemini key, as the old card had it', () => {
         assert.equal(region.innerHTML, '', 'no repaint, which would drop the paste');
         assert.equal(field.value, 'AIzaSyD-typo-0123456789');
         assert.equal(form.submit.disabled, false, 'and the button works again');
-        assert.deepEqual(s.toasts, [{ message: 'Google refused this key: API key not valid.', type: 'error' }]);
+        assert.deepEqual(s.toasts, [{ message: `${s.t('ops.gemini.saveFailed')} ${s.t('failure.generic.next')}`, type: 'error' }]);
     });
 
     it('asks before removing, and says the server\'s key takes over', () => {

@@ -241,7 +241,7 @@ describe('the card: the block', () => {
                 assert.ok(words(markup).includes(t(`meta.events.error.${code.toLowerCase()}`)), code);
                 assert.match(markup, /role="alert"/);
                 assert.match(markup, /id="meta-events-recheck"/);
-                assert.equal(words(markup).includes('server english') && code !== 'GRAPH_FAILED', false, 'the server\'s English is not printed where a sentence exists');
+                assert.equal(words(markup.replace(/<details[\s\S]*?<\/details>/g, '')).includes('server english'), false, 'the server\'s English is only ever behind Details');
             }
             assert.ok(words(MC.eventsBlock(null, Object.assign(new Error('boom'), { status: 500 }))).includes('boom'), 'an error with no code says what the server said');
             assert.equal(String(MC.eventsBlock(null, null)), '');

@@ -87,7 +87,7 @@ const AdsLeadsPage = {
                 this.paint();
             } else {
                 this.view = 'failed';
-                UI.renderError(container, { title: t('ads.leads.loadFailed'), message: (err && err.message) || t('error.unexpected'), hint: t('admin.loadFailedHint') }, () => this.load());
+                UI.renderError(container, { title: t('ads.leads.loadFailed'), message: UI.failureLine(err), hint: t('admin.loadFailedHint') }, () => this.load());
             }
             return false;
         }
@@ -110,7 +110,7 @@ const AdsLeadsPage = {
         } catch (err) {
             if (seq !== this._seq) return;
             this.leads = null;
-            this.leadsError = (err && err.message) || t('error.unexpected');
+            this.leadsError = err || { message: '' };
         }
     },
 
@@ -165,9 +165,8 @@ const AdsLeadsPage = {
     refusalText(err) {
         const code = err && (err.code || (err.body && err.body.code));
         const known = ['LOCKED_LEGAL', 'RESTRICTED_QUESTION', 'NOT_CONNECTED', 'META_ERROR', 'ADS_DISABLED'];
-        if (code === 'META_ERROR' && err && err.message) return t('ads.leads.err.META_ERROR_with', { message: err.message });
         if (code && known.includes(code)) return t(`ads.leads.err.${code}`);
-        return (err && err.message) || t('error.unexpected');
+        return UI.failureLine(err);
     },
 
     restrictedHint(label) {
@@ -249,7 +248,7 @@ const AdsLeadsPage = {
                         </header>
                         <p class="adsaud-size">${t('ads.leads.forms.count', { n: this.num(f.leadCount) })}</p>
                         <p class="form-hint">${f.lastLeadAt ? t('ads.leads.forms.last', { when: UI.formatDateTime(f.lastLeadAt) }) : t('ads.leads.forms.none')}</p>
-                        ${f.status === 'failed' && f.error ? html`<p class="form-error" dir="auto" id="adsleads-error-${f.id}">${f.error}</p>` : ''}
+                        ${f.status === 'failed' && f.error ? html`<div class="form-error" id="adsleads-error-${f.id}">${UI.failure(f.error)}</div>` : ''}
                         ${f.status === 'pending' ? html`<p class="form-hint" role="status">${t('ads.leads.forms.pending')}</p>` : ''}
                     </article>
                 `)}
@@ -294,7 +293,7 @@ const AdsLeadsPage = {
                     </a>
                     <span class="form-hint">${t('ads.leads.csvAudited')}</span>
                 </p>
-                ${this.leadsError ? html`<p class="form-error" id="adsleads-leads-error">${this.leadsError}</p>` : ''}
+                ${this.leadsError ? html`<div class="form-error" id="adsleads-leads-error">${UI.failure(this.leadsError)}</div>` : ''}
                 ${leads.length ? html`
                     <div class="table-wrap">
                         <table class="table" id="adsleads-table">

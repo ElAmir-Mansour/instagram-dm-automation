@@ -156,7 +156,7 @@ const ErasurePage = {
             this.notice = null;
             UI.renderError(host, {
                 title: t('erasure.previewFailed'),
-                message: (err && err.message) || t('error.unexpected'),
+                message: UI.failureLine(err),
                 hint: t('erasure.previewFailedHint'),
             }, () => this.loadPreview(handle));
             return;

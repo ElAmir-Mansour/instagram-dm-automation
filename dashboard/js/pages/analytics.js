@@ -263,7 +263,7 @@ const AnalyticsPage = {
             const err = statsRes.reason || new Error(t('error.unexpected'));
             UI.renderError(container, {
                 title: t('analytics.errorTitle'),
-                message: err.message,
+                message: UI.failureLine(err),
                 hint: err.isNetworkError ? t('error.network') : '',
                 // The log is one click away even when the numbers failed to load.
                 before: UI.resultsTabs('numbers'),
@@ -575,7 +575,7 @@ const AnalyticsPage = {
             const err = dailyRes.reason || new Error(t('error.unexpected'));
             UI.renderError(host, {
                 title: t('analytics.trendErrorTitle', { days: this.daysText(this.stripDays(this.range)) }),
-                message: err.message || t('error.unexpected'),
+                message: UI.failureLine(err),
                 hint: err.isNetworkError ? t('error.network') : '',
             }, () => this.retryPanel('strip'));
             return;
@@ -808,7 +808,7 @@ const AnalyticsPage = {
             const err = campaignRes.reason || new Error(t('error.unexpected'));
             UI.renderError(host, {
                 title: t('analytics.campaignsErrorTitle'),
-                message: err.message || t('error.unexpected'),
+                message: UI.failureLine(err),
                 hint: err.isNetworkError ? t('error.network') : '',
             }, () => this.retryPanel('campaigns'));
             return;
@@ -955,7 +955,7 @@ const AnalyticsPage = {
             const err = (failuresRes && failuresRes.reason) || new Error(t('error.unexpected'));
             UI.renderError(host, {
                 title: t('analytics.failures.errorTitle'),
-                message: err.message || t('error.unexpected'),
+                message: UI.failureLine(err),
                 hint: err.isNetworkError ? t('error.network') : '',
             }, () => this.retryPanel('failures'));
             return;

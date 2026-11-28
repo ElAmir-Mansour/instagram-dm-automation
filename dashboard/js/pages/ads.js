@@ -96,7 +96,7 @@ const AdsPage = {
                 this.paint(container);
             } else if (this.data) {
                 // A refresh that failed leaves what is on screen, and says why.
-                UI.toast(this.failure(err), 'error');
+                UI.toast(UI.failureLine(err), 'error');
             } else {
                 this.view = 'failed';
                 UI.renderError(container, {
@@ -146,9 +146,9 @@ const AdsPage = {
         el.focus();
     },
 
-    /** The server's own sentence, or the generic one. */
+    /** A failure as one plain line (a toast, a panel's message): never the server's or Meta's raw text. */
     failure(err) {
-        return (err && err.message) || t('error.unexpected');
+        return UI.failureLine(err);
     },
 
     /** The counts of the stored campaigns; zeros when the answer has none. */
@@ -366,7 +366,7 @@ const AdsPage = {
             tone: 'warning',
             title: t('ads.account.error'),
             body: html`
-                ${d.accountError ? html`<p dir="auto">${d.accountError}</p>` : ''}
+                ${d.accountError ? html`<div dir="auto">${UI.failure(d.accountError)}</div>` : ''}
                 <p class="form-hint">${t('ads.account.errorHint')}</p>
                 <div class="ads-actions">
                     ${UI.button({ variant: 'primary', icon: 'rotate-cw', label: t('common.retry'), action: 'ads:refresh', focusKey: 'ads-retry' })}

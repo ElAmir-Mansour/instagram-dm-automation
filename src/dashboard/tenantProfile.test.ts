@@ -1059,7 +1059,7 @@ describe('saving a section', () => {
         s.edit('identity.niche', 'x');
         s.respond(() => { throw fail(500, { error: 'Failed to save the profile.' }); });
         await s.TP.save(s.form, null);
-        assert.deepEqual(s.paints.problems, [['Failed to save the profile.']]);
+        assert.deepEqual(s.paints.problems, [[s.t('failure.SERVER_FAILED') + ' ' + s.t('failure.SERVER_FAILED.next')]]);
         assert.equal(s.toasts.at(-1)!.type, 'error');
     });
 
