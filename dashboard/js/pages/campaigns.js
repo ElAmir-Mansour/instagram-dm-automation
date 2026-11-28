@@ -28,6 +28,7 @@ const CampaignsPage = {
 
     destroy() {
         this._seq++;
+        this._try.seq++;
         this.resetCollisions();
     },
 
@@ -35,6 +36,7 @@ const CampaignsPage = {
     resetTenantState() {
         this.campaigns = [];
         this.pendingImport = null;
+        this._try.seq++;
         this.resetCollisions();
     },
 
@@ -98,6 +100,7 @@ const CampaignsPage = {
                     ` : html`<span class="text-meta">${t('campaigns.readOnly')}</span>`}
                 </div>
             </div>
+            ${campaigns.length > 0 ? this.tryBox('page') : ''}
             <label class="sr-only" for="csv-file-input">${t('campaigns.csvLabel')}</label>
             <input type="file" id="csv-file-input" accept=".csv" class="hidden" data-change="campaigns:handleCSVSelect">
 
@@ -170,7 +173,7 @@ const CampaignsPage = {
                                  switches gave eight identical announcements
                                  with no way to tell which campaign you were
                                  about to pause. -->
-                            <span class="sr-only">${t('campaigns.toggleLabel')}: <span dir="auto">${keywords.join(', ')}</span></span>
+                            <span class="sr-only">${t('campaigns.toggleLabel')}: <span dir="auto">${this.joinKeywords(keywords)}</span></span>
                             <input type="checkbox" ${isActive ? html.raw('checked') : ''} ${canOperate ? '' : html.raw('disabled')}
                                    data-change="campaigns:toggleActive" data-id="${c.id}"
                                    data-focus-key="campaign-toggle-${c.id}">
@@ -340,6 +343,11 @@ const CampaignsPage = {
     },
 
     // ─── Keyword hazard analysis ─────────────────────────────────────────────
+
+    /** The list separator of the interface language: «، » in Arabic, ", " in English (CROSS-L2). Storage and matching split on both commas. */
+    joinKeywords(list) {
+        return list.join(typeof I18N !== 'undefined' && I18N.lang === 'ar' ? '، ' : ', ');
+    },
 
     splitKeywords(value) {
         // Both commas: the placeholder shows «،» and an Arabic keyboard types it.
@@ -885,6 +893,200 @@ const CampaignsPage = {
         this.reinspect(select);
     },
 
+    // ─── "Try a comment" (R1-K2) ─────────────────────────────────────────────
+    /**
+     * A dry run, never a send: `POST /campaigns/try` (`tryComment`, src/services/campaignTry.ts) reads the live campaigns and
+     * decides with the webhook's own rule; it writes and sends nothing. On the page it asks about the SAVED replies. In the editor
+     * (`scope: 'dialog'`) it also sends the unsaved form as `draft`, so it tests what is being edited, and the comment is on the post
+     * the draft is tied to. The server does not return the messages: the winner's DM and public reply are read from the saved
+     * reply (this page's list) or, for the draft, from the form.
+     */
+    _try: { seq: 0 },
+
+    tryBox(scope) {
+        const dialog = scope === 'dialog';
+        const id = (part) => `campaign-try-${part}-${scope}`;
+        return html`
+            <section class="campaign-try ${dialog ? '' : html.raw('surface')}" data-try-scope="${scope}" aria-labelledby="${id('title')}">
+                <h3 class="campaign-try-title" id="${id('title')}">${t('campaigns.tryBox.title')}</h3>
+                <p class="form-hint" id="${id('hint')}">${dialog ? t('campaigns.tryBox.hintDialog') : t('campaigns.tryBox.hint')}</p>
+                <div class="field-row campaign-try-row">
+                    <input class="field" id="${id('comment')}" dir="auto" lang="ar" autocomplete="off"
+                           aria-label="${t('campaigns.tryBox.comment')}" aria-describedby="${id('hint')}"
+                           placeholder="${t('campaigns.tryBox.commentPlaceholder')}" data-keydown="campaigns:tryKey">
+                    ${dialog ? '' : html`
+                        <input class="field campaign-try-post" id="${id('post')}" dir="ltr" inputmode="numeric" autocomplete="off"
+                               aria-label="${t('campaigns.tryBox.post')}" placeholder="${t('campaigns.tryBox.post')}"
+                               data-keydown="campaigns:tryKey">`}
+                    ${UI.button({
+                        variant: 'secondary', size: 'sm', className: 'shrink-0', icon: 'search',
+                        label: t('campaigns.tryBox.run'), action: 'campaigns:runTry',
+                    })}
+                </div>
+                <div class="campaign-try-result" id="${id('result')}" aria-live="polite"></div>
+            </section>
+        `;
+    },
+
+    /** Enter in the box runs the try. In the editor it must not also submit the form behind it (Create / Save). */
+    tryKey(el, event) {
+        if (!event || event.key !== 'Enter' || event.isComposing) return;
+        event.preventDefault();
+        this.runTry(el);
+    },
+
+    async runTry(el) {
+        const box = el && typeof el.closest === 'function' ? el.closest('[data-try-scope]') : null;
+        const scope = box && box.dataset && box.dataset.tryScope === 'dialog' ? 'dialog' : 'page';
+        const dialog = scope === 'dialog';
+        const host = document.getElementById(`campaign-try-result-${scope}`);
+        const input = document.getElementById(`campaign-try-comment-${scope}`);
+        if (!host || !input) return;
+
+        const comment = String(input.value || '').trim();
+        const show = (markup) => { host.innerHTML = esc(markup); UI.icons(host); };
+        if (!comment) {
+            show(html`<p class="text-warning" dir="auto">${t('campaigns.tryBox.empty')}</p>`);
+            if (typeof input.focus === 'function') input.focus();
+            return;
+        }
+
+        const form = dialog ? document.getElementById('campaign-form') : null;
+        const draft = form ? this.draftOf(form) : null;
+        const postInput = dialog ? null : document.getElementById('campaign-try-post-page');
+        const postId = draft ? draft.post_id : String((postInput && postInput.value) || '').trim();
+
+        const body = { comment };
+        if (postId) body.postId = postId;
+        if (draft) {
+            // As the collision check does: the question is what happens WHEN it is on, whatever its switch says now.
+            body.draft = {
+                id: draft.id, trigger_keyword: draft.trigger_keyword, match_mode: draft.match_mode,
+                post_id: postId || null, is_active: true,
+            };
+        }
+
+        const seq = ++this._try.seq;
+        show(html`<p class="form-hint">${t('campaigns.tryBox.running')}</p>`);
+        let answer;
+        try {
+            answer = await API.tryCampaign(body);
+        } catch (err) {
+            if (seq !== this._try.seq) return;
+            show(html`<p class="text-warning" dir="auto"><i data-lucide="alert-triangle" aria-hidden="true"></i> ${UI.errorText(err).sentence}</p>`);
+            return;
+        }
+        if (seq !== this._try.seq) return;
+        const field = (selector) => (form && typeof form.querySelector === 'function' ? form.querySelector(selector) : null);
+        const typed = (selector) => { const e = field(selector); return e ? String(e.value || '') : ''; };
+        show(this.renderTryResult(answer, comment, {
+            hasDraft: !!draft,
+            draftFields: { dm_template: typed('#campaign-dm'), public_reply_template: typed('#campaign-public') },
+        }));
+    },
+
+    /** The word of `comment` that holds `keyword` inside it (and is not the keyword itself), as typed; '' when none does. */
+    wordContaining(comment, keyword) {
+        const key = UI.normalizeArabic(keyword);
+        if (!key) return '';
+        const tokens = String(comment || '').split(/[\s.,!?؟،؛:;"'()\[\]{}…]+/).filter(Boolean);
+        return tokens.find((tok) => {
+            const n = UI.normalizeArabic(tok);
+            return n !== key && n.includes(key);
+        }) || '';
+    },
+
+    /** A DM template as the messages it sends: split on [SPLIT] like the webhook, with a sample name for {username}. */
+    dmParts(template) {
+        return String(template || '').split('[SPLIT]').map((part) => part.trim()).filter(Boolean)
+            .map((part) => part.replace(/{username}/g, '@username'));
+    },
+
+    /** One public reply the webhook might post: the first of the `|` variants, with a sample name. */
+    publicSample(template) {
+        const first = String(template || '').split('|').map((part) => part.trim()).find(Boolean);
+        return first ? first.replace(/{username}/g, '@username') : '';
+    },
+
+    /** What the server answered, in words: the winner and what it sends, the unsaved reply's own miss, and the near misses. */
+    renderTryResult(answer, comment, { hasDraft, draftFields }) {
+        const winner = answer && answer.winner;
+        const nearMisses = Array.isArray(answer && answer.nearMisses) ? answer.nearMisses : [];
+        const out = [];
+
+        if (winner) {
+            const own = winner.id === 'draft';
+            const saved = own ? null : this.campaigns.find((c) => String(c.id) === String(winner.id));
+            const source = own ? draftFields : saved;
+            const list = Array.isArray(winner.keywords) && winner.keywords.length ? winner.keywords : [winner.matched];
+            const bubbles = source ? this.dmParts(source.dm_template) : [];
+            const sample = source ? this.publicSample(source.public_reply_template) : '';
+            out.push(html`
+                <p class="campaign-try-verdict" data-try="winner" dir="auto">
+                    <i data-lucide="check-circle" aria-hidden="true"></i>
+                    ${t('campaigns.tryBox.got', { keywords: this.iso(this.joinKeywords(list.filter(Boolean))) })}
+                </p>
+                ${bubbles.length ? html`
+                    <div class="campaign-try-block" role="group" aria-label="${t('campaigns.tryBox.dm')}" data-try="dm">
+                        <p class="form-hint">${t('campaigns.tryBox.dm')}</p>
+                        <div class="campaign-try-bubbles">
+                            ${bubbles.map((part) => html`<div class="sandbox-bubble bubble-bot" dir="auto" lang="ar">${part}</div>`)}
+                        </div>
+                    </div>` : ''}
+                ${sample ? html`
+                    <div class="campaign-try-block" data-try="public">
+                        <p class="form-hint">${t('campaigns.tryBox.public')}</p>
+                        <div class="campaign-try-bubbles"><div class="sandbox-bubble bubble-bot" dir="auto" lang="ar">${sample}</div></div>
+                    </div>` : ''}
+            `);
+        } else {
+            out.push(html`
+                <p class="campaign-try-verdict" data-try="none" dir="auto">
+                    <i data-lucide="info" aria-hidden="true"></i>
+                    ${t('campaigns.tryBox.none')}
+                </p>
+            `);
+        }
+
+        // The unsaved reply did not win: say why (the server's own reason), unless the near miss below already says it.
+        const missKey = hasDraft && answer && answer.draftMatches !== true && answer.draftMissReason
+            ? `campaigns.tryBox.draft.${answer.draftMissReason}` : '';
+        const draftNear = nearMisses.some((n) => n && n.id === 'draft');
+        if (missKey && answer.draftMissReason !== 'paused' && !(answer.draftMissReason === 'word_mode' && draftNear)) {
+            out.push(html`<p class="form-hint" data-try="draft-miss" dir="auto">${t(missKey)}</p>`);
+        }
+
+        const seen = new Set();
+        const near = [];
+        for (const miss of nearMisses) {
+            if (!miss || !miss.keyword) continue;
+            const key = `${miss.id}|${UI.normalizeArabic(miss.keyword)}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            near.push(miss);
+        }
+        if (near.length) {
+            out.push(html`<ul class="campaign-try-near">${near.map((miss) => {
+                const word = this.wordContaining(comment, miss.keyword);
+                const own = miss.id === 'draft';
+                const known = !own && this.campaigns.some((c) => String(c.id) === String(miss.id));
+                return html`
+                    <li dir="auto" data-try-near="${own ? 'draft' : 'saved'}">
+                        ${t('campaigns.tryBox.almost', { typed: this.iso(word || comment), keyword: this.iso(miss.keyword) })}
+                        ${own && word ? UI.button({
+                            variant: 'secondary', size: 'sm', icon: 'plus', label: t('campaigns.forms.add', { form: this.iso(word) }),
+                            action: 'campaigns:addKeywordForm', data: { form: word },
+                        }) : ''}
+                        ${known ? UI.button({
+                            variant: 'secondary', size: 'sm', icon: 'pencil', label: t('common.edit'),
+                            action: 'campaigns:editOther', data: { id: miss.id },
+                        }) : ''}
+                    </li>`;
+            })}</ul>`);
+        }
+        return html`${out}`;
+    },
+
     // ─── Modals ──────────────────────────────────────────────────────────────
     modalHeader(title) {
         return html`
@@ -986,6 +1188,7 @@ const CampaignsPage = {
                     <p class="form-hint" id="campaign-public-hint">${t('campaigns.publicReplyHint')}</p>
                 </div>
                 ${this.postIdField('')}
+                ${this.tryBox('dialog')}
                 <div class="modal-actions">
                     ${UI.button({ variant: 'secondary', label: t('common.cancel'), action: 'ui:closeModal' })}
                     ${UI.button({ variant: 'primary', type: 'submit', icon: 'plus', label: t('common.create') })}
@@ -1020,6 +1223,7 @@ const CampaignsPage = {
                     <p class="form-hint" id="campaign-public-hint">${t('campaigns.publicReplyHint')}</p>
                 </div>
                 ${this.postIdField(c.post_id || '')}
+                ${this.tryBox('dialog')}
                 <div class="form-group switch-row">
                     <label class="switch" for="campaign-active-toggle">
                         <input type="checkbox" id="campaign-active-toggle" name="is_active" ${c.is_active !== false ? html.raw('checked') : ''}>
@@ -1633,6 +1837,8 @@ UI.registerActions('campaigns', {
     addKeywordForm: (el) => CampaignsPage.addKeywordForm(el),
     editOther: (el) => CampaignsPage.editOther(el.dataset.id),
     retryCollisions: (el) => CampaignsPage.retryCollisions(el),
+    runTry: (el) => CampaignsPage.runTry(el),
+    tryKey: (el, e) => CampaignsPage.tryKey(el, e),
     openPostPicker: (el) => CampaignsPage.openPostPicker(el),
     selectPickedPost: (el) => CampaignsPage.selectPickedPost(el.dataset.id),
     triggerCSVSelect: () => CampaignsPage.triggerCSVSelect(),
