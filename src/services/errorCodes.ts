@@ -154,6 +154,7 @@ export const ERROR_CODES = {
     EXPLAINER_AUDIO_STALE: { status: [409], meaning: 'Approving pictures or rendering when the narration changed after it was voiced: voice it again first.' },
     EXPLAINER_PICTURES_MISSING: { status: [409], meaning: 'Approving pictures while some scene has none: `missing` of them, and `positions` says which.', params: ['missing'] },
     EXPLAINER_RENDER_STALE: { status: [409], meaning: 'Scheduling a video that was rendered before the narration or the sound last changed.' },
+    EXPLAINER_PICTURES_LOCKED: { status: [409], meaning: 'Drawing, redrawing or choosing a picture of an explainer that has gone out (a post is PUBLISHED): its pictures are locked.', params: ['status', 'to'] },
     /**
      * Not sent by a route: RECOGNISED by the dashboard in the note an explainer keeps while its voice waits for Gemini's free allowance. The note starts with
      * `VOICE_LIMIT:` (what the worker reports, and apply.ts keeps), and the queued voice job's `not_before` says when it is tried again.

@@ -26,6 +26,8 @@ import { log } from '../../utils/log.js';
 import { getPublicBaseUrl } from '../appSettings.js';
 import { loadRenderBrand } from '../brand/load.js';
 import type { RenderBrand } from '../brand/resolve.js';
+import { annotateMissingMedia } from '../postMedia.js';
+import { EXPLAINER_FILES_GRACE_DAYS } from '../retention.js';
 import { clipText, type Exec, isPlainObject, problemsError, StudioError, UUID_PATTERN, withTransaction } from '../studio/common.js';
 import { deleteUnreferencedUploads, enqueueJob } from '../studio/jobs.js';
 import { getStudioSettings } from '../studio/settings.js';
@@ -91,7 +93,23 @@ export interface SceneView {
     draw_note: string | null;
 }
 
+/** The files the retention sweep removes after posting (`retention.ts`), by the part of the explainer that names them. */
+export type ExplainerFilePart = 'audio' | 'vertical' | 'horizontal' | 'cover';
+
+/** What the page needs to say about the voice and video files: how long they are kept, until when, and which are already gone. */
+export interface ExplainerFilesView {
+    /** `EXPLAINER_FILES_GRACE_DAYS`: the page never holds its own copy of the number. */
+    grace_days: number;
+    /** ISO: the scheduled time plus the grace days (the rule of `retention.ts`). Null unless the explainer is scheduled with a readable time. */
+    kept_until: string | null;
+    /** Which files no longer exist in the media store. Only a scheduled explainer is checked: before that, nothing deletes them. */
+    gone: ExplainerFilePart[];
+}
+
 export interface ExplainerView extends ExplainerSummary {
+    /** Some post of this explainer is PUBLISHED: its pictures are locked (`picturesEditable`). */
+    pictures_locked: boolean;
+    files: ExplainerFilesView;
     failed_step: ExplainerStep | null;
     /** The reason of the last failure, or the note of a pause (waiting for the allowance, for Gemini's quota, why Gemini is writing). */
     error: string | null;
@@ -163,9 +181,20 @@ export async function listExplainers(creatorId: string): Promise<ExplainerSummar
 export async function postedAtOf(
     exec: Exec, creatorId: string, items: readonly { id: string; status: ExplainerStatus; schedule: ExplainerSchedule | null }[],
 ): Promise<Map<string, string>> {
+    return (await postStatesOf(exec, creatorId, items)).posted;
+}
+
+/**
+ * `postedAtOf`'s read of `scheduled_posts` (one query for the lot), with the second answer the pictures need: which explainers have ANY post PUBLISHED
+ * (`anyPublished`). Once one has gone out, its pictures are locked.
+ */
+export async function postStatesOf(
+    exec: Exec, creatorId: string, items: readonly { id: string; status: ExplainerStatus; schedule: ExplainerSchedule | null }[],
+): Promise<{ posted: Map<string, string>; anyPublished: Set<string> }> {
     const wanted = items.filter((i) => i.status === 'scheduled' && Array.isArray(i.schedule?.row_ids) && i.schedule!.row_ids.length > 0);
-    const out = new Map<string, string>();
-    if (!wanted.length) return out;
+    const posted = new Map<string, string>();
+    const anyPublished = new Set<string>();
+    if (!wanted.length) return { posted, anyPublished };
     const ids = [...new Set(wanted.flatMap((i) => i.schedule!.row_ids))];
     const { rows } = await exec.query<{ id: string; status: string; scheduled_time: Date | string }>(
         'SELECT id, status, scheduled_time FROM scheduled_posts WHERE creator_id = $1 AND id = ANY($2::uuid[])', [creatorId, ids]
@@ -173,11 +202,33 @@ export async function postedAtOf(
     const byId = new Map(rows.map((r) => [r.id, r]));
     for (const item of wanted) {
         const posts = item.schedule!.row_ids.map((rid) => byId.get(rid));
+        if (posts.some((p) => p && p.status === 'PUBLISHED')) anyPublished.add(item.id);
         if (posts.some((p) => !p || p.status !== 'PUBLISHED')) continue;
         const last = Math.max(...posts.map((p) => new Date(p!.scheduled_time).getTime()));
-        if (Number.isFinite(last)) out.set(item.id, new Date(last).toISOString());
+        if (Number.isFinite(last)) posted.set(item.id, new Date(last).toISOString());
     }
-    return out;
+    return { posted, anyPublished };
+}
+
+/** When the retention sweep may remove the files: the scheduled time plus `EXPLAINER_FILES_GRACE_DAYS` (the rule of `KEPT_BY_EXPLAINERS_SQL`). Null when unreadable. */
+export function filesKeptUntil(schedule: ExplainerSchedule | null): string | null {
+    const at = schedule?.scheduled_time ? new Date(schedule.scheduled_time).getTime() : NaN;
+    return Number.isFinite(at) ? new Date(at + EXPLAINER_FILES_GRACE_DAYS * 86_400_000).toISOString() : null;
+}
+
+/**
+ * Which of a scheduled explainer's voice and video files are gone, with ONE query (`annotateMissingMedia`, the Scheduler's helper). Before it is scheduled
+ * nothing deletes them, so a missing file then is some other fault and is not called "removed".
+ */
+export async function goneFilesOf(exec: Exec, row: Pick<ExplainerRow, 'status' | 'audio' | 'render'>): Promise<ExplainerFilePart[]> {
+    if (row.status !== 'scheduled') return [];
+    const named: Array<[ExplainerFilePart, string | null | undefined]> = [
+        ['audio', row.audio?.url], ['vertical', row.render?.vertical_url], ['horizontal', row.render?.horizontal_url], ['cover', row.render?.cover_url],
+    ];
+    const urls = named.map(([, url]) => (typeof url === 'string' ? url : ''));
+    const [marked] = await annotateMissingMedia([{ media_urls: urls.filter(Boolean) }], (sql, params) => exec.query<{ id: string }>(sql, params));
+    const gone = new Set(marked!.media_missing_urls);
+    return named.filter(([, url]) => typeof url === 'string' && gone.has(url)).map(([part]) => part);
 }
 
 /** What a scene needs to be held to the draft rules: the stored row and the owner's edit of it both have it. */
@@ -208,7 +259,8 @@ function busyMacNote(row: DetailRow, worker: ExplainerView['worker'], now: numbe
 
 /** The explainer and its scenes as the dashboard reads them. Pure: what is read from elsewhere (the worker, the allowance, the clock) is handed in. */
 export function presentExplainer(
-    row: DetailRow, scenes: readonly ExplainerSceneRow[], extras: { worker?: ExplainerView['worker']; allowance?: unknown; now?: number; posted_at?: string | null } = {}
+    row: DetailRow, scenes: readonly ExplainerSceneRow[],
+    extras: { worker?: ExplainerView['worker']; allowance?: unknown; now?: number; posted_at?: string | null; any_published?: boolean; gone?: ExplainerFilePart[] } = {}
 ): ExplainerView {
     const problems = row.draft ? checkDraft(draftInputOf(row, scenes), { tier: row.length_tier, language: row.language }).problems : [];
     const drawn = scenes.filter((s) => s.draw_status === 'done').length;
@@ -216,6 +268,8 @@ export function presentExplainer(
         id: row.id, status: row.status, title: row.title, topic: row.topic, language: row.language, length_tier: row.length_tier, est_seconds: row.draft?.est_seconds ?? null,
         progress: row.status === 'drawing' ? { done: drawn, total: scenes.length } : null, updated_at: row.updated_at, thumb_url: scenes[0]?.picture?.url ?? null,
         posted_at: extras.posted_at ?? null,
+        pictures_locked: extras.any_published === true,
+        files: { grace_days: EXPLAINER_FILES_GRACE_DAYS, kept_until: row.status === 'scheduled' ? filesKeptUntil(row.schedule) : null, gone: extras.gone ?? [] },
         failed_step: row.failed_step, error: row.error, sound_mode: row.sound_mode, music_track_id: row.music_track_id, subtitles: row.subtitles, notes: row.notes,
         source_links: row.source_links, draft: row.draft, draft_version: row.draft_version, audio: row.audio, audio_stale: isAudioStale(row), render: row.render,
         render_stale: row.render !== null && (row.render.version !== row.draft_version || row.render.sound_mode !== row.sound_mode), schedule: row.schedule,
@@ -231,8 +285,9 @@ export function presentExplainer(
 export async function loadView(exec: Exec, creatorId: string, id: string, extras: { worker?: ExplainerView['worker']; allowance?: unknown; now?: number } = {}): Promise<ExplainerView> {
     const { rows } = await exec.query<DetailRow>(DETAIL_SQL, [id, creatorId]);
     if (!rows[0]) throw notFound();
-    const posted = await postedAtOf(exec, creatorId, [rows[0]]);
-    return presentExplainer(rows[0], await loadScenes(exec, creatorId, id), { ...extras, posted_at: posted.get(id) ?? null });
+    const { posted, anyPublished } = await postStatesOf(exec, creatorId, [rows[0]]);
+    const gone = await goneFilesOf(exec, rows[0]);
+    return presentExplainer(rows[0], await loadScenes(exec, creatorId, id), { ...extras, posted_at: posted.get(id) ?? null, any_published: anyPublished.has(id), gone });
 }
 
 const notFound = (): ExplainerError => new ExplainerError('EXPLAINER_NOT_FOUND', 'No such explainer.');

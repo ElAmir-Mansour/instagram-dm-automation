@@ -64,6 +64,39 @@ describe('picturesEditable — where the owner may draw, redraw and pick', () =>
     });
 });
 
+describe('a posted explainer’s pictures are locked (EXPLAINERS-L2)', () => {
+    const POST = '55555555-1111-4111-8111-111111111111';
+    const lock = (status: string) => {
+        explainerIn('scheduled', { schedule: { scheduled_time: '2026-10-25T10:00:00.000Z', group_id: POST, row_ids: [POST] } });
+        world.posts.push({ id: POST, creator_id: TENANT, platform: 'instagram', status, scheduled_time: '2026-10-25T10:00:00.000Z' });
+    };
+
+    it('picturesEditable is false once a post is published, whatever the status', () => {
+        assert.equal(picturesEditable({ status: 'scheduled', failed_step: null }, true), false);
+        assert.equal(picturesEditable({ status: 'scheduled', failed_step: null }, false), true);
+    });
+
+    it('refuses draw, redraw and pick with 409 EXPLAINER_PICTURES_LOCKED, and calls nothing', async () => {
+        const asked: unknown[] = [];
+        setPictureDeps({
+            drawScene: async (args) => { asked.push(args); return { scene: drawnScene(args.position), allowance: ALLOWANCE }; },
+            pickPicture: async (args) => { asked.push(args); return { scene: drawnScene(args.position) }; },
+        });
+        lock('PUBLISHED');
+        const locked = refused('EXPLAINER_PICTURES_LOCKED', 409);
+        await assert.rejects(drawOneScene(TENANT, EXPLAINER, '1', { note: 'again' }), locked);
+        await assert.rejects(drawOneScene(TENANT, EXPLAINER, '1', {}), locked);
+        await assert.rejects(pickOneScene(TENANT, EXPLAINER, '1', { index: 0 }), locked);
+        assert.deepEqual(asked, []);
+    });
+
+    it('while no post is published the same calls go through', async () => {
+        setPictureDeps({ pickPicture: async (args) => ({ scene: drawnScene(args.position) }) });
+        lock('PENDING');
+        await pickOneScene(TENANT, EXPLAINER, '1', { index: 0 });
+    });
+});
+
 // ─── The owner draws one scene ─────────────────────────────────────────────────────────────────
 
 describe('drawOneScene', () => {

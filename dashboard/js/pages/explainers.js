@@ -1096,7 +1096,19 @@ const ExplainersPage = {
      */
     picturesEditable(d) {
         const x = d || this.detail;
-        return !!x && (this.PICTURES_EDITABLE.includes(x.status) || (x.status === 'failed' && x.failed_step === 'draw'));
+        // `pictures_locked`: some post of it is PUBLISHED (the server's `picturesEditable`), so a redrawn picture could never reach a video (EXPLAINERS-L2).
+        return !!x && !x.pictures_locked && (this.PICTURES_EDITABLE.includes(x.status) || (x.status === 'failed' && x.failed_step === 'draw'));
+    },
+
+    /** The voice and video files the server says are gone (`files.gone`, EXPLAINERS-L1): the retention sweep removes them after posting, on purpose. */
+    goneFiles(d) {
+        const x = d || this.detail;
+        return x && x.files && Array.isArray(x.files.gone) ? x.files.gone : [];
+    },
+
+    /** The one line that stands where a removed file's player and download were. The number of days is the server's (`files.grace_days`), never a copy. */
+    filesGoneMarkup(d) {
+        return this.callout('archive', html`<p>${t('explainers.files.removed', { days: UI.formatNumber(Number(d.files.grace_days)) })}</p>`);
     },
 
     /**
@@ -1179,7 +1191,7 @@ const ExplainersPage = {
         const d = this.detail;
         if (!d) return '';
         const job = d.job ? `${d.job.status || ''}~${d.job.progress || ''}` : '';
-        const base = [this.step, d.status, d.draft_version, d.audio_stale ? 1 : 0, d.render_stale ? 1 : 0, d.failed_step || '', this.worker && this.worker.online ? 1 : 0];
+        const base = [this.step, d.status, d.pictures_locked ? 1 : 0, this.goneFiles(d).join(','), d.draft_version, d.audio_stale ? 1 : 0, d.render_stale ? 1 : 0, d.failed_step || '', this.worker && this.worker.online ? 1 : 0];
         switch (this.step) {
             case 'script':
                 return [...base, this.isEditable() ? 'e' : 'r', d.scenes.length ? 's' : '', d.status === 'writing' ? job : ''].join('|');
@@ -1765,11 +1777,13 @@ const ExplainersPage = {
                 running,
             )}`;
         }
-        const url = safeUrl(a.url);
+        const gone = this.goneFiles(d).includes('audio');
+        const url = gone ? '' : safeUrl(a.url);
         const timed = d.scenes.filter((s) => s.start_s !== null && s.end_s !== null);
         return html`
             ${this.stepHead('explainers.voice.title', help)}
             ${d.status === 'voicing' ? this.callout('refresh-cw', html`<p>${t('explainers.voice.again')}</p><p class="ex-progress" dir="auto" role="status">${this.progressText(d)}</p>`) : ''}
+            ${gone ? this.filesGoneMarkup(d) : ''}
             <div class="ex-audio">
                 ${url ? html`<audio id="ex-audio" controls preload="metadata" src="${url}" aria-label="${t('explainers.voice.player')}"></audio>` : ''}
                 <p class="form-hint">${t('explainers.voice.meta', { voice: a.voice || '—', length: this.lri(this.clock(a.duration)) })}</p>
@@ -1808,6 +1822,7 @@ const ExplainersPage = {
         }
         return html`
             ${this.stepHead('explainers.pictures.title', help)}
+            ${d.pictures_locked ? html`<p class="form-hint" role="note">${t('explainers.pictures.lockedPosted')}</p>` : ''}
             <div id="ex-pic-summary">${this.picSummaryMarkup()}</div>
             ${d.status === 'rendering' ? html`<p class="form-hint">${t('explainers.pictures.lockedRendering')}</p>` : ''}
             <ol class="ex-pics" id="ex-pics">${d.scenes.map((s) => this.sceneCardMarkup(s))}</ol>
@@ -1962,14 +1977,18 @@ const ExplainersPage = {
                 running,
             )}`;
         }
-        const vertical = safeUrl(r.vertical_url);
-        const horizontal = safeUrl(r.horizontal_url);
-        const cover = safeUrl(r.cover_url);
+        // A file the server says was removed has no player, no download and no poster: one line says so instead (EXPLAINERS-L1).
+        const gone = this.goneFiles(d);
+        const vertical = gone.includes('vertical') ? '' : safeUrl(r.vertical_url);
+        const horizontal = gone.includes('horizontal') ? '' : safeUrl(r.horizontal_url);
+        const cover = gone.includes('cover') ? '' : safeUrl(r.cover_url);
+        const anyGone = gone.some((g) => g !== 'audio');
         const download = (href, part, ext, label) => (href
             ? html`<a class="btn btn-secondary btn-sm" href="${href}" download="${this.fileName(d, part, ext)}"><i data-lucide="download" aria-hidden="true"></i> ${label}</a>` : '');
         return html`
             ${this.stepHead('explainers.video.title', help)}
             ${d.status === 'rendering' ? this.callout('refresh-cw', html`<p>${t('explainers.video.again')}</p><p class="ex-progress" dir="auto" role="status">${this.progressText(d)}</p>`) : ''}
+            ${anyGone ? this.filesGoneMarkup(d) : ''}
             <div class="ex-videos">
                 <figure class="ex-video ex-video-v">
                     ${vertical ? html`<video controls playsinline preload="metadata"${cover ? html` poster="${cover}"` : ''} src="${vertical}" aria-label="${t('explainers.video.verticalLabel')}"></video>` : ''}
@@ -2135,6 +2154,13 @@ const ExplainersPage = {
         </li>`;
     },
 
+    /** Before the removal: when the files go, in the workspace's zone. Once any is gone, the Voice and Video steps say so and this says nothing. */
+    filesKeptMarkup(d) {
+        const files = d.files;
+        if (!files || !files.kept_until || this.goneFiles(d).length) return '';
+        return html`<p class="form-hint ex-files-kept">${t('explainers.files.keptUntil', { date: this.lri(UI.formatDateTime(files.kept_until, { zone: true, weekday: true })) })}</p>`;
+    },
+
     scheduledMarkup() {
         const d = this.detail;
         const when = d.schedule && d.schedule.scheduled_time ? UI.formatDateTime(d.schedule.scheduled_time, { zone: true, weekday: true }) : '';
@@ -2147,6 +2173,7 @@ const ExplainersPage = {
                     : (this.rows.length
                         ? html`<ul class="ex-rows" aria-label="${t('explainers.rows.label')}">${this.rows.map((r) => this.rowMarkup(r))}</ul>`
                         : html`<p class="form-hint">${t(this.rowsLoaded ? 'explainers.rows.none' : 'explainers.rows.loading')}</p>`)}
+                ${this.filesKeptMarkup(d)}
                 <p class="form-hint"><a href="#/posts">${t('explainers.publish.openPosts')}</a></p>
             </div>
         `;
