@@ -322,7 +322,7 @@ describe('Inbox on a phone (860 px and below, a conversation open)', () => {
     it('uses the short placeholder: "Type a reply…" / «اكتب ردًّا…», and the long one on a wide screen', () => {
         assert.equal(load({ phone: true }).Inbox.placeholderText(), 'Type a reply…');
         assert.equal(load({ phone: true, lang: 'ar' }).Inbox.placeholderText(), 'اكتب ردًّا…');
-        assert.match(load({ phone: false }).Inbox.placeholderText(), /pauses the AI/);
+        assert.match(load({ phone: false }).Inbox.placeholderText(), /the assistant pauses/);
         const { Inbox, h } = load({ phone: true });
         h.el('chat-pane-container');
         const thread = waiting();
@@ -363,5 +363,36 @@ describe('Inbox on a phone (860 px and below, a conversation open)', () => {
         assert.match(phone, /\.composer-handled-slot:not\(:empty\) \{ display: inline-flex/);
         assert.doesNotMatch(css, /\.chat-header \{ flex-wrap: wrap; \}/, 'the header no longer wraps to a second row');
         assert.match(css, /\.composer-handled-slot \{ display: none; \}/, 'and on a wide screen the header\'s button is the only one');
+    });
+});
+
+describe('Inbox countdown: Arabic number agreement (R1-X1, inbox problem 12)', () => {
+    const MIN = 60000;
+    const say = (lang: 'ar' | 'en', ms: number): string => load({ lang }).Inbox.windowTime(ms);
+    it('says «ساعة واحدة», «ساعتان», «3 ساعات» … «10 ساعات», «11 ساعة» for whole hours', () => {
+        for (const [h, words] of [[1, 'ساعة واحدة'], [2, 'ساعتان'], [3, '3 ساعات'], [10, '10 ساعات'], [11, '11 ساعة'], [23, '23 ساعة']] as const) {
+            assert.equal(say('ar', h * 60 * MIN), words, `${h} h`);
+        }
+    });
+    it('says «دقيقة واحدة», «دقيقتان», «3 دقائق» … «10 دقائق», «11 دقيقة» for minutes under an hour', () => {
+        for (const [m, words] of [[1, 'دقيقة واحدة'], [2, 'دقيقتان'], [3, '3 دقائق'], [10, '10 دقائق'], [11, '11 دقيقة'], [59, '59 دقيقة']] as const) {
+            assert.equal(say('ar', m * MIN), words, `${m} min`);
+        }
+    });
+    it('joins the two agreed parts with «و»: «ساعتان و5 دقائق», «ساعة واحدة و11 دقيقة», «3 ساعات ودقيقتان»', () => {
+        assert.equal(say('ar', (120 + 5) * MIN), 'ساعتان و5 دقائق');
+        assert.equal(say('ar', (60 + 11) * MIN), 'ساعة واحدة و11 دقيقة');
+        assert.equal(say('ar', (180 + 2) * MIN), '3 ساعات ودقيقتان');
+    });
+    it('reads in the chip as a sentence', () => {
+        const { Inbox } = load({ lang: 'ar' });
+        const chip = Inbox.windowChip(waiting({ last_inbound_message_at: ago(24 * HOUR - 2 * HOUR - 5 * MIN), reply_window_ends_at: undefined }), Date.now());
+        assert.match(chip.text, /^متبقٍّ ساعتان و[45] دقائق للردّ$/);
+    });
+    it('English is unchanged: "5 h 20 min", "40 min", "3 h", "under a minute"', () => {
+        assert.equal(say('en', (300 + 20) * MIN), '5 h 20 min');
+        assert.equal(say('en', 40 * MIN), '40 min');
+        assert.equal(say('en', 180 * MIN), '3 h');
+        assert.equal(say('en', 20000), 'under a minute');
     });
 });
