@@ -1747,7 +1747,10 @@ describe('Infographics page', () => {
         await s.Page.render();
         await settle();
         const page = s.dom.get('page-container')!.innerHTML;
-        assert.match(page, new RegExp(`<img src="${UP}a2" alt="RAG vs CAG`));
+        // Nothing moves by itself (WCAG 2.2.2): the still cover and a Play button first; the GIF is only a download until Play.
+        assert.match(page, new RegExp(`<img class="ig-cover" src="${UP}a3" alt="RAG vs CAG`));
+        assert.doesNotMatch(page, new RegExp(`<img[^>]*src="${UP}a2"`));
+        assert.match(page, /data-action="infographics:togglePlay"[^>]*aria-pressed="false"/);
         assert.match(page, new RegExp(`href="${UP}a2" download="RAG-vs-CAG-[^"]*-dark\\.gif"`));
         assert.match(page, new RegExp(`href="${UP}a1" download="[^"]*-dark\\.mp4"`));
         assert.match(page, /data-action="infographics:openSchedule"/);
