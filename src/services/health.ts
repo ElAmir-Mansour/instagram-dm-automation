@@ -117,6 +117,15 @@ export interface TenantHealth {
     lastWebhookAt: string | null;
     lastCommentAt: string | null;
     lastInboundDmAt: string | null;
+    /**
+     * The newest `comment.process` and `dm.process` delivery, whether or not a campaign matched (R1-T6). `lastWebhookAt` above is the newest of
+     * all of them, so DMs alone keep it fresh; these two say which path is quiet. Done jobs are pruned (`DONE_JOB_RETENTION_DAYS`): null means
+     * none in the last week, not never.
+     */
+    lastCommentJobAt: string | null;
+    lastDmJobAt: string | null;
+    /** Whether an Instagram account is connected: a boolean only, so `/api/health/tenant` still hands back no id. */
+    instagramConnected: boolean;
     dmThisHour: number;
     dmCeiling: number;
     queue: TenantQueue;
@@ -153,6 +162,8 @@ interface HealthDbRow {
     last_comment_at: Date | null;
     last_inbound_dm_at: Date | null;
     last_job_at: Date | null;
+    last_comment_job_at: Date | null;
+    last_dm_job_at: Date | null;
     dm_this_hour: number;
     jobs_pending: number;
     jobs_running: number;
@@ -209,6 +220,8 @@ export const TENANT_HEALTH_SQL = `
                      AND r.window_start = date_trunc('hour', NOW())), 0)::int AS dm_this_hour,
 
         q.last_job_at,
+        q.last_comment_job_at,
+        q.last_dm_job_at,
         q.jobs_pending,
         q.jobs_running,
         q.jobs_failed,
@@ -220,6 +233,8 @@ export const TENANT_HEALTH_SQL = `
     LEFT JOIN LATERAL (
         SELECT
             MAX(j.created_at)                                        AS last_job_at,
+            MAX(j.created_at) FILTER (WHERE j.kind = 'comment.process') AS last_comment_job_at,
+            MAX(j.created_at) FILTER (WHERE j.kind = 'dm.process')      AS last_dm_job_at,
             COUNT(*) FILTER (WHERE j.status = 'pending')::int        AS jobs_pending,
             COUNT(*) FILTER (WHERE j.status = 'running')::int        AS jobs_running,
             COUNT(*) FILTER (WHERE j.status = 'failed')::int         AS jobs_failed,
@@ -243,7 +258,7 @@ export const TENANT_HEALTH_SQL = `
     ORDER BY c.name NULLS LAST, c.created_at
 `;
 
-function toTenantHealthRow(row: HealthDbRow): TenantHealthRow {
+export function toTenantHealthRow(row: HealthDbRow): TenantHealthRow {
     return {
         tenantId: row.id,
         name: row.name,
@@ -261,6 +276,9 @@ function toTenantHealthRow(row: HealthDbRow): TenantHealthRow {
         lastWebhookAt: newestOf(row.last_comment_at, row.last_inbound_dm_at, row.last_job_at),
         lastCommentAt: toIso(row.last_comment_at),
         lastInboundDmAt: toIso(row.last_inbound_dm_at),
+        lastCommentJobAt: toIso(row.last_comment_job_at),
+        lastDmJobAt: toIso(row.last_dm_job_at),
+        instagramConnected: Boolean(row.instagram_page_id),
         dmThisHour: row.dm_this_hour,
         dmCeiling: DEFAULT_HOURLY_LIMIT,
         queue: {
