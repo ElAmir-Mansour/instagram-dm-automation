@@ -338,3 +338,132 @@ describe('Today asks for what it needs (DW-T2)', () => {
         r.O.destroy();
     });
 });
+
+// ─── Count only what needs the owner (R1-T15, TODAY-L1, TODAY-L2) ───────────────────────────────
+
+const replacedItem = (over: Json = {}): Json => failedItem({
+    count: 1, detail: { reasons: [{ reason: 'replaced', count: 1, oldestAt: ago(2 * DAY) }], ids: [ID(8)] }, ...over,
+});
+const draftItem = (over: Json = {}): Json => ({
+    type: 'tiktok_draft', severity: 'info', count: 4, oldestAt: ago(35 * DAY),
+    sentence: { key: 'attention.tiktok_draft', params: { n: 4, days: 35 } }, action: { verb: 'attention.verb.open', href: '#/posts?filter=needs-you' },
+    detail: { ids: [ID(21), ID(22), ID(23), ID(24)] }, ...over,
+});
+const heading = (markup: string): string => (/<h2 id="briefing-heading">([^<]*)<\/h2>/.exec(markup) || [])[1] || '';
+
+describe('Today counts what needs the owner, and says the rest quietly (R1-T15)', () => {
+    it('counts danger and warning cards only; the info cards sit in a group of their own, open on a desktop', () => {
+        const r = rig();
+        const list = alertsOf(r, ok(summary([failedItem(), handoffItem(), oldItem()])));
+        assert.deepEqual(list.map((a) => a.level), ['danger', 'warning', 'info']);
+        assert.equal(r.O.needCount(list), 2);
+        const markup = String(r.O.renderBriefing(list, new Date(), ok(summary([]))));
+        assert.equal(heading(markup), '2 things need you');
+        const more = markup.indexOf('class="briefing-more"');
+        assert.ok(more > markup.indexOf('alert-warning'), 'the quieter group comes after the counted cards');
+        assert.ok(markup.indexOf('alert-info') > more, 'the info card is inside it');
+        assert.ok(markup.includes('Also worth knowing'));
+        assert.match(markup, /<details class="briefing-more" open>/);
+    });
+
+    it('says "1 thing needs you", and in Arabic «شيء واحد بحاجة إليك»', () => {
+        const one = rig();
+        assert.equal(heading(String(one.O.renderBriefing(alertsOf(one, ok(summary([handoffItem(), oldItem()]))), new Date(), ok(summary([]))))), '1 thing needs you');
+        const ar = rig('ar');
+        assert.equal(heading(String(ar.O.renderBriefing(alertsOf(ar, ok(summary([handoffItem(), oldItem()]))), new Date(), ok(summary([]))))), 'شيء واحد بحاجة إليك');
+        assert.equal(ar.h.t('overview.alsoKnow'), 'للعلم');
+    });
+
+    it('with only info cards nothing needs you: "Nothing needs you" above the quiet group, and the page announces the same', () => {
+        const r = rig();
+        const markup = String(r.O.renderBriefing(alertsOf(r, ok(summary([oldItem()]))), new Date(), ok(summary([]))));
+        assert.equal(heading(markup), 'Today&#39;s briefing', 'the plain heading: no count');
+        assert.ok(markup.includes('Nothing needs you'));
+        assert.ok(markup.includes('class="briefing-more"'));
+    });
+
+    it('starts the group folded on a phone', () => {
+        const r = rig();
+        r.O.isPhone = () => true;
+        const markup = String(r.O.renderBriefing(alertsOf(r, ok(summary([oldItem()]))), new Date(), ok(summary([]))));
+        assert.match(markup, /<details class="briefing-more">/);
+    });
+});
+
+describe('a post replaced on purpose is information (TODAY-L1)', () => {
+    it('when every reason is replaced, it is an info card with its Archive button, outside the count', () => {
+        const r = rig();
+        const list = alertsOf(r, ok(summary([replacedItem(), failedItem()])));
+        const replaced = list.find((a) => a.level === 'info')!;
+        assert.equal(replaced.key, 'post_failed');
+        assert.equal(replaced.title, '1 post was replaced on purpose — nothing to fix');
+        assert.deepEqual(replaced.clear, { kind: 'archive', ids: [ID(8)], count: 1, icon: 'eye-off', button: 'Archive it' });
+        assert.equal(r.O.needCount(list), 1, 'only the real failure is counted');
+    });
+
+    it('says it in Arabic with the plural forms', () => {
+        const r = rig('ar');
+        assert.equal(alertsOf(r, ok(summary([replacedItem()])))[0]!.title, 'استُبدل منشور واحد عمدًا — لا شيء يحتاج إلى إصلاح');
+        const two = alertsOf(r, ok(summary([replacedItem({ count: 2, detail: { reasons: [{ reason: 'replaced', count: 2, oldestAt: ago(DAY) }], ids: [ID(8), ID(9)] } })])))[0]!;
+        assert.equal(two.title, 'استُبدل منشوران عمدًا — لا شيء يحتاج إلى إصلاح');
+        assert.equal(two.clear.button, 'أرشِفهما');
+    });
+
+    it('a failure with any other reason beside it stays a red card', () => {
+        const r = rig();
+        const mixed = alertsOf(r, ok(summary([failedItem()])))[0]!;
+        assert.equal(mixed.level, 'danger');
+        assert.equal(r.O.needCount([mixed]), 1);
+    });
+
+    it('Archive on that card archives its row at once, with one Undo', async () => {
+        const r = rig();
+        r.answers.attention = summary([replacedItem()]);
+        r.O.paintBriefing(r.briefing, ok(r.answers.attention));
+        r.answers.attention = summary([]);
+        await r.O.clear(btn('post_failed'));
+        assert.deepEqual(r.calls.filter((c) => c.method === 'archive').map((c) => c.id), [ID(8)]);
+        assert.deepEqual(r.toasts.map((t) => t.kind), ['undo']);
+    });
+});
+
+describe('TikTok drafts: the count first, the real age, a way to clear (TODAY-L2)', () => {
+    it('leads with the count and the age of the oldest, and is info, outside the count', () => {
+        const r = rig();
+        const list = alertsOf(r, ok(summary([draftItem()])));
+        assert.equal(list[0]!.level, 'info');
+        assert.equal(list[0]!.title, '4 TikTok drafts never posted · the oldest is 35 days old');
+        assert.equal(list[0]!.body, 'TikTok posts only from its own app. Post them there, or archive them here.');
+        assert.equal(r.O.needCount(list), 0);
+    });
+
+    it('says it in Arabic: «4 مسودات على تيك توك لم تُنشر · أقدمها منذ 35 يومًا»', () => {
+        const r = rig('ar');
+        const list = alertsOf(r, ok(summary([draftItem()])));
+        assert.equal(list[0]!.title, '4 مسودات على تيك توك لم تُنشر · أقدمها منذ 35 يومًا');
+        assert.equal(list[0]!.body, 'لا يُنشر على تيك توك إلا من تطبيقه. انشرها هناك، أو أرشِفها من هنا.');
+        assert.equal(list[0]!.clear.button, 'أرشِفها');
+    });
+
+    it('offers Archive these with the draft rows, to an operator only', () => {
+        const r = rig();
+        assert.deepEqual(alertsOf(r, ok(summary([draftItem()])))[0]!.clear, { kind: 'archive', ids: [ID(21), ID(22), ID(23), ID(24)], count: 4, icon: 'eye-off', button: 'Archive these' });
+        const viewer = rig('en', false);
+        assert.equal(alertsOf(viewer, ok(summary([draftItem()])))[0]!.clear, undefined);
+        assert.equal(alertsOf(r, ok(summary([draftItem({ detail: undefined })])))[0]!.clear, undefined, 'no rows, nothing to archive');
+    });
+
+    it('archives every draft at once through the same path as failed posts, one Undo, no question, and Undo brings them back', async () => {
+        const r = rig();
+        r.answers.attention = summary([draftItem()]);
+        r.O.paintBriefing(r.briefing, ok(r.answers.attention));
+        r.answers.attention = summary([]);
+        await r.O.clear(btn('tiktok_draft'));
+        assert.deepEqual(r.calls.filter((c) => c.method === 'archive').map((c) => c.id), [ID(21), ID(22), ID(23), ID(24)]);
+        assert.equal(r.h.native.confirms.length, 0);
+        assert.deepEqual(r.toasts.map((t) => t.kind), ['undo']);
+        r.calls.length = 0;
+        await r.toasts[0]!.onUndo!();
+        assert.deepEqual(r.calls.filter((c) => c.method === 'unarchive').map((c) => c.id), [ID(21), ID(22), ID(23), ID(24)]);
+    });
+});

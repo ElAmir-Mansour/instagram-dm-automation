@@ -691,6 +691,21 @@ const PostsPage = {
         return this.overdueMs(post, now) > 0;
     },
 
+    /**
+     * A FAILED row whose note starts "Replaced:" was replaced on purpose (the owner or the Monteur made a new one): there is nothing to fix, so it is
+     * not "Needs you" and offers Archive, not a republish. The same words the server reads (`failureReason`, src/services/attention.ts). Pure.
+     */
+    isReplaced(post) {
+        return !!post && post.status === 'FAILED' && /^\s*replaced:/i.test(String(post.error_log || ''));
+    },
+
+    /** How long a TikTok draft has waited in the inbox, as a phrase ("35 days"), from the post's time. */
+    draftAgeWords(post, now) {
+        const at = new Date(post && post.scheduled_time).getTime();
+        const days = Number.isNaN(at) ? 0 : Math.max(0, Math.floor(((typeof now === 'number' ? now : Date.now()) - at) / 86400000));
+        return t('overview.age.days', { count: days });
+    },
+
     /** In TikTok's inbox for `TIKTOK_DRAFT_MS` or more, counted from the post's time (the day it went to the inbox). */
     isStaleDraft(post, now) {
         const at = new Date(post && post.scheduled_time).getTime();
@@ -703,6 +718,8 @@ const PostsPage = {
         if (this.isArchived(post)) return 'archived';
         const status = post && post.status;
         if (status === 'PUBLISHED') return 'done';
+        // Replaced on purpose: nothing needs the owner, so it is listed with what is finished (SCHED-L1), not under Needs you.
+        if (this.isReplaced(post)) return 'done';
         // A PENDING row with a note is one being held (TikTok's five-a-day limit,
         // an Instagram container still processing): the operator should look at it.
         // So is one that is overdue: its time has passed by more than the sweeps explain.
@@ -1139,6 +1156,7 @@ const PostsPage = {
         // Put away by the owner (Archive): a neutral pill that still says what the post's status is, no red for what needs nothing, and
         // none of the prompts to act (the TikTok kit, Publish now, Edit). Unarchive is its way back.
         const parked = this.isArchived(post);
+        const replaced = !parked && this.isReplaced(post);
         const now = Date.now();
         // A held post (TikTok's five drafts, an Instagram reel still processing) is late on purpose and says so: its own pill and note
         // explain the wait, so it is not also called overdue (data-model.md: held outranks overdue).
@@ -1180,6 +1198,9 @@ const PostsPage = {
                     ${parked
                         // "Archived · Failed": neutral, with the glyph and both words, so the status is not lost and is not red.
                         ? UI.statusPill('post', 'archived', { label: `${t('status.post.archived')} · ${UI.postStatusLabel(post)}` })
+                        : replaced
+                            ? // Not a state of the shared vocabulary (a FAILED row, drawn neutral): the pill is the unknown-state neutral one, with its own word.
+                            UI.statusPill('post', 'replaced', { label: t('status.post.replaced') })
                         : overdue
                             ? UI.statusPill('post', 'overdue')
                             : html`<span class="status-pill ${html.raw(statusClass)}">
@@ -1229,7 +1250,15 @@ const PostsPage = {
                     </p>
                 ` : ''}
 
-                ${isFailed && !parked ? html`
+                ${replaced ? html`
+                    <!-- Replaced on purpose: what the pipeline wrote, in the neutral tone. It is not an error. -->
+                    <p class="post-card-meta post-card-meta--note">
+                        <i data-lucide="info" aria-hidden="true"></i>
+                        <span dir="auto">${UI.failureLine(post.error_log || '')}</span>
+                    </p>
+                ` : ''}
+
+                ${isFailed && !parked && !replaced ? html`
                     <div class="post-card-error" dir="auto">
                         <strong>${t('posts.errorLabel')}</strong> ${UI.failure(post.error_log || '')}
                     </div>
@@ -1306,6 +1335,18 @@ const PostsPage = {
                             action: 'posts:deletePost', data: { id: post.id },
                             focusKey: `post-delete-${post.id}`,
                         })}
+                    ` : replaced ? html`
+                        <!-- Replaced on purpose: Archive is the way out, Delete stays. No Publish now and no Edit (saving an edit would queue it again). -->
+                        ${UI.button({
+                            variant: 'primary', size: 'sm', icon: 'eye-off', label: t('posts.archive'),
+                            action: 'posts:archivePost', data: { id: post.id },
+                            focusKey: `post-archive-${post.id}`,
+                        })}
+                        ${UI.button({
+                            variant: 'danger', size: 'sm', icon: 'trash-2', label: t('common.delete'),
+                            action: 'posts:deletePost', data: { id: post.id },
+                            focusKey: `post-delete-${post.id}`,
+                        })}
                     ` : isPending || isFailed ? html`
                         <!-- Stable keys across the re-render, so closeModal()
                              can put focus back on this card's own button. -->
@@ -1332,6 +1373,11 @@ const PostsPage = {
                         })}
                     ` : html`
                         ${isPublished ? this.boostButton(post) : ''}
+                        ${isTikTok && isInInbox && this.isStaleDraft(post, now) ? UI.button({
+                            variant: 'secondary', size: 'sm', full: true, icon: 'eye-off', label: t('posts.archive'),
+                            action: 'posts:archivePost', data: { id: post.id },
+                            focusKey: `post-archive-${post.id}`,
+                        }) : ''}
                         ${UI.button({
                             variant: 'secondary', size: 'sm', full: true,
                             icon: 'trash-2', label: t('posts.deleteLog'),
@@ -1341,6 +1387,13 @@ const PostsPage = {
                 </div>
             </article>
         `;
+    },
+
+    /** What the inbox note says: how to post it, or, once it has waited past the threshold, how long it has waited and that Archive puts it away (SCHED-L1). */
+    inboxNoteBody(post) {
+        return this.isStaleDraft(post, Date.now())
+            ? t('posts.tiktok.inboxStale', { age: this.draftAgeWords(post, Date.now()) })
+            : t('posts.tiktok.inboxBody');
     },
 
     /**
@@ -1365,7 +1418,7 @@ const PostsPage = {
                         <i data-lucide="inbox" aria-hidden="true"></i>
                         <strong>${t('posts.tiktok.inboxTitle')}</strong>
                     </p>
-                    <p class="tiktok-next-body">${t('posts.tiktok.inboxBody')}</p>
+                    <p class="tiktok-next-body">${this.inboxNoteBody(post)}</p>
                     ${this.renderTikTokPhotoKit(post, false)}
                     <div class="row row--wrap gap-2">${openTikTok}</div>
                 </div>
@@ -1377,7 +1430,7 @@ const PostsPage = {
                     <i data-lucide="inbox" aria-hidden="true"></i>
                     <strong>${t('posts.tiktok.inboxTitle')}</strong>
                 </p>
-                <p class="tiktok-next-body">${t('posts.tiktok.inboxBody')}</p>
+                <p class="tiktok-next-body">${this.inboxNoteBody(post)}</p>
                 <div class="row row--wrap gap-2">
                     ${post.caption ? UI.button({
                         variant: 'secondary', size: 'sm', icon: 'copy', label: t('posts.tiktok.copyCaption'),

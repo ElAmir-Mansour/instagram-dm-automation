@@ -49,7 +49,9 @@ describe('Attention: the Studio helpers', () => {
 
     it('formats numbers with the page’s formatter and leaves the rest as text', () => {
         const out = Attention.studioParams(OFFLINE, (n: number) => `<${n}>`);
-        assert.deepEqual(JSON.parse(JSON.stringify(out)), { n: '<3>', minutes: '<30>' });
+        assert.deepEqual(JSON.parse(JSON.stringify(out)), { n: '<3>', minutes: '<30>', count: 3 }, 'n also goes in as the number `count`, for plural forms');
+        const draft = Attention.studioParams({ ...TIKTOK, sentence: { key: 'attention.tiktok_draft', params: { n: 4, days: 35 } } }, String, (d: number) => `${d} days`);
+        assert.deepEqual(JSON.parse(JSON.stringify(draft)), { n: '4', days: '35 days', count: 4 });
         assert.deepEqual(JSON.parse(JSON.stringify(Attention.studioParams(SIGNED_OUT, String))), {});
     });
 
@@ -297,5 +299,49 @@ describe('Today', () => {
         const [first] = alerts(OV, ok(summary([SIGNED_OUT])));
         assert.equal(first!.title, h.t('attention.mac_signed_out'));
         assert.match(first!.title, /[؀-ۿ]/);
+    });
+});
+
+describe('the badge and the strip count only what needs action (STUDIO-L2)', () => {
+    const DRAFTS = { ...TIKTOK, sentence: { key: 'attention.tiktok_draft', params: { n: 4, days: 35 } }, detail: { ids: ['a', 'b', 'c', 'd'] } };
+
+    it('shows no badge when the only item is the TikTok drafts (the server counts them 0)', () => {
+        const { App, badges } = shell();
+        App._studioAttention = summary([DRAFTS], 0);
+        App.renderStudioNeeds();
+        assert.equal(badges.length, 0, 'nothing to count, nothing drawn');
+    });
+
+    for (const lang of ['en', 'ar'] as const) {
+        it(`on another Studio tab, a strip with only the drafts shows their sentence in the quiet tone and never says "need you", in ${lang}`, () => {
+            const { h, App, host } = shell(lang);
+            h.location.hash = '#/monteur';
+            App._studioAttention = summary([DRAFTS], 0);
+            App.currentPage = 'monteur';
+            App.renderStudioAlarm();
+            assert.equal(host.hidden, false, 'still visible, as information');
+            assert.ok(host.innerHTML.includes('studio-alarm-info'));
+            assert.ok(host.innerHTML.includes(h.t('attention.tiktok_draft', { n: '4', count: 4, days: h.t('overview.age.days', { count: 35 }) })));
+            assert.ok(!host.innerHTML.includes(h.t('nav.studioNeeds', { n: '4' })));
+            assert.ok(!host.innerHTML.includes('role="alert"'));
+        });
+    }
+
+    it('with a clip to review beside the drafts the line counts the server\'s number, not the drafts', () => {
+        const { h, App, host } = shell();
+        h.location.hash = '#/monteur';
+        App._studioAttention = summary([DRAFTS, REELS], 2);
+        App.currentPage = 'monteur';
+        App.renderStudioAlarm();
+        assert.ok(host.innerHTML.includes(h.t('nav.studioNeeds', { n: '2' })));
+    });
+
+    it('the first tab shows the drafts with their real age', () => {
+        const { h, App, host } = shell();
+        h.location.hash = '#/studio';
+        App._studioAttention = summary([DRAFTS], 0);
+        App.currentPage = 'studio';
+        App.renderStudioAlarm();
+        assert.ok(host.innerHTML.includes('4 TikTok drafts never posted · the oldest is 35 days old'), host.innerHTML);
     });
 });
