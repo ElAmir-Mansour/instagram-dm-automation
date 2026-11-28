@@ -487,16 +487,16 @@
     --mark-glyph: #bcde70;
 }
 
-/* Small Arabic text is 13 px, not 12: the script's strokes need the extra pixel at the size that carries chips, hints,
-   alert links and `.btn-sm` (R1-X7). `lang` is set on <html> by I18N.apply (i18n.js) and by index.html before first paint. */
-:root:lang(ar) { --fs-100: 0.8125rem; }
-
 /* Latin UI runs tighter than Arabic at the same size. */
 :root:lang(en) {
     --lh-tight: 1.3;
     --lh-normal: 1.55;
     --lh-loose: 1.7;
 }
+
+/* Small Arabic text is 13 px, not 12: the script's strokes need the extra pixel at the size that carries chips, hints,
+   alert links and `.btn-sm` (R1-X7). `lang` is set on <html> by I18N.apply (i18n.js) and by index.html before first paint. */
+:root:lang(ar) { --fs-100: 0.8125rem; }
 
 /* Honour the OS setting. The dashboard animated a pulsing login glow, a
    blinking status dot, typing dots and a counter tween with no escape hatch. */
