@@ -94,6 +94,37 @@ describe('buildOverview', () => {
         assert.equal(o.kpi_sources.profile_visits, null);
     });
 
+    it('sends reach as a daily average over the days that have a measurement, not over the window', () => {
+        const o = buildOverview(base({
+            days: [
+                { platform: 'instagram', day: '2026-09-22', metrics: { reach: 60 } },
+                { platform: 'facebook', day: '2026-09-22', metrics: { reach: 40 } },
+                { platform: 'instagram', day: '2026-09-24', metrics: { reach: 100 } },
+                { platform: 'facebook', day: '2026-09-25', metrics: { views: 5 } },
+            ],
+        }), 'all');
+        assert.equal(o.kpis.reach, 200, 'the sum stays, additively');
+        assert.equal(o.kpis.reach_days, 2, 'two days have a reach; the window is 7');
+        assert.equal(o.kpis.reach_per_day, 100, '200 over 2 days, not over 7');
+    });
+
+    it('has no daily average when reach comes only from the posts', () => {
+        const o = buildOverview(base({ posts: [post({ reach: 10, views: 12 })] }), 'instagram');
+        assert.equal(o.kpi_sources.reach, 'posts');
+        assert.equal(o.kpis.reach_per_day, null);
+        assert.equal(o.kpis.reach_days, 0);
+    });
+
+    it('names the platforms each type is on', () => {
+        const o = buildOverview(base({ posts: [
+            post({ views: 9 }, { media_type: 'VIDEO', platform: 'facebook' }),
+            post({ views: 9 }, { media_type: 'IMAGE', platform: 'facebook' }),
+            post({ views: 9 }, { media_type: 'IMAGE', platform: 'instagram' }),
+        ] }), 'all');
+        assert.deepEqual(o.by_type.find((t) => t.type === 'VIDEO')!.platforms, ['facebook']);
+        assert.deepEqual(o.by_type.find((t) => t.type === 'IMAGE')!.platforms, ['facebook', 'instagram']);
+    });
+
     it('reports the median skip rate of the reels, per type too, and null when no reel has one', () => {
         const o = buildOverview(base({ posts: [
             post({ views: 100, skip_rate: 86.5 }), post({ views: 150, skip_rate: 63.8 }), post({ views: 90, skip_rate: 92 }),

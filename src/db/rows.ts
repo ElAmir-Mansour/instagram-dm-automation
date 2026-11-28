@@ -1206,7 +1206,7 @@ export type InsightPlatform = 'instagram' | 'facebook' | 'tiktok';
  */
 export interface PostMetrics {
     views?: number;
-    reach?: number;
+    reach?: number | null;
     likes?: number;
     comments?: number;
     saved?: number;
@@ -1215,13 +1215,13 @@ export interface PostMetrics {
     follows?: number;
     profile_visits?: number;
     /** Instagram `ig_reels_avg_watch_time`; Facebook `post_video_avg_time_watched`. Milliseconds. */
-    avg_watch_time_ms?: number;
+    avg_watch_time_ms?: number | null;
     /** Instagram `ig_reels_video_view_total_time`, milliseconds. */
     video_view_total_time_ms?: number;
     /** Instagram `reels_skip_rate`: the share of a reel's views that left within 3 seconds, 0–100. */
     skip_rate?: number;
     /** Facebook `post_video_views` (3-second plays). */
-    video_views?: number;
+    video_views?: number | null;
     reposts?: number;
     /** Facebook: `post_clicks`. */
     clicks?: number;

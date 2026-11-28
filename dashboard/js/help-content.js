@@ -1883,7 +1883,7 @@ const HelpContent = {
                             'كل الأرقام في **الأداء** عن الفترة التي تختارها في الأعلى: آخر 7 أيام أو 28 أو 90.',
                             { dl: [
                                 ['المتابعون', 'كم حساب يتابعك الآن، والفرق عن بداية الفترة.'],
-                                ['الوصول', 'كم حساباً مختلفاً رأى منشوراتك. ومن رأى المنشور ثلاث مرات يُحسب مرة واحدة.'],
+                                ['الوصول اليومي (متوسط)', 'كم حساباً رأى منشوراتك يومياً في المتوسط، على إنستجرام وفيسبوك. لا يصح جمع الوصول عبر الأيام لأن الشخص نفسه يُحسب أكثر من مرة، لذلك تعرض البطاقة متوسطاً يومياً على الأيام التي قِيست.'],
                                 ['المشاهدات', 'كم مرة عُرض محتواك، وتُحسب كل المشاهدات المتكررة من الشخص نفسه.'],
                                 ['معدل التفاعل', 'التفاعلات (إعجاب وتعليق وحفظ ومشاركة) مقسومة على الوصول: من بين من رأوا المنشور، كم شخصاً تفاعل؟'],
                                 ['الحفظ', 'كم مرة حفظ الناس منشورك ليرجعوا إليه. من أقوى الإشارات على أن المحتوى مفيد.'],
@@ -1891,13 +1891,13 @@ const HelpContent = {
                                 ['متوسط المشاهدة', 'كم ثانية يشاهدون ريلزك في المتوسط. أول ثلاث ثوانٍ تقرر هل يكملون أم يمرّون.'],
                                 ['من يراك', 'الوصول مقسوم بين متابعيك وأشخاص جدد. إن كان أغلبه أشخاصاً جدداً، فإنستجرام يعرض محتواك خارج دائرتك، والمطلوب أن تجعلهم يكملون المشاهدة.'],
                             ] },
-                            { note: 'الشرطة «—» معناها أن الرقم لم يُقَس، لا أنه صفر. بجانبها مكتوب السبب: إذن مفقود، أو لم تتم مزامنة، أو إنستجرام لا يتيح هذا الرقم لحسابك.' },
+                            { note: 'الشرطة «—» معناها أن الرقم لم يُقَس، لا أنه صفر. بجانبها مكتوب السبب: إذن مفقود، أو لم تتم مزامنة، أو إنستجرام لا يتيح هذا الرقم لحسابك. وفي جدول المنشورات تعني الشرطة على منشور فيسبوك له مشاهدات أن فيسبوك لم يُبلغ عن هذا الرقم.' },
                         ],
                         en: [
                             'Every number under **Performance** covers the period you pick at the top: the last 7, 28 or 90 days.',
                             { dl: [
                                 ['Followers', 'How many accounts follow you now, and the change since the start of the period.'],
-                                ['Reach', 'How many different accounts saw your posts. Someone who saw a post three times counts once.'],
+                                ['Reach per day (average)', 'On average, how many accounts saw your posts each day, on Instagram and Facebook. Reach cannot be added across days without counting the same person again, so the card shows a daily average over the days that were measured.'],
                                 ['Views', 'How many times your content was shown, counting repeat views by the same person.'],
                                 ['Engagement rate', 'Interactions (likes, comments, saves, shares) divided by reach: of the people who saw a post, how many did something?'],
                                 ['Saves', 'How often people saved a post to come back to. One of the strongest signs that content is useful.'],
@@ -1905,7 +1905,7 @@ const HelpContent = {
                                 ['Avg. watch time', 'How many seconds people watch your reels, on average. The first three seconds decide whether they stay.'],
                                 ['Who sees you', 'Reach split between your followers and new people. When most of it is new people, Instagram is already showing you beyond your circle, and the job is to keep them watching.'],
                             ] },
-                            { note: 'A dash “—” means the number was not measured, not that it is zero. The reason is written beside it: a missing permission, no sync yet, or a number Instagram does not give for your account.' },
+                            { note: 'A dash “—” means the number was not measured, not that it is zero. The reason is written beside it: a missing permission, no sync yet, or a number Instagram does not give for your account. In the posts table, a dash on a Facebook post that has views means Facebook did not report that number.' },
                         ],
                     },
                 },
