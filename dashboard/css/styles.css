@@ -467,7 +467,7 @@ bdi { unicode-bidi: isolate; }
 
 .icon-button {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: var(--tap-target); min-height: var(--tap-target);
+    min-width: var(--tap-target); min-inline-size: var(--tap-target); min-height: var(--tap-target);
     border-radius: var(--radius-sm);
     color: var(--text-default);
     transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
@@ -708,6 +708,8 @@ i[data-lucide] { display: inline-block; flex-shrink: 0; }
     gap: var(--space-2);
     padding: var(--space-3) var(--space-5);
     min-height: var(--tap-target);
+    /* A short Arabic word («كل», «٧») must not make a thin target (WCAG 2.5.8; R1-X7). */
+    min-inline-size: var(--tap-target);
     border-radius: var(--radius-sm);
     font-weight: var(--fw-semibold);
     font-size: var(--fs-200);
@@ -1254,6 +1256,8 @@ input[type='checkbox']:disabled { cursor: not-allowed; opacity: var(--opacity-di
 .error-sentence { display: block; font-weight: var(--fw-semibold); }
 .error-next { display: block; margin-block-start: var(--space-1); font-size: var(--fs-200); color: var(--text-default); }
 .error-details { margin-block-start: var(--space-2); font-size: var(--fs-100); color: var(--text-default); }
+/* Every disclosure opens with a 44 px target (R1-X7). Rules that name their own summary (`.growth-tip > summary`, 32 px with a 44 px hit area) are more specific and keep their size. */
+summary { min-block-size: var(--tap-target); align-content: center; }
 .error-details > summary { cursor: pointer; font-weight: var(--fw-semibold); min-block-size: var(--tap-target); align-content: center; }
 .failure-when { display: block; margin-block-start: var(--space-1); font-size: var(--fs-100); color: var(--text-muted); }
 .error-details-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-muted); }
@@ -1861,10 +1865,13 @@ fieldset[aria-invalid='true'] .welcome-choice-body { border-color: var(--danger)
     /* Numbers are Latin even in the Arabic UI, but `direction: ltr` here also flipped
        `text-align: start` to mean LEFT — putting the card's biggest number on the far side
        from its own label. Isolate the Latin run without redirecting the box: `plaintext`
-       keeps a trailing "%" or "/" attached while the block stays on the reading edge. */
+       keeps a trailing "%" or "/" attached. It does NOT keep the block on the reading edge: a paragraph
+       with no letter in it is laid out left to right (UAX #9, rule P3), so `start` means LEFT for digits.
+       The RTL rule below puts them on the right, beside their label (RESULTS-L4). */
     unicode-bidi: plaintext;
     text-align: start;
 }
+html[dir='rtl'] .stat-value { text-align: right; }
 .stat-sub { font-size: var(--fs-100); color: var(--text-muted); margin-block-start: var(--space-2); }
 
 /* ─── Briefing (Overview) ────────────────────────────────────────────────── */
@@ -4985,6 +4992,7 @@ td.heat { padding: 0; }
 .growth-competitor-stats div { display: flex; flex-direction: column; gap: 2px; }
 .growth-competitor-stats dt { font-size: var(--fs-100); color: var(--text-muted); }
 .growth-competitor-stats dd { margin: 0; font-weight: var(--fw-semibold); color: var(--text-strong); font-variant-numeric: tabular-nums; unicode-bidi: plaintext; text-align: start; }
+html[dir='rtl'] .growth-competitor-stats dd { text-align: right; }
 .growth-competitor-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--fs-100); }
 .growth-competitor-recent li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .growth-competitor-numbers { color: var(--text-default); font-variant-numeric: tabular-nums; }
@@ -5377,6 +5385,8 @@ button.chip-more:focus-visible { outline: 2px solid var(--accent); outline-offse
 @media (max-width: 480px) {
     /* Five chips fit 315 px with 8 px sides instead of 16 (measured live), so "All" is not hidden behind a scroll. */
     .activity-range .btn { padding-inline: var(--space-2); }
+    /* The chips are a row of short labels that must all fit 315 px: a 44 px floor would widen the digits (7, 28, 90). They stay 44 px high. */
+    .activity-range .btn { min-inline-size: 0; }
 }
 
 /* Campaigns (C8): the failed count is a way into the log. It keeps the stat's
@@ -5664,6 +5674,7 @@ button.chip-more:focus-visible { outline: 2px solid var(--accent); outline-offse
 .msg-attachment-link {
     display: inline-flex; align-items: center;
     min-block-size: var(--tap-target);
+    min-inline-size: var(--tap-target);
     font-size: var(--fs-100);
     color: var(--accent-text);
 }
