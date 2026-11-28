@@ -725,3 +725,180 @@ describe('Help Center — contextual links', () => {
         }
     });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Wave 3 (R4-H1, HELP-L1, HELP-L3): the tour is drawn from the menu's registry, and the articles are in the order people need them.
+
+describe('Help Center — the menu tour comes from the registry (R4-H1)', () => {
+    const COMPANY = ['inbox', 'keyword_replies', 'dm_assistant', 'scheduler', 'results'];
+    const index = readFileSync('dashboard/index.html', 'utf8');
+    /** The sidebar's pages in the order index.html lists them (the groups, then the Administration group, then Settings and Help). */
+    const sidebarOrder = [...index.matchAll(/<a href="#\/[a-z_]+" class="nav-item[^"]*" data-page="([a-z_]+)"/g)].map((m) => m[1]!);
+
+    /** The names (`<dt>`) of the tour block in `getting-started#tour`, as the page draws them, for a session. */
+    function tourNames(lang: 'ar' | 'en', session: { modules: string[] | null; role: string; admin: boolean }, id = 'tour', slug = 'getting-started'): { names: string[]; lines: string[] } {
+        const s = load(lang);
+        s.ctx.App.shellContext = () => session;
+        const article = s.content.articles.find((a) => a.slug === slug)!;
+        const section = article.sections.find((x: Json) => x.id === id)!;
+        const markup = s.Help.sectionMarkup(article, section).toString();
+        return {
+            names: [...markup.matchAll(/<dt>([\s\S]*?)<\/dt>/g)].map((m) => m[1]!.replace(/&amp;/g, '&')),
+            lines: [...markup.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => textOf(m[1]!).trim()),
+        };
+    }
+    const expected = (lang: 'ar' | 'en', session: { modules: string[] | null; role: string; admin: boolean }): string[] => {
+        const s = load(lang);
+        return sidebarOrder.filter((p) => s.run<boolean>(`Shell.canSee(${JSON.stringify(p)}, ${JSON.stringify(session)})`)).map((p) => s.t(`nav.${p}`));
+    };
+
+    it('index.html lists exactly the pages Shell.PAGES gives a sidebar group, and Help knows the groups in that order', () => {
+        const s = load('en');
+        const grouped = s.run<string[]>('Object.keys(Shell.PAGES).filter((p) => Shell.PAGES[p].group)');
+        assert.deepEqual([...sidebarOrder].sort(), [...grouped].sort());
+        // The tour sorts by `HelpPage.TOUR_GROUPS`, so the menu order is the groups' order, and index.html agrees with it.
+        const groups = s.run<string[]>('HelpPage.TOUR_GROUPS');
+        const rank = (p: string): number => groups.indexOf(s.run<string>(`Shell.PAGES[${JSON.stringify(p)}].group`));
+        assert.ok(sidebarOrder.every((p) => rank(p) !== -1), 'every group is in TOUR_GROUPS');
+        assert.deepEqual(sidebarOrder.map(rank), [...sidebarOrder.map(rank)].sort((a, b) => a - b), 'index.html follows the groups\' order');
+    });
+
+    for (const lang of ['en', 'ar'] as const) {
+        it(`the owner's tour names every visible sidebar page, in menu order, with its nav.* name (${lang})`, () => {
+            const session = { modules: null, role: 'owner', admin: true };
+            const { names, lines } = tourNames(lang, session);
+            assert.deepEqual(names, expected(lang, session));
+            assert.equal(names.length, sidebarOrder.length);
+            assert.ok(lines.every((l) => l.length > 10), 'every row has its line');
+            const s = load(lang);
+            for (const retired of ['Overview', 'Posts Scheduler', 'DM Inbox', 'AI Settings', 'Analytics', 'صندوق الرسائل', 'التحليلات', 'جدولة المنشورات', 'نظرة عامة']) assert.ok(!names.includes(retired), retired);
+            assert.ok(names.includes(s.t('nav.brand')) && names.includes(s.t('nav.ads')), 'Brand and Ads are in it');
+            assert.equal(names.includes(s.t('nav.activity')), false, 'Log is not a menu item');
+        });
+
+        it(`a company workspace's tour has no Studio, Brand, Growth, Ads or platform pages (${lang})`, () => {
+            const session = { modules: COMPANY, role: 'owner', admin: false };
+            const { names } = tourNames(lang, session);
+            const s = load(lang);
+            assert.deepEqual(names, ['overview', 'inbox', 'campaigns', 'ai_settings', 'posts', 'analytics', 'settings', 'help'].map((p) => s.t(`nav.${p}`)));
+            assert.deepEqual(names, expected(lang, session));
+        });
+    }
+
+    it('a viewer does not get the pages a viewer cannot open (Brand is for operators, Ads for owners)', () => {
+        const s = load('en');
+        const { names } = tourNames('en', { modules: null, role: 'viewer', admin: false });
+        assert.equal(names.includes(s.t('nav.brand')), false);
+        assert.equal(names.includes(s.t('nav.ads')), false);
+        assert.ok(names.includes(s.t('nav.studio')));
+    });
+
+    it('every sidebar page has a tour line in both languages, and the tour names no page that is not in the sidebar', () => {
+        const s = load('en');
+        const tour = s.content as unknown as { tour: { menu: Record<string, Json>; studio: Record<string, Json> } };
+        for (const page of sidebarOrder) {
+            const row = tour.tour.menu[page];
+            assert.ok(row && row.ar?.trim() && row.en?.trim(), `HelpContent.tour.menu.${page} needs an ar and an en line`);
+        }
+        assert.deepEqual(Object.keys(tour.tour.menu).sort(), [...sidebarOrder].sort());
+        const tabs = s.run<string[]>("Shell.AREAS.studio.tabs.map((t) => t.key)");
+        assert.deepEqual(Object.keys(tour.tour.studio).sort(), [...tabs].sort());
+        for (const key of tabs) assert.ok(tour.tour.studio[key]!.ar?.trim() && tour.tour.studio[key]!.en?.trim(), `HelpContent.tour.studio.${key}`);
+    });
+
+    it('a sidebar page with no tour line fails the tour (the row would be silently left out, so the test above is the guard)', () => {
+        const s = load('en');
+        s.ctx.App.shellContext = () => ({ modules: null, role: 'owner', admin: true });
+        s.run('delete HelpContent.tour.menu.brand');
+        const names = s.run<Array<{ key: string }>>("HelpPage.tourRows('menu')").map((r) => r.key);
+        assert.equal(names.includes('brand'), false);
+    });
+
+    for (const lang of ['en', 'ar'] as const) {
+        it(`"The Studio's screens" is the Studio's tab strip: Carousels, Reels, Infographics, Explainers, Settings (${lang})`, () => {
+            const s = load(lang);
+            const owner = { modules: null, role: 'owner', admin: true };
+            const { names } = tourNames(lang, owner, 'screens', 'studio');
+            assert.deepEqual(names, ['studio.tabs.carousels', 'studio.tabs.monteur', 'studio.tabs.infographics', 'studio.tabs.explainers', 'studio.tabs.settings'].map((k) => s.t(k)));
+            // A workspace without the Explainers module does not see that tab, and one without Studio sees none.
+            const noExplainers = tourNames(lang, { modules: ['studio', 'inbox'], role: 'owner', admin: false }, 'screens', 'studio').names;
+            assert.equal(noExplainers.includes(s.t('studio.tabs.explainers')), false);
+            assert.equal(noExplainers.length, 4);
+            assert.deepEqual(tourNames(lang, { modules: COMPANY, role: 'owner', admin: false }, 'screens', 'studio').names, []);
+        });
+    }
+
+    it('"What it does" keeps its paragraph and loses the feature list the tour covers, and the tour is searchable', () => {
+        const s = load('en');
+        const article = s.content.articles.find((a) => a.slug === 'getting-started')!;
+        const what = article.sections.find((x: Json) => x.id === 'what')!;
+        for (const lang of ['ar', 'en']) assert.equal(Array.from(what.body[lang] as unknown[]).filter((b) => typeof b !== 'string').length, 0, `${lang}: only the paragraph is left`);
+        const hits = s.Help.search('logo and colours');
+        assert.ok(hits.some((h) => h.slug === 'getting-started' && h.section === 'tour'), 'the tour text is in the search index');
+    });
+});
+
+describe('Help Center — troubleshooting and the FAQ are in the order people need them (HELP-L1)', () => {
+    const idsOf = (slug: string): string[] => Array.from(load('en').content.articles.find((a) => a.slug === slug)!.sections as Json[], (x) => x.id as string);
+
+    it('Troubleshooting: DMs, publishing, failures, then the Studio sections, TikTok, and the app\'s own alarm last', () => {
+        assert.deepEqual(idsOf('troubleshooting'), ['dms', 'publishing', 'failures', 'worker', 'indexing', 'generation', 'rendering', 'tiktok', 'monitoring']);
+    });
+
+    it('FAQ: General, AI, The Studio, TikTok; and "Does my computer have to stay on?" is under The Studio', () => {
+        assert.deepEqual(idsOf('faq'), ['general', 'ai', 'studio', 'tiktok']);
+        const faq = load('en').content.articles.find((a) => a.slug === 'faq')!;
+        const questions = (id: string, lang: string): string[] => faq.sections.find((x: Json) => x.id === id)!.body[lang].flatMap((b: Json) => (b.qa ? b.qa.map((q: string[]) => q[0]) : []));
+        assert.ok(questions('studio', 'en').includes('Does my computer have to stay on?'));
+        assert.ok(!questions('general', 'en').includes('Does my computer have to stay on?'));
+        assert.ok(questions('studio', 'ar').includes('هل يجب أن أُبقي جهازي مفتوحاً؟'));
+        assert.ok(!questions('general', 'ar').includes('هل يجب أن أُبقي جهازي مفتوحاً؟'));
+        // Nothing was lost on the way: General has its other four questions.
+        assert.equal(questions('general', 'en').length, 4);
+    });
+
+    it('every anchor another screen links to still exists (the moved sections keep their ids)', () => {
+        const s = load('en');
+        const has = (slug: string, id: string): boolean => !!s.content.articles.find((a) => a.slug === slug)?.sections.some((x: Json) => x.id === id);
+        for (const id of ['worker', 'failures', 'indexing', 'generation', 'rendering', 'publishing', 'tiktok', 'dms', 'monitoring']) assert.ok(has('troubleshooting', id), `troubleshooting#${id}`);
+        for (const id of ['general', 'studio', 'tiktok', 'ai']) assert.ok(has('faq', id), `faq#${id}`);
+        for (const id of ['what', 'first-10', 'tour', 'today']) assert.ok(has('getting-started', id), `getting-started#${id}`);
+        for (const id of ['screens', 'setup']) assert.ok(has('studio', id), `studio#${id}`);
+        assert.ok(has('notifications', 'in-app'));
+    });
+});
+
+describe('Help Center — today\'s names (HELP-L3)', () => {
+    it('the titles use the names the screens have', () => {
+        const s = load('en');
+        const title = (slug: string, lang: 'ar' | 'en'): string => s.content.articles.find((a) => a.slug === slug)!.title[lang];
+        assert.equal(title('monteur', 'en'), 'The Reels page: reels from your long videos');
+        assert.equal(title('studio', 'en'), 'The Studio: an overview');
+        assert.equal(title('studio', 'ar'), 'الاستوديو: نظرة عامة');
+        assert.equal(title('getting-started', 'ar'), 'دليل البداية');
+        assert.equal(load('ar').t('help.link.gettingStarted'), title('getting-started', 'ar'), 'the title is the name Today\'s link uses');
+    });
+
+    it('a Settings path names its tab: Channels for WhatsApp, Meta ads (Boost) and TikTok, Advanced for the webhook token', () => {
+        const s = load('en');
+        const text = JSON.stringify(s.content.articles);
+        for (const lang of ['en', 'ar'] as const) {
+            const all = JSON.stringify(s.content.articles.map((a) => a.sections.map((x: Json) => x.body[lang])));
+            const bad = lang === 'en'
+                ? /\*\*Settings\*\* → \*\*(WhatsApp|Meta ads \(Boost\)|TikTok|Webhook verify token)\*\*/
+                : /\*\*الإعدادات\*\* ← \*\*(واتساب|إعلانات ميتا \(الترويج\)|تيك توك|رمز التحقق للويبهوك)\*\*/;
+            assert.equal(bad.test(all), false, `${lang}: a Settings path skips its tab`);
+        }
+        assert.match(text, /\*\*Settings\*\* → \*\*Advanced\*\* → \*\*Webhook verify token\*\*/);
+        assert.match(text, /\*\*الإعدادات\*\* ← \*\*متقدم\*\* ← \*\*رمز التحقق للويبهوك\*\*/);
+    });
+
+    it('the buttons Help quotes as "Open in Scheduler" are called that in both dictionaries', () => {
+        const en = load('en');
+        const ar = load('ar');
+        for (const key of ['infographics.openPosts', 'explainers.publish.openPosts']) {
+            assert.equal(en.t(key), 'Open in Scheduler');
+            assert.equal(ar.t(key), 'افتح في الجدولة');
+        }
+    });
+});

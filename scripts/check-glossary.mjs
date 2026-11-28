@@ -71,7 +71,7 @@ const NEVER = /(?!x)x/;
 const ASSISTANT_AS_AI = '(?<!Business )AI[\\s\\u00a0]+(?:active|paused|replies|reply|auto-repl(?:y|ies)|assistant|is[\\s\\u00a0]+(?:answering|paused|off|on))|(?:pauses?|pausing|resum(?:e|es|ing)|hand(?:s|ed|ing)?[\\s\\u00a0]+(?:it[\\s\\u00a0]+)?back[\\s\\u00a0]+to)[\\s\\u00a0]+(?:the[\\s\\u00a0]+)?AI';
 
 /** The dictionary key families of the ads product (and the Ads Help article, `help:ads`), where "campaign" / «حملة» is the right word. */
-export const ADS_KEYS = ['ads.', 'adsCreate.', 'adsResults.', 'adsAdmin.', 'adsClient.', 'adsBuilder.', 'settings.ads.', 'boost.', 'nav.ads', 'page.ads', 'ops.ai.purpose.ads_', 'tenantLegal.', 'help:ads'];
+export const ADS_KEYS = ['ads.', 'adsCreate.', 'adsResults.', 'adsAdmin.', 'adsClient.', 'adsBuilder.', 'settings.ads.', 'boost.', 'nav.ads', 'page.ads', 'ops.ai.purpose.ads_', 'tenantLegal.', 'help:ads', 'help:tour.menu.ads'];
 /** The keys where «العميل» meant a workspace (an admin's view of the managed workspaces), so it is retired there. «قوائم العملاء» and «العملاء المحتملين» (the people who message you, lead ads) are the right word and stay. */
 export const WORKSPACE_AS_CLIENT_KEYS = [
     'nav.tenants', 'nav.admin_ads', 'nav.tenant_detail', 'page.admin_ads.', 'tenantProfile.', 'meta.app.enabled', 'tenants.', 'tenantDetail.', 'invites.',
@@ -96,6 +96,12 @@ export const RULES = [
     { id: 'connected', use: 'say «متصل» for connected: «مربوط» is retired (SA-20)', en: NEVER, ar: ar('مربوط|مربوطة|مربوطين|مربوطان|مربوطتين') },
     { id: 'needs-you', use: 'one word for "the owner must act": «بحاجة إليك» (it needs no gender agreement and matches «بحاجة إلى ردّ»)', en: NEVER, ar: new RegExp(foldArabic(`${AR_LEFT}(?:[يت]حتاج(?:ان)?|احتاجت|احتاجوا)[\\s\\u00a0]+اليك${AR_RIGHT}|${AR_LEFT}${AR_CLITIC}(?:بانتظارك|يحتاجك|تحتاجك)${AR_RIGHT}`), 'u') },
     { id: 'monteur-name', use: 'the page and tab are named "Reels" / «الريلز»', en: en('Monteur'), ar: ar('مونتير|المونتير'), keys: MONTEUR_NAME_KEYS },
+    // HELP-L3: the retired names of screens that were renamed (Inbox, DM assistant, Scheduler, Results). They mean nothing else, so these rules are
+    // not scoped to keys (unlike `monteur-name`, whose word still names the tool inside sentences): any hit, in any string or Help article, is stale.
+    { id: 'inbox-name', use: 'the page is "Inbox" / «الرسائل»: "DM Inbox" and «صندوق الرسائل» are its old name', en: en('DM[\\s\\u00a0]+Inbox'), ar: ar('صندوق[\\s\\u00a0]+الرسائل') },
+    { id: 'ai-settings-name', use: 'the page is "DM assistant" / «مساعد الرسائل»: "AI Settings" is its old name', en: en('AI[\\s\\u00a0]+Settings'), ar: NEVER },
+    { id: 'scheduler-name', use: 'the page is "Scheduler" / «الجدولة»: "Posts Scheduler" is its old name', en: en('Posts[\\s\\u00a0]+Scheduler'), ar: NEVER },
+    { id: 'results-name', use: 'the page is "Results" / «النتائج»: «التحليلات» is its old name', en: NEVER, ar: ar('تحليلات') },
     { id: 'log-name', use: 'one name for the page: "Log" / «السجل», not "Activity Log" / «سجل النشاط»', en: en('activity[\\s\\u00a0]+log'), ar: ar('سجل[\\s\\u00a0]+النشاط') },
 ];
 
@@ -139,6 +145,8 @@ export function helpEntries(source, file = HELP_FILE) {
             walk(s.body, undefined, `help:${a.slug}#${s.id}`);
         }
     }
+    // The tour's lines (`HelpContent.tour.<kind>.<page>`): copy like any other, drawn into the menu article by `help.js`.
+    for (const [kind, rows] of Object.entries(help.tour ?? {})) for (const [key, v] of Object.entries(rows)) walk(v, undefined, `help:tour.${kind}.${key}`);
     for (const g of help.groups ?? []) for (const l of ['ar', 'en']) if (typeof g.title?.[l] === 'string') out.push({ file, line: lineOf(g.title[l]), where: `help:group.${g.id}`, lang: l, text: g.title[l] });
     return out;
 }

@@ -252,6 +252,7 @@ const HelpPage = {
             if (typeof block[kind] === 'string') return this.plain(block[kind]);
         }
         if (Array.isArray(block.dl)) return block.dl.map(([term, desc]) => `${this.plain(term)}: ${this.plain(desc)}`).join(' · ');
+        if (typeof block.tour === 'string') return this.tourRows(block.tour).map((r) => `${r.name}: ${this.plain(r.line)}`).join(' · ');
         if (Array.isArray(block.qa)) return block.qa.map(([q, a]) => `${this.plain(q)} ${this.blockText(a)}`).join(' · ');
         return '';
     },
@@ -626,6 +627,37 @@ const HelpPage = {
         `;
     },
 
+    /** The sidebar's groups in the order the menu shows them (index.html): the tour follows it, and `help.test.ts` holds the two together. */
+    TOUR_GROUPS: Object.freeze(['today', 'replies', 'content', 'results', 'admin', 'foot']),
+
+    /** What this session can see (`App.shellContext()`), or null when the shell cannot say: everything on. */
+    shellCtx() {
+        return typeof App !== 'undefined' && App && typeof App.shellContext === 'function' ? App.shellContext() : null;
+    },
+
+    /**
+     * The rows of a `{ tour: … }` block, drawn from the registry so the tour cannot drift from the menu (R4-H1):
+     *   'menu'    the sidebar pages the session can see (`Shell.canSee`), in menu order, each named by `nav.<page>`;
+     *   'studio'  the visible tabs of the Studio's strip (`Shell.AREAS.studio`), each named by its tab label.
+     * The line under each name is `HelpContent.tour[kind][key]`; a row with no line is left out (a test fails first).
+     */
+    tourRows(kind) {
+        const c = this.content();
+        const lines = (c && c.tour && c.tour[kind]) || {};
+        const ctx = this.shellCtx();
+        const rows = [];
+        if (kind === 'menu') {
+            const rank = (page) => this.TOUR_GROUPS.indexOf(Shell.PAGES[page].group);
+            const pages = Object.keys(Shell.PAGES)
+                .filter((page) => Shell.PAGES[page].group && Shell.canSee(page, ctx))
+                .sort((a, b) => rank(a) - rank(b));
+            pages.forEach((page) => rows.push({ key: page, name: t(`nav.${page}`), line: this.text(lines[page]) }));
+        } else if (kind === 'studio') {
+            Shell.areaTabs('studio', ctx).forEach((tab) => rows.push({ key: tab.key, name: t(tab.label), line: this.text(lines[tab.key]) }));
+        }
+        return rows.filter((row) => row.line);
+    },
+
     blockMarkup(block) {
         if (typeof block === 'string') return html`<p>${this.inline(block)}</p>`;
         if (!block || typeof block !== 'object') return '';
@@ -657,6 +689,15 @@ const HelpPage = {
                 <dl class="help-dl">
                     ${block.dl.map(([term, desc]) => html`
                         <div class="help-dl-row"><dt>${this.inline(term)}</dt><dd>${this.inline(desc)}</dd></div>
+                    `)}
+                </dl>
+            `;
+        }
+        if (typeof block.tour === 'string') {
+            return html`
+                <dl class="help-dl">
+                    ${this.tourRows(block.tour).map((row) => html`
+                        <div class="help-dl-row"><dt>${row.name}</dt><dd>${this.inline(row.line)}</dd></div>
                     `)}
                 </dl>
             `;

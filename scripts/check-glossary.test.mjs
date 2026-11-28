@@ -82,6 +82,12 @@ describe('what each rule catches', () => {
         ['agent', 'en', 'Test the AI agent here'],
         ['agent', 'ar', 'اختبار الوكيل'],
         ['agent', 'ar', 'كل الوكلاء يكتبون'],
+        ['inbox-name', 'en', 'Open the DM Inbox'],
+        ['inbox-name', 'ar', 'افتح صندوق الرسائل'],
+        ['inbox-name', 'ar', 'في صندوق الرسائل'],
+        ['ai-settings-name', 'en', 'Change it in AI Settings'],
+        ['scheduler-name', 'en', 'Open the Posts Scheduler'],
+        ['results-name', 'ar', 'تعذّر تحميل التحليلات'],
         ['assistant-name-ar', 'ar', 'الردّ الآلي يعمل'],
         ['assistant-name-ar', 'ar', 'أعد الرد الآلي'],
         ['assistant-name-ar', 'ar', 'تشغيل الردّ الآلي'],
@@ -116,7 +122,7 @@ describe('what each rule catches', () => {
     });
 
     it('keeps the rule set small and every rule explained', () => {
-        assert.equal(RULES.length, 12);
+        assert.equal(RULES.length, 16);
         for (const r of RULES) assert.ok(r.use.length > 20, r.id);
     });
 });
@@ -141,6 +147,15 @@ describe('what each rule lets through', () => {
         assert.deepEqual(violations('يمكنك الرد عندما يراسلك العميل من جديد', 'ar', 'errors.WHATSAPP_WINDOW_CLOSED.next'), []);
         assert.ok(ids('لكل عميل: هل الإعلانات مفعّلة', 'ar', 'page.admin_ads.subtitle').includes('client'));
         assert.deepEqual(violations('جماهير قوائم العملاء', 'ar', 'tenantLegal.scope.customer_lists'), []);
+    });
+
+    it('the retired screen names are caught everywhere, and the right names are not (HELP-L3)', () => {
+        for (const [lang, text] of [['en', 'Open the Inbox'], ['en', 'Open the DM assistant'], ['en', 'Open the Scheduler'], ['en', 'the AI providers'], ['ar', 'افتح «الرسائل»'], ['ar', 'افتح النتائج']]) {
+            assert.deepEqual(violations(text, lang, 'nav.any'), [], text);
+        }
+        // Not scoped to keys (the names mean nothing else): a Help article and a dictionary key are both checked.
+        assert.ok(ids('Open the DM Inbox', 'en', 'help:inbox#what').includes('inbox-name'));
+        assert.ok(ids('صندوق الرسائل', 'ar', 'notifyMe.covers.none').includes('inbox-name'));
     });
 
     it('"Monteur" inside a sentence (only the page and tab names became "Reels")', () => {

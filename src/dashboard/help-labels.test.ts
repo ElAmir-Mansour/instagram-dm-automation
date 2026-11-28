@@ -12,7 +12,7 @@
  * it equals an i18n value, or the static text a value starts with before its first
  * `{placeholder}` («آخر ظهور {when}» is shown as «آخر ظهور …»).
  *
- * Bold that is NOT a label — a feature name leading a list item, a rule stated for emphasis, a
+ * Bold that is NOT a label — a rule stated for emphasis, a
  * control in Meta's or TikTok's own apps, a program name — is listed below with its reason.
  * SHORTENED is for a label the article quotes the start of («كرّر» for the icon button whose
  * name is «كرّر الشريحة {n}»); the test checks the interface string still starts that way.
@@ -39,8 +39,6 @@ const CONTENT = vm.runInContext(`${readFileSync('dashboard/js/help-content.js', 
 // «Gemini» left both lists on 2026-10-25: the Explainers settings name the writer «Gemini» (explainers.writerSetting.gemini), so it is an interface string.
 const NOT_UI: Record<Lang, Record<string, string>> = {
     ar: {
-        'ردود الكلمات المفتاحية': 'feature name leading a list item',
-        'استوديو الكاروسيل': 'feature name leading a list item',
         'احترافي': 'emphasis: the Instagram account type',
         'رمز وصول للصفحة': 'a Meta concept, not a control',
         'الوصول للبيانات': 'a Meta concept, not a control',
@@ -92,8 +90,6 @@ const NOT_UI: Record<Lang, Record<string, string>> = {
         'Start': 'a control in Telegram',
     },
     en: {
-        'Post scheduling': 'feature name leading a list item',
-        'Carousel Studio': 'feature name leading a list item',
         'professional': 'emphasis: the Instagram account type',
         'Page Access Token': 'a Meta concept, not a control',
         'data access': 'a Meta concept, not a control',
@@ -194,6 +190,10 @@ function boldsOf(lang: Lang): Bold[] {
     };
     for (const article of CONTENT.articles as Json[]) {
         for (const section of article.sections as Json[]) walk(section.body[lang], `${article.slug}#${section.id}`);
+    }
+    // The tour's lines (`HelpContent.tour`) are drawn into articles by help.js: their labels are checked like any other.
+    for (const [kind, rows] of Object.entries((CONTENT.tour ?? {}) as Json)) {
+        for (const [key, line] of Object.entries(rows as Json)) walk((line as Json)[lang], `tour ${kind}.${key}`);
     }
     return out;
 }

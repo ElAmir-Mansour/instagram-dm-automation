@@ -746,23 +746,50 @@ describe('Help Center — which AI the product uses', () => {
     }
 });
 
-describe('Help Center — the Inbox badge is always on (R4-F1)', () => {
+describe('Help Center — the Inbox badge is always on, and says how often it refreshes (R4-F1, HELP-L4)', () => {
     const app = readFileSync(join(process.cwd(), 'dashboard/js/app.js'), 'utf8');
+    const ms = (name: string): number => Number(new RegExp(`${name}: (\\d+)`).exec(app)![1]);
+    const minutes = (name: string): number => ms(name) / 60000;
 
-    it('notifications#in-app says the badge always works, and the shell feeds it from the first read on every page', () => {
-        assert.match(textOf('notifications', 'in-app', 'en'), /Inbox menu and Today always work/);
-        assert.match(textOf('notifications', 'in-app', 'ar'), /تعملان دائمًا/);
-        // What makes it true: the chrome starts the one poll for every session, and each answer sets the badge from the server's count.
+    it('the poll the sentences describe: every 5 minutes (2 for a platform admin), only while the tab is visible, feeding the badge and the title', () => {
+        assert.equal(minutes('ATTENTION_MS'), 5);
+        assert.equal(minutes('ADMIN_STATUS_MS'), 2);
+        assert.match(app, /attentionIntervalMs\(\) \{\s*return this\.isAdmin\(\) \? this\.ADMIN_STATUS_MS : this\.ATTENTION_MS;/);
+        assert.match(app, /setInterval\(\(\) => \{\s*if \(document\.visibilityState === 'visible'\) this\.refreshAttention\(\);/);
+        // The chrome starts the one poll for every session, and each answer sets the badge from the server's count; the badge moves the title.
         assert.match(app, /this\.renderIdentity\(\);[\s\S]{0,900}this\.startAttentionPoll\(\);/);
         assert.match(app, /applyAttention\(summary\) \{[\s\S]{0,300}this\.setInboxWaiting\(inbox\)/);
+        assert.match(app, /setInboxWaiting\(count\) \{[\s\S]{0,1400}this\.applyDocumentTitle\(\);/);
     });
 
-    it('getting-started#today names the Inbox badge only: the Scheduler has no badge', () => {
+    it('notifications#in-app says the badge always works and when it refreshes, with the numbers the code has', () => {
+        const en = textOf('notifications', 'in-app', 'en');
+        const ar = textOf('notifications', 'in-app', 'ar');
+        assert.match(en, /Inbox menu and Today always work/);
+        assert.match(en, /browser tab’s title are set when any page opens, then again every 5 minutes \(every 2 minutes for a platform admin\) while the tab is open and visible/);
+        assert.match(ar, /تعملان دائمًا/);
+        assert.match(ar, /كل 5 دقائق \(وكل دقيقتين لمسؤول المنصة\) ما دام التبويب مفتوحًا ومرئيًا/);
+    });
+
+    it('getting-started#today names the Inbox badge only (the Scheduler has no badge), and says when the badge refreshes', () => {
+        // There is no Scheduler badge: the one `.nav-count` that setInboxWaiting writes is on the Inbox item.
+        assert.match(app, /setInboxWaiting\(count\) \{[\s\S]{0,300}\.nav-item\[data-page="inbox"\]/);
         for (const lang of ['en', 'ar'] as const) {
             const text = textOf('getting-started', 'today', lang);
             assert.equal(/Scheduler/.test(text) && /badge/.test(text.slice(text.indexOf('Scheduler') - 40, text.indexOf('Scheduler') + 20)), false);
             assert.equal(/شارة «الرسائل» وعلى «الجدولة»/.test(text), false);
         }
-        assert.match(textOf('getting-started', 'today', 'en'), /same number the \*\*Inbox\*\* badge shows/);
+        const en = textOf('getting-started', 'today', 'en');
+        assert.match(en, /from the same answer that sets the \*\*Inbox\*\* badge/);
+        assert.match(en, /every 5 minutes \(every 2 minutes for a platform admin\) while the tab is open and visible/);
+        assert.equal(/same number the \*\*Inbox\*\* badge shows/.test(en), false);
+        assert.match(textOf('getting-started', 'today', 'ar'), /كل 5 دقائق \(وكل دقيقتين لمسؤول المنصة\) ما دام التبويب مفتوحًا ومرئيًا/);
+    });
+
+    it('no Help sentence promises a Scheduler badge', () => {
+        for (const lang of LANGS) {
+            const all = JSON.stringify(CONTENT.articles.map((a: Json) => a.sections.map((x: Json) => x.body[lang])));
+            assert.equal(/Scheduler badge|badge on the Scheduler|شارة «الجدولة»|شارة الجدولة/i.test(all), false, lang);
+        }
     });
 });
