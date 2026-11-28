@@ -1527,8 +1527,20 @@ router.get('/interactions/export', async (req, res) => {
         const status = req.query.status as string;
         const search = req.query.search as string;
 
+        // The Log's date chips (`?since=`): "Export 23" holds the 23 rows on screen. A value that is not a date-time is a 400, never the whole log.
+        const since = parseSinceParam(req.query.since);
+        if (since === undefined) {
+            res.status(400).json({ error: 'since must be an ISO 8601 date-time, e.g. 2026-09-27T00:00:00.000Z.' });
+            return;
+        }
+
         const params: any[] = [download.tenantId];
         const conditions: string[] = [interactionsOwnedBy(1)];
+
+        if (since) {
+            params.push(since);
+            conditions.push(`i.timestamp >= $${params.length}::timestamptz`);
+        }
 
         if (status && ['SENT', 'FAILED', 'PENDING'].includes(status)) {
             params.push(status);

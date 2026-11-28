@@ -13,6 +13,8 @@ const ActivityPage = {
     currentSearch: '',
     currentPlatform: '',
     currentCampaignId: '',
+    /** The date chip: '' (All), 'today', '7', '28' or '90': the Numbers page's ranges, so a link from there lands on a chip (LOG-1). */
+    currentRange: '',
 
     /**
      * Guards a write against landing after the operator has navigated away, or
@@ -46,7 +48,7 @@ const ActivityPage = {
      * "filtered" means.
      */
     hasFilters() {
-        return !!(this.currentOutcome || this.currentSearch || this.currentPlatform || this.currentCampaignId);
+        return !!(this.currentOutcome || this.currentSearch || this.currentPlatform || this.currentCampaignId || this.currentRange);
     },
 
     /** Drop every filter and go back to page one. */
@@ -56,6 +58,7 @@ const ActivityPage = {
         this.currentSearch = '';
         this.currentPlatform = '';
         this.currentCampaignId = '';
+        this.currentRange = '';
         this.currentPage = 1;
         this.loadData();
     },
@@ -71,6 +74,7 @@ const ActivityPage = {
         this.currentSearch = '';
         this.currentPlatform = '';
         this.currentCampaignId = '';
+        this.currentRange = '';
     },
 
     /**
@@ -84,13 +88,52 @@ const ActivityPage = {
     /** The platforms a deep link may ask for — anything else is ignored. */
     LINK_PLATFORMS: ['instagram', 'facebook'],
 
+    /** The date chips, in order, and the days each reaches back (`today` starts at the workspace's midnight). */
+    RANGES: ['today', '7', '28', '90'],
+
     /**
-     * V3: a deep link into the log. Analytics links `#/activity?campaign=<id>`,
-     * a campaign card's failed count links `?campaign=<id>&outcome=actionable`. The
-     * link describes a whole view, so the filters it does not name are cleared
-     * rather than inherited from ten minutes ago. The parameters are stripped
-     * once read (the same `history.replaceState` settings.js uses), so a reload
-     * or a later filter change is not overruled by the link again.
+     * The `since` a chip sends: an ISO instant, or '' for All. Today is midnight in the WORKSPACE's zone (`UI.zone()`), not the device's;
+     * the others are now minus N days. Worked out at each request so a long visit does not drift the window's start.
+     */
+    sinceFor(range, now = Date.now()) {
+        if (range === 'today') {
+            const wall = UI.zoneInputValue(new Date(now).toISOString());
+            return wall ? (UI.zoneInput(`${wall.slice(0, 10)}T00:00`) || '') : '';
+        }
+        const days = Number(range);
+        return this.RANGES.includes(range) && days > 0 ? new Date(now - days * 24 * 60 * 60 * 1000).toISOString() : '';
+    },
+
+    /** The hash that says what is on screen: every filter the log has, the chip and the page. Nothing narrowing it is a bare `#/activity`. */
+    addressOf() {
+        const q = new URLSearchParams();
+        if (this.currentOutcome) q.set('outcome', this.currentOutcome);
+        if (this.currentCampaignId) q.set('campaign', this.currentCampaignId);
+        if (this.currentPlatform) q.set('platform', this.currentPlatform);
+        if (this.currentSearch) q.set('search', this.currentSearch);
+        if (this.currentRange) q.set('range', this.currentRange);
+        if (this.currentPage > 1) q.set('page', String(this.currentPage));
+        const text = q.toString();
+        return text ? `#/activity?${text}` : '#/activity';
+    },
+
+    /**
+     * LOG-L1: write the view into the address after each change, so a reload or a copied link shows what is on screen. `replaceState`
+     * fires no `hashchange`, so the router is not asked to render what is already rendering (the Inbox writes its address the same way).
+     */
+    writeAddress() {
+        try {
+            history.replaceState(null, '', `${location.pathname}${this.addressOf()}`);
+        } catch {
+            // Only the address is lost: the filters still apply.
+        }
+    },
+
+    /**
+     * V3: a deep link into the log. Analytics links `#/activity?campaign=<id>`, a campaign card's failed count links
+     * `?campaign=<id>&outcome=actionable`, Numbers adds `range`. The link describes a whole view, so the filters it does not name are
+     * cleared rather than inherited from ten minutes ago. The address is NOT stripped (LOG-L1): `writeAddress` rewrites it on every
+     * change, so a later choice always replaces the link's, and a reload or a copy of the address shows the same view.
      *
      * Returns true when the link changed the filters.
      */
@@ -99,17 +142,17 @@ const ActivityPage = {
         const status = String(App.hashParam('status') || '').toUpperCase();
         const outcome = String(App.hashParam('outcome') || '').toLowerCase();
         const platform = String(App.hashParam('platform') || '').toLowerCase();
-        if (!campaign && !status && !outcome && !platform) return false;
+        const search = App.hashParam('search');
+        const range = String(App.hashParam('range') || '').toLowerCase();
+        const page = parseInt(App.hashParam('page'), 10);
+        if (!campaign && !status && !outcome && !platform && !search && !range && !(page > 1)) return false;
         this.currentCampaignId = campaign || '';
         this.currentOutcome = this.OUTCOMES.includes(outcome) ? outcome : (this.LEGACY_STATUS_OUTCOME[status] || '');
         this.currentPlatform = this.LINK_PLATFORMS.includes(platform) ? platform : '';
-        this.currentSearch = '';
-        this.currentPage = 1;
-        try {
-            history.replaceState(null, '', `${location.pathname}#/activity`);
-        } catch {
-            // Only the strip is lost: a reload re-applies the same link.
-        }
+        this.currentSearch = search || '';
+        // An unknown value is All.
+        this.currentRange = this.RANGES.includes(range) ? range : '';
+        this.currentPage = page > 1 ? page : 1;
         return true;
     },
 
@@ -135,6 +178,35 @@ const ActivityPage = {
      */
     explainError(raw) {
         return UI.explainMetaError(raw);
+    },
+
+    /** "23 results in the last 7 days", or the older wording when no chip is on. */
+    countText(total, filtered) {
+        const n = UI.formatNumber(total);
+        if (this.currentRange) return t('activity.resultsIn', { count: total, n, window: t(`activity.window.${this.currentRange}`) });
+        return filtered ? t('activity.resultsFiltered', { count: total, n }) : t('activity.results', { count: total, n });
+    },
+
+    /** The date chips: Today · 7 days · 28 days · 90 days · All, the same `aria-pressed` pattern as Numbers' range (LOG-1). */
+    rangeMarkup() {
+        const chips = [...this.RANGES, ''];
+        return html`
+            <div class="segmented studio-seg activity-range" role="group" aria-label="${t('activity.range.label')}">
+                ${chips.map((r) => html`
+                    <button type="button" class="btn btn-sm btn-ghost" id="activity-range-${r || 'all'}"
+                            data-action="activity:setRange" data-range="${r}"
+                            aria-pressed="${r === this.currentRange ? 'true' : 'false'}">${t(`activity.range.${r || 'all'}`)}</button>
+                `)}
+            </div>
+        `;
+    },
+
+    setRange(range) {
+        const next = this.RANGES.includes(range) ? range : '';
+        if (next === this.currentRange) return;
+        this.currentRange = next;
+        this.currentPage = 1;
+        this.loadData();
     },
 
     /** 15 rows, which is exactly this page's limit, so the table's height is
@@ -172,11 +244,15 @@ const ActivityPage = {
         // endpoint does not strobe.
         const gate = Motion.beginLoad(container, () => this.skeleton());
 
+        this.writeAddress();
+
         const params = { page: this.currentPage, limit: 15 };
         if (this.currentOutcome) params.outcome = this.currentOutcome;
         if (this.currentSearch) params.search = this.currentSearch;
         if (this.currentPlatform) params.platform = this.currentPlatform;
         if (this.currentCampaignId) params.campaign_id = this.currentCampaignId;
+        const since = this.sinceFor(this.currentRange);
+        if (since) params.since = since;
 
         let result;
         let campaigns;
@@ -233,6 +309,8 @@ const ActivityPage = {
                         <!-- V1: a real form, so Enter and the button are the same
                              submit, and the on-screen keyboard shows «بحث». Search
                              used to be Enter-only, with nothing on screen saying so. -->
+                        ${this.rangeMarkup()}
+
                         <form class="activity-search" role="search" data-submit="activity:submitSearch">
                             <label class="sr-only" for="activity-search">${t('activity.searchLabel')}</label>
                             <input class="field" id="activity-search" name="search" type="search" enterkeyhint="search"
@@ -275,9 +353,7 @@ const ActivityPage = {
                          its own between them. Grouping the buttons makes the row
                          [count][actions], which wraps as a unit at 375px. -->
                     <div class="row gap-3 row--wrap">
-                        <span class="text-meta">${filtered
-                            ? t('activity.resultsFiltered', { count: total, n: UI.formatNumber(total) })
-                            : t('activity.results', { count: total, n: UI.formatNumber(total) })}</span>
+                        <span class="text-meta">${this.countText(total, filtered)}</span>
                         <span class="row gap-2 row--wrap">
                             <!-- Only rendered while something is actually narrowing
                                  the log. A permanently-present "Clear filters" on an
@@ -408,7 +484,7 @@ const ActivityPage = {
         UI.restoreFocus(focus, fallback);
 
         // Motion.busy() said "loading"; nothing said the rows had landed.
-        Motion.announce(t('activity.results', { count: total, n: UI.formatNumber(total) }));
+        Motion.announce(this.countText(total, false));
     },
 
     submitSearch(form, event) {
@@ -452,6 +528,8 @@ const ActivityPage = {
             if (this.currentSearch) params.search = this.currentSearch;
             if (this.currentPlatform) params.platform = this.currentPlatform;
             if (this.currentCampaignId) params.campaign_id = this.currentCampaignId;
+            const since = this.sinceFor(this.currentRange);
+            if (since) params.since = since;
             await API.exportInteractions(params);
         } catch (err) {
             UI.toast(err.message || t('activity.exportFailed'), 'error');
@@ -471,6 +549,7 @@ UI.registerActions('activity', {
     handlePlatformFilter: (el) => ActivityPage.handlePlatformFilter(el.value),
     handleCampaignFilter: (el) => ActivityPage.handleCampaignFilter(el.value),
     clearFilters: () => ActivityPage.clearFilters(),
+    setRange: (el) => ActivityPage.setRange(el.dataset.range),
     submitSearch: (el, e) => ActivityPage.submitSearch(el, e),
     handleExport: (el) => ActivityPage.handleExport(el),
     goToPage: (el) => ActivityPage.goToPage(parseInt(el.dataset.page, 10)),
