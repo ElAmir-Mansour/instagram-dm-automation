@@ -886,8 +886,12 @@ const OverviewPage = {
 
     /** A channel counts as "arriving" when its newest delivery is under this old: a quiet day is normal, a quiet week is not. */
     EVENTS_FRESH_MS: 24 * 60 * 60 * 1000,
-    /** No comment delivery for a connected Instagram account for this long is a warning (R1-T6): three days, not a quiet day. */
-    COMMENTS_SILENT_MS: 3 * 24 * 60 * 60 * 1000,
+    /**
+     * No comment delivery to a connected Instagram account for this long is a warning (R1-T6). A week, not the research's three days: the owner's
+     * Instagram got 2 comment events in the 8 days to 28 Nov (Facebook 1–8 a day), so three days warned almost always. A week is also how long
+     * finished jobs are kept (`DONE_JOB_RETENTION_DAYS`), so the warning reads "none in the last 7 days".
+     */
+    COMMENTS_SILENT_MS: 7 * 24 * 60 * 60 * 1000,
 
     /**
      * The one line that answers "is it working?" before "what is wrong?" (U2, DW-T2; research T-d): when the last comment and the last DM came in, whether
