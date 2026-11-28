@@ -90,7 +90,7 @@ describe('Inbox: every badge about the assistant is the EFFECTIVE state (IN-02)'
         assert.ok(text(row).includes('Assistant off'), text(row));
         assert.doesNotMatch(row, /assistant\.on"/, 'no "on" pill');
         assert.doesNotMatch(row, /badge-success/, 'and nothing green');
-        assert.ok(!text(row).includes('Assistant on') && !text(row).includes('AI active'));
+        assert.ok(!text(row).includes('Assistant on') && !text(row).includes('AI active') && !text(row).includes('Assistant paused'));
         // The pill is a glyph, a word and a tone: never colour alone.
         assert.match(row, /data-tone="neutral"/);
         assert.match(row, /status-pill-glyph" aria-hidden="true">○</);
@@ -202,30 +202,30 @@ describe('Inbox: the header and the composer say the same', () => {
         assert.ok(!/class="ai-state is-on"/.test(pane.innerHTML), 'not green');
         assert.ok(pane.innerHTML.includes('The assistant is off for every conversation, so you are the one replying.'));
         assert.ok(!pane.innerHTML.includes('inbox:handBack'), 'there is nothing to hand back');
-        assert.ok(!pane.innerHTML.includes('A manual reply pauses the AI'), 'and no promise of a pause that changes nothing');
+        assert.ok(!pane.innerHTML.includes('A reply from you pauses the assistant'), 'and no promise of a pause that changes nothing');
         // The switch is still the thread's OWN switch.
         assert.match(pane.innerHTML, /<input type="checkbox" id="bot-toggle-input"\s+checked/);
     });
 
-    it('with the assistant on, the header is as it was: "AI replies: on" in green, and the pause hint', () => {
+    it('with the assistant on, the header is as it was: "Assistant: answering" in green, and the pause hint', () => {
         const r = load();
         const thread = answered();
         show(r, [thread]);
         const pane = r.h.el('chat-pane-container');
         r.Inbox.renderChatShell(thread);
-        assert.ok(pane.innerHTML.includes('class="ai-state is-on" id="ai-state" aria-hidden="true">AI replies: on<'));
-        assert.ok(pane.innerHTML.includes('A manual reply pauses the AI in this conversation until you hand it back.'));
+        assert.ok(pane.innerHTML.includes('class="ai-state is-on" id="ai-state" aria-hidden="true">Assistant: answering<'));
+        assert.ok(pane.innerHTML.includes('A reply from you pauses the assistant in this conversation until you resume it.'));
     });
 
     it('says "sales test" and "sales assistant" where those are who answers', () => {
         const r = load();
         const thread = answered({ instagram_user_id: SENDER });
         show(r, [thread], { ...ON, sales_mode: 'test', sales_test_senders: [SENDER] });
-        assert.equal(r.Inbox.aiStateText(r.Inbox.effectiveAi(thread)), 'AI replies: sales test');
+        assert.equal(r.Inbox.aiStateText(r.Inbox.effectiveAi(thread)), 'Assistant: sales test');
         show(r, [thread], { ...ON, sales_mode: 'on' });
-        assert.equal(r.Inbox.aiStateText(r.Inbox.effectiveAi(thread)), 'AI replies: sales assistant');
-        assert.equal(r.Inbox.aiStateText(true), 'AI replies: on', 'a boolean still reads as the thread\'s own switch');
-        assert.equal(r.Inbox.aiStateText(false), 'AI replies: off');
+        assert.equal(r.Inbox.aiStateText(r.Inbox.effectiveAi(thread)), 'Assistant: sales mode');
+        assert.equal(r.Inbox.aiStateText(true), 'Assistant: answering', 'a boolean still reads as the thread\'s own switch');
+        assert.equal(r.Inbox.aiStateText(false), 'Assistant: paused here');
     });
 
     it('repaints the header\'s words and the hint when the global switch changes under an open thread, and writes nothing when it has not', () => {
@@ -237,7 +237,7 @@ describe('Inbox: the header and the composer say the same', () => {
         const state = r.h.el('ai-state');
         const hint = r.h.el('composer-hint');
         r.Inbox.paintAiState(thread);
-        assert.equal(state.textContent, 'AI replies: on');
+        assert.equal(state.textContent, 'Assistant: answering');
         hint.innerHTML = 'SENTINEL';
         r.Inbox.paintAiState(thread);
         // The hint is keyed on the effective state and the thread's own switch, and a repaint with neither changed is a no-op.

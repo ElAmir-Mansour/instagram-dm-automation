@@ -371,7 +371,7 @@ describe('Inbox — find → read → reply → resolve (SH3 I1 I2 I3 I7 I9 I12)
         { id: '3', username: 'lina', is_bot_active: true, last_message_direction: 'inbound', last_message_at: ago(180000), last_message_text: 'hi' },
     ];
 
-    it('filters To do · All · AI paused, seeded from #/inbox?filter=todo, and the old ?filter=waiting still lands on To do', () => {
+    it('filters To do · All · Assistant paused, seeded from #/inbox?filter=todo, and the old ?filter=waiting still lands on To do', () => {
         const s = load();
         const I = s.pages.Inbox;
         s.hash.filter = 'todo';
@@ -477,7 +477,7 @@ describe('Inbox — find → read → reply → resolve (SH3 I1 I2 I3 I7 I9 I12)
 });
 
 describe('Inbox — the thread (I4 I5 I6)', () => {
-    it('says "AI replies: off" in words, keeps the consequence under the composer, and offers "Hand back to AI"', async () => {
+    it('says "Assistant: paused here" in words, keeps the consequence under the composer, and offers "Resume assistant" (full meaning in its title)', async () => {
         const s = load();
         const I = s.pages.Inbox;
         const pane = s.host('chat-pane-container');
@@ -487,7 +487,9 @@ describe('Inbox — the thread (I4 I5 I6)', () => {
         assert.ok(pane.innerHTML.includes(`id="ai-state" aria-hidden="true">${s.t('inbox.aiOff')}<`));
         assert.ok(pane.innerHTML.includes('aria-describedby="composer-hint"'));
         assert.ok(pane.innerHTML.includes(s.t('inbox.composerHintOff')));
-        assert.ok(pane.innerHTML.includes('data-action="inbox:handBack" data-id="c1"'));
+        assert.ok(pane.innerHTML.includes('data-action="inbox:handBack"') && pane.innerHTML.includes('data-id="c1"'));
+        assert.equal(s.t('inbox.handBack'), 'Resume assistant');
+        assert.ok(pane.innerHTML.includes('title="Hand this conversation back to the assistant"'), 'the button\'s title carries the full meaning');
         const on = String(I.composerHintMarkup({ id: 'c1', is_bot_active: true }));
         assert.ok(on.includes(s.t('inbox.composerHint')) && !on.includes('handBack'));
 

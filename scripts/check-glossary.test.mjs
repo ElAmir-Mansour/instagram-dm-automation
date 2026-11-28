@@ -82,6 +82,15 @@ describe('what each rule catches', () => {
         ['agent', 'en', 'Test the AI agent here'],
         ['agent', 'ar', 'اختبار الوكيل'],
         ['agent', 'ar', 'كل الوكلاء يكتبون'],
+        ['assistant-name-ar', 'ar', 'الردّ الآلي يعمل'],
+        ['assistant-name-ar', 'ar', 'أعد الرد الآلي'],
+        ['assistant-name-ar', 'ar', 'تشغيل الردّ الآلي'],
+        ['assistant-name-en', 'en', 'AI active'],
+        ['assistant-name-en', 'en', 'AI paused'],
+        ['assistant-name-en', 'en', 'AI replies: off'],
+        ['assistant-name-en', 'en', 'Hand back to AI'],
+        ['assistant-name-en', 'en', 'A manual reply pauses the AI in this conversation'],
+        ['assistant-name-en', 'en', 'The AI assistant answers DMs'],
         ['instagram', 'ar', 'حسابك على إنستغرام'],
         ['instagram', 'ar', 'انستغرام'],
         ['connected', 'ar', 'مربوط'],
@@ -107,7 +116,7 @@ describe('what each rule catches', () => {
     });
 
     it('keeps the rule set small and every rule explained', () => {
-        assert.equal(RULES.length, 10);
+        assert.equal(RULES.length, 12);
         for (const r of RULES) assert.ok(r.use.length > 20, r.id);
     });
 });
@@ -143,6 +152,13 @@ describe('what each rule lets through', () => {
     it('an English word is never read in an Arabic dictionary value, nor an Arabic one in an English value', () => {
         assert.deepEqual(violations('tenant', 'ar', 'x.y'), []);
         assert.deepEqual(violations('مربوط', 'en', 'x.y'), []);
+    });
+
+    it('"AI" as a product or a model name is not the bot\'s name: AI providers, Meta Business AI, AI usage, the AI writes the slides', () => {
+        for (const text of ['AI providers', 'Meta Business AI is answering', 'What the AI costs and its limits', 'The AI writes the slides in about a minute', 'No AI provider is ready.', 'Written by AI. Check it.', 'Gemini replies in Arabic']) {
+            assert.deepEqual(violations(text, 'en', 'x.y'), [], text);
+        }
+        assert.deepEqual(violations('المساعد يردّ، والردّ التلقائي للتعليقات', 'ar', 'x.y'), []);
     });
 
     it('a {placeholder} named tenant is a parameter, not copy', () => {

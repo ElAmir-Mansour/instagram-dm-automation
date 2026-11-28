@@ -262,7 +262,7 @@ describe('Inbox: the 24-hour window', () => {
 
         const ar = load('ar');
         const out = ar.Inbox.windowText(handed({ last_inbound_message_at: at(24 * HOUR - (5 * HOUR + 20 * 60000)) }), NOW);
-        assert.equal(out, 'متبقٍّ 5 ساعة و20 دقيقة للردّ');
+        assert.equal(out, 'متبقٍّ 5 ساعات و20 دقيقة للردّ');
         assert.ok(!/[٠-٩]/.test(out), 'Latin digits');
     });
 

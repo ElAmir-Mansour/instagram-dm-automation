@@ -791,8 +791,11 @@ const InboxPage = {
         if (minutes < 1) return t('inbox.window.lt1');
         const h = Math.floor(minutes / 60);
         const m = minutes % 60;
-        if (h === 0) return t('inbox.window.m', { m: UI.formatNumber(m) });
-        return m === 0 ? t('inbox.window.h', { h: UI.formatNumber(h) }) : t('inbox.window.hm', { h: UI.formatNumber(h), m: UI.formatNumber(m) });
+        // Each part carries its own plural (`count`): Arabic says «ساعة واحدة», «ساعتان», «3 ساعات», «11 ساعة», and «دقيقة واحدة» … «11 دقيقة».
+        const hours = t('inbox.window.h', { h: UI.formatNumber(h), count: h });
+        const mins = t('inbox.window.m', { m: UI.formatNumber(m), count: m });
+        if (h === 0) return mins;
+        return m === 0 ? hours : t('inbox.window.hm', { h: hours, m: mins });
     },
 
     /** The countdown for a thread that needs a person: its words, or '' for any other thread and for one with no message from the customer. */
@@ -1790,7 +1793,7 @@ const InboxPage = {
         return html`
             <span>${t('inbox.composerHintOff')}</span>
             ${UI.button({
-                variant: 'secondary', size: 'sm', icon: 'bot', label: t('inbox.handBack'),
+                variant: 'secondary', size: 'sm', icon: 'bot', label: t('inbox.handBack'), title: t('inbox.handBackTitle'),
                 action: 'inbox:handBack', id: 'inbox-hand-back', data: { id: thread ? thread.id : '' },
             })}
         `;
