@@ -180,6 +180,14 @@ export interface Overview {
         followers: number | null;
         followers_delta: number | null;
         reach: number | null;
+        /**
+         * The window's summed day rows over the days that HAVE a reach measurement (not the window's
+         * length), on both platforms. Reach is not additive across days, so this is the number to show:
+         * "accounts reached per day, on average". Null when reach comes only from posts (no day rows).
+         */
+        reach_per_day: number | null;
+        /** How many days `reach_per_day` is over. */
+        reach_days: number;
         views: number | null;
         engagement_rate: number | null;
         saves: number | null;
@@ -212,7 +220,10 @@ export interface Overview {
     best_times_meta: { source: 'own_posts'; metric: BestTimes['metric']; posts: number; counts: number[][]; timezone: string };
     top_posts: PostInsight[];
     by_type: {
-        type: string; posts: number; avg_views: number | null; avg_engagement: number | null;
+        type: string; posts: number;
+        /** Which platforms the type's posts are on, so a label can say "Facebook video" rather than "Video". */
+        platforms: string[];
+        avg_views: number | null; avg_engagement: number | null;
         avg_reach: number | null; avg_interactions: number | null; avg_watch_time_ms: number | null;
         avg_skip_rate: number | null;
     }[];
@@ -292,6 +303,7 @@ export function buildOverview(input: OverviewInput, platform: OverviewPlatform):
     const either = (account: number | null, posts: number | null) =>
         (account !== null ? { value: account, source: 'account' as const } : posts !== null ? { value: posts, source: 'posts' as const } : { value: null, source: null });
     const reach = either(dayMetric('reach'), sumOf(inWindow, (p) => p.metrics.reach));
+    const reachDays = new Set(days.filter((d) => has(d.metrics?.reach)).map((d) => d.day)).size;
     const views = either(dayMetric('views'), sumOf(inWindow, (p) => p.metrics.views));
     const saves = either(dayMetric('saves'), sumOf(inWindow, (p) => p.metrics.saved));
     const shares = either(dayMetric('shares'), sumOf(inWindow, (p) => p.metrics.shares));
@@ -332,6 +344,7 @@ export function buildOverview(input: OverviewInput, platform: OverviewPlatform):
         return {
             type,
             posts: group.length,
+            platforms: [...new Set(group.map((p) => p.platform))].sort(),
             avg_views: meanOf(group, (p) => p.metrics.views),
             avg_engagement: meanOf(group, (p) => p.engagement_rate, 4),
             avg_reach: meanOf(group, (p) => p.metrics.reach),
@@ -377,6 +390,8 @@ export function buildOverview(input: OverviewInput, platform: OverviewPlatform):
             followers,
             followers_delta: delta,
             reach: reach.value,
+            reach_per_day: reach.source === 'account' && reachDays > 0 ? round((reach.value as number) / reachDays, 0) : null,
+            reach_days: reachDays,
             views: views.value,
             engagement_rate: engagement,
             saves: saves.value,

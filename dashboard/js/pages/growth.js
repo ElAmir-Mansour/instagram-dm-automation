@@ -686,9 +686,23 @@ const GrowthPage = {
         return Number.isFinite(n) ? n : null;
     },
 
+    /**
+     * GROWTH-L1: a Facebook post with views cannot have a reach, a watch time or a video-view count of 0.
+     * Facebook did not report it, and a 0 would read as "nobody saw it". True for such a stored 0.
+     */
+    NOT_REPORTED_KEYS: Object.freeze(['reach', 'avg_watch', 'video_views']),
+    notReported(post, key) {
+        if (!post || !this.NOT_REPORTED_KEYS.includes(key) || this.platformKey(post.platform) !== 'facebook') return false;
+        const m = post.metrics && typeof post.metrics === 'object' ? post.metrics : {};
+        const views = this.num(m.views);
+        if (views === null || !(views > 0)) return false;
+        return (key === 'avg_watch' ? this.watchMs(post) : this.num(m[key])) === 0;
+    },
+
     /** A post's value for a sortable column. */
     metric(post, key) {
         if (!post) return null;
+        if (this.notReported(post, key)) return null;
         if (key === 'published_at') {
             const at = Date.parse(post.published_at || '');
             return Number.isFinite(at) ? at : null;
@@ -1069,7 +1083,8 @@ const GrowthPage = {
     kpiCard(def) {
         const k = this.kpis();
         const watch = def.key === 'avg_watch' ? this.watchKpi() : null;
-        const raw = watch ? watch.ms : k[def.key];
+        // Reach is not additive across days, so the card shows the daily average (GROWTH-L2).
+        const raw = watch ? watch.ms : def.key === 'reach' ? k.reach_per_day : k[def.key];
         const isRate = def.key === 'engagement_rate';
         const isSkip = def.key === 'skip_rate';
         let value;
@@ -1315,6 +1330,7 @@ const GrowthPage = {
             <div class="chart-card-header">
                 <h2 class="chart-card-title" id="growth-audience-title">${t('growth.audience.title')}</h2>
             </div>
+            <p class="text-meta growth-audience-note" id="growth-audience-note">${t('growth.audience.note')}</p>
             ${Charts.splitBar([
                 { label: t('growth.audience.new'), value: split.nonFollowers, token: '--chart-accent', fallback: 'currentColor' },
                 { label: t('growth.audience.followers'), value: split.followers, token: '--info', fallback: '#5e5ce6' },
@@ -1579,6 +1595,10 @@ const GrowthPage = {
     },
 
     cellValue(post, key) {
+        if (this.notReported(post, key)) {
+            const why = t('growth.notReported');
+            return html`<span title="${why}">—<span class="sr-only"> ${why}</span></span>`;
+        }
         if (key === 'published_at') return post.published_at ? UI.formatDayShort(post.published_at) : '—';
         if (key === 'avg_watch') return this.formatSeconds(this.watchMs(post));
         if (key === 'skip_rate') return this.formatSkip(this.metric(post, key));
@@ -2077,22 +2097,47 @@ const GrowthPage = {
         const merged = new Map();
         rows.filter((r) => r && typeof r === 'object').forEach((r) => {
             const key = this.typeKey(r.type);
-            if (!merged.has(key)) merged.set(key, { key, posts: this.num(r.posts) || 0, avg_views: this.num(r.avg_views), avg_engagement: this.num(r.avg_engagement) });
+            const platforms = (Array.isArray(r.platforms) ? r.platforms : []).map((x) => this.platformKey(x)).filter((x) => x !== 'other');
+            if (!merged.has(key)) merged.set(key, { key, posts: this.num(r.posts) || 0, avg_views: this.num(r.avg_views), avg_engagement: this.num(r.avg_engagement), platforms });
+            else merged.get(key).platforms = [...new Set([...merged.get(key).platforms, ...platforms])];
         });
+        // GROWTH-L4: where the range mixes platforms, a type that sits on one platform says which ("Facebook video").
+        const mixed = new Set([...merged.values()].flatMap((r) => r.platforms)).size > 1;
+        merged.forEach((r) => { r.label = mixed && r.platforms.length === 1 ? this.typeLabelOn(r.key, r.platforms[0]) : this.typeLabel(r.key); });
         return [...merged.values()].filter((r) => r.posts > 0)
             .sort((a, b) => (b.avg_views === null ? -1 : b.avg_views) - (a.avg_views === null ? -1 : a.avg_views) || b.posts - a.posts);
     },
 
-    /** "Reels average 3.2× the views of images" — only when both ends are measured. */
+    /** "Facebook video" / «فيديو فيسبوك»: the type, on the platform it is on. */
+    typeLabelOn(key, platform) {
+        const type = this.typeLabel(key);
+        return t('growth.types.onPlatform', { type: I18N.lang === 'ar' ? type : type.toLowerCase(), platform: t(`growth.platform.${platform}`) });
+    },
+
+    /** The fewest posts a type needs before a "×" verdict compares it. */
+    TYPE_MIN_POSTS: 5,
+
+    /**
+     * "Reels average 3.2× the views of images" — only when both ends are measured AND each has at
+     * least TYPE_MIN_POSTS posts in the range. Otherwise it says which type is short, and by how much.
+     */
     typeVerdict(rows) {
         const measured = rows.filter((r) => r.avg_views !== null && r.avg_views > 0);
         if (measured.length < 2) return '';
         const best = measured[0];
         const worst = measured[measured.length - 1];
+        const short = [best, worst].filter((r) => r.posts < this.TYPE_MIN_POSTS).sort((a, b) => a.posts - b.posts)[0];
+        if (short) {
+            const name = short.label || this.typeLabel(short.key);
+            return t('growth.types.tooFew', {
+                type: I18N.lang === 'ar' ? name : name.toLowerCase(),
+                n: UI.formatNumber(short.posts), min: UI.formatNumber(this.TYPE_MIN_POSTS),
+            });
+        }
         const ratio = best.avg_views / worst.avg_views;
         if (!(ratio >= 1.2)) return t('growth.types.even');
         return t('growth.types.verdict', {
-            best: this.typeLabel(best.key), worst: this.typeLabel(worst.key),
+            best: best.label || this.typeLabel(best.key), worst: worst.label || this.typeLabel(worst.key),
             ratio: (Math.round(ratio * 10) / 10).toLocaleString(I18N.locale()),
         });
     },
@@ -2118,7 +2163,7 @@ const GrowthPage = {
                     return html`
                         <li class="growth-type">
                             <p class="growth-type-head">
-                                <strong>${this.typeLabel(r.key)}</strong>
+                                <strong>${r.label || this.typeLabel(r.key)}</strong>
                                 <span class="text-meta">${this.postsText(r.posts)}</span>
                             </p>
                             <div class="growth-type-metric">
