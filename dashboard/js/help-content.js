@@ -919,7 +919,7 @@ const HelpContent = {
                                 'سؤال في الآخر يفتح محادثة، مثل: «هل لديك سؤال؟ ردّ على هذه الرسالة».',
                                 'تريد تقسيمها؟ اكتب `[SPLIT]` بين الأجزاء فتصل رسائل بعضها وراء بعض. الجزء الأول هو الأهم، لأنه هو الذي يفتح المحادثة.',
                             ] },
-                            { tip: 'جرّب الرسالة على نفسك من حساب آخر قبل أن تنشر المنشور.' },
+                            { tip: 'قبل أن تنشر، اكتب تعليقًا في **جرّب تعليقًا** أعلى الصفحة (أو داخل نافذة التحرير) لترى أي ردّ تلقائي يصله وما الرسالة التي ستُرسَل. هذه تجربة على القاعدة فقط ولا تُرسَل بها رسالة. وللتأكد من وصول الرسالة فعلًا، علّق من حساب آخر، لأن تعليقاتك أنت لا تشغّل الردود التلقائية.' },
                         ],
                         en: [
                             { ul: [
@@ -929,7 +929,7 @@ const HelpContent = {
                                 'End with a question that starts a conversation, such as “Any questions? Just reply here.”',
                                 'Want it in parts? Put `[SPLIT]` between them and they arrive as separate messages, one after another. The first part matters most: it is the one that opens the conversation.',
                             ] },
-                            { tip: 'Send yourself the DM from a second account before the post goes live.' },
+                            { tip: 'Before you post, type a comment into **Try a comment** at the top of the page (or inside the editor) to see which keyword reply it gets and which message would go out. It tests the rule only and sends nothing. To see the message actually arrive, comment from a second account: your own comments never trigger keyword replies.' },
                         ],
                     },
                 },

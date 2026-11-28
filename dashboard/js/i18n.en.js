@@ -824,6 +824,26 @@
     'campaigns.try.useWord': 'Use whole-word mode',
     'campaigns.try.editOther': 'Edit the other keyword reply',
 
+    // "Try a comment" (R1-K2): a dry run of the matching rule; nothing is sent or saved.
+    'campaigns.tryBox.title': 'Try a comment',
+    'campaigns.tryBox.hint': 'Type any comment to see which keyword reply it gets. Nothing is sent or saved.',
+    'campaigns.tryBox.hintDialog': 'Tries the keyword reply as you are editing it, before you save. Nothing is sent or saved.',
+    'campaigns.tryBox.comment': 'Comment',
+    'campaigns.tryBox.commentPlaceholder': 'For example: send me the link',
+    'campaigns.tryBox.post': 'Post ID (optional)',
+    'campaigns.tryBox.run': 'Try',
+    'campaigns.tryBox.running': 'Trying…',
+    'campaigns.tryBox.empty': 'Type a comment first.',
+    'campaigns.tryBox.got': 'This comment gets the keyword reply «{keywords}»',
+    'campaigns.tryBox.none': 'No keyword reply answers this comment',
+    'campaigns.tryBox.dm': 'The DM it sends',
+    'campaigns.tryBox.public': 'Sample public reply',
+    'campaigns.tryBox.almost': 'Almost: «{typed}» is not «{keyword}» in whole-word mode —',
+    'campaigns.tryBox.draft.shadowed': 'Your unsaved reply would not answer this comment: the one above comes first.',
+    'campaigns.tryBox.draft.no_keyword': 'Your unsaved reply would not answer this comment: none of its keywords is in it.',
+    'campaigns.tryBox.draft.word_mode': 'Your unsaved reply would not answer this comment: its keyword only appears inside a longer word.',
+    'campaigns.tryBox.draft.other_post': 'Your unsaved reply would not answer this comment: it is tied to a different post.',
+
     // How a campaign's keywords are matched, on its card (CA-08), and what became of its replies (CA-03).
     'campaigns.mode.word': 'Whole word',
     'campaigns.mode.substring': 'Anywhere',
