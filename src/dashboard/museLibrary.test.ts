@@ -947,7 +947,7 @@ describe('video library: the Help section it links to', () => {
         assert.match(body, /Baseten/);
         assert.match(body, /من 0:13/);
         assert.match(body, /لا يوجد فيديو عن هذا الموضوع بعد، بدون أي رابط/);
-        assert.match(body, /ولا يرسل أبداً رابطاً ليس في مكتبتك/);
+        assert.match(body, /ولا يرسل أبدًا رابطًا ليس في مكتبتك/);
         assert.match(body, /نحو 40 ثانية ونحو 0\.02 دولار للريل، أي نحو 1\.50 دولار لسبعين ريل/);
         assert.match(body, /الأكبر من 35 ميغابايت/);
         assert.match(body, /تذكّر: فيديو من مكتبتك/);

@@ -85,7 +85,7 @@ const card = (r: Rig, p: Json): string => String(r.P.renderScheduledCard(p));
 const queue = (r: Rig): string => String(r.P.renderScheduledQueue());
 const actions = (markup: string): string[] => [...markup.matchAll(/data-action="posts:(\w+)"/g)].map((m) => m[1]!);
 /** Anything that reads as a promise of minutes, in either language. */
-const MINUTES_PROMISE = /within about|within \d+ ?min|in about \d+ ?min|خلال \d+ دقائق|خلال \d+ دقيقة|دقائق تقريباً/;
+const MINUTES_PROMISE = /within about|within \d+ ?min|in about \d+ ?min|خلال \d+ دقائق|خلال \d+ دقيقة|دقائق تقريبًا/;
 
 // ─── Overdue ───────────────────────────────────────────────────────────────────────────────────
 
@@ -671,7 +671,7 @@ describe('the new copy is in both languages and passes the voice rules', () => {
             for (const key of KEYS) {
                 const said = t(key, { reason: 'r', late: '2h' });
                 assert.doesNotMatch(said, MINUTES_PROMISE, `${lang}: ${key}`);
-                assert.doesNotMatch(said, /\b(instant|instantly|guaranteed|magic|bot)\b|فوراً|مضمون|بوت|سحري/i, `${lang}: ${key}`);
+                assert.doesNotMatch(said, /\b(instant|instantly|guaranteed|magic|bot)\b|فورًا|مضمون|بوت|سحري/i, `${lang}: ${key}`);
             }
         }
     });

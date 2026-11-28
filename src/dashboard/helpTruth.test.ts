@@ -144,7 +144,7 @@ describe('Help Center — what "public automatically" covers once TikTok has app
             const items = listOf('tiktok', 'after-approval', lang, 'ul') as string[];
             const everyone = bold(label(lang, 'posts.tiktok.privacy.public'));
             const automatic = items[0]!;
-            assert.ok(automatic.includes(bold(lang === 'en' ? 'public automatically' : 'عامة تلقائياً')), 'the first bullet keeps its emphasis');
+            assert.ok(automatic.includes(bold(lang === 'en' ? 'public automatically' : 'عامة تلقائيًا')), 'the first bullet keeps its emphasis');
             assert.ok(automatic.includes(bold(label(lang, 'nav.monteur'))), 'and names where the reels come from');
             assert.ok(automatic.includes(everyone), `and says the app chooses ${everyone}`);
 
@@ -229,7 +229,7 @@ describe('Help Center — the alerts the Settings card lists', () => {
 
         for (const lang of LANGS) {
             const items = listOf('ads', 'alerts', lang, 'ul') as string[];
-            const unsent = lang === 'en' ? /not sent yet/ : /لا يُرسَل حالياً/;
+            const unsent = lang === 'en' ? /not sent yet/ : /لا يُرسَل حاليًا/;
             SHOWN_ALERT_KINDS.forEach((kind, i) => assert.equal(unsent.test(items[i]!), (notRaised as readonly string[]).includes(kind), `${lang} ${kind}`));
         }
     });
@@ -247,11 +247,11 @@ describe('Help Center — the alerts the Settings card lists', () => {
             };
             for (const kind of AD_KINDS) {
                 assert.ok(item(kind).startsWith(`**${label(lang, `settings.ads.alert.kind.${kind}`)}:**`), `${kind} still leads with the card's own name for it`);
-                assert.equal((en ? /not sent yet|nothing in the app raises|never arrive/ : /لا يُرسَل حالياً|لا شيء في التطبيق يطلق/).test(item(kind)), false, `${lang} ${kind}: no longer says it is not sent`);
+                assert.equal((en ? /not sent yet|nothing in the app raises|never arrive/ : /لا يُرسَل حاليًا|لا شيء في التطبيق يطلق/).test(item(kind)), false, `${lang} ${kind}: no longer says it is not sent`);
                 // What the two share: when it is sent, how often, with what, and what it is not sent for.
                 has(kind, ...(en
                     ? ['the hourly update', 'once per ad per day', 'Meta’s reason when Meta gives one', 'first saw it']
-                    : ['كل ساعة', 'مرة واحدة لكل إعلان في اليوم', 'سبب ميتا إن ذكرت سبباً', 'أول مرة']));
+                    : ['كل ساعة', 'مرة واحدة لكل إعلان في اليوم', 'سبب ميتا إن ذكرت سببًا', 'أول مرة']));
                 assert.ok(en ? /[Oo]nly (that change|for that change)/.test(item(kind)) : item(kind).includes('ولا يُعلَن إلا هذا التغيّر'), `${lang} ${kind}: says only the change to that status is announced`);
                 assert.ok(item(kind).includes('[[ads#rule-templates]]'), `${lang} ${kind}: keeps the rule template as the other way`);
             }
@@ -261,7 +261,7 @@ describe('Help Center — the alerts the Settings card lists', () => {
             // The channels, the two cases it is not sent for, and where those are shown, by the names the screens use.
             has('ad_rejected', ...(en
                 ? ['Telegram chat and/or email', 'an ad change to', 'stays rejected or is approved again', 'the first time AutoReply read the account', 'made in Meta Ads Manager']
-                : ['محادثة تيليجرام و/أو بريدك الإلكتروني', 'تغيّرت عند ميتا إلى', 'يبقى مرفوضاً أو يُقبل من جديد', 'حين قرأ التطبيق الحساب أول مرة', 'مدير إعلانات ميتا (Ads Manager)']));
+                : ['محادثة تيليجرام و/أو بريدك الإلكتروني', 'تغيّرت عند ميتا إلى', 'يبقى مرفوضًا أو يُقبل من جديد', 'حين قرأ التطبيق الحساب أول مرة', 'مدير إعلانات ميتا (Ads Manager)']));
             has('ad_rejected', bold(label(lang, 'ads.attn.title')), bold(label(lang, 'ads.rules.tpl.rejected_notify')));
             // The template it names is the one the rule templates section lists, under the same name.
             const templates = listOf('ads', 'rule-templates', lang, 'dl') as string[][];
@@ -380,7 +380,7 @@ describe('Help Center — the Monteur', () => {
         const letters = declared('src/services/monteur/copy.ts', 'MIN_KEYWORD_LETTERS');
         const row = (lang: Lang, lead: string): string => (listOf('monteur', 'review', lang, 'dl') as string[][]).find((r) => r[0]!.includes(lead))![1]!;
         assert.ok(row('en', 'Title on the video').includes(`Up to ${title} characters`), `en title: ${title}`);
-        assert.ok(row('ar', 'العنوان على الفيديو').includes(`حتى ${title} حرفاً`), `ar title: ${title}`);
+        assert.ok(row('ar', 'العنوان على الفيديو').includes(`حتى ${title} حرفًا`), `ar title: ${title}`);
         assert.ok(row('en', 'TikTok caption').includes(`Each up to ${caption} characters`), `en captions: ${caption}`);
         assert.ok(row('ar', 'نص تيك توك').includes(`حتى ${caption} حرف`), `ar captions: ${caption}`);
         assert.ok(row('en', 'Comment keyword').includes(`at least ${letters} letters`), `en keyword: ${letters}`);
@@ -449,7 +449,7 @@ describe('Help Center — infographics', () => {
         assert.doesNotMatch(schedule, /\bgif\b|\bgif_|_gif\b|\.gif\b/i, 'and the GIF is nowhere in it');
         for (const lang of LANGS) {
             const gif = (listOf('infographics', 'what', lang, 'dl') as string[][]).find((r) => r[0] === 'GIF')![1]!;
-            assert.ok(lang === 'en' ? gif.includes('never posted for you') : gif.includes('لا يُنشر عنك أبداً'), `${lang}: the GIF is yours to download`);
+            assert.ok(lang === 'en' ? gif.includes('never posted for you') : gif.includes('لا يُنشر عنك أبدًا'), `${lang}: the GIF is yours to download`);
         }
     });
 
@@ -465,7 +465,7 @@ describe('Help Center — infographics', () => {
         assert.match(tenant, /\*\*Nothing falls back\.\*\*/, 'and the file says it never falls back');
         for (const lang of LANGS) {
             const text = textOf('infographics', 'who', lang);
-            assert.ok(lang === 'en' ? text.includes('It never falls back to a Mac.') : text.includes('ولا يعود إلى الماك بدلاً منه أبداً'), `${lang}: never the Mac instead`);
+            assert.ok(lang === 'en' ? text.includes('It never falls back to a Mac.') : text.includes('ولا يعود إلى الماك بدلًا منه أبدًا'), `${lang}: never the Mac instead`);
         }
     });
 });
@@ -658,7 +658,7 @@ describe('Help Center — the DM assistant', () => {
             // Spread into this realm's array: the article's own lists come from the page's `vm` context, and a deep equal compares prototypes.
             const rows = [...(listOf('dm-assistant', 'sales', lang, 'dl', 0) as string[][]).map((r) => r[0])];
             assert.deepEqual(rows, labels, `${lang}: the three states, in the screen's own words and order`);
-            has('dm-assistant', 'sales', lang, lang === 'en' ? '(5 to 32 digits)' : '(من 5 إلى 32 رقماً)', lang === 'en' ? 'up to 20' : 'وحتى 20');
+            has('dm-assistant', 'sales', lang, lang === 'en' ? '(5 to 32 digits)' : '(من 5 إلى 32 رقمًا)', lang === 'en' ? 'up to 20' : 'وحتى 20');
         }
     });
 
@@ -667,7 +667,7 @@ describe('Help Center — the DM assistant', () => {
         assert.equal(MAX_AI_REPLIES_PER_HOUR, 15);
         assert.equal(MAX_ABUSE_STRIKES, 2);
         for (const lang of LANGS) {
-            has('dm-assistant', 'sales', lang, lang === 'en' ? 'up to two questions' : 'حتى سؤالين', lang === 'en' ? '15 replies' : '15 رداً', lang === 'en' ? 'a second one stops the assistant' : 'والثانية توقف المساعد');
+            has('dm-assistant', 'sales', lang, lang === 'en' ? 'up to two questions' : 'حتى سؤالين', lang === 'en' ? '15 replies' : '15 ردًا', lang === 'en' ? 'a second one stops the assistant' : 'والثانية توقف المساعد');
         }
         const price = readFileSync('src/services/dmSales/price.ts', 'utf8');
         assert.match(price, /if \(!isCalendarDate\(until\) \|\| todayIn\(now, timezone\) > until\) return null;/, 'a price is said only until its date has passed');
@@ -706,7 +706,7 @@ describe('Help Center — the DM assistant', () => {
         for (const lang of LANGS) {
             const rows = listOf('dm-assistant', 'variants', lang, 'dl') as string[][];
             const desc = (key: string): string => rows.find((r) => r[0] === bold(label(lang, key)))![1]!;
-            assert.ok(desc('ai.variantName').includes(lang === 'en' ? '40 characters' : '40 حرفاً'), `${lang}: name`);
+            assert.ok(desc('ai.variantName').includes(lang === 'en' ? '40 characters' : '40 حرفًا'), `${lang}: name`);
             assert.ok(desc('ai.variantShare').includes(lang === 'en' ? 'from 0 to 100' : 'من 0 إلى 100'), `${lang}: share`);
             assert.ok(desc('ai.variantOpening').includes(lang === 'en' ? '300 characters' : '300 حرف'), `${lang}: opening`);
             assert.ok(desc('ai.variantCta').includes(lang === 'en' ? '300 characters' : '300 حرف'), `${lang}: offer`);
@@ -727,8 +727,8 @@ describe('Help Center — the DM assistant', () => {
             const at = (s: string): number => steps[1]!.indexOf(s);
             assert.ok(asks.every((s) => at(s) > -1), `${lang}: every answer, by the screen's name`);
             assert.deepEqual([...asks].sort((a, b) => at(a) - at(b)), asks, `${lang}: in the screen's order`);
-            assert.ok(steps[0]!.includes(lang === 'en' ? `up to ${ICE_BREAKER_MAX} questions, each at most ${ICE_BREAKER_QUESTION_MAX} characters` : `حتى ${ICE_BREAKER_MAX} أسئلة، وطول كل سؤال ${ICE_BREAKER_QUESTION_MAX} حرفاً`), `${lang}: questions`);
-            assert.ok(steps[2]!.includes(lang === 'en' ? `up to ${MENU_ITEMS_MAX} items, each title at most ${MENU_TITLE_MAX} characters` : `حتى ${MENU_ITEMS_MAX} عناصر، وعنوان كل عنصر ${MENU_TITLE_MAX} حرفاً`), `${lang}: menu`);
+            assert.ok(steps[0]!.includes(lang === 'en' ? `up to ${ICE_BREAKER_MAX} questions, each at most ${ICE_BREAKER_QUESTION_MAX} characters` : `حتى ${ICE_BREAKER_MAX} أسئلة، وطول كل سؤال ${ICE_BREAKER_QUESTION_MAX} حرفًا`), `${lang}: questions`);
+            assert.ok(steps[2]!.includes(lang === 'en' ? `up to ${MENU_ITEMS_MAX} items, each title at most ${MENU_TITLE_MAX} characters` : `حتى ${MENU_ITEMS_MAX} عناصر، وعنوان كل عنصر ${MENU_TITLE_MAX} حرفًا`), `${lang}: menu`);
             assert.ok(textOf('dm-assistant', 'ice-breakers', lang).includes(bold(label(lang, 'nav.ai_settings'))), `${lang}: where to find it: the DM assistant page`);
         }
     });
@@ -768,7 +768,7 @@ describe('Help Center — the Inbox badge is always on, and says how often it re
         assert.match(en, /Inbox menu and Today always work/);
         assert.match(en, /browser tab’s title are set when any page opens, then again every 5 minutes \(every 2 minutes for a platform admin\) while the tab is open and visible/);
         assert.match(ar, /تعملان دائمًا/);
-        assert.match(ar, /كل 5 دقائق \(وكل دقيقتين لمسؤول المنصة\) ما دام التبويب مفتوحًا ومرئيًا/);
+        assert.match(ar, /كل 5 دقائق \(وكل دقيقتين لمشرف المنصة\) ما دام التبويب مفتوحًا ومرئيًا/);
     });
 
     it('getting-started#today names the Inbox badge only (the Scheduler has no badge), and says when the badge refreshes', () => {
@@ -783,7 +783,7 @@ describe('Help Center — the Inbox badge is always on, and says how often it re
         assert.match(en, /from the same answer that sets the \*\*Inbox\*\* badge/);
         assert.match(en, /every 5 minutes \(every 2 minutes for a platform admin\) while the tab is open and visible/);
         assert.equal(/same number the \*\*Inbox\*\* badge shows/.test(en), false);
-        assert.match(textOf('getting-started', 'today', 'ar'), /كل 5 دقائق \(وكل دقيقتين لمسؤول المنصة\) ما دام التبويب مفتوحًا ومرئيًا/);
+        assert.match(textOf('getting-started', 'today', 'ar'), /كل 5 دقائق \(وكل دقيقتين لمشرف المنصة\) ما دام التبويب مفتوحًا ومرئيًا/);
     });
 
     it('no Help sentence promises a Scheduler badge', () => {

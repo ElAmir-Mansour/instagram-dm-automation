@@ -4,7 +4,7 @@
  * help-content.js promises it — "Button and field names are written exactly as the interface
  * shows them … When a label changes in i18n.js, change it here too" — and nothing checked it.
  * By 2026-09-27 the Arabic buttons had moved to the imperative («احفظ الإعدادات», «افحص
- * المكتبة», «أنشئ عاملاً») while 30-odd article labels still said «حفظ الإعدادات», «فحص
+ * المكتبة», «أنشئ عاملًا») while 30-odd article labels still said «حفظ الإعدادات», «فحص
  * المكتبة», «إنشاء عامل»: a reader told to press a button that does not exist by that name.
  *
  * The rule, per language: every `**bold**` in an article body is an interface string of that
@@ -50,10 +50,10 @@ const NOT_UI: Record<Lang, Record<string, string>> = {
         'منشوراتك أنت': 'emphasis',
         'سنة واحدة': 'emphasis',
         'النشر المباشر يتم بخصوصية «أنا فقط»': 'TikTok rule stated for emphasis',
-        'يجب أن يكون حسابك خاصاً وقت النشر': 'TikTok rule stated for emphasis',
+        'يجب أن يكون حسابك خاصًا وقت النشر': 'TikTok rule stated for emphasis',
         '⋯': 'a control in the TikTok app',
         'الخصوصية': 'a control in the TikTok app, and the lead of a privacy note',
-        'عامة تلقائياً': 'emphasis',
+        'عامة تلقائيًا': 'emphasis',
         'الموقع الإلكتروني': 'a field in the TikTok app',
         'تعديل الملف الشخصي': 'a control in the TikTok app',
         'ماك': 'emphasis: the platform the worker runs on',
@@ -69,7 +69,7 @@ const NOT_UI: Record<Lang, Record<string, string>> = {
         'Node 22': 'a program the worker needs',
         'ffmpeg': 'a program the worker needs',
         'لقطة': 'emphasis',
-        'خاصاً': 'emphasis: the TikTok account setting',
+        'خاصًا': 'emphasis: the TikTok account setting',
         'المفتاح المجاني حدوده ضيقة': 'quota fact leading a list item',
         'Verify and save': 'a control in Meta’s dashboard',
         'System users': 'a control in Meta’s dashboard',

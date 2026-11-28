@@ -851,8 +851,8 @@ describe('Help Center — troubleshooting and the FAQ are in the order people ne
         const questions = (id: string, lang: string): string[] => faq.sections.find((x: Json) => x.id === id)!.body[lang].flatMap((b: Json) => (b.qa ? b.qa.map((q: string[]) => q[0]) : []));
         assert.ok(questions('studio', 'en').includes('Does my computer have to stay on?'));
         assert.ok(!questions('general', 'en').includes('Does my computer have to stay on?'));
-        assert.ok(questions('studio', 'ar').includes('هل يجب أن أُبقي جهازي مفتوحاً؟'));
-        assert.ok(!questions('general', 'ar').includes('هل يجب أن أُبقي جهازي مفتوحاً؟'));
+        assert.ok(questions('studio', 'ar').includes('هل يجب أن أُبقي جهازي مفتوحًا؟'));
+        assert.ok(!questions('general', 'ar').includes('هل يجب أن أُبقي جهازي مفتوحًا؟'));
         // Nothing was lost on the way: General has its other four questions.
         assert.equal(questions('general', 'en').length, 4);
     });

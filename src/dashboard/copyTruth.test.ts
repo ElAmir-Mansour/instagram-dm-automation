@@ -129,7 +129,7 @@ describe('Interface copy — what happens when the fallback to Gemini is off', (
             // The card also says what the switch is for, and that a second failure ends the same way.
             const desc = label(lang, 'ai.fallbackDesc');
             assert.ok(desc.includes('Gemini'), 'it still says what is tried first');
-            assert.ok(lang === 'en' ? /if Gemini fails too/.test(desc) : /إن فشل Gemini أيضاً/.test(desc), `${lang}: and that Gemini failing too ends the same way`);
+            assert.ok(lang === 'en' ? /if Gemini fails too/.test(desc) : /إن فشل Gemini أيضًا/.test(desc), `${lang}: and that Gemini failing too ends the same way`);
         });
     }
 });
@@ -150,7 +150,7 @@ describe('Interface copy — who writes the infographic the form asks for', () =
             assert.equal(/Claude/i.test(hint), false, `it does not name Claude, who writes only some workspaces' pages: ${hint}`);
             assert.ok(lang === 'en' ? /\bThe AI writes the page and its caption together\b/.test(hint) : hint.includes('الذكاء الاصطناعي'), `${lang}: it says the AI: ${hint}`);
             // What it promises besides the writer is unchanged: page and caption together, so the caption describes the GIF.
-            assert.ok(lang === 'en' ? hint.includes('the caption always describes the GIF') : /مطابقاً للـ GIF/.test(hint), `${lang}: ${hint}`);
+            assert.ok(lang === 'en' ? hint.includes('the caption always describes the GIF') : /مطابقًا للـ GIF/.test(hint), `${lang}: ${hint}`);
         });
     }
 

@@ -1424,11 +1424,11 @@ describe('Growth — every string in Arabic and English, and the page wired into
         const ar = loadGrowth('ar');
         const en = loadGrowth('en');
         assert.equal(ar.Page.daysText(7), '7 أيام');
-        assert.equal(ar.Page.daysText(28), '28 يوماً');
+        assert.equal(ar.Page.daysText(28), '28 يومًا');
         assert.equal(ar.Page.daysText(1), 'يوم واحد');
         assert.equal(en.Page.daysText(28), '28 days');
         assert.equal(ar.Page.postsText(1), 'منشور واحد');
-        assert.equal(ar.Page.postsText(12), '12 منشوراً');
+        assert.equal(ar.Page.postsText(12), '12 منشورًا');
         assert.equal(en.Page.postsText(1), '1 post');
         assert.equal(ar.t('nav.growth'), 'النمو والتسويق');
         assert.equal(en.t('nav.growth'), 'Growth');
@@ -1446,8 +1446,8 @@ describe('Growth — every string in Arabic and English, and the page wired into
         assert.equal(at('data-page="activity"'), -1, 'no sidebar item of its own');
         assert.match(index, /var PAGES = \[[^\]]*'growth'/);
         const version = (app.match(/ASSET_VERSION: '([\d.]+)'/) || [])[1];
-        assert.equal(version, '13.42');
-        assert.deepEqual([...new Set([...index.matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]))], ['13.42']);
+        assert.equal(version, '13.43');
+        assert.deepEqual([...new Set([...index.matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]))], ['13.43']);
     });
 });
 

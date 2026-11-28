@@ -120,7 +120,7 @@ const answer = (over: Json = {}): Json => ({
 
 const SAVED = {
     iceBreakers: [{ question: 'وش السعر؟', payload: 'TAP_PRICE' }, { question: 'أبي الرابط', payload: 'TAP_LINK' }],
-    menu: [{ type: 'postback', title: 'كلّم شخصاً', payload: 'TAP_HUMAN' }, { type: 'web_url', title: 'الموقع', url: 'https://x.test/a' }],
+    menu: [{ type: 'postback', title: 'كلّم شخصًا', payload: 'TAP_HUMAN' }, { type: 'web_url', title: 'الموقع', url: 'https://x.test/a' }],
 };
 const PUBLISHED = { at: '2026-10-14T10:00:00.000Z', by: 'u-owner', iceBreakers: 2, menu: 2, hash: 'abc123' };
 /** A tenant that saved a draft and published it, with the screen's own state in sync. */
@@ -168,7 +168,7 @@ describe('the ice breakers card: what it shows', () => {
         const markup = String(s.Card.section(synced()));
         assert.equal(s.Card.suggested, false);
         assert.ok(!markup.includes(s.t('iceb.suggested')));
-        assert.ok(markup.includes('وش السعر؟') && markup.includes('كلّم شخصاً') && markup.includes('https://x.test/a'));
+        assert.ok(markup.includes('وش السعر؟') && markup.includes('كلّم شخصًا') && markup.includes('https://x.test/a'));
         assert.ok(markup.includes(s.t('iceb.status.inSync')));
         assert.ok(markup.includes(s.t('iceb.status.last', { when: s.UI.formatDateTime(PUBLISHED.at), ice: 2, menu: 2 })));
     });
@@ -431,7 +431,7 @@ describe('the ice breakers card: editing and saving', () => {
         s.Card.draft = {
             iceBreakers: [{ question: '  وش السعر؟  ', payload: 'TAP_PRICE' }, { question: '   ', payload: 'TAP_INFO' }, { question: 'أبي الرابط', payload: 'TAP_LINK' }],
             menu: [
-                { type: 'postback', title: 'كلّم شخصاً', payload: 'TAP_HUMAN', url: 'https://ignored.test' },
+                { type: 'postback', title: 'كلّم شخصًا', payload: 'TAP_HUMAN', url: 'https://ignored.test' },
                 { type: 'postback', title: '', payload: 'TAP_INFO', url: '' },
                 { type: 'web_url', title: 'الموقع', url: ' https://x.test/a ', payload: 'TAP_INFO' },
             ],
@@ -442,7 +442,7 @@ describe('the ice breakers card: editing and saving', () => {
 
         assert.deepEqual(plain(s.calls[0]!.args[0]), {
             iceBreakers: [{ question: 'وش السعر؟', payload: 'TAP_PRICE' }, { question: 'أبي الرابط', payload: 'TAP_LINK' }],
-            menu: [{ type: 'postback', title: 'كلّم شخصاً', payload: 'TAP_HUMAN' }, { type: 'web_url', title: 'الموقع', url: 'https://x.test/a' }],
+            menu: [{ type: 'postback', title: 'كلّم شخصًا', payload: 'TAP_HUMAN' }, { type: 'web_url', title: 'الموقع', url: 'https://x.test/a' }],
         });
         assert.deepEqual(s.calls.map((c) => c.method), ['saveIceBreakers'], 'only Save: nothing was published');
         assert.ok(s.toasts.includes(s.t('iceb.saved')));
@@ -468,7 +468,7 @@ describe('the ice breakers card: editing and saving', () => {
         s.host('iceb-card');
         s.Card.useSuggestions();
         assert.deepEqual(plain(s.Card.draft.iceBreakers), plain(suggestIceBreakers('gulf', 'Plan A')));
-        assert.deepEqual(plain(s.Card.draft.menu.map((m: Json) => m.title)), ['كلّم شخصاً', 'الموقع']);
+        assert.deepEqual(plain(s.Card.draft.menu.map((m: Json) => m.title)), ['كلّم شخصًا', 'الموقع']);
         assert.equal(s.calls.length, 0);
         assert.equal(s.Card.dirty(), true);
     });

@@ -122,7 +122,7 @@ describe('Settings → Public site', () => {
         const { SettingsPage } = load('ar');
         const out = String(SettingsPage.ltrIn('settings.webhookPreview', { preview: 'my_•••26', count: 12 }, 'preview'));
         assert.ok(out.startsWith('<bdi class="ltr-text" dir="ltr">my_•••26</bdi>'), out);
-        assert.ok(out.includes('حرفاً'), 'the Arabic rest of the sentence is outside the isolate');
+        assert.ok(out.includes('حرفًا'), 'the Arabic rest of the sentence is outside the isolate');
         assert.equal((out.match(/<bdi/g) || []).length, 1);
     });
 

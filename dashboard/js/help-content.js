@@ -105,7 +105,7 @@ const HelpContent = {
                     title: { ar: 'ماذا يفعل لك؟', en: 'What it does' },
                     body: {
                         ar: [
-                            'أوتوريبلاي برو يرد على جمهورك في إنستجرام وفيسبوك بدلاً منك، وينشر محتواك في وقته، حتى وأنت مشغول أو نائم. يعمل على حسابك الرسمي عبر ميتا نفسها، من دون حيل ولا إضافات.',
+                            'أوتوريبلاي برو يرد على جمهورك في إنستجرام وفيسبوك بدلًا منك، وينشر محتواك في وقته، حتى وأنت مشغول أو نائم. يعمل على حسابك الرسمي عبر ميتا نفسها، من دون حيل ولا إضافات.',
                         ],
                         en: [
                             'AutoReply Pro answers your audience on Instagram and Facebook for you, and publishes your content on time, even while you are busy or asleep. It works on your real account through Meta’s own API: no tricks, no browser extensions.',
@@ -120,10 +120,10 @@ const HelpContent = {
                             'عشر دقائق تكفي ليبدأ الحساب العمل عنك. امضِ فيها بالترتيب:',
                             { ol: [
                                 'افتح **الإعدادات** ← **القنوات** وتأكد أن إنستجرام وفيسبوك متصلان. وإن رأيت تنبيه **صلاحيات ميتا ناقصة**، فالحل في [[connect-meta#token-health]].',
-                                'اذهب إلى **الردود التلقائية** واضغط **ردّ تلقائي جديد**: اكتب الكلمة المفتاحية، ونص الرسالة الخاصة، ورداً علنياً قصيراً. وقبل أن تختار الكلمة اقرأ [[campaigns#matching|كيف تعمل المطابقة]].',
+                                'اذهب إلى **الردود التلقائية** واضغط **ردّ تلقائي جديد**: اكتب الكلمة المفتاحية، ونص الرسالة الخاصة، وردًا علنيًا قصيرًا. وقبل أن تختار الكلمة اقرأ [[campaigns#matching|كيف تعمل المطابقة]].',
                                 'جرّبها بنفسك: من حساب آخر علّق بالكلمة على أحد منشوراتك، وخلال ثوانٍ تصلك الرسالة في الخاص. وكل ما جرى تجده في **السجل**.',
                                 'افتح **مساعد الرسائل**، فعّل **المساعد يردّ على الرسائل الخاصة**، واكتب في **الشخصية والتعليمات** من هو المساعد وكيف يتكلم. جرّبه في **اختبار المساعد** قبل أن يردّ على أي عميل.',
-                                'من **الجدولة** اضغط **جدوِل منشوراً** وجرّب منشوراً بسيطاً. التفاصيل في [[scheduling]].',
+                                'من **الجدولة** اضغط **جدوِل منشورًا** وجرّب منشورًا بسيطًا. التفاصيل في [[scheduling]].',
                                 'اختياري: اربط تيك توك من **الإعدادات** ← **القنوات** ← **اربط تيك توك**، واقرأ [[tiktok]] قبل أول منشور.',
                                 'اختياري: إذا كان عندك كورس أو دروس مصوّرة، جهّز **الاستوديو**. البداية من [[studio]].',
                             ] },
@@ -158,7 +158,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             'تبدأ شاشة **اليوم** بسطر واحد يجيب عن سؤال «هل يعمل كل شيء؟»: هل تصل التعليقات وآخر ردّ تلقائي، وهل تصل الرسائل وآخر رسالة خاصة (كلٌّ على سطر)، وهل عامل الماك متصل. وإن لم يصل أي تعليق من إنستجرام أسبوعًا كاملًا ظهر تحذير يدلّك على وجهة أحداث ميتا. بعده تأتي البطاقات، وكل بطاقة فعل واحد ورابط يفتح هذه العناصر بالذات.',
-                            'القائمة كلها يبنيها الخادم من الجواب نفسه الذي تُضبط به شارة «الرسائل». لا تحسب الشاشة شيئًا بنفسها. وتأتي شارة «الرسائل» وعنوان تبويب المتصفح من هذا الجواب أيضًا، وتتجدّدان كل 5 دقائق (وكل دقيقتين لمسؤول المنصة) ما دام التبويب مفتوحًا ومرئيًا.',
+                            'القائمة كلها يبنيها الخادم من الجواب نفسه الذي تُضبط به شارة «الرسائل». لا تحسب الشاشة شيئًا بنفسها. وتأتي شارة «الرسائل» وعنوان تبويب المتصفح من هذا الجواب أيضًا، وتتجدّدان كل 5 دقائق (وكل دقيقتين لمشرف المنصة) ما دام التبويب مفتوحًا ومرئيًا.',
                             { dl: [
                                 ['منشورات فشل نشرها', 'تحت البطاقة سطر لكل سبب مع عدده وعمره (أو تاريخه بالسنة إن لم يحن موعده بعد): قاعدة تيك توك، أو مشكلة في الوسائط. «أرشِف هذه» تضعها في «المؤرشفة» بضغطة واحدة ومعها «تراجع». أما منشور استبدلته عمدًا فلا شيء فيه لإصلاحه: ليس أحمر ولا يدخل في العدّ، وهو موصوف أدناه.'],
                                 ['ما الذي يعدّه العنوان', 'العنوان، مثل «3 أشياء بحاجة إليك»، يعدّ البطاقات الحمراء والعنبرية فقط. أما الرمادية فتحت «للعلم» (مطويّة على الهاتف): منشور استُبدل عمدًا، ومسودات تيك توك التي لم تُنشر، وإخفاقات مضى عليها أكثر من 14 يومًا. ولكلٍّ منها زر «أرشِف» ومعه «تراجع».'],
@@ -226,7 +226,7 @@ const HelpContent = {
                     title: { ar: 'كيف تبدأ مساحة جديدة', en: 'How a new workspace starts' },
                     body: {
                         ar: [
-                            'المساحة الجديدة تبدأ برابط. من يدير المنصة ينشئ لك مساحتك ويرسل لك الرابط، غالباً على واتساب. تفتحه وتختار كلمة مرور، وبعدها إعداد قصير يسألك عنك وعن أسلوبك. وعند انتهاء الإعداد تنفتح لوحتك.',
+                            'المساحة الجديدة تبدأ برابط. مشرف المنصة ينشئ لك مساحتك ويرسل لك الرابط، غالبًا على واتساب. تفتحه وتختار كلمة مرور، وبعدها إعداد قصير يسألك عنك وعن أسلوبك. وعند انتهاء الإعداد تنفتح لوحتك.',
                             { dl: [
                                 ['الرابط', 'صفحة ترحّب بك في مساحتك وتطلب كلمة مرور: [[onboarding#invite]].'],
                                 ['الإعداد', 'شاشات قصيرة: عنك، وأسلوبك، وهويتك، وحساباتك، وعيّنات ردود: [[onboarding#steps]].'],
@@ -235,7 +235,7 @@ const HelpContent = {
                             { note: 'يُتمّ الإعداد مالك مساحة العمل وحده. وإن ظهرت لك رسالة «إتمام الإعداد لمالك مساحة العمل وحده» فاطلب من المالك أن يفتحه، ويمكنك استخدام اللوحة في الأثناء.' },
                         ],
                         en: [
-                            'A new workspace starts with a link. The person who runs the platform makes your workspace and sends you the link, usually on WhatsApp. You open it and choose a password, and a short setup asks about you and your voice. When the setup ends, your dashboard opens.',
+                            'A new workspace starts with a link. Your platform admin makes your workspace and sends you the link, usually on WhatsApp. You open it and choose a password, and a short setup asks about you and your voice. When the setup ends, your dashboard opens.',
                             { dl: [
                                 ['The link', 'A page that welcomes you to your workspace and asks for a password: [[onboarding#invite]].'],
                                 ['The setup', 'A few short screens: about you, your voice, your look, your accounts and some sample replies: [[onboarding#steps]].'],
@@ -252,29 +252,29 @@ const HelpContent = {
                         ar: [
                             'الرابط يفتح صفحة لا تحتاج إلى حساب بعد. تقول لك «أهلًا بك في» مساحتك، ومن دعاك، والصفة التي تنضم بها (**مالك** أو **مشغّل** أو **مُطّلع**: [[getting-started#roles]]). وتطلب منك:',
                             { ul: [
-                                'بريدك الإلكتروني. إن كان الرابط مصنوعاً لبريد معيّن فيكون مكتوباً ومقفلاً («هذه الدعوة مخصّصة لهذا البريد»)، وإلا فتكتبه أنت.',
-                                '**اختر كلمة مرور** من 12 حرفاً على الأقل. و**اقترح لي كلمة مرور** تملأ لك كلمة قوية: احفظها في مدير كلمات المرور قبل أن تتابع.',
-                                'علامة، مفعّلة من البداية، تبقيك مسجّلاً للدخول عدداً من الأيام (30 ما لم يحدد مسؤول المنصة غيرها).',
+                                'بريدك الإلكتروني. إن كان الرابط مصنوعًا لبريد معيّن فيكون مكتوبًا ومقفلًا («هذه الدعوة مخصّصة لهذا البريد»)، وإلا فتكتبه أنت.',
+                                '**اختر كلمة مرور** من 12 حرفًا على الأقل. و**اقترح لي كلمة مرور** تملأ لك كلمة قوية: احفظها في مدير كلمات المرور قبل أن تتابع.',
+                                'علامة، مفعّلة من البداية، تبقيك مسجّلًا للدخول عددًا من الأيام (30 ما لم يحدد مشرف المنصة غيرها).',
                             ] },
                             'اضغط **افتح مساحة عملي**. يُنشأ حسابك، وتدخل، ويفتح لك الإعداد.',
                             { dl: [
-                                ['الرابط يعمل مرة واحدة', 'وتنتهي صلاحيته بعد 7 أيام ما لم يحدد مسؤول المنصة وقتاً آخر. والرابط الذي استُخدم، أو حلّ محله رابط أحدث، أو أُلغي، أو انتهى، يقول «هذا الرابط لم يعد صالحًا»: اطلب رابطاً جديداً ممن أرسله، أو سجّل الدخول إن كنت قد عيّنت كلمة مرور من قبل.'],
-                                ['هل لديك حساب أصلاً؟', 'اضغط **لدي حساب بالفعل**، وسجّل الدخول، وتعرض عليك الصفحة إضافة المساحة الجديدة إلى حسابك.'],
-                                ['رابط لتعيين كلمة مرور جديدة', 'شكله نفسه، لكن الصفحة تقول **عيّن كلمة مرور جديدة**، وهو يعمل مرة واحدة أيضاً.'],
-                                ['هل فتحته داخل إنستجرام أو فيسبوك أو واتساب؟', 'هذه التطبيقات تفتح الروابط في متصفح صغير خاص بها، وربط حساباتك فيه لا يعمل جيداً: اضغط القائمة (…) واختر «فتح في المتصفح».'],
+                                ['الرابط يعمل مرة واحدة', 'وتنتهي صلاحيته بعد 7 أيام ما لم يحدد مشرف المنصة وقتًا آخر. والرابط الذي استُخدم، أو حلّ محله رابط أحدث، أو أُلغي، أو انتهى، يقول «هذا الرابط لم يعد صالحًا»: اطلب رابطًا جديدًا ممن أرسله، أو سجّل الدخول إن كنت قد عيّنت كلمة مرور من قبل.'],
+                                ['هل لديك حساب أصلًا؟', 'اضغط **لدي حساب بالفعل**، وسجّل الدخول، وتعرض عليك الصفحة إضافة المساحة الجديدة إلى حسابك.'],
+                                ['رابط لتعيين كلمة مرور جديدة', 'شكله نفسه، لكن الصفحة تقول **عيّن كلمة مرور جديدة**، وهو يعمل مرة واحدة أيضًا.'],
+                                ['هل فتحته داخل إنستجرام أو فيسبوك أو واتساب؟', 'هذه التطبيقات تفتح الروابط في متصفح صغير خاص بها، وربط حساباتك فيه لا يعمل جيدًا: اضغط القائمة (…) واختر «فتح في المتصفح».'],
                             ] },
-                            'وإن كنت أنت من يرسل الرابط: يتيح لك حوار الدعوة **انسخ الرابط** و**أرسل عبر واتساب**. والرابط يظهر مرة واحدة فقط، لحظة إنشائه. و**إنشاء رابط جديد** يصدر رابطاً آخر ويوقف القديم، و**أبطِل الرابط** يوقفه.',
+                            'وإن كنت أنت من يرسل الرابط: يتيح لك حوار الدعوة **انسخ الرابط** و**أرسل عبر واتساب**. والرابط يظهر مرة واحدة فقط، لحظة إنشائه. و**إنشاء رابط جديد** يصدر رابطًا آخر ويوقف القديم، و**أبطِل الرابط** يوقفه.',
                         ],
                         en: [
                             'The link opens a page that needs no account yet. It says “Welcome to” your workspace, who invited you, and the role you will join as (**Owner**, **Operator** or **Viewer**: see [[getting-started#roles]]). It asks for:',
                             { ul: [
                                 'Your email address. When the link was made for one address, it is filled in and locked (“This invitation is for this address.”). Otherwise you type it.',
                                 '**Choose a password** of at least 12 characters. **Suggest one** fills in a strong one: save it in your password manager before you continue.',
-                                'A tick, on from the start, that keeps you signed in for a number of days (30 unless the platform administrator set another number).',
+                                'A tick, on from the start, that keeps you signed in for a number of days (30 unless the platform admin set another number).',
                             ] },
                             'Press **Open my workspace**. Your account is made, you are signed in, and the setup opens.',
                             { dl: [
-                                ['A link works once', 'And it expires, after 7 days unless the platform administrator set another time. A link that was used, replaced by a newer one, revoked or expired says “This link is no longer valid”: ask whoever sent it for a new one, or, if you already set a password, sign in instead.'],
+                                ['A link works once', 'And it expires, after 7 days unless the platform admin set another time. A link that was used, replaced by a newer one, revoked or expired says “This link is no longer valid”: ask whoever sent it for a new one, or, if you already set a password, sign in instead.'],
                                 ['Already have an account?', 'Press **I already have an account**, sign in, and the page offers to add the new workspace to that account.'],
                                 ['A link to set a new password', 'Looks the same, but the page says **Set a new password**, and it works once too.'],
                                 ['Opened inside Instagram, Facebook or WhatsApp?', 'Those apps open links in a small browser of their own, where connecting your accounts works badly: tap the menu (…) and choose “Open in browser”.'],
@@ -288,12 +288,12 @@ const HelpContent = {
                     title: { ar: 'خطوات الإعداد بالترتيب', en: 'The setup, step by step' },
                     body: {
                         ar: [
-                            'الإعداد سؤال بعد سؤال. وإجاباتك تُحفظ وأنت تكتب، فيمكنك إغلاق الصفحة والمتابعة لاحقاً من حيث توقفت. **التالي** يقدّمك، و**رجوع** يعيدك، والشاشتان الأوليان إلزاميتان ولا يمكن تخطّيهما. وفي الباقي **تخطَّ الآن**.',
+                            'الإعداد سؤال بعد سؤال. وإجاباتك تُحفظ وأنت تكتب، فيمكنك إغلاق الصفحة والمتابعة لاحقًا من حيث توقفت. **التالي** يقدّمك، و**رجوع** يعيدك، والشاشتان الأوليان إلزاميتان ولا يمكن تخطّيهما. وفي الباقي **تخطَّ الآن**.',
                             { dl: [
                                 ['عنك', 'إلزامية. «عرّفنا بنفسك»: **اسمك أو اسم نشاطك**، و**ماذا تفعل؟** (تعليم، أو تدريب واستشارات، أو متجر، أو خدمات، أو صناعة محتوى)، و**ما مجالك؟ سطر واحد**، و**أهم ما تقدّمه**، و**كيف يحصل عليه الناس؟** (**من رابط** وتكتب الرابط، أو **يراسلونني برسالة خاصة**)، و**السعر (اختياري)**، و**الدولة (اختياري)**، و**المنطقة الزمنية**، وتُحدَّد من جهازك وبها تُضبط مواعيد النشر. وفوق النموذج يقترح عليك **عبّئها عني** الإجابات: [[onboarding#draft]].'],
                                 ['أسلوبك', 'إلزامية. «كيف تخاطب متابعيك؟»: الرسالة نفسها بخمس طرق (فصحى، وخليجي، ومصري، وشامي، والإنجليزية). اختر الأقرب لأسلوبك، وحتى ثلاث كلمات للنبرة. واضغط **هذا أسلوبي**.'],
                                 ['هويتك', 'اختيارية. لونان (**اللون الرئيسي** و**لون التمييز**)، ونمط التصاميم (داكن أو فاتح)، ومعرّفك وموقعك وصورتك، مع معاينة. اضغط **اعتمد هذه الألوان**، أو **تخطَّ الآن**.'],
-                                ['الحسابات', 'اختيارية، ولا تظهر إلا إن فعّل مسؤول المنصة الربط من هنا: [[onboarding#accounts]].'],
+                                ['الحسابات', 'اختيارية، ولا تظهر إلا إن فعّل مشرف المنصة الربط من هنا: [[onboarding#accounts]].'],
                                 ['العيّنات', 'اختيارية. «هل يبدو هذا كلامك؟»: عيّنتا ردود مكتوبتان لتحكم عليهما: [[onboarding#samples]].'],
                                 ['جاهز', '«كل شيء جاهز»: [[onboarding#after]].'],
                             ] },
@@ -304,7 +304,7 @@ const HelpContent = {
                                 ['About you', 'Required. “Tell us about you”: **Your name, or your business name**, **What do you do?** (teaching, coaching and advice, a shop, a service business or content creator), **What is it about? One line**, **Your main offer**, **How do people get it?** (**From a link**, and you write the link, or **They message me**), **Price (optional)**, **Country (optional)** and **Time zone**, which is found from your device and which posting times use. Above the form, **Fill it for me** can suggest the answers: [[onboarding#draft]].'],
                                 ['Your voice', 'Required. “How do you talk to your followers?”: the same message in five ways (Standard Arabic, Gulf, Egyptian, Levantine and English). Pick the one closest to you, and up to three words for the tone. Press **This sounds like me**.'],
                                 ['Your look', 'Optional. Two colours (**Main colour** and **Highlight colour**), a graphics style (dark or light), your handle, your website and your photo, with a preview. Press **Use these colours**, or **Skip for now**.'],
-                                ['Accounts', 'Optional, and only there when the platform administrator has switched on connecting from here: [[onboarding#accounts]].'],
+                                ['Accounts', 'Optional, and only there when the platform admin has switched on connecting from here: [[onboarding#accounts]].'],
                                 ['Samples', 'Optional. “Does this sound like you?”: two sample replies, written for you to judge: [[onboarding#samples]].'],
                                 ['Done', '“All set”: [[onboarding#after]].'],
                             ] },
@@ -320,10 +320,10 @@ const HelpContent = {
                             { ul: [
                                 'يقرأ ما هو عام فقط: ملفك في إنستجرام (النبذة وبعض منشوراتك)، وموقعك (صفحته الرئيسية وبعض الصفحات التي تشير إليها قائمته)، وقناتك على يوتيوب إذا كانت متصلة بالمساحة. ولا ينشر ولا يغيّر أي شيء.',
                                 'يستغرق لحظات: يقرأ («نقرأ حساباتك…») ثم يكتب («نكتب الاقتراحات…»). وإن تعثّر يعيد المحاولة من تلقاء نفسه. ولا يلزمك الانتظار: **ابدأ دون انتظار** يطوي اللوحة في سطر وتبقى لك الاستمارة، وتظهر الاقتراحات عندما تجهز.',
-                                'عندما يجهز، يعرض **هذا ما وجدناه** اقتراحاً تحت كل خانة فارغة، ومن أين جاء («من نبذتك على إنستجرام»، أو «من أحد منشوراتك»، أو «من موقعك»، أو «من قناتك على يوتيوب»). اضغط **استخدم هذا** ليدخل النموذج، أو **ليس هذا** ليُترك. والاقتراح الذي عليه «راجع هذا الاقتراح قبل استخدامه» وضعه المدقق للمراجعة: اقرأه مرتين.',
+                                'عندما يجهز، يعرض **هذا ما وجدناه** اقتراحًا تحت كل خانة فارغة، ومن أين جاء («من نبذتك على إنستجرام»، أو «من أحد منشوراتك»، أو «من موقعك»، أو «من قناتك على يوتيوب»). اضغط **استخدم هذا** ليدخل النموذج، أو **ليس هذا** ليُترك. والاقتراح الذي عليه «راجع هذا الاقتراح قبل استخدامه» وضعه المدقق للمراجعة: اقرأه مرتين.',
                                 'لا يكتب فوق شيء كتبته أنت، ولا يُحفظ شيء حتى تضغط **التالي**.',
-                                'يمكنك طلب الاقتراحات 5 مرات في اليوم. بعدها يقول «طلبت اقتراحات كثيرة اليوم»: عبّئ النموذج بنفسك، أو جرّب غداً.',
-                                'وإن لم يكن الذكاء الاصطناعي مفعّلاً في المنصة، يقول إنه سيملأ هذا لاحقاً ويعرض ما وجده من دونه (المعرّف والموقع والألوان).',
+                                'يمكنك طلب الاقتراحات 5 مرات في اليوم. بعدها يقول «طلبت اقتراحات كثيرة اليوم»: عبّئ النموذج بنفسك، أو جرّب غدًا.',
+                                'وإن لم يكن الذكاء الاصطناعي مفعّلًا في المنصة، يقول إنه سيملأ هذا لاحقًا ويعرض ما وجده من دونه (المعرّف والموقع والألوان).',
                             ] },
                         ],
                         en: [
@@ -344,16 +344,16 @@ const HelpContent = {
                     title: { ar: 'ربط الحسابات', en: 'Connecting your accounts' },
                     body: {
                         ar: [
-                            'شاشة **اربط حساباتك** فيها ثلاث بطاقات: إنستجرام وفيسبوك، وتيك توك، ويوتيوب. ولا تظهر إلا إذا فعّل مسؤول المنصة الربط من هنا («Connect with Facebook»). ومن دونها لا شيء عليك هنا: من دعاك يربط حساباتك عنك، بعد أن تمنحه صلاحية الوصول إلى صفحتك في Meta Business Suite (الإعدادات ثم الأشخاص).',
+                            'شاشة **اربط حساباتك** فيها ثلاث بطاقات: إنستجرام وفيسبوك، وتيك توك، ويوتيوب. ولا تظهر إلا إذا فعّل مشرف المنصة الربط من هنا («Connect with Facebook»). ومن دونها لا شيء عليك هنا: من دعاك يربط حساباتك عنك، بعد أن تمنحه صلاحية الوصول إلى صفحتك في Meta Business Suite (الإعدادات ثم الأشخاص).',
                             { ol: [
                                 'اضغط **اربط** في بطاقة **إنستجرام وفيسبوك** واختر الصفحة المرتبطة بها حساب إنستجرام.',
-                                'تيك توك ويوتيوب اختياريان: اربطهما الآن أو لاحقاً من الإعدادات.',
+                                'تيك توك ويوتيوب اختياريان: اربطهما الآن أو لاحقًا من الإعدادات.',
                                 'تحقق اختياري: اطلب من صديق أن يكتب تعليق «test» على آخر منشور لك، من حساب آخر. وتقول الصفحة «وصل التعليق. التعليقات تصل إلى حسابك.» عندما يصل، وتنتظره 10 دقائق، ويمكنك الضغط على **تحقّق مجددًا**.',
                             ] },
-                            'ويمكنك تخطي الشاشة كلها والربط لاحقاً من **الإعدادات** ← **القنوات**: [[connect-meta]].',
+                            'ويمكنك تخطي الشاشة كلها والربط لاحقًا من **الإعدادات** ← **القنوات**: [[connect-meta]].',
                         ],
                         en: [
-                            '**Connect your accounts** shows three cards: Instagram & Facebook, TikTok and YouTube. It is only there when the platform administrator has switched on connecting from here (“Connect with Facebook”). Without it you do nothing here: the person who invited you connects your accounts for you, once you give them access to your Page in Meta Business Suite (Settings, then People).',
+                            '**Connect your accounts** shows three cards: Instagram & Facebook, TikTok and YouTube. It is only there when the platform admin has switched on connecting from here (“Connect with Facebook”). Without it you do nothing here: the person who invited you connects your accounts for you, once you give them access to your Page in Meta Business Suite (Settings, then People).',
                             { ol: [
                                 'Press **Connect** on the **Instagram & Facebook** card and choose the Page linked to your Instagram account.',
                                 'TikTok and YouTube are optional: connect them now, or later in Settings.',
@@ -368,7 +368,7 @@ const HelpContent = {
                     title: { ar: 'عيّنات الردود', en: 'The sample replies' },
                     body: {
                         ar: [
-                            '**هل يبدو هذا كلامك؟** يعرض عيّنتين كُتبتا من إجاباتك بالكتّاب أنفسهم الذين يستخدمهم التطبيق لاحقاً:',
+                            '**هل يبدو هذا كلامك؟** يعرض عيّنتين كُتبتا من إجاباتك بالكتّاب أنفسهم الذين يستخدمهم التطبيق لاحقًا:',
                             { dl: [
                                 ['نص منشور على إنستجرام', 'نص جديد بأسلوبك.'],
                                 ['ردود التعليقات الأولى', 'ماذا يحدث عندما يعلّق أحد بكلمتك: **الرسالة الخاصة** و**الرد العلني**.'],
@@ -376,7 +376,7 @@ const HelpContent = {
                             'احكم على كل واحدة: **يشبهني** أو **ليس تمامًا**. ومع «ليس تمامًا» اختر ما الخطأ (**رسمي أكثر من اللازم**، أو **طويل**، أو **معلومة خاطئة**، أو **سأعدّله بنفسي**) فيكتبها التطبيق من جديد. أو اكتب نسختك في **نسختك** واضغط **احفظ نسختي**.',
                             { ul: [
                                 'كل عيّنة تُكتب من جديد حتى 3 مرات، والعيّنات تُكتب 3 مرات في اليوم.',
-                                'ما تعتمده أو تعدّله يصبح مثالاً على أسلوبك يستخدمه الكتّاب بعد ذلك، وعيّنة التعليقات تصبح أيضاً أول رد تلقائي لك (القسم التالي).',
+                                'ما تعتمده أو تعدّله يصبح مثالًا على أسلوبك يستخدمه الكتّاب بعد ذلك، وعيّنة التعليقات تصبح أيضًا أول رد تلقائي لك (القسم التالي).',
                                 'هذه عيّنات فقط: لا يُنشر شيء ولا يُرسل إلى أحد.',
                                 'وإن لم يكن في المنصة مفتاح ذكاء اصطناعي، تقول الخطوة «العيّنات تحتاج مفتاح ذكاء اصطناعي»، ويمكنك المتابعة: كل شيء آخر يعمل.',
                             ] },
@@ -410,7 +410,7 @@ const HelpContent = {
                                 ['أول رد تلقائي على التعليقات', 'كُتب وهو متوقف. شغّله من **الردود التلقائية** بعد ربط إنستجرام.'],
                                 ['قواعد المحتوى', 'القواعد التي تنطبق على ما يُكتب لك. تبدأ من الافتراضي للحسابات الجديدة، ويمكنك إزالة العلامة عمّا لا يناسبك بزر **تغيير**.'],
                             ] },
-                            'اضغط **إلى لوحتي**. ويُنشأ أول رد تلقائي مرة واحدة عند إنهاء الإعداد، من عيّنتك المعتمدة (أو من الصياغة المعتادة باسم عرضك ورابطه)، ولا يُنشأ إلا إذا وُجد عرض وكلمة ورسالة تُرسل. ويُنشأ متوقفاً لأنه لا يجوز أن يُراسَل ناسٌ حقيقيون قبل أن تشغّله أنت.',
+                            'اضغط **إلى لوحتي**. ويُنشأ أول رد تلقائي مرة واحدة عند إنهاء الإعداد، من عيّنتك المعتمدة (أو من الصياغة المعتادة باسم عرضك ورابطه)، ولا يُنشأ إلا إذا وُجد عرض وكلمة ورسالة تُرسل. ويُنشأ متوقفًا لأنه لا يجوز أن يُراسَل ناسٌ حقيقيون قبل أن تشغّله أنت.',
                             { tip: 'جرّبه من حساب آخر قبل أن تشغّله: علّق بكلمته على أحد منشوراتك: [[campaigns#how]].' },
                         ],
                         en: [
@@ -433,12 +433,12 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['«هذا الرابط لم يعد صالحًا»', 'اطلب رابطاً جديداً ممن أرسله لك، أو سجّل الدخول إن كنت قد عيّنت كلمة مرور من قبل: [[onboarding#invite]].'],
+                                ['«هذا الرابط لم يعد صالحًا»', 'اطلب رابطًا جديدًا ممن أرسله لك، أو سجّل الدخول إن كنت قد عيّنت كلمة مرور من قبل: [[onboarding#invite]].'],
                                 ['«محاولات كثيرة» في صفحة الدعوة', 'انتظر عدد الثواني المكتوب وحاول من جديد.'],
                                 ['«ما زالت بعض الإجابات ناقصة»', 'يجب أن تحتوي الشاشتان الأوليان على كل الخانات الإلزامية: أكملها لتنهي الإعداد.'],
-                                ['«حدّث شخص آخر هذه البيانات أثناء تعديلك»', 'حمّلنا لك النسخة الأحدث (غالباً يعبّئها معك مسؤول المنصة). راجعها ثم تابع.'],
+                                ['«حدّث شخص آخر هذه البيانات أثناء تعديلك»', 'حمّلنا لك النسخة الأحدث (غالبًا يعبّئها معك مشرف المنصة). راجعها ثم تابع.'],
                                 ['لم تصل الاقتراحات', 'اضغط **ابدأ دون انتظار** وعبّئ النموذج، أو أعد المحاولة: إن قالت الصفحة «تعذّر إعداد الاقتراحات هذه المرة» فجرّب مرة أخرى أو عبّئ بنفسك.'],
-                                ['العيّنات تقول إنها تحتاج مفتاح ذكاء اصطناعي', 'على مسؤول المنصة أن يضيف مفتاحاً. تابع من دونها: كل شيء آخر يعمل.'],
+                                ['العيّنات تقول إنها تحتاج مفتاح ذكاء اصطناعي', 'على مشرف المنصة أن يضيف مفتاحًا. تابع من دونها: كل شيء آخر يعمل.'],
                                 ['أغلقت الصفحة في منتصف الإعداد', 'افتح رابط اللوحة وسجّل الدخول: يكمل الإعداد من حيث توقفت، وإجاباتك محفوظة.'],
                             ] },
                         ],
@@ -447,9 +447,9 @@ const HelpContent = {
                                 ['“This link is no longer valid”', 'Ask whoever sent it for a new link, or, if you already set a password, sign in instead: [[onboarding#invite]].'],
                                 ['“Too many attempts” on the invite page', 'Wait the number of seconds it says and try again.'],
                                 ['“A few answers are still missing”', 'The first two screens need every required field. Fill them in to finish the setup.'],
-                                ['“Someone updated this while you were editing”', 'The newer version was loaded for you (often the platform administrator filling in with you). Check it, then continue.'],
+                                ['“Someone updated this while you were editing”', 'The newer version was loaded for you (often the platform admin filling in with you). Check it, then continue.'],
                                 ['The suggestions never came', 'Press **Start without waiting** and fill in the form yourself. If the page says “We could not make suggestions this time”, try again or fill it in yourself.'],
-                                ['The samples say they need an AI key', 'The platform administrator has to add one. Carry on without them: everything else works.'],
+                                ['The samples say they need an AI key', 'The platform admin has to add one. Carry on without them: everything else works.'],
                                 ['I closed the page in the middle of the setup', 'Open the dashboard address and sign in: the setup resumes where you stopped, and your answers are kept.'],
                             ] },
                         ],
@@ -512,11 +512,11 @@ const HelpContent = {
                     title: { ar: 'تغيير دور شخص', en: 'Change someone’s role' },
                     body: {
                         ar: [
-                            'في **الفريق** يظهر بجانب كل شخص اختيار للدور (إلا مدير الحساب). يسري الدور الجديد حين تختاره، ويعرض الإشعار الذي يظهر بعده **تراجع** إن أخطأت.',
+                            'في **الفريق** يظهر بجانب كل شخص اختيار للدور (إلا مشرف المنصة). يسري الدور الجديد حين تختاره، ويعرض الإشعار الذي يظهر بعده **تراجع** إن أخطأت.',
                             { warn: 'تحتاج مساحة العمل إلى مالك واحد على الأقل. لا يمكنك خفض دور آخر مالك ولا إزالته: اجعل شخصًا آخر مالكًا أولًا.' },
                         ],
                         en: [
-                            'In **Team**, each person has a role picker beside them (except the account manager). The new role applies when you pick it, and the notice that follows offers **Undo** if you slipped.',
+                            'In **Team**, each person has a role picker beside them (except the platform admin). The new role applies when you pick it, and the notice that follows offers **Undo** if you slipped.',
                             { warn: 'A workspace needs at least one owner. You cannot demote or remove the last one: make someone else an owner first.' },
                         ],
                     },
@@ -551,13 +551,13 @@ const HelpContent = {
                 },
                 {
                     id: 'account-manager',
-                    title: { ar: 'مدير الحساب', en: 'The account manager' },
+                    title: { ar: 'مشرف المنصة', en: 'The platform admin' },
                     body: {
                         ar: [
-                            'من تراه موسومًا بـ **مدير الحساب** يدير المنصة نفسها. يفتح كل مساحات العمل دون أن يكون عضوًا فيها، فهو للقراءة فقط هنا: لا تغيّر دوره ولا تزيله، ولا يُنشأ له رابط إعادة تعيين.',
+                            'من تراه موسومًا بـ **مشرف المنصة** يدير المنصة نفسها. يفتح كل مساحات العمل دون أن يكون عضوًا فيها، فهو للقراءة فقط هنا: لا تغيّر دوره ولا تزيله، ولا يُنشأ له رابط إعادة تعيين.',
                         ],
                         en: [
-                            'Someone marked **Account manager** runs the platform itself. They open every workspace without being a member, so they are read-only here: you cannot change or remove them, and no reset link is made for them.',
+                            'Someone marked **Platform admin** runs the platform itself. They open every workspace without being a member, so they are read-only here: you cannot change or remove them, and no reset link is made for them.',
                         ],
                     },
                 },
@@ -581,12 +581,12 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                'حساب إنستجرام **احترافي** (حساب أعمال أو صانع محتوى)، وليس حساباً شخصياً.',
+                                'حساب إنستجرام **احترافي** (حساب أعمال أو صانع محتوى)، وليس حسابًا شخصيًا.',
                                 'صفحة فيسبوك مرتبطة بحساب إنستجرام هذا.',
-                                '**رمز وصول للصفحة** (Page Access Token) من ميتا، فيه الصلاحيات المطلوبة. الأفضل أن يكون رمزاً دائماً لا ينتهي.',
+                                '**رمز وصول للصفحة** (Page Access Token) من ميتا، فيه الصلاحيات المطلوبة. الأفضل أن يكون رمزًا دائمًا لا ينتهي.',
                                 'دور **مالك** في مساحة العمل هنا، لأن المالك وحده يستطيع تغيير رموز ميتا.',
                             ] },
-                            { note: 'تطبيق ميتا نفسه ورابط الويبهوك يجهّزهما مدير المنصة مرة واحدة للجميع. وما يخصك أنت: رمز صفحتك وصلاحياته.' },
+                            { note: 'تطبيق ميتا نفسه ورابط الويبهوك يجهّزهما مشرف المنصة مرة واحدة للجميع. وما يخصك أنت: رمز صفحتك وصلاحياته.' },
                         ],
                         en: [
                             { ul: [
@@ -595,7 +595,7 @@ const HelpContent = {
                                 'A **Page Access Token** from Meta with the right permissions. A permanent, never-expiring token is best.',
                                 'The **Owner** role in this account, because only owners can change the Meta tokens.',
                             ] },
-                            { note: 'The Meta app itself and the webhook address are set up once, for everyone, by the platform administrator. What is yours to manage is your Page token and its permissions.' },
+                            { note: 'The Meta app itself and the webhook address are set up once, for everyone, by the platform admin. What is yours to manage is your Page token and its permissions.' },
                         ],
                     },
                 },
@@ -606,7 +606,7 @@ const HelpContent = {
                         ar: [
                             'كل شيء في صفحة **الإعدادات**:',
                             { dl: [
-                                ['رمز الوصول', 'حالة الرمز، ونوعه، ومتى ينتهي، وصلاحياته. ومنه تلصق رمزاً جديداً في **تحديث رمز الوصول** وتضغط **تحقّق واحفظ**. يُفحص الرمز عند ميتا قبل أن يُحفظ، ويُخزَّن مشفّراً.'],
+                                ['رمز الوصول', 'حالة الرمز، ونوعه، ومتى ينتهي، وصلاحياته. ومنه تلصق رمزًا جديدًا في **تحديث رمز الوصول** وتضغط **تحقّق واحفظ**. يُفحص الرمز عند ميتا قبل أن يُحفظ، ويُخزَّن مشفّرًا.'],
                                 ['رمز التحقق للويبهوك', 'كلمة سرية تخترعها أنت وتكتبها بالشكل نفسه في تطبيق ميتا. ميتا تفحصها فقط عندما يُنشأ اشتراك أو يتغيّر رابطه، والحفظ هنا بـ**احفظ رمز التحقق** يعمل في الحال.'],
                                 ['بيانات الحساب', 'معرّف صفحة إنستجرام وفيسبوك، وحالة الحساب، و**عنوان الويبهوك** الذي تحتاجه ميتا.'],
                             ] },
@@ -626,21 +626,21 @@ const HelpContent = {
                     title: { ar: 'زر الربط لشركة', en: 'The connect button, for a company' },
                     body: {
                         ar: [
-                            'إن أُنشئت مساحة عملك من مدير حسابك، فقد اختار لها إحدى طريقتين للربط بميتا:',
+                            'إن أُنشئت مساحة عملك من مشرف المنصة، فقد اختار لها إحدى طريقتين للربط بميتا:',
                             { dl: [
-                                ['تربطها أنت بنفسك', 'يظهر في **الإعدادات** زر **اربط إنستجرام وفيسبوك**، ويضغطه مدير صفحتك على فيسبوك. وقبل ذلك يجب أن يُضاف هذا الشخص مختبِراً (Tester) في تطبيق ميتا، فيقبل الدعوة على فيسبوك.'],
-                                ['يربطها مدير حسابك', 'لا يظهر الزر، لأن مدير الحساب يلصق رمز الصفحة نيابةً عنك. اطلب منه ذلك.'],
+                                ['تربطها أنت بنفسك', 'يظهر في **الإعدادات** زر **اربط إنستجرام وفيسبوك**، ويضغطه مدير صفحتك على فيسبوك. وقبل ذلك يجب أن يُضاف هذا الشخص مختبِرًا (Tester) في تطبيق ميتا، فيقبل الدعوة على فيسبوك.'],
+                                ['يربطها مشرف المنصة', 'لا يظهر الزر، لأن مشرف المنصة يلصق رمز الصفحة نيابةً عنك. اطلب منه ذلك.'],
                             ] },
-                            { note: 'لا يظهر الزر في مساحة عمل مدير المنصة نفسه: ربطه يتم برمز الصفحة دائماً.' },
-                            'بعد الربط، علّق على منشورك تعليقاً تجريبياً بكلمة مفتاحية. وصوله يعني أن ميتا تُرسل أحداث صفحتك إلينا.',
+                            { note: 'لا يظهر الزر في مساحة عمل مشرف المنصة نفسه: ربطه يتم برمز الصفحة دائمًا.' },
+                            'بعد الربط، علّق على منشورك تعليقًا تجريبيًا بكلمة مفتاحية. وصوله يعني أن ميتا تُرسل أحداث صفحتك إلينا.',
                         ],
                         en: [
-                            'If your workspace was made by your account manager, they chose one of two ways for it to connect to Meta:',
+                            'If your workspace was made by your platform admin, they chose one of two ways for it to connect to Meta:',
                             { dl: [
                                 ['You connect it yourself', 'A **Connect Instagram and Facebook** button shows in **Settings**, and your Facebook Page admin presses it. Before that, this person must be added as a Tester on the Meta app and accept the invitation on Facebook.'],
-                                ['Your account manager connects it', 'There is no button, because the account manager pastes the Page token for you. Ask them to.'],
+                                ['Your platform admin connects it', 'There is no button, because the platform admin pastes the Page token for you. Ask them to.'],
                             ] },
-                            { note: 'The button never shows in the platform administrator’s own workspace: it is always connected with a Page token.' },
+                            { note: 'The button never shows in the platform admin’s own workspace: it is always connected with a Page token.' },
                             'Once connected, comment on your own post with a keyword as a test. If it arrives, Meta is sending your Page’s events to us.',
                         ],
                     },
@@ -653,8 +653,8 @@ const HelpContent = {
                             'أعلى قسم **رمز الوصول** شارة تقول لك الحالة:',
                             { dl: [
                                 ['صالح', 'كل شيء على ما يرام.'],
-                                ['غير صالح أو منتهٍ', 'ستتوقف الردود والنشر. الصق رمزاً جديداً واضغط **تحقّق واحفظ**.'],
-                                ['ينتهي: أبداً (رمز طويل الأمد)', 'هذا الأفضل. وإن رأيت تاريخ انتهاء بدلاً منها، اضغط **مدّد إلى رمز دائم**. يبقى الرمز القديم يعمل، لأن ميتا لا تلغيه عند إصدار الجديد.'],
+                                ['غير صالح أو منتهٍ', 'ستتوقف الردود والنشر. الصق رمزًا جديدًا واضغط **تحقّق واحفظ**.'],
+                                ['ينتهي: أبدًا (رمز طويل الأمد)', 'هذا الأفضل. وإن رأيت تاريخ انتهاء بدلًا منها، اضغط **مدّد إلى رمز دائم**. يبقى الرمز القديم يعمل، لأن ميتا لا تلغيه عند إصدار الجديد.'],
                                 ['صلاحيات ميتا ناقصة', 'تنبيه أعلى الصفحة يسمّي الصلاحية الناقصة. ومن دونها تفشل بعض الردود من دون أن تنتبه.'],
                             ] },
                             'الصلاحيات الأساسية، وما فائدة كل واحدة:',
@@ -665,7 +665,7 @@ const HelpContent = {
                                 ['`pages_manage_engagement`', 'الرد على تعليقات فيسبوك.'],
                                 ['`pages_messaging`', 'رسائل ماسنجر.'],
                             ] },
-                            { warn: 'حتى الرمز الدائم له حد: توقف ميتا **الوصول للبيانات** بعد 90 يوماً من آخر مرة أكّدت فيها الصلاحيات، ويبقى مكتوباً على الرمز **صالح**. وإن توقفت الردود فجأة بلا سبب واضح، فأصدر الرمز من جديد من ميتا والصقه هنا.' },
+                            { warn: 'حتى الرمز الدائم له حد: توقف ميتا **الوصول للبيانات** بعد 90 يومًا من آخر مرة أكّدت فيها الصلاحيات، ويبقى مكتوبًا على الرمز **صالح**. وإن توقفت الردود فجأة بلا سبب واضح، فأصدر الرمز من جديد من ميتا والصقه هنا.' },
                         ],
                         en: [
                             'A badge at the top of the **Access token** section tells you where things stand:',
@@ -695,9 +695,9 @@ const HelpContent = {
                             { ol: [
                                 'بجانب **رمز الوصول** مكتوب **صالح**، ولا يوجد تنبيه صلاحيات ناقصة.',
                                 'من حساب آخر، علّق بكلمة رد تلقائي مفعّل، وتأكد أن الرسالة وصلت.',
-                                'افتح **النتائج** ثم **السجل**: كل تعليق طابق ردّاً تلقائياً يظهر هنا مع ما انتهت إليه رسالته (وصلت، بحاجة إليك، مقصود، قيد الانتظار، رسائله مغلقة).',
+                                'افتح **النتائج** ثم **السجل**: كل تعليق طابق ردًّا تلقائيًا يظهر هنا مع ما انتهت إليه رسالته (وصلت، بحاجة إليك، مقصود، قيد الانتظار، رسائله مغلقة).',
                             ] },
-                            { note: 'التعليق الذي لا يطابق أي رد تلقائي لا يُسجَّل أصلاً. أي أن غيابه من السجل ليس دليلاً على أن الربط معطّل؛ تأكد من الكلمة أولاً.' },
+                            { note: 'التعليق الذي لا يطابق أي رد تلقائي لا يُسجَّل أصلًا. أي أن غيابه من السجل ليس دليلًا على أن الربط معطّل؛ تأكد من الكلمة أولًا.' },
                         ],
                         en: [
                             { ol: [
@@ -714,34 +714,34 @@ const HelpContent = {
                     title: { ar: 'إلى أين ترسل ميتا أحداثك؟', en: 'Where Meta sends your events' },
                     body: {
                         ar: [
-                            'كل نوع من الأحداث في ميتا (إنستجرام، صفحة فيسبوك، واتساب) له عنوان واحد يصل إليه، وهذا إعداد لتطبيق ميتا كله، لا لحسابك وحدك. فإن كان مشروع آخر يستخدم التطبيق نفسه ووجّه نوعاً منها إلى موقعه، تذهب كل أحداث ذلك النوع إلى هناك، ولا يسمع AutoReply شيئاً.',
-                            { warn: 'كلمة **متصل** لا تكفي دليلاً. يبقى رمز الوصول صالحاً، ويبقى الربط يعمل، ولا يظهر أي خطأ، لكن الأحداث لا تصل. وزر **اختبر التحقق** في **متقدم** يسأل جهة AutoReply وحدها، ولا يخبرك أين تذهب الأحداث.' },
+                            'كل نوع من الأحداث في ميتا (إنستجرام، صفحة فيسبوك، واتساب) له عنوان واحد يصل إليه، وهذا إعداد لتطبيق ميتا كله، لا لحسابك وحدك. فإن كان مشروع آخر يستخدم التطبيق نفسه ووجّه نوعًا منها إلى موقعه، تذهب كل أحداث ذلك النوع إلى هناك، ولا يسمع AutoReply شيئًا.',
+                            { warn: 'كلمة **متصل** لا تكفي دليلًا. يبقى رمز الوصول صالحًا، ويبقى الربط يعمل، ولا يظهر أي خطأ، لكن الأحداث لا تصل. وزر **اختبر التحقق** في **متقدم** يسأل جهة AutoReply وحدها، ولا يخبرك أين تذهب الأحداث.' },
                             { h: 'ماذا تعرض البطاقة' },
-                            'افتح **الإعدادات** ← **المنصة** ← **إلى أين ترسل ميتا أحداثك**. البطاقة لمدير المنصة وحده، وتقرأ ميتا لحظة فتحها. فيها صف لكل نوع، وكل صف يقول أين يذهب هذا النوع:',
+                            'افتح **الإعدادات** ← **المنصة** ← **إلى أين ترسل ميتا أحداثك**. البطاقة لمشرف المنصة وحده، وتقرأ ميتا لحظة فتحها. فيها صف لكل نوع، وكل صف يقول أين يذهب هذا النوع:',
                             { dl: [
                                 ['AutoReply', 'النوع يصل إلى عنوان AutoReply، وهذا المطلوب.'],
                                 ['موقع آخر: …', 'ميتا ترسل هذا النوع إلى موقع غير AutoReply، ويظهر اسم الموقع. وإن كان النوع إنستجرام أو صفحة فيسبوك فهذا هو العطل نفسه.'],
                                 ['متوقف', 'الاشتراك موجود لكن ميتا أوقفته، فلا يُرسَل شيء.'],
                                 ['أحداث ناقصة', 'العنوان صحيح لكن ينقصه حدث مطلوب، مثل التعليقات أو الرسائل في إنستجرام.'],
-                                ['غير مشترك', 'ليس عند ميتا اشتراك لهذا النوع أصلاً.'],
+                                ['غير مشترك', 'ليس عند ميتا اشتراك لهذا النوع أصلًا.'],
                             ] },
                             'وتحت كل صف الأحداث المشترك فيها، وتنبيه إن نقص حدث، وآخر مرة وصل فيها حدث من هذا النوع إلى هذه المساحة بالذات. هذا السطر الأخير هو ما يفرّق بين منصة هادئة ومنصة أحداثها ذاهبة إلى مكان آخر.',
-                            { note: 'نوع ليس فيه أحداث مشترك فيها (مثل user) ويشير إلى موقع آخر: تنبيه بسيط فقط، وليس عطلاً.' },
+                            { note: 'نوع ليس فيه أحداث مشترك فيها (مثل user) ويشير إلى موقع آخر: تنبيه بسيط فقط، وليس عطلًا.' },
                             { h: 'الزر' },
-                            'زر **أرسل كل شيء إلى AutoReply** يعيد الأنواع الخاطئة إلى عنوان AutoReply. قبل أي تغيير يفتح سؤالاً يسرد بالضبط ما الذي سيتغيّر، ولا يُرسَل شيء قبل موافقتك. وهو يغيّر هذا فقط:',
+                            'زر **أرسل كل شيء إلى AutoReply** يعيد الأنواع الخاطئة إلى عنوان AutoReply. قبل أي تغيير يفتح سؤالًا يسرد بالضبط ما الذي سيتغيّر، ولا يُرسَل شيء قبل موافقتك. وهو يغيّر هذا فقط:',
                             { ul: [
-                                'نوعاً يذهب إلى موقع آخر: يعود إلى عنوان AutoReply بأحداثه نفسها.',
-                                'نوعاً متوقفاً: يعمل من جديد.',
-                                'نوعاً ينقصه حدث مطلوب: يضيف الحدث، ويبقي كل ما كان مشتركاً فيه.',
-                                'نوعاً يلزمه اشتراك وليس عنده: ينشئه.',
+                                'نوعًا يذهب إلى موقع آخر: يعود إلى عنوان AutoReply بأحداثه نفسها.',
+                                'نوعًا متوقفًا: يعمل من جديد.',
+                                'نوعًا ينقصه حدث مطلوب: يضيف الحدث، ويبقي كل ما كان مشتركًا فيه.',
+                                'نوعًا يلزمه اشتراك وليس عنده: ينشئه.',
                             ] },
-                            'ولا يلمس نوعاً سليماً. بعدها يقرأ ميتا من جديد ويعرض الحالة كما هي الآن، ثم يفحص صفحاتك المتصلة ويعيد الاشتراك فقط للصفحة التي ليس فيها AutoReply أو ينقصها حدث. ويسجّل العملية في سجل التدقيق بلا أي رمز. وإن كان كل شيء سليماً يصبح الزر معطّلاً ومكتوباً عليه **كل شيء يصل إلى AutoReply بالفعل**.',
+                            'ولا يلمس نوعًا سليمًا. بعدها يقرأ ميتا من جديد ويعرض الحالة كما هي الآن، ثم يفحص صفحاتك المتصلة ويعيد الاشتراك فقط للصفحة التي ليس فيها AutoReply أو ينقصها حدث. ويسجّل العملية في سجل التدقيق بلا أي رمز. وإن كان كل شيء سليمًا يصبح الزر معطّلًا ومكتوبًا عليه **كل شيء يصل إلى AutoReply بالفعل**.',
                             { warn: 'لميتا عنوان واحد لكل نوع، فأي موقع آخر يستخدم هذا التطبيق يتوقف عنده النوع الذي أرجعته. هذا هو المقصود، لكن اعرفه قبل أن تضغط.' },
                             { note: 'ميتا تتصل بعنوانك وتفحص رمز التحقق وقت التغيير. وإن لم يكن هناك رمز محفوظ تخبرك البطاقة: احفظه في **الإعدادات** ← **متقدم**. الشرح في [[connect-meta#where]].' },
                             { h: 'وكيف تعرف من دون فتح البطاقة' },
-                            'AutoReply يقرأ ميتا مرة كل ساعة تقريباً ويحفظ الجواب. فإن وجد مشكلة:',
+                            'AutoReply يقرأ ميتا مرة كل ساعة تقريبًا ويحفظ الجواب. فإن وجد مشكلة:',
                             { ul: [
-                                'يظهر تنبيه أحمر في **اليوم** وشريط فوق قائمة **الرسائل**، يقولان أي نوع يذهب إلى أي موقع وماذا لن يردّ عليه AutoReply. ومدير المنصة معه زر يفتح البطاقة، وغيره يُقال له أن يسأل مالك المنصة.',
+                                'يظهر تنبيه أحمر في **اليوم** وشريط فوق قائمة **الرسائل**، يقولان أي نوع يذهب إلى أي موقع وماذا لن يردّ عليه AutoReply. ومشرف المنصة معه زر يفتح البطاقة، وغيره يُقال له أن يسأل مالك المنصة.',
                                 'ويصلك تنبيه على البريد وتيليجرام (إن فعّلتهما من **الإعدادات**) مرة في اليوم لكل مشكلة، بالعربية ثم الإنجليزية، وفيه رابط البطاقة. وإن لم يُرسَل التنبيه فسيجرّب مرة أخرى في الفحص التالي.',
                                 'وبعد أن تضغط الزر تختفي التنبيهات في الحال، لأن النتيجة تُحفظ من القراءة الأخيرة.',
                             ] },
@@ -751,7 +751,7 @@ const HelpContent = {
                             'Meta delivers each kind of event (Instagram, a Facebook Page, WhatsApp) to one address, and that is a setting of the Meta app as a whole, not of your account. So if another project that uses the same app points one kind at its own site, every event of that kind goes there, and AutoReply hears nothing.',
                             { warn: '**Connected** is not enough to go on. The access token stays valid, the connection stays up and no error appears: the events just never arrive. And **Test the handshake** in **Advanced** asks AutoReply’s side only: it does not say where Meta sends your events.' },
                             { h: 'What the card shows' },
-                            'Open **Settings** → **Platform** → **Where Meta sends your events**. The card is for the platform administrator, and it reads Meta the moment it opens. It has a row for each kind, saying where that kind goes:',
+                            'Open **Settings** → **Platform** → **Where Meta sends your events**. The card is for the platform admin, and it reads Meta the moment it opens. It has a row for each kind, saying where that kind goes:',
                             { dl: [
                                 ['AutoReply', 'This kind reaches AutoReply’s address, which is what you want.'],
                                 ['Another website: …', 'Meta sends this kind to a site that is not AutoReply, and the card names it. For Instagram or a Facebook Page this is the fault itself.'],
@@ -775,7 +775,7 @@ const HelpContent = {
                             { h: 'How you find out without opening the card' },
                             'AutoReply reads Meta about once an hour and keeps the answer. If it finds a problem:',
                             { ul: [
-                                'A red alert appears on **Today** and a strip above the **Inbox** list, saying which kind goes to which site and what AutoReply therefore cannot answer. The platform administrator gets a button that opens the card; everyone else is told to ask the platform owner.',
+                                'A red alert appears on **Today** and a strip above the **Inbox** list, saying which kind goes to which site and what AutoReply therefore cannot answer. The platform admin gets a button that opens the card; everyone else is told to ask the platform owner.',
                                 'You get a message by email and Telegram (if you switched them on in **Settings**) once a day for each problem, in Arabic and then English, with a link to the card. If it could not be sent, it tries again at the next check.',
                                 'After you press the button the alerts go away at once, because the result is saved from the last read.',
                             ] },
@@ -805,11 +805,11 @@ const HelpContent = {
                             { ol: [
                                 'متابع يعلّق على منشورك في إنستجرام أو فيسبوك.',
                                 'النظام يبحث في ردودك التلقائية المفعّلة عن كلمة موجودة في تعليقه.',
-                                'إذا وجدها، يرسل له **قالب الرسالة الخاصة** رداً خاصاً على تعليقه.',
-                                'ويردّ على التعليق علناً بواحد من ردودك، إذا كتبت **الردّ العلني على التعليق**.',
+                                'إذا وجدها، يرسل له **قالب الرسالة الخاصة** ردًا خاصًا على تعليقه.',
+                                'ويردّ على التعليق علنًا بواحد من ردودك، إذا كتبت **الردّ العلني على التعليق**.',
                             ] },
-                            'أنشئ رداً تلقائياً من **الردود التلقائية** ← **ردّ تلقائي جديد**، أو أضف عدة ردود مرة واحدة من **استورد من CSV**. ويمكنك إيقاف أي رد دون حذفه من مفتاح **تفعيل الردّ التلقائي**.',
-                            '**معرّف المنشور المستهدف** اختياري: إذا حددته (أو اخترته من **اختر منشوراً**)، يعمل الرد على تعليقات هذا المنشور فقط. وإذا تركته فارغاً، يعمل على كل منشوراتك.',
+                            'أنشئ ردًا تلقائيًا من **الردود التلقائية** ← **ردّ تلقائي جديد**، أو أضف عدة ردود مرة واحدة من **استورد من CSV**. ويمكنك إيقاف أي رد دون حذفه من مفتاح **تفعيل الردّ التلقائي**.',
+                            '**معرّف المنشور المستهدف** اختياري: إذا حددته (أو اخترته من **اختر منشورًا**)، يعمل الرد على تعليقات هذا المنشور فقط. وإذا تركته فارغًا، يعمل على كل منشوراتك.',
                         ],
                         en: [
                             { ol: [
@@ -828,7 +828,7 @@ const HelpContent = {
                     title: { ar: 'كيف تُطابَق الكلمات', en: 'How keywords are matched' },
                     body: {
                         ar: [
-                            'قبل المقارنة، يوحّد النظام الكتابة في التعليق وفي كلمتك، لكي لا تضيّع الفروق الصغيرة عليك أحداً:',
+                            'قبل المقارنة، يوحّد النظام الكتابة في التعليق وفي كلمتك، لكي لا تضيّع الفروق الصغيرة عليك أحدًا:',
                             { ul: [
                                 'الهمزات: «أ» و«إ» و«آ» كلها تصبح «ا».',
                                 'التاء المربوطة «ة» تصبح «ه»، والألف المقصورة «ى» تصبح «ي».',
@@ -836,8 +836,8 @@ const HelpContent = {
                                 'الحروف الإنجليزية الكبيرة والصغيرة سواء.',
                             ] },
                             'أي أن «دورة» و«دوره» الشيء نفسه، و«أريد» و«اريد» الشيء نفسه.',
-                            '**كلمة كاملة فقط** (تبدأ بها الردود الجديدة): يعمل الرد التلقائي فقط إذا وردت كلمتك مستقلة، لا داخل كلمة أخرى، فلا تُطابِق «تم» كلمة «تمام». وهي أدق، لكنها أصرم: «كورس» لا تُطابِق «الكورس»، فيقترح المحرّر «أضف أيضاً: الكورس» لإضافة الصيغة الأخرى بنقرة. ولا يقترح جمعاً، لأن جموع التكسير بلا قاعدة ثابتة، فاكتب ما يكتبه متابعوك.',
-                            '**في أي موضع من التعليق:** يعمل الرد التلقائي إذا وُجدت كلمتك في أي مكان داخل التعليق، حتى جزءاً من كلمة أطول، فتُطابِق «كورس» كلاً من «الكورس» و«كورسك». لا تبدأ بها الردود الجديدة، لكن اخترها من «طريقة المطابقة» عند الحاجة. تبقى الردود القديمة على الطريقة التي اختيرت لها.',
+                            '**كلمة كاملة فقط** (تبدأ بها الردود الجديدة): يعمل الرد التلقائي فقط إذا وردت كلمتك مستقلة، لا داخل كلمة أخرى، فلا تُطابِق «تم» كلمة «تمام». وهي أدق، لكنها أصرم: «كورس» لا تُطابِق «الكورس»، فيقترح المحرّر «أضف أيضًا: الكورس» لإضافة الصيغة الأخرى بنقرة. ولا يقترح جمعًا، لأن جموع التكسير بلا قاعدة ثابتة، فاكتب ما يكتبه متابعوك.',
+                            '**في أي موضع من التعليق:** يعمل الرد التلقائي إذا وُجدت كلمتك في أي مكان داخل التعليق، حتى جزءًا من كلمة أطول، فتُطابِق «كورس» كلًا من «الكورس» و«كورسك». لا تبدأ بها الردود الجديدة، لكن اخترها من «طريقة المطابقة» عند الحاجة. تبقى الردود القديمة على الطريقة التي اختيرت لها.',
                         ],
                         en: [
                             'Before comparing, AutoReply Pro normalises both the comment and your keyword, so small spelling differences don’t lose you anyone:',
@@ -858,11 +858,11 @@ const HelpContent = {
                     title: { ar: 'فخ «تم» داخل «تمام»', en: 'The «تم» inside «تمام» trap' },
                     body: {
                         ar: [
-                            'في طريقة «في أي موضع من التعليق»، الكلمة القصيرة خطر. إن كانت كلمتك «تم» مثلاً، تُطابِق «تمام» و«اهتمام» و«يتم»، ويصل رابطك إلى من لم يطلبه. والأمر نفسه في الإنجليزية: «ai» تُطابِق داخل «email» و«said». لذلك تبدأ الردود الجديدة بـ«كلمة كاملة فقط»، ولا يصيبها هذا الفخ إلا إن غيّرت الطريقة.',
+                            'في طريقة «في أي موضع من التعليق»، الكلمة القصيرة خطر. إن كانت كلمتك «تم» مثلًا، تُطابِق «تمام» و«اهتمام» و«يتم»، ويصل رابطك إلى من لم يطلبه. والأمر نفسه في الإنجليزية: «ai» تُطابِق داخل «email» و«said». لذلك تبدأ الردود الجديدة بـ«كلمة كاملة فقط»، ولا يصيبها هذا الفخ إلا إن غيّرت الطريقة.',
                             'ماذا تفعل؟',
                             { ul: [
                                 'اختر كلمة أطول وأوضح: «كورس» أفضل من «تم»، و«رابط الكورس» أفضل من «رابط».',
-                                'أو عبارة من كلمتين، لأن العبارات نادراً ما تنطبق بالخطأ.',
+                                'أو عبارة من كلمتين، لأن العبارات نادرًا ما تنطبق بالخطأ.',
                                 'راقب مربع **كيف تُطابَق الكلمات** وأنت تكتب: يعرض لك كلمات حقيقية تطابقها كلمتك، وينبّهك إذا كانت قصيرة أو مكررة أو تتقاطع مع كلمة رد تلقائي آخر.',
                             ] },
                             { warn: 'إذا كانت كلمة رد تلقائي داخل كلمة رد آخر (مثل «كورس» و«كورسات»)، فقد يشغّل التعليق الواحد الردّين، ولا تعرف أي رسالة وصلت. اجعل لكل رد كلمة مستقلة.' },
@@ -886,7 +886,7 @@ const HelpContent = {
                         ar: [
                             'اختياري، ويبيّن للناس أن الرسالة وصلت، فيشجّع غيرهم على التعليق.',
                             { ul: [
-                                'افصل بين أكثر من صيغة بعلامة `|`، ويختار النظام واحدة عشوائياً كل مرة، كي لا تمتلئ تعليقاتك بالجملة نفسها ولا تُحسب سبام.',
+                                'افصل بين أكثر من صيغة بعلامة `|`، ويختار النظام واحدة عشوائيًا كل مرة، كي لا تمتلئ تعليقاتك بالجملة نفسها ولا تُحسب سبام.',
                                 '`{username}` يتبدّل باسم صاحب التعليق.',
                                 'مثال: `تم الإرسال! شيّك الخاص 📩 | أرسلت لك الرابط يا {username} 🚀`',
                             ] },
@@ -956,7 +956,7 @@ const HelpContent = {
             slug: 'dm-assistant',
             group: 'meta',
             icon: 'message-square',
-            title: { ar: 'مساعد الرسائل: الرد على الخاص تلقائياً', en: 'The DM assistant: answering your direct messages' },
+            title: { ar: 'مساعد الرسائل: الرد على الخاص تلقائيًا', en: 'The DM assistant: answering your direct messages' },
             summary: {
                 ar: 'كيف يردّ المساعد على رسائل متابعيك: تشغيله، والتعليمات وقاعدة المعرفة، ومحرّك الردّ، وردود المبيعات والمتابعة وتجربة الصياغة، وأسئلة البداية في إنستجرام، وتجربته قبل أن تعتمد عليه.',
                 en: 'How the assistant answers your followers’ messages: switching it on, its instructions and knowledge base, the reply engine, sales replies, the follow-up and the wording experiment, Instagram ice breakers, and testing it before you rely on it.',
@@ -972,7 +972,7 @@ const HelpContent = {
                             { dl: [
                                 ['من يكتب الرد', 'نموذج ذكاء اصطناعي. يقرأ آخر 8 رسائل من المحادثة (و12 في ردود المبيعات)، ويكتب مما كتبته في التعليمات وقاعدة المعرفة: [[dm-assistant#voice]].'],
                                 ['ماذا يرى المتابع', 'في أول رد من المحادثة، وبعده كلما مرّ أكثر من 7 أيام على آخر مرة، سطر قصير قبل الرد يقول إنه رد آلي من مساعد الذكاء الاصطناعي.'],
-                                ['صورة أو ملاحظة صوتية أو ريل مشارك', 'لا يستطيع فتحها، فيرسل سطراً ثابتاً واحداً يطلب فيه السؤال مكتوباً، ويشكر من ذكرك في ستوري. والملصق لا يردّ عليه بشيء.'],
+                                ['صورة أو ملاحظة صوتية أو ريل مشارك', 'لا يستطيع فتحها، فيرسل سطرًا ثابتًا واحدًا يطلب فيه السؤال مكتوبًا، ويشكر من ذكرك في ستوري. والملصق لا يردّ عليه بشيء.'],
                                 ['عندما تردّ أنت بيدك', 'يتوقف المساعد في تلك المحادثة وحدها: [[dm-assistant#troubleshooting]].'],
                             ] },
                         ],
@@ -992,15 +992,15 @@ const HelpContent = {
                     title: { ar: 'تشغيله لأول مرة', en: 'Switching it on' },
                     body: {
                         ar: [
-                            'افتح **مساعد الرسائل**. مفتاح **المساعد يردّ على الرسائل الخاصة** في أعلى الصفحة يعمل في الحال: يُحفظ بمجرد أن تحرّكه، ويظهر لك زر تراجع عند إيقافه، والسطر تحته يقول من يجيب الآن وبأي نموذج. ثم اكتب **الشخصية والتعليمات** واضغط **احفظ التغييرات**: هذا وحده ما ينتظر الحفظ، ولا يحفظ المفتاحُ ما كتبته ولا يمحوه. لا يردّ المساعد على أحد ما دام المفتاح مطفأً، ولا قبل أن تحفظ أو تشغّله أول مرة. والمساحة التي ينشئها لك مسؤول المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
+                            'افتح **مساعد الرسائل**. مفتاح **المساعد يردّ على الرسائل الخاصة** في أعلى الصفحة يعمل في الحال: يُحفظ بمجرد أن تحرّكه، ويظهر لك زر تراجع عند إيقافه، والسطر تحته يقول من يجيب الآن وبأي نموذج. ثم اكتب **الشخصية والتعليمات** واضغط **احفظ التغييرات**: هذا وحده ما ينتظر الحفظ، ولا يحفظ المفتاحُ ما كتبته ولا يمحوه. لا يردّ المساعد على أحد ما دام المفتاح مطفأً، ولا قبل أن تحفظ أو تشغّله أول مرة. والمساحة التي ينشئها لك مشرف المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
                             { dl: [
-                                ['**بضعة تفاصيل أولًا**', 'في مساحة جاءت من رابط دعوة ([[onboarding]]) تظهر هذه النافذة حال تشغيلك المساعد، وتسألك **متى يسلّمك المساعد المحادثة؟** و**ما يقوله عند التسليم**. اكتبهما واضغط **احفظ وتابع**. ولا تسألك عن شيء حفظته من قبل. وإن كنت مشغّلاً لا مالكاً يظهر لك تنبيه بأن مالك مساحة العمل وحده يستطيع أن يملأها.'],
+                                ['**بضعة تفاصيل أولًا**', 'في مساحة جاءت من رابط دعوة ([[onboarding]]) تظهر هذه النافذة حال تشغيلك المساعد، وتسألك **متى يسلّمك المساعد المحادثة؟** و**ما يقوله عند التسليم**. اكتبهما واضغط **احفظ وتابع**. ولا تسألك عن شيء حفظته من قبل. وإن كنت مشغّلًا لا مالكًا يظهر لك تنبيه بأن مالك مساحة العمل وحده يستطيع أن يملأها.'],
                                 ['من يستطيع التغيير؟', 'المالك والمشغّل يغيّران ويجرّبان. ودور «مُطّلع» يقرأ الإعدادات فقط: الصناديق مقفلة والأزرار معطّلة.'],
                                 ['**تغييرات غير محفوظة**', 'تظهر بجانب **احفظ التغييرات** ما دام هناك شيء لم يُحفظ، وتسألك الصفحة قبل أن تغادرها.'],
                             ] },
                         ],
                         en: [
-                            'Open **DM assistant**. The **The assistant answers DMs** switch at the top acts at once: it saves the moment you move it, you get an Undo when you turn it off, and the line under it says who answers now and with which model. Then write **Voice and instructions** and press **Save changes**: that is the only part that waits for Save, and the switch neither saves nor discards what you typed. The assistant answers nobody while the switch is off, or before you have saved or switched it on for the first time. A workspace the platform administrator creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
+                            'Open **DM assistant**. The **The assistant answers DMs** switch at the top acts at once: it saves the moment you move it, you get an Undo when you turn it off, and the line under it says who answers now and with which model. Then write **Voice and instructions** and press **Save changes**: that is the only part that waits for Save, and the switch neither saves nor discards what you typed. The assistant answers nobody while the switch is off, or before you have saved or switched it on for the first time. A workspace the platform admin creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
                             { dl: [
                                 ['**A few details first**', 'In a workspace that came from an invite link ([[onboarding]]) this window appears the first time you switch the assistant on. It asks **When should the assistant hand a chat to you?** and **What it says when it hands over**. Fill both in and press **Save and continue**. It never asks again about something you saved. If you are an Operator rather than the owner, you get a notice that only the workspace owner can fill it in.'],
                                 ['Who can change it', 'Owners and Operators can change the settings and run tests. A Viewer can read them: the boxes are locked and the buttons are off.'],
@@ -1016,11 +1016,11 @@ const HelpContent = {
                         ar: [
                             'صندوقان تكتب فيهما، والمساعد يقرأهما قبل كل رد:',
                             { dl: [
-                                ['**الشخصية والتعليمات**', 'من هو المساعد، وكيف يتكلم، وبماذا يلتزم. يجب أن تكتب فيه شيئاً لتحفظ، وبجانبه علامة **العربية موصى بها**.'],
+                                ['**الشخصية والتعليمات**', 'من هو المساعد، وكيف يتكلم، وبماذا يلتزم. يجب أن تكتب فيه شيئًا لتحفظ، وبجانبه علامة **العربية موصى بها**.'],
                                 ['**قاعدة المعرفة والأسئلة الشائعة**', 'الروابط وأسماء المنتجات والأسعار وإجابات الأسئلة المتكررة.'],
                             ] },
-                            'يأتي الرد نصاً عادياً، أو أزرار سريعة (عنوان الزر 20 حرفاً على الأكثر)، أو بطاقات (عنوان البطاقة 80 حرفاً). وإذا طلب أحد عروضك أو طرق التواصل معك، يُطلب من المساعد أن يعرضها بأزرار أو بطاقات بدل سرد الروابط.',
-                            { tip: 'التعليمات وقاعدة المعرفة نفسها تُرسل إلى النموذج مهما كان **محرّك الردّ**، وفي ردود المبيعات أيضاً. جرّب كل تعديل في **اختبار المساعد** قبل أن تحفظ: [[dm-assistant#sandbox]].' },
+                            'يأتي الرد نصًا عاديًا، أو أزرار سريعة (عنوان الزر 20 حرفًا على الأكثر)، أو بطاقات (عنوان البطاقة 80 حرفًا). وإذا طلب أحد عروضك أو طرق التواصل معك، يُطلب من المساعد أن يعرضها بأزرار أو بطاقات بدل سرد الروابط.',
+                            { tip: 'التعليمات وقاعدة المعرفة نفسها تُرسل إلى النموذج مهما كان **محرّك الردّ**، وفي ردود المبيعات أيضًا. جرّب كل تعديل في **اختبار المساعد** قبل أن تحفظ: [[dm-assistant#sandbox]].' },
                         ],
                         en: [
                             'Two boxes you write in, and the assistant reads both before every reply:',
@@ -1038,19 +1038,19 @@ const HelpContent = {
                     title: { ar: 'محرّك الردّ والنموذج', en: 'The reply engine and the model' },
                     body: {
                         ar: [
-                            'هذه الضوابط لمسؤول المنصة وحده، وتجدها مطوية تحت **المحرّك (متقدّم)**. أما غيره فيرى سطرًا واحدًا، «يجيب بـ»، يسمّي من يكتب الردود. و**محرّك الردّ** يحدد من يكتب الردود:',
+                            'هذه الضوابط لمشرف المنصة وحده، وتجدها مطوية تحت **المحرّك (متقدّم)**. أما غيره فيرى سطرًا واحدًا، «يجيب بـ»، يسمّي من يكتب الردود. و**محرّك الردّ** يحدد من يكتب الردود:',
                             { dl: [
                                 ['**Gemini (الأصلي)**', 'الطريقة المعتادة، بنموذج Gemini الذي تختاره في **النموذج**. و**درجة الإبداع** من 0 (ثابت ومتوقع) إلى 1 (متنوّع).'],
-                                ['**مزوّدو الذكاء الاصطناعي**', 'يكتب الرد مزوّد أعدّه مسؤول المنصة في **التشغيل** ← **مزوّدو الذكاء الاصطناعي**، في مسار «الردّ على الرسائل الخاصة»، وحدوده وميزانيته من هناك. وعندها يخصّ **النموذج** و**درجة الإبداع** الرجوع إلى Gemini فقط، وهما تحت **الاحتياطي (Gemini)**.'],
+                                ['**مزوّدو الذكاء الاصطناعي**', 'يكتب الرد مزوّد أعدّه مشرف المنصة في **التشغيل** ← **مزوّدو الذكاء الاصطناعي**، في مسار «الردّ على الرسائل الخاصة»، وحدوده وميزانيته من هناك. وعندها يخصّ **النموذج** و**درجة الإبداع** الرجوع إلى Gemini فقط، وهما تحت **الاحتياطي (Gemini)**.'],
                             ] },
-                            'إن اخترت المزوّدين يظهر **الرجوع إلى Gemini**، وهو مفعّل من الأصل: إن فشل المزوّد (لا يوجد مفتاح، أو انقطاع، أو انتهت المهلة، أو انتهت الميزانية) يجيب Gemini مرة واحدة بدله. وإن أوقفته، أو فشل Gemini أيضاً، يصل الشخص سطر واحد يقول إن رسالته أصبحت عند شخص يتابعها (سطر التسليم الذي كتبته في **ما يقوله عند التسليم**، أو سطر جاهز إن لم تكتب)، وتظهر المحادثة **بحاجة إليك** في **الرسائل**، ويبقى المساعد يعمل لرسالته القادمة.',
+                            'إن اخترت المزوّدين يظهر **الرجوع إلى Gemini**، وهو مفعّل من الأصل: إن فشل المزوّد (لا يوجد مفتاح، أو انقطاع، أو انتهت المهلة، أو انتهت الميزانية) يجيب Gemini مرة واحدة بدله. وإن أوقفته، أو فشل Gemini أيضًا، يصل الشخص سطر واحد يقول إن رسالته أصبحت عند شخص يتابعها (سطر التسليم الذي كتبته في **ما يقوله عند التسليم**، أو سطر جاهز إن لم تكتب)، وتظهر المحادثة **بحاجة إليك** في **الرسائل**، ويبقى المساعد يعمل لرسالته القادمة.',
                             { note: 'حدود Gemini، وخصوصية الخطة المجانية، شرحها في [[ai-usage]].' },
                         ],
                         en: [
-                            'These controls belong to the platform administrator, folded under **Engine (advanced)**. Everyone else sees one line, “Answers with: …”, naming what writes the replies. The **Reply engine** decides who writes the replies:',
+                            'These controls belong to the platform admin, folded under **Engine (advanced)**. Everyone else sees one line, “Answers with: …”, naming what writes the replies. The **Reply engine** decides who writes the replies:',
                             { dl: [
                                 ['**Gemini (original)**', 'The usual way, with the Gemini model you choose in **Model**. **Temperature** runs from 0 (steady and predictable) to 1 (varied).'],
-                                ['**AI providers**', 'A provider the platform administrator set up in **Operations** → **AI providers**, on the “Direct-message replies” route, writes the reply, and its limits and budget come from there. **Model** and **Temperature** then apply to the fallback to Gemini only, under **Fallback (Gemini)**.'],
+                                ['**AI providers**', 'A provider the platform admin set up in **Operations** → **AI providers**, on the “Direct-message replies” route, writes the reply, and its limits and budget come from there. **Model** and **Temperature** then apply to the fallback to Gemini only, under **Fallback (Gemini)**.'],
                             ] },
                             'When you choose AI providers, **Fall back to Gemini** appears, switched on from the start: if the provider fails (no key, an outage, a timeout or a spent budget), Gemini answers once in its place. If you switch it off, or Gemini fails too, the person gets one line saying a person has their message (the hand-over line you wrote in **What it says when it hands over**, or a ready-made one if you did not), the conversation shows **Needs you** in the **Inbox**, and the assistant stays on for their next message.',
                             { note: 'Gemini’s limits, and the privacy of the free plan, are explained in [[ai-usage]].' },
@@ -1064,7 +1064,7 @@ const HelpContent = {
                         ar: [
                             'جرّب المساعد قبل أن يردّ على أحد: اكتب رسالة كأنك متابع واقرأ الرد. يعمل الاختبار على ما في الصفحة الآن حتى قبل الحفظ: نص **الشخصية والتعليمات** وقاعدة المعرفة، و**النموذج** و**درجة الإبداع**، و**محرّك الردّ** و**الرجوع إلى Gemini**.',
                             { ul: [
-                                'لا يرسل شيئاً إلى إنستجرام، ولا يغيّر شيئاً من إعداداتك المحفوظة.',
+                                'لا يرسل شيئًا إلى إنستجرام، ولا يغيّر شيئًا من إعداداتك المحفوظة.',
                                 'يعمل حتى لو كان **المساعد يردّ على الرسائل الخاصة** مطفأً.',
                                 'يجرّب الردود العادية فقط. مساعد المبيعات لا يظهر هنا: جرّبه من حساب آخر بوضع **تجريبية (المرسلون أدناه فقط)**: [[dm-assistant#sales]].',
                                 'تحت الرد سطر يقول من كتبه: Gemini، أو المزوّدون، أو أن المزوّد فشل (مع السبب) وأجاب Gemini بدله.',
@@ -1097,16 +1097,16 @@ const HelpContent = {
                                 ['**تجريبية (المرسلون أدناه فقط)**', 'مساعد المبيعات يرد على المكتوبين في **مرسلو الاختبار** وحدهم، وغيرهم يأخذون الردود المعتادة.'],
                                 ['**مفعّلة (للجميع)**', 'يرد على الجميع.'],
                             ] },
-                            '**مرسلو الاختبار**: معرّفات أرقام فقط (من 5 إلى 32 رقماً)، واحد في كل سطر أو مفصولة بفواصل، وحتى 20. يظهر المعرّف في **الرسائل** داخل المحادثة نفسها بعد «المعرّف:»، فأرسل رسالة إلى حسابك من حساب آخر وانسخه.',
+                            '**مرسلو الاختبار**: معرّفات أرقام فقط (من 5 إلى 32 رقمًا)، واحد في كل سطر أو مفصولة بفواصل، وحتى 20. يظهر المعرّف في **الرسائل** داخل المحادثة نفسها بعد «المعرّف:»، فأرسل رسالة إلى حسابك من حساب آخر وانسخه.',
                             { dl: [
                                 ['الرابط', 'النموذج لا يكتب روابط. يضيف الخادم رابط العرض بنفسه بعد النص: رابط تتبّع على عنوان منصتك يحوّل إلى صفحة عرضك ويعدّ الضغطات.'],
-                                ['السعر', 'لا يذكر سعراً إلا لعرض له سعر مكتوب مع تاريخ **السعر ساري حتى** لم يمضِ، وإلا يقول إن السعر الحالي في الصفحة. وأي خصم أو كوبون أو «مجاني» أو رقم ليس في بياناتك لا يُقال: يُحذف الرد ويُسأل النموذج مرة أخرى، وإن أعاد المخالفة يتحوّل الرد إلى سطر آمن وتتسلّم أنت المحادثة.'],
+                                ['السعر', 'لا يذكر سعرًا إلا لعرض له سعر مكتوب مع تاريخ **السعر ساري حتى** لم يمضِ، وإلا يقول إن السعر الحالي في الصفحة. وأي خصم أو كوبون أو «مجاني» أو رقم ليس في بياناتك لا يُقال: يُحذف الرد ويُسأل النموذج مرة أخرى، وإن أعاد المخالفة يتحوّل الرد إلى سطر آمن وتتسلّم أنت المحادثة.'],
                                 ['متى تتحوّل إليك', 'طلب استرجاع أو شكوى (يُقرآن قبل أن يراهما النموذج)، أو طلب التحدث مع شخص، أو سؤال لا يُجاب من دون اختراع رقم. تظهر المحادثة **بحاجة إليك**، ويستلم الشخص سطر التسليم (الذي كتبته في **ما يقوله عند التسليم**، أو سطر جاهز إن لم تكتب)، ويتوقف المساعد فيها حتى تعيده من مفتاح المحادثة في **الرسائل**.'],
-                                ['من يطلب التوقف', 'مثل «لا تراسلني»: يُقال له مرة واحدة ثم يسكت المساعد، ولا يرشّح له شيئاً إلا إذا قال هو إنه يريد الشراء.'],
+                                ['من يطلب التوقف', 'مثل «لا تراسلني»: يُقال له مرة واحدة ثم يسكت المساعد، ولا يرشّح له شيئًا إلا إذا قال هو إنه يريد الشراء.'],
                                 ['الإهانة', 'ترد عليها جملة هادئة واحدة، والثانية توقف المساعد في تلك المحادثة.'],
-                                ['حلقة ردود', 'إذا وصلت ردود المساعد على محادثة واحدة 15 رداً في ساعة، يوقف نفسه ويحوّلها لك.'],
+                                ['حلقة ردود', 'إذا وصلت ردود المساعد على محادثة واحدة 15 ردًا في ساعة، يوقف نفسه ويحوّلها لك.'],
                             ] },
-                            { note: 'التنبيه على تيليجرام أو البريد عند التسليم يضبطه مسؤول المنصة، ويشمل اليوم محادثات حساب مالك المنصة نفسه. في أي مساحة أخرى الإشارة هي **بحاجة إليك** في **الرسائل**. وعروضك وتفاصيل البيع في ملف مساحتك: يستطيع مسؤول المنصة أن يعبّئها لك من **افتح الملف** في صفحة مساحتك.' },
+                            { note: 'التنبيه على تيليجرام أو البريد عند التسليم يضبطه مشرف المنصة، ويشمل اليوم محادثات حساب مالك المنصة نفسه. في أي مساحة أخرى الإشارة هي **بحاجة إليك** في **الرسائل**. وعروضك وتفاصيل البيع في ملف مساحتك: يستطيع مشرف المنصة أن يعبّئها لك من **افتح الملف** في صفحة مساحتك.' },
                             'وتتابع النتيجة في **قمع المبيعات** أعلى **الرسائل**: كم محادثة وصلت إلى كل خطوة.',
                         ],
                         en: [
@@ -1126,7 +1126,7 @@ const HelpContent = {
                                 ['An insult', 'It gets one calm sentence back, and a second one stops the assistant in that conversation.'],
                                 ['A loop of replies', 'Once the assistant has sent 15 replies to one conversation within an hour, it stops itself and hands it to you.'],
                             ] },
-                            { note: 'The Telegram or email alert for a hand-over is set up by the platform administrator, and today it covers the conversations of the platform owner’s own account. In any other workspace the signal is **Needs you** in the **Inbox**. Your offers and their sales details live in your workspace’s profile: the platform administrator can fill them in for you from **Open the profile** on your workspace’s page.' },
+                            { note: 'The Telegram or email alert for a hand-over is set up by the platform admin, and today it covers the conversations of the platform owner’s own account. In any other workspace the signal is **Needs you** in the **Inbox**. Your offers and their sales details live in your workspace’s profile: the platform admin can fill them in for you from **Open the profile** on your workspace’s page.' },
                             'You follow the results in **Sales funnel**, at the top of the **Inbox**: how many conversations reached each step.',
                         ],
                     },
@@ -1136,14 +1136,14 @@ const HelpContent = {
                     title: { ar: 'المتابعة بعد الرابط', en: 'The follow-up after the link' },
                     body: {
                         ar: [
-                            'بعد أن يرسل مساعد المبيعات رابطاً، تُرسل متابعة واحدة قصيرة وبلا إلحاح بعد 4 ساعات (الافتراضي). وتُرسل بشروط يجب أن تتحقق كلها وقت إرسالها:',
+                            'بعد أن يرسل مساعد المبيعات رابطًا، تُرسل متابعة واحدة قصيرة وبلا إلحاح بعد 4 ساعات (الافتراضي). وتُرسل بشروط يجب أن تتحقق كلها وقت إرسالها:',
                             { ul: [
                                 'الشخص لم يردّ، ولم يفتح الرابط (ضغطة شخص، لا معاينة الرابط)، ولم يطلب التوقف.',
                                 'لم يتسلّم أحد المحادثة، والمساعد غير موقوف فيها.',
                                 'نافذة الرد في ميتا، وهي 24 ساعة من آخر رسالة منه، ما زالت مفتوحة: المساعد لا يرسل بعد مرور 23 ساعة.',
                                 'ولا تُرسل إلا واحدة لكل محادثة، مهما أرسل المساعد من روابط.',
                             ] },
-                            'المدة في **المتابعة بعد الرابط (بالدقائق)**: من 0 إلى 1320 دقيقة (22 ساعة)، والافتراضي 240، والصفر يوقف المتابعة. يجده مسؤول المنصة وحده في **الإعدادات** ← **المنصة** ← **متابعة الرسائل الخاصة**، لا في صفحة المساعد، لأنه إعداد واحد ينطبق على كل المساحات.',
+                            'المدة في **المتابعة بعد الرابط (بالدقائق)**: من 0 إلى 1320 دقيقة (22 ساعة)، والافتراضي 240، والصفر يوقف المتابعة. يجده مشرف المنصة وحده في **الإعدادات** ← **المنصة** ← **متابعة الرسائل الخاصة**، لا في صفحة المساعد، لأنه إعداد واحد ينطبق على كل المساحات.',
                         ],
                         en: [
                             'After the sales assistant has sent a link, one short, pressure-free nudge goes out 4 hours later (the default). It is sent only if all of these still hold when it is due:',
@@ -1153,7 +1153,7 @@ const HelpContent = {
                                 'Meta’s reply window, 24 hours from their last message, is still open: the assistant never sends after 23 hours.',
                                 'And only one is ever sent per conversation, however many links the assistant sent.',
                             ] },
-                            'The delay is **Follow-up after the link (minutes)**: from 0 to 1,320 minutes (22 hours), 240 by default, and 0 turns follow-ups off. Only the platform administrator finds it, in **Settings** → **Platform** → **DM follow-up**, not on the assistant page, because it is one setting that applies to every workspace.',
+                            'The delay is **Follow-up after the link (minutes)**: from 0 to 1,320 minutes (22 hours), 240 by default, and 0 turns follow-ups off. Only the platform admin finds it, in **Settings** → **Platform** → **DM follow-up**, not on the assistant page, because it is one setting that applies to every workspace.',
                         ],
                     },
                 },
@@ -1164,7 +1164,7 @@ const HelpContent = {
                         ar: [
                             'تجربة تقارن بين طريقتين أو ثلاث في افتتاح المحادثة وفي عرض الرابط. تفعّلها بمفتاح **تشغيل التجربة** تحت **تجربة الصياغة (A/B)**، وتضيف الصيغ بـ **إضافة صيغة**. لكل صيغة:',
                             { dl: [
-                                ['**الاسم**', 'يظهر في المقارنة، حتى 40 حرفاً.'],
+                                ['**الاسم**', 'يظهر في المقارنة، حتى 40 حرفًا.'],
                                 ['**نسبة المحادثات الجديدة**', 'رقم من 0 إلى 100، نسبةً إلى بقية الصيغ. والصفر يوقف إرسال محادثات جديدة إليها.'],
                                 ['**كيف يفتتح الردّ الأول**', 'توجيه بكلماتك لأسلوب أول رد، حتى 300 حرف.'],
                                 ['**كيف يعرض الرابط**', 'توجيه لصياغة عرض الرابط، حتى 300 حرف.'],
@@ -1175,7 +1175,7 @@ const HelpContent = {
                                 'لتشغيلها يلزم صيغتان على الأقل بنسبة فوق الصفر. والصيغة المحفوظة لا تُحذف: توقفها بنسبة 0 وتحتفظ بمحادثاتها.',
                                 'لا يشارك إلا ما يجيب عنه مساعد المبيعات.',
                             ] },
-                            'النتيجة في **الرسائل** ← **قمع المبيعات** ← **تجربة الصياغة**: أعداد ونسب فقط. والنسب لا تظهر قبل أن تصل الصيغة إلى 30 محادثة، ولا يُجرى اختبار دلالة إحصائية، فالفرق بين صيغتين ليس دليلاً على أن إحداهما أفضل.',
+                            'النتيجة في **الرسائل** ← **قمع المبيعات** ← **تجربة الصياغة**: أعداد ونسب فقط. والنسب لا تظهر قبل أن تصل الصيغة إلى 30 محادثة، ولا يُجرى اختبار دلالة إحصائية، فالفرق بين صيغتين ليس دليلًا على أن إحداهما أفضل.',
                         ],
                         en: [
                             'An experiment that compares two or three ways of opening the conversation and of offering the link. Switch it on with **Run the experiment** under **Wording experiment (A/B)**, and add the variants with **Add a variant**. Each variant has:',
@@ -1202,18 +1202,18 @@ const HelpContent = {
                         ar: [
                             'أسئلة البداية أزرار تظهر للشخص عندما يفتح محادثة جديدة معك في إنستجرام: يضغط على سؤال، فيصلك كرسالة منه ويجيب عنها المساعد. ويمكنك أن تضيف معها قائمة ثابتة تبقى في المحادثة. تجدها في صفحة **مساعد الرسائل** ← **أسئلة البداية في إنستجرام**، ولمالك مساحة العمل وحده، وبعد ربط إنستجرام: [[connect-meta]].',
                             { ol: [
-                                'اكتب حتى 4 أسئلة، وطول كل سؤال 80 حرفاً على الأكثر. ليست لديك أفكار؟ اضغط **استخدم الأسئلة المقترحة**. وتضيف سؤالاً بـ **أضف سؤالاً**.',
+                                'اكتب حتى 4 أسئلة، وطول كل سؤال 80 حرفًا على الأكثر. ليست لديك أفكار؟ اضغط **استخدم الأسئلة المقترحة**. وتضيف سؤالًا بـ **أضف سؤالًا**.',
                                 'لكل سؤال اختر **ما الذي يسأل عنه** ليعرف المساعد كيف يجيب: **ما الذي يتضمنه**، **لمن يناسب**، **السعر**، **يطلب الرابط**، **دعم أو مشكلة**، **التحدث مع شخص**، أو **شيء آخر**.',
-                                'اختياري: **القائمة الثابتة (اختيارية)**، حتى 5 عناصر، وعنوان كل عنصر 30 حرفاً على الأكثر. العنصر إما **زر رد** (يرسل رسالة يجيب عنها المساعد) أو **رابط** يفتح صفحة ويب، ويجب أن يبدأ بـ https. وتضيف عنصراً بـ **أضف عنصراً للقائمة**.',
-                                'اضغط **احفظ المسودة**. هذا يحفظها عندنا فقط، ولا يرسل شيئاً إلى إنستجرام.',
-                                'اضغط **انشر على إنستجرام** ووافق. يتغيّر في الحال ما يراه كل من يفتح محادثة مع حسابك، وترى تحته ما يحتويه إنستجرام فعلاً. الزر مطفأ ما دامت هناك تغييرات لم تُحفظ.',
+                                'اختياري: **القائمة الثابتة (اختيارية)**، حتى 5 عناصر، وعنوان كل عنصر 30 حرفًا على الأكثر. العنصر إما **زر رد** (يرسل رسالة يجيب عنها المساعد) أو **رابط** يفتح صفحة ويب، ويجب أن يبدأ بـ https. وتضيف عنصرًا بـ **أضف عنصرًا للقائمة**.',
+                                'اضغط **احفظ المسودة**. هذا يحفظها عندنا فقط، ولا يرسل شيئًا إلى إنستجرام.',
+                                'اضغط **انشر على إنستجرام** ووافق. يتغيّر في الحال ما يراه كل من يفتح محادثة مع حسابك، وترى تحته ما يحتويه إنستجرام فعلًا. الزر مطفأ ما دامت هناك تغييرات لم تُحفظ.',
                             ] },
                             { dl: [
-                                ['**اقرأ من إنستجرام**', 'يعرض ما في حسابك الآن، ولا يغيّر شيئاً.'],
+                                ['**اقرأ من إنستجرام**', 'يعرض ما في حسابك الآن، ولا يغيّر شيئًا.'],
                                 ['**احذف من إنستجرام**', 'يحذف الأسئلة والقائمة من حسابك، وتبقى مسودتك هنا.'],
                                 ['الحالة', 'فوق الأزرار: **لم يُنشر بعد**، أو **منشور ويطابق هذه المسودة**، أو **عُدّل بعد النشر**.'],
                             ] },
-                            'تصل الضغطة كرسالة نصها السؤال نفسه. فإن كانت **ردود المبيعات** متوقفة يجيب المساعد كأن الشخص كتبها، وإن كانت مفعّلة يعرف المساعد من **ما الذي يسأل عنه** ماذا يقصد الشخص. ويجب أن يكون المساعد مفعّلاً ليجيب.',
+                            'تصل الضغطة كرسالة نصها السؤال نفسه. فإن كانت **ردود المبيعات** متوقفة يجيب المساعد كأن الشخص كتبها، وإن كانت مفعّلة يعرف المساعد من **ما الذي يسأل عنه** ماذا يقصد الشخص. ويجب أن يكون المساعد مفعّلًا ليجيب.',
                             { note: 'إنستجرام يعرضها في تطبيق الجوال لا على الكمبيوتر، والمحادثات المفتوحة قد تحتاج إلى تحديث الصندوق حتى يظهر التغيير. ويسمح بـ 10 تغييرات للملف كل 10 دقائق.' },
                         ],
                         en: [
@@ -1242,12 +1242,12 @@ const HelpContent = {
                         ar: [
                             { dl: [
                                 ['المساعد لا يردّ على أحد', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل (السطر تحته يبدأ بـ«يعمل»)، وأنك حفظت أو شغّلته مرة واحدة على الأقل.', 'وتأكد أن المحادثة نفسها ليست موقوفة: **المساعد متوقف** في **الرسائل**. أي ردّ منك بيدك يوقفه فيها، وتسليم المحادثة لك يوقفه كذلك.', 'وتأكد من ربط إنستجرام وفيسبوك: [[connect-meta]]. وإن انتهت حصة Gemini: [[ai-usage#quotas]].']],
-                                ['استلم الشخص سطراً يقول إن رسالته عند شخص يتابعها', ['لم يستطع المساعد كتابة ردّ: فشل المزوّد ولم يكن هناك رجوع إلى Gemini، أو فشل Gemini أيضاً. تظهر المحادثة **بحاجة إليك** في **الرسائل**.', 'ردّ عليها بيدك. ويبقى المساعد يعمل لرسالته القادمة.']],
-                                ['مساعد المبيعات لا يردّ على حسابي التجريبي', 'تأكد أن **ردود المبيعات** على **تجريبية (المرسلون أدناه فقط)** أو **مفعّلة (للجميع)**، وأن المعرّف مكتوب في **مرسلو الاختبار** كما هو، أرقاماً فقط. ويجب أن يكون الحساب قد راسلك من قبل ليظهر له محادثة وترى معرّفه: [[dm-assistant#sales]].'],
-                                ['لا يذكر السعر', 'يجب أن يكون السعر مكتوباً في العرض مع تاريخ **السعر ساري حتى** لم يمضِ، وإلا يقول إن السعر الحالي في الصفحة: [[dm-assistant#sales]].'],
-                                ['صورة أو ملاحظة صوتية لم يُردّ عليها', 'هذا هو المتوقع: يرسل سطراً ثابتاً يطلب السؤال مكتوباً، والملصق لا يردّ عليه: [[dm-assistant#what]].'],
+                                ['استلم الشخص سطرًا يقول إن رسالته عند شخص يتابعها', ['لم يستطع المساعد كتابة ردّ: فشل المزوّد ولم يكن هناك رجوع إلى Gemini، أو فشل Gemini أيضًا. تظهر المحادثة **بحاجة إليك** في **الرسائل**.', 'ردّ عليها بيدك. ويبقى المساعد يعمل لرسالته القادمة.']],
+                                ['مساعد المبيعات لا يردّ على حسابي التجريبي', 'تأكد أن **ردود المبيعات** على **تجريبية (المرسلون أدناه فقط)** أو **مفعّلة (للجميع)**، وأن المعرّف مكتوب في **مرسلو الاختبار** كما هو، أرقامًا فقط. ويجب أن يكون الحساب قد راسلك من قبل ليظهر له محادثة وترى معرّفه: [[dm-assistant#sales]].'],
+                                ['لا يذكر السعر', 'يجب أن يكون السعر مكتوبًا في العرض مع تاريخ **السعر ساري حتى** لم يمضِ، وإلا يقول إن السعر الحالي في الصفحة: [[dm-assistant#sales]].'],
+                                ['صورة أو ملاحظة صوتية لم يُردّ عليها', 'هذا هو المتوقع: يرسل سطرًا ثابتًا يطلب السؤال مكتوبًا، والملصق لا يردّ عليه: [[dm-assistant#what]].'],
                                 ['سؤال البداية لا يظهر في إنستجرام', 'تأكد أن الحالة تقول **منشور ويطابق هذه المسودة**، واضغط **اقرأ من إنستجرام** لترى ما يحتويه حسابك. وتذكّر أنه يظهر في تطبيق الجوال فقط. وإن رفض إنستجرام النشر تظهر رسالته في الصفحة: [[dm-assistant#ice-breakers]].'],
-                                ['الاختبار يقول إن Gemini أجاب وأنا اخترت المزوّدين', 'السطر تحت الرد يبيّن لك السبب: المزوّد فشل، وأجاب Gemini بدله لأن **الرجوع إلى Gemini** مفعّل. اطلب من مسؤول المنصة مراجعة المزوّد في **التشغيل**: [[dm-assistant#engine]].'],
+                                ['الاختبار يقول إن Gemini أجاب وأنا اخترت المزوّدين', 'السطر تحت الرد يبيّن لك السبب: المزوّد فشل، وأجاب Gemini بدله لأن **الرجوع إلى Gemini** مفعّل. اطلب من مشرف المنصة مراجعة المزوّد في **التشغيل**: [[dm-assistant#engine]].'],
                             ] },
                         ],
                         en: [
@@ -1258,7 +1258,7 @@ const HelpContent = {
                                 ['It never states the price', 'The price has to be written on the offer, with a date in **The price is valid until** that has not passed; otherwise it says the current price is on the page: [[dm-assistant#sales]].'],
                                 ['A photo or a voice note got no answer', 'That is expected: it sends one fixed line asking for the question in words, and a sticker gets nothing: [[dm-assistant#what]].'],
                                 ['An ice breaker does not show on Instagram', 'Check that the status says **Published, and it matches this draft**, and press **Read from Instagram** to see what your account holds. Remember it shows in the mobile app only. If Instagram refuses a publish, its message appears on the page: [[dm-assistant#ice-breakers]].'],
-                                ['The test says Gemini answered, but I chose AI providers', 'The line under the reply gives the reason: the provider failed, and Gemini answered in its place because **Fall back to Gemini** is on. Ask the platform administrator to check the provider in **Operations**: [[dm-assistant#engine]].'],
+                                ['The test says Gemini answered, but I chose AI providers', 'The line under the reply gives the reason: the provider failed, and Gemini answered in its place because **Fall back to Gemini** is on. Ask the platform admin to check the provider in **Operations**: [[dm-assistant#engine]].'],
                             ] },
                         ],
                     },
@@ -1282,13 +1282,13 @@ const HelpContent = {
                     title: { ar: 'العروض', en: 'The views' },
                     body: {
                         ar: [
-                            'تفتح الرسائل على **المطلوب**: كل محادثة يلزم أن يتصرّف فيها شخص، وأقربها انتهاءً لمهلة الردّ في الأعلى. إن كان العدد بجانب الاسم صفراً فلا شيء ينتظرك.',
+                            'تفتح الرسائل على **المطلوب**: كل محادثة يلزم أن يتصرّف فيها شخص، وأقربها انتهاءً لمهلة الردّ في الأعلى. إن كان العدد بجانب الاسم صفرًا فلا شيء ينتظرك.',
                             { dl: [
                                 ['المطلوب', 'محادثات بانتظار ردّ أو محوَّلة إليك ولم تضع عليها علامة «تمّ التعامل»، مع المحادثات الساخنة غير المنتهية. هذا العدد يشمل كل ما تعدّه الشارة على قائمة الرسائل.'],
-                                ['ساخنة', 'من فتح شخص رابطك، أو قال إنه جاهز للشراء، أو وسمه المساعد عميلاً جاهزاً.'],
-                                ['الكل', 'كل المحادثات، الأحدث أولاً، وهو المكان الذي تبحث فيه عن شخص بعينه.'],
+                                ['ساخنة', 'من فتح شخص رابطك، أو قال إنه جاهز للشراء، أو وسمه المساعد عميلًا جاهزًا.'],
+                                ['الكل', 'كل المحادثات، الأحدث أولًا، وهو المكان الذي تبحث فيه عن شخص بعينه.'],
                             ] },
-                            'الزر **المزيد** يفتح صفاً ثانياً: **المساعد متوقف**، و**من الإعلانات**، و**تمّ التعامل**.',
+                            'الزر **المزيد** يفتح صفًا ثانيًا: **المساعد متوقف**، و**من الإعلانات**، و**تمّ التعامل**.',
                             { note: 'البحث يشمل كل المحادثات مهما كان العرض المحدَّد، ويكتب تحت الخانة «البحث في كل المحادثات».' },
                         ],
                         en: [
@@ -1311,11 +1311,11 @@ const HelpContent = {
                             'كل صف يعرض أهمّ شيء عنه فقط، بهذا الترتيب:',
                             { ol: [
                                 '**بحاجة إليك**: سلّمها المساعد إليك، مع السبب والوقت المتبقي للردّ.',
-                                '**بحاجة إلى ردّ**: المساعد متوقف والعميل كتب آخراً، مع الوقت المتبقي.',
-                                '**ساخنة**: لا ينتظر ردّاً الآن لكنه يستحق نظرك.',
+                                '**بحاجة إلى ردّ**: المساعد متوقف والعميل كتب آخرًا، مع الوقت المتبقي.',
+                                '**ساخنة**: لا ينتظر ردًّا الآن لكنه يستحق نظرك.',
                                 '**تمّ التعامل**: وضعتَ عليها العلامة ولم يكتب العميل بعدها.',
                             ] },
-                            'السطر الخافت تحت الحالة يذكر ما ليس معتاداً فقط: أن المساعد متوقف في هذه المحادثة، أو أنه متوقف كلياً، أو الإعلان الذي جاءت منه، أو مرحلتها في المبيعات.',
+                            'السطر الخافت تحت الحالة يذكر ما ليس معتادًا فقط: أن المساعد متوقف في هذه المحادثة، أو أنه متوقف كليًا، أو الإعلان الذي جاءت منه، أو مرحلتها في المبيعات.',
                         ],
                         en: [
                             'Each row shows only the most important thing about it, in this order:',
@@ -1457,7 +1457,7 @@ const HelpContent = {
                                 'ابقَ في صفحة اليوم: تتحقق القائمة كل 15 ثانية لمدة تصل إلى 10 دقائق، ثم تعرض «وصل تعليقك التجريبي». إن توقفت عن التحقق فاضغط «تحقّق مرة أخرى».',
                                 'حين يصل التعليق يصير البند ✓ ويبقى كذلك، حتى بعد أن تُنظَّف سجلات التعليق القديمة.',
                             ] },
-                            { tip: 'إن لم يتغيّر البند بعد عشر دقائق فاطلب من مدير حسابك أن يفحص اشتراكات ميتا. هذا الفحص هو الدليل الوحيد على أن الأحداث تصل فعلًا إلى مساحتك.' },
+                            { tip: 'إن لم يتغيّر البند بعد عشر دقائق فاطلب من مشرف المنصة أن يفحص اشتراكات ميتا. هذا الفحص هو الدليل الوحيد على أن الأحداث تصل فعلًا إلى مساحتك.' },
                         ],
                         en: [
                             'This test proves that Instagram comments reach your workspace. It tests receiving, not replying.',
@@ -1467,7 +1467,7 @@ const HelpContent = {
                                 'Stay on Today: the checklist checks every 15 seconds for up to 10 minutes, then shows “Your test comment arrived”. If it stops checking, press Check again.',
                                 'When the comment arrives the item turns ✓ and stays that way, even after old comment records are cleaned up.',
                             ] },
-                            { tip: 'If the item has not changed after ten minutes, ask your account manager to check Meta’s subscriptions. This check is the only proof that events really reach your workspace.' },
+                            { tip: 'If the item has not changed after ten minutes, ask your platform admin to check Meta’s subscriptions. This check is the only proof that events really reach your workspace.' },
                         ],
                     },
                 },
@@ -1516,7 +1516,7 @@ const HelpContent = {
                     title: { ar: 'ما يصلك دائمًا', en: 'What always reaches you' },
                     body: {
                         ar: [
-                            'شارة قائمة الرسائل وصفحة «اليوم» تعملان دائمًا ولا تحتاجان إلى أي إعداد. فيهما كل محادثة بحاجة إليك: [[inbox]]. وتُضبط الشارة وعنوان تبويب المتصفح حين تُفتح أي صفحة، ثم من جديد كل 5 دقائق (وكل دقيقتين لمسؤول المنصة) ما دام التبويب مفتوحًا ومرئيًا.',
+                            'شارة قائمة الرسائل وصفحة «اليوم» تعملان دائمًا ولا تحتاجان إلى أي إعداد. فيهما كل محادثة بحاجة إليك: [[inbox]]. وتُضبط الشارة وعنوان تبويب المتصفح حين تُفتح أي صفحة، ثم من جديد كل 5 دقائق (وكل دقيقتين لمشرف المنصة) ما دام التبويب مفتوحًا ومرئيًا.',
                             'تيليجرام إضافة تصلك على هاتفك، فلا يفوتك عميل وأنت بعيد عن اللوحة.',
                         ],
                         en: [
@@ -1558,12 +1558,12 @@ const HelpContent = {
                         ar: [
                             'مالك مساحة العمل يختار في الإعدادات ← التنبيهات من تصله رسالة حين تكون محادثة بحاجة إلى شخص. وإن لم يختر أحدًا فيُبلَّغ المالكون والمشغّلون.',
                             'من لم يربط تيليجرام بعد يرى كل شيء في الرسائل وصفحة اليوم. ومن غادر المساحة أو أُوقف حسابه يُتخطّى تلقائيًا.',
-                            { note: 'تنبيهات المنصة نفسها إلى مديرها لا تتغيّر، ولا تصل مدير الحساب رسائل مساحات العمل الأخرى.' },
+                            { note: 'تنبيهات المنصة نفسها إلى مشرف المنصة لا تتغيّر، ولا تصل إلى مشرف المنصة رسائل مساحات العمل الأخرى.' },
                         ],
                         en: [
                             'The workspace owner chooses, in Settings → Notifications, who gets a message when a conversation needs a person. If nobody is chosen, the owners and operators are told.',
                             'Someone who has not linked Telegram yet sees everything in the Inbox and on Today. Someone who left the workspace, or whose account was switched off, is skipped automatically.',
-                            { note: 'The platform’s own alerts to its administrator do not change, and the account manager does not receive other workspaces’ messages.' },
+                            { note: 'The platform’s own alerts to the platform admin do not change, and the platform admin does not receive other workspaces’ messages.' },
                         ],
                     },
                 },
@@ -1603,7 +1603,7 @@ const HelpContent = {
                 },
                 {
                     id: 'bot',
-                    title: { ar: 'لمدير المنصة: إعداد حساب الإرسال', en: 'For the platform administrator: setting up the sender' },
+                    title: { ar: 'لمشرف المنصة: إعداد حساب الإرسال', en: 'For the platform admin: setting up the sender' },
                     body: {
                         ar: [
                             'بلا حساب إرسال على تيليجرام تبقى البطاقة تقول «لم يُعدّ هذا بعد على المنصة». ولإعداده، مجانًا:',
@@ -1644,15 +1644,15 @@ const HelpContent = {
                     title: { ar: 'أنواع المنشورات', en: 'Post types' },
                     body: {
                         ar: [
-                            'من **الجدولة** ← **جدوِل منشوراً**، اختر **المنصة** وبعدها **نوع المنشور**:',
+                            'من **الجدولة** ← **جدوِل منشورًا**، اختر **المنصة** وبعدها **نوع المنشور**:',
                             { dl: [
                                 ['صورة', 'صورة واحدة.'],
-                                ['فيديو / ريل', 'فيديو يُنشر ريلاً على إنستجرام وفيديو على فيسبوك.'],
+                                ['فيديو / ريل', 'فيديو يُنشر ريلًا على إنستجرام وفيديو على فيسبوك.'],
                                 ['ستوري (إنستجرام فقط)', 'ستوري تختفي بعد 24 ساعة.'],
                                 ['نص أو رابط (فيسبوك فقط)', 'منشور نصي أو رابط على صفحة فيسبوك.'],
                                 ['كاروسيل (عدة صور)', 'من صورتين إلى عشر صور في منشور واحد.'],
                             ] },
-                            'الأنواع التي لا تصلح للمنصة التي اخترتها لا تظهر في القائمة أصلاً.',
+                            'الأنواع التي لا تصلح للمنصة التي اخترتها لا تظهر في القائمة أصلًا.',
                         ],
                         en: [
                             'In the **Scheduler**, press **Schedule a post**, then choose the **Platform** and the **Post type**:',
@@ -1669,14 +1669,14 @@ const HelpContent = {
                 },
                 {
                     id: 'platforms',
-                    title: { ar: 'إنستجرام وفيسبوك معاً', en: 'Instagram and Facebook together' },
+                    title: { ar: 'إنستجرام وفيسبوك معًا', en: 'Instagram and Facebook together' },
                     body: {
                         ar: [
                             'اختر **إنستجرام + فيسبوك** فيُنشر المنشور نفسه على المنصتين بالنص نفسه.',
                             { ul: [
-                                'يُنشر على فيسبوك أولاً، ثم على إنستجرام.',
+                                'يُنشر على فيسبوك أولًا، ثم على إنستجرام.',
                                 'إن نجح أحدهما وفشل الآخر، يظهر المنشور **فشلت** ومعه السبب. وعند إعادة النشر يُنشر على ما فشل فقط، دون تكرار على ما نجح.',
-                                'تريده على تيك توك أيضاً؟ فعّل **أرسله إلى تيك توك أيضاً**، فيصبح له منشور مستقل في الطابور. التفاصيل في [[tiktok]].',
+                                'تريده على تيك توك أيضًا؟ فعّل **أرسله إلى تيك توك أيضًا**، فيصبح له منشور مستقل في الطابور. التفاصيل في [[tiktok]].',
                             ] },
                         ],
                         en: [
@@ -1696,13 +1696,13 @@ const HelpContent = {
                         ar: [
                             { ul: [
                                 '**من 2 إلى 10 صور** على إنستجرام وفيسبوك. (تيك توك يقبل أكثر، حتى 35 صورة.)',
-                                '**JPEG فقط**، لأن إنستجرام لا يقبل غيرها. يمكنك رفع PNG أو WebP، فتحوّلها اللوحة إلى JPEG تلقائياً، وتصغّر أي صورة أعرض من 1440 بكسل قبل الرفع.',
-                                '**الصورة الأولى تحدد القصّ:** إنستجرام يقصّ كل الشرائح على مقاس الصورة الأولى. اجعل كل الصور بالمقاس نفسه (مثلاً 4:5 عمودي، 1080×1350) كي لا يُقصّ شيء من أطرافها.',
+                                '**JPEG فقط**، لأن إنستجرام لا يقبل غيرها. يمكنك رفع PNG أو WebP، فتحوّلها اللوحة إلى JPEG تلقائيًا، وتصغّر أي صورة أعرض من 1440 بكسل قبل الرفع.',
+                                '**الصورة الأولى تحدد القصّ:** إنستجرام يقصّ كل الشرائح على مقاس الصورة الأولى. اجعل كل الصور بالمقاس نفسه (مثلًا 4:5 عمودي، 1080×1350) كي لا يُقصّ شيء من أطرافها.',
                                 '**الترتيب هنا هو ترتيب الشرائح.** غيّره بأزرار التقديم والتأخير على كل صورة.',
                                 'يجب أن يكون حجم كل صورة أقل من 3.2 ميجابايت بعد الضغط.',
-                                'الكاروسيل صور فقط حالياً؛ لا يمكن وضع فيديو كشريحة.',
+                                'الكاروسيل صور فقط حاليًا؛ لا يمكن وضع فيديو كشريحة.',
                             ] },
-                            'ولتيك توك يمكنك رفع نسخ طولية مختلفة عبر **استخدم صوراً مختلفة لتيك توك (9:16)**، لأن تيك توك يعرض الصور بملء الشاشة.',
+                            'ولتيك توك يمكنك رفع نسخ طولية مختلفة عبر **استخدم صورًا مختلفة لتيك توك (9:16)**، لأن تيك توك يعرض الصور بملء الشاشة.',
                         ],
                         en: [
                             { ul: [
@@ -1722,7 +1722,7 @@ const HelpContent = {
                     title: { ar: 'صورة الغلاف للريل', en: 'Reel cover images' },
                     body: {
                         ar: [
-                            'يأخذ إنستجرام أول لقطة من الفيديو صورةً مصغّرة في شبكة البروفايل. فأي فيديو يبدأ من السواد يظهر مربعاً أسود.',
+                            'يأخذ إنستجرام أول لقطة من الفيديو صورةً مصغّرة في شبكة البروفايل. فأي فيديو يبدأ من السواد يظهر مربعًا أسود.',
                             'في خطوة **الصورة المصغّرة للريل** اضغط **ارفع صورة الغلاف** (أو الصق رابط صورة)، وسترى قبل النشر كيف سيظهر في الشبكة.',
                         ],
                         en: [
@@ -1740,7 +1740,7 @@ const HelpContent = {
                                 'اختر **موعد النشر** بتوقيت مساحة العمل (المذكور بجانب الحقل)، واضغط **جدوِل**.',
                                 'أو فعّل **انشر الآن بدل الجدولة** فيُنشر الآن.',
                                 'يفحص المُجدوِل المنشورات المستحقة كل دقيقة، فيُنشر المنشور خلال دقائق من موعده، وتحت كل منشور ترى متى يُتوقع نشره.',
-                                'ولو توقف الفحص المتكرر لأي سبب، يعود المُجدوِل إلى تشغيل واحد في اليوم الساعة 00:00 بتوقيت UTC (3 فجراً بتوقيت الرياض)، وعندها يُحسب اليوم لا الدقيقة.',
+                                'ولو توقف الفحص المتكرر لأي سبب، يعود المُجدوِل إلى تشغيل واحد في اليوم الساعة 00:00 بتوقيت UTC (3 فجرًا بتوقيت الرياض)، وعندها يُحسب اليوم لا الدقيقة.',
                                 'يمكنك تعديل المنشور أو حذفه ما دام **بالانتظار**.',
                             ] },
                         ],
@@ -1760,17 +1760,17 @@ const HelpContent = {
                     title: { ar: 'التعليق الأول', en: 'The first comment' },
                     body: {
                         ar: [
-                            'خانة **التعليق الأول** تحت النص في نافذة الجدولة. اكتب فيها المصادر أو رابطاً أو أي شيء تريده أول تعليق تحت منشورك، وينشره التطبيق بنفسه على إنستجرام وفيسبوك.',
+                            'خانة **التعليق الأول** تحت النص في نافذة الجدولة. اكتب فيها المصادر أو رابطًا أو أي شيء تريده أول تعليق تحت منشورك، وينشره التطبيق بنفسه على إنستجرام وفيسبوك.',
                             { ul: [
-                                'متى يُضاف: بعد أن يُنشر المنشور فعلاً، وليس قبل ذلك. ريل ما زال إنستجرام يعالجه ينتظر، والتعليق ينتظر معه.',
-                                'أين: على إنستجرام وفيسبوك، كلٌّ بتعليقه. منشور على إحداهما فقط يأخذ تعليقاً على تلك المنصة. تيك توك ويوتيوب لا يأخذان تعليقاً أول.',
+                                'متى يُضاف: بعد أن يُنشر المنشور فعلًا، وليس قبل ذلك. ريل ما زال إنستجرام يعالجه ينتظر، والتعليق ينتظر معه.',
+                                'أين: على إنستجرام وفيسبوك، كلٌّ بتعليقه. منشور على إحداهما فقط يأخذ تعليقًا على تلك المنصة. تيك توك ويوتيوب لا يأخذان تعليقًا أول.',
                                 'الطول: حتى 2200 حرف.',
                                 'لا يُنشر شيء للمنشورات القديمة: التعليق يخص المنشورات التي تكتبه فيها.',
                             ] },
                             'تحت المنشور في الطابور ترى حال التعليق على كل منصة: «بانتظار النشر»، أو «نُشر»، أو «تعذّر» مع سببه.',
-                            { warn: 'إن تعذّر التعليق فالمنشور نفسه لا يتأثر ويبقى **نُشر**. اضغط **أعد المحاولة** تحت المنشور بعد أن تقرأ السبب. ويضيف التطبيق التعليق مرة واحدة فقط ولا يكرر المحاولة تلقائياً إن انقطع الاتصال لحظة النشر، لأن ميتا قد تكون نشرته فعلاً؛ تحقق من المنشور قبل أن تعيد المحاولة.' },
+                            { warn: 'إن تعذّر التعليق فالمنشور نفسه لا يتأثر ويبقى **نُشر**. اضغط **أعد المحاولة** تحت المنشور بعد أن تقرأ السبب. ويضيف التطبيق التعليق مرة واحدة فقط ولا يكرر المحاولة تلقائيًا إن انقطع الاتصال لحظة النشر، لأن ميتا قد تكون نشرته فعلًا؛ تحقق من المنشور قبل أن تعيد المحاولة.' },
                             { note: 'ميتا لا تتيح للتطبيقات تثبيت التعليق. إن أردت تثبيته فثبّته بنفسك من تطبيق إنستجرام أو فيسبوك. وبعد أن يُنشر التعليق لا يمكن تعديله من هنا؛ احذفه من المنصة نفسها إن احتاج إلى تغيير.' },
-                            'في المقاطع التوضيحية يُملأ التعليق الأول تلقائياً بالمصادر التي كتبها الكاتب، وتراجعه قبل الجدولة.',
+                            'في المقاطع التوضيحية يُملأ التعليق الأول تلقائيًا بالمصادر التي كتبها الكاتب، وتراجعه قبل الجدولة.',
                         ],
                         en: [
                             'The **First comment** box sits under the caption in the schedule window. Write the sources, a link, or anything you want as the first comment under your post, and the app posts it for you on Instagram and Facebook.',
@@ -1792,7 +1792,7 @@ const HelpContent = {
                     title: { ar: 'معنى الحالات', en: 'What each status means' },
                     body: {
                         ar: [
-                            'في **طابور الجدولة** كل منشور عليه حالته، وما نُشر تجده في **المنشور فعلياً**:',
+                            'في **طابور الجدولة** كل منشور عليه حالته، وما نُشر تجده في **المنشور فعليًا**:',
                             { dl: [
                                 ['بالانتظار', 'مجدول وينتظر موعده.'],
                                 ['جارٍ النشر', 'يُرسل الآن إلى ميتا أو تيك توك.'],
@@ -1883,13 +1883,13 @@ const HelpContent = {
                             'كل الأرقام في **الأداء** عن الفترة التي تختارها في الأعلى: آخر 7 أيام أو 28 أو 90.',
                             { dl: [
                                 ['المتابعون', 'كم حساب يتابعك الآن، والفرق عن بداية الفترة.'],
-                                ['الوصول اليومي (متوسط)', 'كم حساباً رأى منشوراتك يومياً في المتوسط، على إنستجرام وفيسبوك. لا يصح جمع الوصول عبر الأيام لأن الشخص نفسه يُحسب أكثر من مرة، لذلك تعرض البطاقة متوسطاً يومياً على الأيام التي قِيست.'],
+                                ['الوصول اليومي (متوسط)', 'كم حسابًا رأى منشوراتك يوميًا في المتوسط، على إنستجرام وفيسبوك. لا يصح جمع الوصول عبر الأيام لأن الشخص نفسه يُحسب أكثر من مرة، لذلك تعرض البطاقة متوسطًا يوميًا على الأيام التي قِيست.'],
                                 ['المشاهدات', 'كم مرة عُرض محتواك، وتُحسب كل المشاهدات المتكررة من الشخص نفسه.'],
-                                ['معدل التفاعل', 'التفاعلات (إعجاب وتعليق وحفظ ومشاركة) مقسومة على الوصول: من بين من رأوا المنشور، كم شخصاً تفاعل؟'],
+                                ['معدل التفاعل', 'التفاعلات (إعجاب وتعليق وحفظ ومشاركة) مقسومة على الوصول: من بين من رأوا المنشور، كم شخصًا تفاعل؟'],
                                 ['الحفظ', 'كم مرة حفظ الناس منشورك ليرجعوا إليه. من أقوى الإشارات على أن المحتوى مفيد.'],
                                 ['المشاركات', 'كم مرة أرسلوا منشورك إلى غيرهم. هكذا يصل محتواك إلى ناس لا يتابعونك.'],
                                 ['متوسط المشاهدة', 'كم ثانية يشاهدون ريلزك في المتوسط. أول ثلاث ثوانٍ تقرر هل يكملون أم يمرّون.'],
-                                ['من يراك', 'الوصول مقسوم بين متابعيك وأشخاص جدد. إن كان أغلبه أشخاصاً جدداً، فإنستجرام يعرض محتواك خارج دائرتك، والمطلوب أن تجعلهم يكملون المشاهدة.'],
+                                ['من يراك', 'الوصول مقسوم بين متابعيك وأشخاص جدد. إن كان أغلبه أشخاصًا جددًا، فإنستجرام يعرض محتواك خارج دائرتك، والمطلوب أن تجعلهم يكملون المشاهدة.'],
                             ] },
                             { note: 'الشرطة «—» معناها أن الرقم لم يُقَس، لا أنه صفر. بجانبها مكتوب السبب: إذن مفقود، أو لم تتم مزامنة، أو إنستجرام لا يتيح هذا الرقم لحسابك. وفي جدول المنشورات تعني الشرطة على منشور فيسبوك له مشاهدات أن فيسبوك لم يُبلغ عن هذا الرقم.' },
                         ],
@@ -1955,7 +1955,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             'لا يعطي إنستجرام بعض الأرقام إلا بعد أن يبلغ حسابك 100 متابع: خط المتابعين اليومي، وكم تابعك وكم ألغى المتابعة، وتوزيع جمهورك، وأوقات تواجد متابعيك.',
-                            'هذا ليس خطأً ولا إذناً ناقصاً. سترى مكانها ملاحظة هادئة، ويظل عدد متابعيك نفسه ظاهراً، والوصول والمشاهدات متاحان من اليوم الأول.',
+                            'هذا ليس خطأً ولا إذنًا ناقصًا. سترى مكانها ملاحظة هادئة، ويظل عدد متابعيك نفسه ظاهرًا، والوصول والمشاهدات متاحان من اليوم الأول.',
                         ],
                         en: [
                             'Instagram holds some numbers back until an account reaches 100 followers: the daily followers line, follows and unfollows, the audience breakdown, and when your followers are online.',
@@ -1968,7 +1968,7 @@ const HelpContent = {
                     title: { ar: 'أفضل أوقات النشر', en: 'Best times to post' },
                     body: {
                         ar: [
-                            'الخريطة مبنية على **منشوراتك أنت**: كل منشور يقع في يومه وساعته بتوقيت حسابك، والمربع الأغمق هو الساعة التي حققت منشوراتها أكثر مشاهدات في المتوسط. وإن كانت الإحصاءات مقفلة، تُبنى من الإعجابات والتعليقات بدلاً منها.',
+                            'الخريطة مبنية على **منشوراتك أنت**: كل منشور يقع في يومه وساعته بتوقيت حسابك، والمربع الأغمق هو الساعة التي حققت منشوراتها أكثر مشاهدات في المتوسط. وإن كانت الإحصاءات مقفلة، تُبنى من الإعجابات والتعليقات بدلًا منها.',
                             { ul: [
                                 'التوقيت هو توقيت الجمهور المحفوظ للحساب، وإن لم يكن هناك توقيت محفوظ فتوقيت متصفحك، ومكتوب تحت الخريطة أيهما.',
                                 'المربع الفارغ معناه أنك لم تنشر في هذه الساعة، لا أنها ساعة سيئة.',
@@ -1994,8 +1994,8 @@ const HelpContent = {
                             { dl: [
                                 ['الملخص', 'جملتان عن وضعك الآن.'],
                                 ['ما الذي ينجح / ما الذي يعيقك', 'أشياء محددة من منشوراتك، لا نصائح عامة.'],
-                                ['افعل هذه أولاً', 'خطوات مرتبة: الأكبر أثراً أولاً، ولو تساوى الأثر فالأقل جهداً. شارة **الأثر** و**الجهد** على كل خطوة.'],
-                                ['تجارب تستحق المحاولة', 'فرضية، وكيف تجرّبها، وكيف تقيس النتيجة. جرّب تغييراً واحداً في كل مرة لتعرف ما الذي أثّر.'],
+                                ['افعل هذه أولًا', 'خطوات مرتبة: الأكبر أثرًا أولًا، ولو تساوى الأثر فالأقل جهدًا. شارة **الأثر** و**الجهد** على كل خطوة.'],
+                                ['تجارب تستحق المحاولة', 'فرضية، وكيف تجرّبها، وكيف تقيس النتيجة. جرّب تغييرًا واحدًا في كل مرة لتعرف ما الذي أثّر.'],
                             ] },
                             { note: 'إن كانت الأرقام مقفلة، يعمل المدرب من تاريخ منشوراتك ونصوصها ويذكر لك ما لا يستطيع رؤيته. وتذكّر أنها مكتوبة بالذكاء الاصطناعي: قارنها بأرقامك قبل أن تعمل بها.' },
                         ],
@@ -2016,8 +2016,8 @@ const HelpContent = {
                     title: { ar: 'المزامنة', en: 'Syncing' },
                     body: {
                         ar: [
-                            'تتحدّث الأرقام تلقائياً مرة في اليوم. وإن أردتها الآن فاضغط **زامن الآن**، والمسموح مرة كل عشر دقائق. تحت الزر مكتوب متى كانت آخر مزامنة.',
-                            'أرقام تيك توك لا تُقرأ بعد: يحتاج تطبيق تيك توك إلى صلاحيات إضافية أولاً، وتقول الصفحة ذلك بدلاً من عرض أصفار.',
+                            'تتحدّث الأرقام تلقائيًا مرة في اليوم. وإن أردتها الآن فاضغط **زامن الآن**، والمسموح مرة كل عشر دقائق. تحت الزر مكتوب متى كانت آخر مزامنة.',
+                            'أرقام تيك توك لا تُقرأ بعد: يحتاج تطبيق تيك توك إلى صلاحيات إضافية أولًا، وتقول الصفحة ذلك بدلًا من عرض أصفار.',
                         ],
                         en: [
                             'The numbers refresh on their own once a day. To fetch them now, press **Sync**, which is allowed once every ten minutes. The time of the last sync is shown beside the button.',
@@ -2044,10 +2044,10 @@ const HelpContent = {
                     title: { ar: 'الكلمات في أول سطر', en: 'Keywords in the first line' },
                     body: {
                         ar: [
-                            'يقرأ بحث إنستجرام وتيك توك نص المنشور، وأهم جزء فيه أول سطر. ضع كلمة أو كلمتين يكتبها جمهورك فعلاً، بشكل طبيعي في جملة، لا قائمة كلمات.',
+                            'يقرأ بحث إنستجرام وتيك توك نص المنشور، وأهم جزء فيه أول سطر. ضع كلمة أو كلمتين يكتبها جمهورك فعلًا، بشكل طبيعي في جملة، لا قائمة كلمات.',
                             { ul: [
                                 'احفظ كلماتك في **السيو والوصول** ← **الكلمات المفتاحية**. كاتب الاستوديو يستخدمها في أول سطر من نصوص الكاروسيل.',
-                                'زر **اقترح** يمنحك أفكاراً من الذكاء الاصطناعي عن موضوع تكتبه. هي أفكار لا أرقام بحث: جرّب كل كلمة في بحث إنستجرام وانظر ما الذي يظهر قبل أن تعتمدها.',
+                                'زر **اقترح** يمنحك أفكارًا من الذكاء الاصطناعي عن موضوع تكتبه. هي أفكار لا أرقام بحث: جرّب كل كلمة في بحث إنستجرام وانظر ما الذي يظهر قبل أن تعتمدها.',
                                 'اكتب الكلمة بالطريقة التي يكتبها بها جمهورك: «ذكاء اصطناعي» غير «AI»، وكثيرون يبحثون بالعربية.',
                             ] },
                         ],
@@ -2066,7 +2066,7 @@ const HelpContent = {
                     title: { ar: 'النص على الشاشة', en: 'On-screen text' },
                     body: {
                         ar: [
-                            'تقرأ المنصات الكلام المكتوب على الفيديو والصورة، ويسمع تيك توك الكلام المنطوق أيضاً. قل كلمتك في أول ثوانٍ واكتبها على الشاشة، واجعلها في عنوان أول شريحة من الكاروسيل.',
+                            'تقرأ المنصات الكلام المكتوب على الفيديو والصورة، ويسمع تيك توك الكلام المنطوق أيضًا. قل كلمتك في أول ثوانٍ واكتبها على الشاشة، واجعلها في عنوان أول شريحة من الكاروسيل.',
                             { tip: 'النص الكبير في أول ثانية يخدم مرتين: يقرؤه البحث، ومن يمرّ بسرعة يعرف عمّ يدور الفيديو فيتوقف.' },
                         ],
                         en: [
@@ -2080,14 +2080,14 @@ const HelpContent = {
                     title: { ar: 'النص البديل', en: 'Alt text' },
                     body: {
                         ar: [
-                            'النص البديل وصف قصير لما في الصورة، يقرؤه قارئ الشاشة لمن لا يرى الصورة. إنستجرام يقدّمه كميزة وصول، ولا يذكر رسمياً أن له دوراً في البحث.',
+                            'النص البديل وصف قصير لما في الصورة، يقرؤه قارئ الشاشة لمن لا يرى الصورة. إنستجرام يقدّمه كميزة وصول، ولا يذكر رسميًا أن له دورًا في البحث.',
                             { ul: [
                                 'في **جدولة منشور جديد** يظهر حقل **النص البديل** للصورة، وحقل لكل شريحة في الكاروسيل، بنفس ترتيب الشرائح. الحد 200 حرف.',
-                                'صف ما في الصورة فعلاً: «شاشة محادثة مع وكيل ذكاء اصطناعي يكتب خطة من ثلاث خطوات»، لا «أفضل كورس ذكاء اصطناعي».',
+                                'صف ما في الصورة فعلًا: «شاشة محادثة مع وكيل ذكاء اصطناعي يكتب خطة من ثلاث خطوات»، لا «أفضل كورس ذكاء اصطناعي».',
                                 'ضع كلمتك إن ناسبت الوصف، وبلا وسوم.',
-                                'النص البديل للصور والكاروسيل على إنستجرام. الريلز لا تأخذ نصاً بديلاً.',
+                                'النص البديل للصور والكاروسيل على إنستجرام. الريلز لا تأخذ نصًا بديلًا.',
                             ] },
-                            { note: 'يكتب الاستوديو نصاً بديلاً لكل شريحة عند توفره، وترى ذلك تحت معاينة الجوال في محرر الكاروسيل.' },
+                            { note: 'يكتب الاستوديو نصًا بديلًا لكل شريحة عند توفره، وترى ذلك تحت معاينة الجوال في محرر الكاروسيل.' },
                         ],
                         en: [
                             'Alt text is a short description of what is in an image, read out by screen readers to people who can’t see it. Instagram presents it as an accessibility feature and doesn’t officially say it affects search.',
@@ -2106,7 +2106,7 @@ const HelpContent = {
                     title: { ar: 'من 3 إلى 5 وسوم', en: '3 to 5 hashtags' },
                     body: {
                         ar: [
-                            'الوسوم الكثيرة لم تعد ترفع الوصول. استخدم من 3 إلى 5 وسوم محددة تصف موضوع المنشور، بدل ثلاثين وسماً عاماً مثل «اكسبلور».',
+                            'الوسوم الكثيرة لم تعد ترفع الوصول. استخدم من 3 إلى 5 وسوم محددة تصف موضوع المنشور، بدل ثلاثين وسمًا عامًا مثل «اكسبلور».',
                             { ul: [
                                 'في **مجموعات الوسوم** احفظ مجموعة لكل موضوع تنشر عنه، واضغط **انسخ** وقت الكتابة.',
                                 'المجموعة التي فيها أكثر من 5 وسوم تُعلَّم لك لتختصرها.',
@@ -2128,12 +2128,12 @@ const HelpContent = {
                     title: { ar: 'الريلز التجريبية', en: 'Trial reels' },
                     body: {
                         ar: [
-                            'يظهر الريل التجريبي أولاً لناس لا يتابعونك، ولا يظهر لمتابعيك ولا في شبكة حسابك. تعرف منه هل تجذب الفكرة جمهوراً جديداً دون أن تخاطر بمتابعيك.',
+                            'يظهر الريل التجريبي أولًا لناس لا يتابعونك، ولا يظهر لمتابعيك ولا في شبكة حسابك. تعرف منه هل تجذب الفكرة جمهورًا جديدًا دون أن تخاطر بمتابعيك.',
                             { dl: [
                                 ['أقرر بنفسي متى تظهر للمتابعين', 'ترى أرقامه، وتقرر أنت من إنستجرام هل تشاركه مع متابعيك.'],
-                                ['تظهر للمتابعين تلقائياً إذا نجحت', 'يشاركه إنستجرام مع متابعيك بنفسه إن كان أداؤه جيداً.'],
+                                ['تظهر للمتابعين تلقائيًا إذا نجحت', 'يشاركه إنستجرام مع متابعيك بنفسه إن كان أداؤه جيدًا.'],
                             ] },
-                            'فعّله من **انشره ريلاً تجريبياً** عندما يكون المنشور فيديو على إنستجرام.',
+                            'فعّله من **انشره ريلًا تجريبيًا** عندما يكون المنشور فيديو على إنستجرام.',
                             { note: 'لا يتيح إنستجرام الريلز التجريبية لكل الحسابات. فإن رفضها لحسابك، يُنشر الريل بشكل عادي وتُكتب الملاحظة على المنشور.' },
                         ],
                         en: [
@@ -2152,7 +2152,7 @@ const HelpContent = {
                     title: { ar: 'المنشورات المشتركة', en: 'Collab posts' },
                     body: {
                         ar: [
-                            'في حقل **المتعاونون** اكتب حتى 3 حسابات. يصل كل حساب طلب، وإن قبل يظهر المنشور في حسابه وحسابك، ولجمهوركما معاً.',
+                            'في حقل **المتعاونون** اكتب حتى 3 حسابات. يصل كل حساب طلب، وإن قبل يظهر المنشور في حسابه وحسابك، ولجمهوركما معًا.',
                             { ul: [
                                 'أفضل تعاون يكون مع حساب جمهوره قريب من جمهورك، لا بالضرورة الأكبر.',
                                 'اكتب اسم المستخدم كما هو، مثل `@partner`. يجب أن تكون الحسابات عامة.',
@@ -2175,8 +2175,8 @@ const HelpContent = {
                             'تكافئ المنصات الحساب الذي ينشر بانتظام. جدول ثابت يناسبك أفضل من دفعة كبيرة ثم غياب.',
                             { ul: [
                                 'اختر وقتين أو ثلاثة من **أفضل أوقات النشر** والتزم بها، والاستوديو يقترح مواعيد من جدولك.',
-                                'قيّم التغيير على 28 يوماً، لا على منشور واحد.',
-                                'غيّر شيئاً واحداً في كل مرة، مثل تجارب المدرب، لتعرف ما الذي أثّر.',
+                                'قيّم التغيير على 28 يومًا، لا على منشور واحد.',
+                                'غيّر شيئًا واحدًا في كل مرة، مثل تجارب المدرب، لتعرف ما الذي أثّر.',
                             ] },
                         ],
                         en: [
@@ -2214,7 +2214,7 @@ const HelpContent = {
                                 'ترجع إلى الإعدادات وترى اسم الحساب وبجانبه **متصل**، وتحته **طريقة النشر** الحالية.',
                             ] },
                             { ul: [
-                                'الربط يدوم **سنة واحدة**. قبل أن ينتهي سترى تاريخاً وتنبيهاً، فاضغط **أعد الربط** قبل ذلك اليوم.',
+                                'الربط يدوم **سنة واحدة**. قبل أن ينتهي سترى تاريخًا وتنبيهًا، فاضغط **أعد الربط** قبل ذلك اليوم.',
                                 'إن رأيت **يحتاج إلى إعادة الربط**، اضغط **أعد الربط** بسرعة. تظل منشوراتك المجدولة في الطابور، لكن أي منشور يحين موعده قبل إعادة الربط يظهر **فشلت**. وبعد عودة الربط اضغط **انشر الآن** على المنشور.',
                                 '**فصل تيك توك** يلغي صلاحية التطبيق عند تيك توك ويحذف الربط. تبقى المنشورات المجدولة في الطابور، وما لم يحن موعده منها ينتظر. أما أي منشور يحين موعده وتيك توك مفصول فيظهر **فشلت**، وسبب الفشل أن تيك توك غير متصل. اربط من جديد، وبعدها اضغط **انشر الآن** على المنشور.',
                             ] },
@@ -2241,17 +2241,17 @@ const HelpContent = {
                             'يراجع تيك توك أي تطبيق ينشر نيابة عن الناس. وحتى يعتمد تطبيقنا، تنطبق هذه القواعد على كل منشور:',
                             { ul: [
                                 '**النشر المباشر يتم بخصوصية «أنا فقط»:** المنشور يصل إلى حسابك، لكن لا يراه أحد غيرك.',
-                                '**يجب أن يكون حسابك خاصاً وقت النشر.** يرفض تيك توك منشورات هذا التطبيق إذا كان الحساب عاماً.',
-                                'بعد نشر المنشور، تجعله أنت عاماً من تطبيق تيك توك.',
+                                '**يجب أن يكون حسابك خاصًا وقت النشر.** يرفض تيك توك منشورات هذا التطبيق إذا كان الحساب عامًا.',
+                                'بعد نشر المنشور، تجعله أنت عامًا من تطبيق تيك توك.',
                             ] },
-                            'كيف تجعل المنشور عاماً:',
+                            'كيف تجعل المنشور عامًا:',
                             { ol: [
-                                'انتظر حتى تُنشر كل منشوراتك، وحسابك ما زال خاصاً.',
-                                'أعد حسابك عاماً من إعدادات الخصوصية في تيك توك.',
+                                'انتظر حتى تُنشر كل منشوراتك، وحسابك ما زال خاصًا.',
+                                'أعد حسابك عامًا من إعدادات الخصوصية في تيك توك.',
                                 'افتح كل منشور في تطبيق تيك توك، واضغط **⋯** (النقاط الثلاث).',
                                 'اختر **الخصوصية** (Privacy)، وبعدها **الجميع** (Everyone).',
                             ] },
-                            { tip: 'في الاستوديو، لكل كاروسيل خانة **جُعل عامّاً على تيك توك**: تذكير لك لتؤشّر عليها بعد أن تجعله عاماً. لا يغيّر شيئاً في تيك توك نفسه.' },
+                            { tip: 'في الاستوديو، لكل كاروسيل خانة **جُعل عامًّا على تيك توك**: تذكير لك لتؤشّر عليها بعد أن تجعله عامًا. لا يغيّر شيئًا في تيك توك نفسه.' },
                         ],
                         en: [
                             'TikTok reviews every app that posts on people’s behalf. Until it approves this one, these rules apply to every post:',
@@ -2277,8 +2277,8 @@ const HelpContent = {
                     body: {
                         ar: [
                             'الخيار الثاني في منشئ المنشورات هو **أرسله إلى مسوداتي في تيك توك (صندوق الوارد)**: يصل المنشور إلى مسودّاتك، وتكمله وتنشره أنت من التطبيق.',
-                            { warn: 'هذا الوضع لا يُعتمد عليه: الإشعار أحياناً لا يصل، والمسودّة أحياناً لا تظهر، ولا يسمح تيك توك بأكثر من 5 مسودّات معلّقة كل 24 ساعة. ننصحك بالنشر المباشر: **انشره مباشرة في حسابي على تيك توك**.' },
-                            'وإن بلغت حد المسودّات، لا يفشل المنشور: يعود إلى **بالانتظار** ومعه السبب، ويُرسل لاحقاً حين تنشر واحدة من مسودّاتك.',
+                            { warn: 'هذا الوضع لا يُعتمد عليه: الإشعار أحيانًا لا يصل، والمسودّة أحيانًا لا تظهر، ولا يسمح تيك توك بأكثر من 5 مسودّات معلّقة كل 24 ساعة. ننصحك بالنشر المباشر: **انشره مباشرة في حسابي على تيك توك**.' },
+                            'وإن بلغت حد المسودّات، لا يفشل المنشور: يعود إلى **بالانتظار** ومعه السبب، ويُرسل لاحقًا حين تنشر واحدة من مسودّاتك.',
                         ],
                         en: [
                             'The other choice in the post composer is **Send to my TikTok drafts (inbox)**: the post lands in your drafts, and you finish and post it from the app.',
@@ -2293,8 +2293,8 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                'المنشورات التي يجهّزها لك الاستوديو، أي الكاروسيل والريلز من تبويب **الريلز**، تُنشر **عامة تلقائياً**: يضبطها التطبيق على **الجميع**، ولا تحتاج إلى جعل حسابك خاصاً.',
-                                'أما المنشور الذي تنشئه بنفسك من **الجدولة** فيبدأ بلا خصوصية مختارة، ولا يُنشر عاماً من تلقاء نفسه. تحت **إعدادات منشور تيك توك** اختر **من يمكنه مشاهدة هذا الفيديو** (أو **من يمكنه مشاهدة هذا المنشور** للصور): **الجميع** يجعله عاماً، و**المتابِعون** و**الأصدقاء (المتابَعون المتبادَلون)** و**أنا فقط** تحصره في ناس أقل. ولا يمكنك جدولة المنشور حتى تختار.',
+                                'المنشورات التي يجهّزها لك الاستوديو، أي الكاروسيل والريلز من تبويب **الريلز**، تُنشر **عامة تلقائيًا**: يضبطها التطبيق على **الجميع**، ولا تحتاج إلى جعل حسابك خاصًا.',
+                                'أما المنشور الذي تنشئه بنفسك من **الجدولة** فيبدأ بلا خصوصية مختارة، ولا يُنشر عامًا من تلقاء نفسه. تحت **إعدادات منشور تيك توك** اختر **من يمكنه مشاهدة هذا الفيديو** (أو **من يمكنه مشاهدة هذا المنشور** للصور): **الجميع** يجعله عامًا، و**المتابِعون** و**الأصدقاء (المتابَعون المتبادَلون)** و**أنا فقط** تحصره في ناس أقل. ولا يمكنك جدولة المنشور حتى تختار.',
                                 'في الاستوديو يظهر خيار **النشر على تيك توك في الموعد نفسه**، فيُنشر مع منشور إنستجرام دون دفعة يدوية.',
                                 'وزر **انشر منشورات الكاروسيل المنتظرة على تيك توك** يختفي، لأنه لم يعد له داعٍ.',
                             ] },
@@ -2316,9 +2316,9 @@ const HelpContent = {
                         ar: [
                             { ul: [
                                 'يقبل تيك توك منشور صور (كاروسيل) من صورتين حتى 35 صورة، JPEG أو WebP.',
-                                'يعرض الصور بملء الشاشة 9:16، فالأفضل أن ترفع نسخاً طولية من **استخدم صوراً مختلفة لتيك توك (9:16)**. ويرسم الاستوديو لتيك توك نسخة 9:16 خاصة من تلقاء نفسه.',
-                                '**عنوان تيك توك** حدّه 90 حرفاً، ويُملأ من أول سطر في النص، ويمكنك تعديله.',
-                                '**إضافة موسيقى تلقائياً** مفعّلة افتراضياً، ويختار تيك توك موسيقى تناسب الصور.',
+                                'يعرض الصور بملء الشاشة 9:16، فالأفضل أن ترفع نسخًا طولية من **استخدم صورًا مختلفة لتيك توك (9:16)**. ويرسم الاستوديو لتيك توك نسخة 9:16 خاصة من تلقاء نفسه.',
+                                '**عنوان تيك توك** حدّه 90 حرفًا، ويُملأ من أول سطر في النص، ويمكنك تعديله.',
+                                '**إضافة موسيقى تلقائيًا** مفعّلة افتراضيًا، ويختار تيك توك موسيقى تناسب الصور.',
                                 'قبل النشر يجب أن تؤشّر على **أوافق على نشر هذا المنشور على حسابي في تيك توك**. هذا شرط من تيك توك نفسه.',
                             ] },
                         ],
@@ -2343,7 +2343,7 @@ const HelpContent = {
                                 'يضيف الاستوديو **سطر نص تيك توك** من إعداداته إلى كل وصف، مثل: «الرابط في البايو».',
                                 'والشريحة الأخيرة في نسخة تيك توك تقول الكلام نفسه.',
                             ] },
-                            { warn: 'تأكد أن الرابط موجود فعلاً في البايو. لا يتيح تيك توك خانة **الموقع الإلكتروني** في الملف الشخصي لكل الحسابات: عادةً لحسابات الأعمال، أو للحسابات التي تجاوزت عدداً من المتابعين (غالباً 1000)، ويختلف الشرط من بلد إلى آخر. افتح **تعديل الملف الشخصي** في تيك توك وتأكد أن الخانة موجودة عندك قبل أن تنشر.' },
+                            { warn: 'تأكد أن الرابط موجود فعلًا في البايو. لا يتيح تيك توك خانة **الموقع الإلكتروني** في الملف الشخصي لكل الحسابات: عادةً لحسابات الأعمال، أو للحسابات التي تجاوزت عددًا من المتابعين (غالبًا 1000)، ويختلف الشرط من بلد إلى آخر. افتح **تعديل الملف الشخصي** في تيك توك وتأكد أن الخانة موجودة عندك قبل أن تنشر.' },
                         ],
                         en: [
                             'TikTok doesn’t allow automatic DMs to commenters, so keyword replies can’t run there. That is why TikTok captions point people to the link in your bio:',
@@ -2364,7 +2364,7 @@ const HelpContent = {
             icon: 'youtube',
             title: { ar: 'يوتيوب: ربط القناة ورفع الـ Shorts', en: 'YouTube: connecting a channel and uploading Shorts' },
             summary: {
-                ar: 'كيف تربط قناتك، وما الذي يُرفع عليها، ومتى يكون الرفع خاصاً أو عاماً، والفحص اليومي، وحد الرفع اليومي، وماذا يحدث لو انفصل الربط.',
+                ar: 'كيف تربط قناتك، وما الذي يُرفع عليها، ومتى يكون الرفع خاصًا أو عامًا، والفحص اليومي، وحد الرفع اليومي، وماذا يحدث لو انفصل الربط.',
                 en: 'How to connect your channel, what is uploaded to it, when an upload is private or public, the daily check, the daily upload limit, and what happens if the connection drops.',
             },
             related: ['monteur', 'infographics', 'explainers', 'troubleshooting'],
@@ -2376,8 +2376,8 @@ const HelpContent = {
                         ar: [
                             'عندما تربط قناتك، توجد ثلاثة أشياء يمكنها إرسال فيديو إلى يوتيوب، بالتزامن مع إنستجرام وفيسبوك وغلافه صورة مصغّرة له:',
                             { dl: [
-                                ['الريلز', 'عندما يكون **يوتيوب** معلّماً في **انشر على**، يضيف الاعتماد منشوراً إلى يوتيوب: الريل بوصفه Short، بعنوان الريل ونص تيك توك، ومعه نسخة الفيديو التي آخرها «الرابط في البايو»: [[monteur#approve]].'],
-                                ['الإنفوجرافيك', 'عندما يكون **يوتيوب** معلّماً في **تنشر الجدولة ملف MP4 على**: يُرفع الـ MP4 مع وصفه، ويكون عنوان الصفحة هو العنوان: [[infographics#schedule]].'],
+                                ['الريلز', 'عندما يكون **يوتيوب** معلّمًا في **انشر على**، يضيف الاعتماد منشورًا إلى يوتيوب: الريل بوصفه Short، بعنوان الريل ونص تيك توك، ومعه نسخة الفيديو التي آخرها «الرابط في البايو»: [[monteur#approve]].'],
+                                ['الإنفوجرافيك', 'عندما يكون **يوتيوب** معلّمًا في **تنشر الجدولة ملف MP4 على**: يُرفع الـ MP4 مع وصفه، ويكون عنوان الصفحة هو العنوان: [[infographics#schedule]].'],
                                 ['الشروحات المصوّرة', 'الفيديو العمودي بوصفه Short إن كانت مدته 3 دقائق أو أقل. وفوق 3 دقائق يُرفع الفيديو الأفقي كفيديو عادي، بدون وسم Shorts: [[explainers#publish]].'],
                             ] },
                             'وكاتب المنشورات في **الجدولة** لا يعرض يوتيوب لمنشور تكتبه بنفسك: هذه الثلاثة فقط تصنع منشورات يوتيوب. ومنشور يوتيوب في **الجدولة** بطاقة عادية، فيها **انشر الآن** وهو ينتظر، و**افتح على يوتيوب** عند رفعه.',
@@ -2401,20 +2401,20 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ol: [
-                                'يحفظ مسؤول المنصة عميل Google أولاً ([[youtube#operator]]). وقبل ذلك تقول البطاقة «يوتيوب غير جاهز بعد. اطلب من مسؤول المنصة إضافة عميل Google OAuth.»',
+                                'يحفظ مشرف المنصة عميل Google أولًا ([[youtube#operator]]). وقبل ذلك تقول البطاقة «يوتيوب غير جاهز بعد. اطلب من مشرف المنصة إضافة عميل Google OAuth.»',
                                 'مالك المساحة يفتح **الإعدادات** ← **القنوات** ← **يوتيوب** ويضغط **اربط يوتيوب**. الزر يظهر للمالك فقط.',
                                 'تنفتح Google: اختر الحساب الذي فيه القناة، وعلّم على المربعين اللذين تطلبهما: إدارة فيديوهات يوتيوب (من أجل الرفع)، وعرض اسم القناة وصورتها.',
                                 'ترجع إلى الإعدادات وترى اسم القناة وصورتها وبجانبهما **متصل**.',
                             ] },
                             { ul: [
                                 'حتى تتحقق Google من التطبيق، تقول صفحة الدخول «Google hasn’t verified this app»: اختر Advanced ثم Go to AutoReply Pro.',
-                                'القناة الواحدة تُربط بمساحة واحدة فقط: لتنقلها اضغط **افصل يوتيوب** في المساحة الأولى. ويجب أن يكون لحساب Google قناة يوتيوب: وإن لم يكن له، أنشئ قناة على youtube.com أولاً.',
+                                'القناة الواحدة تُربط بمساحة واحدة فقط: لتنقلها اضغط **افصل يوتيوب** في المساحة الأولى. ويجب أن يكون لحساب Google قناة يوتيوب: وإن لم يكن له، أنشئ قناة على youtube.com أولًا.',
                                 'إن ظهرت لك «لم يُمنح إذن الرفع — أعد الربط وعلّم على «إدارة فيديوهات يوتيوب».»، اضغط **إعادة الربط** وعلّم على المربعين.',
                             ] },
                         ],
                         en: [
                             { ol: [
-                                'The platform administrator saves the Google client first ([[youtube#operator]]). Until then the card says “YouTube isn’t set up yet. Ask the platform administrator to add the Google OAuth client.”',
+                                'The platform admin saves the Google client first ([[youtube#operator]]). Until then the card says “YouTube isn’t set up yet. Ask the platform admin to add the Google OAuth client.”',
                                 'The workspace owner opens **Settings** → **Channels** → **YouTube** and presses **Connect YouTube**. Only the owner sees the button.',
                                 'Google opens: choose the account that has the channel, and tick both boxes it asks for: managing your YouTube videos (to upload) and seeing the channel’s name and picture.',
                                 'You come back to Settings and see the channel’s name and picture, marked **Connected**.',
@@ -2429,20 +2429,20 @@ const HelpContent = {
                 },
                 {
                     id: 'operator',
-                    title: { ar: 'تجهيز عميل Google (مسؤول المنصة)', en: 'Setting up the Google client (platform administrator)' },
+                    title: { ar: 'تجهيز عميل Google (مشرف المنصة)', en: 'Setting up the Google client (platform admin)' },
                     body: {
                         ar: [
-                            'يتم هذا مرة واحدة لكل المنصة، ينفّذه مسؤول المنصة في **الإعدادات** ← **المنصة** ← **عميل Google OAuth (مسؤول المنصة)**:',
+                            'يتم هذا مرة واحدة لكل المنصة، ينفّذه مشرف المنصة في **الإعدادات** ← **المنصة** ← **عميل Google OAuth (مشرف المنصة)**:',
                             { ol: [
-                                'في Google Cloud ← Google Auth Platform ← Clients أنشئ عميلاً من نوع «Web application».',
-                                'سجّل **رابط إعادة التوجيه المعتمد** الذي تعرضه البطاقة بالضبط كما هو. ويُبنى من عنوان الموقع العام، فيجب أن يكون عنوان الموقع محدداً في بطاقة تطبيق تيك توك أولاً، وإلا يقول لك الربط ذلك.',
+                                'في Google Cloud ← Google Auth Platform ← Clients أنشئ عميلًا من نوع «Web application».',
+                                'سجّل **رابط إعادة التوجيه المعتمد** الذي تعرضه البطاقة بالضبط كما هو. ويُبنى من عنوان الموقع العام، فيجب أن يكون عنوان الموقع محددًا في بطاقة تطبيق تيك توك أولًا، وإلا يقول لك الربط ذلك.',
                                 'حمّل ملف JSON للعميل واختره في **ملف JSON للعميل**: فيملأ **Client ID** و**Client secret**. ولا يُرسل شيء حتى تضغط **احفظ تطبيق يوتيوب**.',
-                                'وإن أردت الرفع عاماً فعلّم على **ارفع الـ Shorts عامة**: [[youtube#public]].',
+                                'وإن أردت الرفع عامًا فعلّم على **ارفع الـ Shorts عامة**: [[youtube#public]].',
                             ] },
                             { note: 'ما دام تطبيق Google في وضع Testing، يدوم الربط 7 أيام فقط. انشره في Google Cloud (Audience ← Publish app) كي يدوم الربط: [[youtube#reconnect]].' },
                         ],
                         en: [
-                            'This is done once for the whole platform, by the platform administrator, in **Settings** → **Platform** → **Google OAuth client (platform admin)**:',
+                            'This is done once for the whole platform, by the platform admin, in **Settings** → **Platform** → **Google OAuth client (platform admin)**:',
                             { ol: [
                                 'In Google Cloud, under Google Auth Platform → Clients, create a client of type “Web application”.',
                                 'Register the **Authorised redirect URI** the card shows, exactly as written. It is built from the public site address, so the site address has to be set in the TikTok app card first; without it, connecting says so.',
@@ -2458,18 +2458,18 @@ const HelpContent = {
                     title: { ar: 'رفع عام أو خاص', en: 'Public or private uploads' },
                     body: {
                         ar: [
-                            'كون الرفع خاصاً أو عاماً مفتاح واحد لكل المنصة:',
+                            'كون الرفع خاصًا أو عامًا مفتاح واحد لكل المنصة:',
                             { ul: [
-                                '**ارفع الـ Shorts عامة** (في **الإعدادات** ← **المنصة** ← بطاقة تطبيق يوتيوب، ولمسؤول المنصة فقط). متوقف، وهذا الوضع الافتراضي: كل رفع خاص. ومفعّل: الرفع يطلب أن يكون عاماً.',
+                                '**ارفع الـ Shorts عامة** (في **الإعدادات** ← **المنصة** ← بطاقة تطبيق يوتيوب، ولمشرف المنصة فقط). متوقف، وهذا الوضع الافتراضي: كل رفع خاص. ومفعّل: الرفع يطلب أن يكون عامًا.',
                                 'بطاقة يوتيوب في إعداداتك تخبرك بأيهما: «تُرفع الـ Shorts خاصة.» أو «تُرفع الـ Shorts عامة.»',
-                                'وحتى مع تفعيله، قد يجعل يوتيوب رفعات تطبيق لم يراجعه خاصة. ينجح الرفع، ويقول لك منشوره بجانب **افتح على يوتيوب**: «YouTube kept this upload private — make it public in YouTube Studio.» وتجعله عاماً من YouTube Studio.',
+                                'وحتى مع تفعيله، قد يجعل يوتيوب رفعات تطبيق لم يراجعه خاصة. ينجح الرفع، ويقول لك منشوره بجانب **افتح على يوتيوب**: «YouTube kept this upload private — make it public in YouTube Studio.» وتجعله عامًا من YouTube Studio.',
                                 'ومع إيقافه يحمل المنشور بعد رفعه ملاحظة تبدأ بـ«Uploaded to YouTube as private».',
                             ] },
                         ],
                         en: [
                             'Whether an upload is private or public is one switch for the whole platform:',
                             { ul: [
-                                '**Upload Shorts as public** (in **Settings** → **Platform** → the YouTube app card, for the platform administrator only). Off, which is how it starts: every upload is private. On: uploads ask to be public.',
+                                '**Upload Shorts as public** (in **Settings** → **Platform** → the YouTube app card, for the platform admin only). Off, which is how it starts: every upload is private. On: uploads ask to be public.',
                                 'The YouTube card in your Settings says which: “Shorts are uploaded private.” or “Shorts are uploaded public.”',
                                 'Even with it on, YouTube can keep an unaudited app’s uploads private. The upload still succeeds, and its post says so beside **Open on YouTube**: “YouTube kept this upload private — make it public in YouTube Studio.” You then make it public in YouTube Studio.',
                                 'With it off, a published post carries a note that starts “Uploaded to YouTube as private”.',
@@ -2484,11 +2484,11 @@ const HelpContent = {
                         ar: [
                             'مرة كل يوم يسأل التطبيق يوتيوب عن الـ Shorts التي نشرها (حتى 500 من الأحدث في مساحتك). أما الـ Short الذي لم يعد كما يجب فتظهر على منشوره في **الجدولة** ملاحظة بجانب **افتح على يوتيوب**، تبدأ بـ«Visibility check» وتاريخ اليوم، وتكون بالإنجليزية:',
                             { ul: [
-                                'تقول إن اللقطة لم تعد عامة إن كان **ارفع الـ Shorts عامة** مفعّلاً وصار يوتيوب يعرضها خاصة أو غير مدرجة: «…make it public in YouTube Studio.»',
-                                'وتقول إن يوتيوب لم يعد لديه الفيديو (حُذف أو أُزيل)، أو يعرض الرفع مرفوضاً أو فاشلاً.',
+                                'تقول إن اللقطة لم تعد عامة إن كان **ارفع الـ Shorts عامة** مفعّلًا وصار يوتيوب يعرضها خاصة أو غير مدرجة: «…make it public in YouTube Studio.»',
+                                'وتقول إن يوتيوب لم يعد لديه الفيديو (حُذف أو أُزيل)، أو يعرض الرفع مرفوضًا أو فاشلًا.',
                             ] },
-                            'وإن كان **ارفع الـ Shorts عامة** متوقفاً فالخاص هو المطلوب، فلا تظهر ملاحظة إلا للفيديو المحذوف أو المُزال أو المرفوض أو الفاشل.',
-                            'وبطاقة يوتيوب في الإعدادات تلخّصها في سطر: كل الـ Shorts كما رُفعت، أو كم منها لم يعد عاماً («انظر إليها في الجدولة»)، أو، قبل أول فحص، أن ظهورها يُفحص مرة كل يوم.',
+                            'وإن كان **ارفع الـ Shorts عامة** متوقفًا فالخاص هو المطلوب، فلا تظهر ملاحظة إلا للفيديو المحذوف أو المُزال أو المرفوض أو الفاشل.',
+                            'وبطاقة يوتيوب في الإعدادات تلخّصها في سطر: كل الـ Shorts كما رُفعت، أو كم منها لم يعد عامًا («انظر إليها في الجدولة»)، أو، قبل أول فحص، أن ظهورها يُفحص مرة كل يوم.',
                         ],
                         en: [
                             'Once a day the app asks YouTube about the Shorts it has published (up to the 500 newest in your workspace). A Short that is no longer as it should be gets a note on its post in the **Scheduler**, beside **Open on YouTube**. The note starts with “Visibility check” and the date, and it is written in English:',
@@ -2508,8 +2508,8 @@ const HelpContent = {
                         ar: [
                             'الحصة الافتراضية لتطبيق عند يوتيوب 10,000 وحدة في اليوم. والرفع الواحد يكلّف 1,600 وحدة، وصورته المصغّرة 50، أي حوالي ست رفعات في اليوم. الحصة للتطبيق لا لكل قناة، فكل المساحات على المنصة تسحب من الحصة نفسها.',
                             'وإذا استُنفدت، يرفض يوتيوب الرفع التالي. يظهر على المنشور **فشلت**، والسبب: «The YouTube API’s daily quota is used up (about six uploads a day) — press Publish now after midnight Pacific time and the upload goes ahead.» ولا شيء يعيد المحاولة من تلقاء نفسه، فالمنشور ينتظرك: اضغط **انشر الآن** على المنشور بعد أن تتجدد الحصة، عند منتصف الليل بتوقيت المحيط الهادئ.',
-                            'ولكل قناة حد رفع يومي عند يوتيوب أيضاً («YouTube’s upload limit for this channel is reached for today — retry tomorrow»): والعلاج نفسه في اليوم التالي.',
-                            'وإذا كان يوتيوب يحدّ من طلبات التطبيق مؤقتاً (طلبات كثيرة في وقت قصير)، يظهر على المنشور **فشلت** أيضاً، والسبب: «YouTube is rate-limiting this app — wait a minute, then press Publish now and the upload goes ahead.» ولا شيء يعيد المحاولة من تلقاء نفسه هنا كذلك: انتظر دقيقة ثم اضغط **انشر الآن** على المنشور.',
+                            'ولكل قناة حد رفع يومي عند يوتيوب أيضًا («YouTube’s upload limit for this channel is reached for today — retry tomorrow»): والعلاج نفسه في اليوم التالي.',
+                            'وإذا كان يوتيوب يحدّ من طلبات التطبيق مؤقتًا (طلبات كثيرة في وقت قصير)، يظهر على المنشور **فشلت** أيضًا، والسبب: «YouTube is rate-limiting this app — wait a minute, then press Publish now and the upload goes ahead.» ولا شيء يعيد المحاولة من تلقاء نفسه هنا كذلك: انتظر دقيقة ثم اضغط **انشر الآن** على المنشور.',
                         ],
                         en: [
                             'YouTube’s default allowance for an app is 10,000 quota units a day. One upload costs 1,600 units and setting its thumbnail 50, so about six uploads a day. The allowance is the app’s, not each channel’s, so every workspace on the platform draws on the same one.',
@@ -2561,12 +2561,12 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['البطاقة تقول إن يوتيوب لم يُجهَّز بعد', 'يجب أن يحفظ مسؤول المنصة عميل Google أولاً: [[youtube#operator]].'],
+                                ['البطاقة تقول إن يوتيوب لم يُجهَّز بعد', 'يجب أن يحفظ مشرف المنصة عميل Google أولًا: [[youtube#operator]].'],
                                 ['الربط انتهى بـ«انتهى رابط الربط أو بدأ من متصفح آخر»', 'ابدأ الربط من جديد من المتصفح نفسه، وأكمله خلال 10 دقائق.'],
-                                ['«قناة يوتيوب هذه متصلة بمساحة عمل أخرى»', 'افصلها من تلك المساحة أولاً، ثم اربطها هنا.'],
+                                ['«قناة يوتيوب هذه متصلة بمساحة عمل أخرى»', 'افصلها من تلك المساحة أولًا، ثم اربطها هنا.'],
                                 ['«حساب Google هذا ليس لديه قناة يوتيوب»', 'أنشئ قناة على youtube.com ثم اربط.'],
                                 ['«لم يمنح Google أذونات يوتيوب»', 'اربط مرة أخرى وعلّم على المربعين.'],
-                                ['«رابط إعادة التوجيه غير مسجّل»، أو «رفض Google قيمة Client ID أو السر»', 'هذا لمسؤول المنصة: راجع عميل Google في **الإعدادات** ← **المنصة**، وسجّل الرابط الذي تعرضه البطاقة.'],
+                                ['«رابط إعادة التوجيه غير مسجّل»، أو «رفض Google قيمة Client ID أو السر»', 'هذا لمشرف المنصة: راجع عميل Google في **الإعدادات** ← **المنصة**، وسجّل الرابط الذي تعرضه البطاقة.'],
                                 ['نُشر الـ Short لكنه خاص', 'اقرأ [[youtube#public]].'],
                                 ['المنشور يقول إن الصورة المصغّرة لم تُضبط («Thumbnail not set»)', 'نُشر الـ Short، لكن يوتيوب لم يسمح بالصورة المصغّرة المخصصة: تحتاج إلى قناة موثّقة عند يوتيوب. اضبطها من YouTube Studio.'],
                                 ['المنشور فشل بسبب الحصة أو حد الرفع أو تقييد الطلبات', 'اقرأ [[youtube#quota]].'],
@@ -2574,12 +2574,12 @@ const HelpContent = {
                         ],
                         en: [
                             { qa: [
-                                ['The card says YouTube isn’t set up yet', 'The platform administrator has to save the Google client first: [[youtube#operator]].'],
+                                ['The card says YouTube isn’t set up yet', 'The platform admin has to save the Google client first: [[youtube#operator]].'],
                                 ['Connecting ended with “The connection link expired or was started in another browser”', 'Start the connection again from the same browser, and finish it within 10 minutes.'],
                                 ['“That YouTube channel is connected to another workspace”', 'Disconnect it from that workspace first, then connect it here.'],
                                 ['“That Google account has no YouTube channel”', 'Create a channel on youtube.com, then connect again.'],
                                 ['“Google didn’t grant the YouTube permissions”', 'Connect again and tick both boxes.'],
-                                ['“The redirect URI isn’t registered”, or “Google refused the client ID or secret”', 'These are for the platform administrator: check the Google client in **Settings** → **Platform**, and register the address the card shows.'],
+                                ['“The redirect URI isn’t registered”, or “Google refused the client ID or secret”', 'These are for the platform admin: check the Google client in **Settings** → **Platform**, and register the address the card shows.'],
                                 ['The Short went up but it is private', 'Read [[youtube#public]].'],
                                 ['A post says “Thumbnail not set”', 'The Short is up, but YouTube did not accept the custom thumbnail: it needs a channel YouTube has verified for them. Set it in YouTube Studio.'],
                                 ['A post failed because of the quota, the upload limit or a rate limit', 'Read [[youtube#quota]].'],
@@ -2610,9 +2610,9 @@ const HelpContent = {
                             { ul: [
                                 'يجيب عن نشاطك فقط: منتجاتك وأسعارك وعروضك التي كتبتها أنت في **مساعد الرسائل**. وإذا سألوه عن شيء بعيد، يعيدهم بلطف إلى موضوعك.',
                                 'يقول من أول ردّ إنه مساعد آلي، ولا يتخفّى في صورة إنسان.',
-                                'إذا طلب العميل أن يكلّم شخصاً، يتوقف المساعد ويؤكد له أن شخصاً سيردّ عليه، وتكمل أنت من **الرسائل**.',
+                                'إذا طلب العميل أن يكلّم شخصًا، يتوقف المساعد ويؤكد له أن شخصًا سيردّ عليه، وتكمل أنت من **الرسائل**.',
                             ] },
-                            { note: 'كل رقم جديد يبدأ **متوقف**: لا يردّ المساعد على أحد حتى تشغّله أنت بنفسك. ويمكنك تجربته على جوالك أولاً: انظر [[whatsapp#test]].' },
+                            { note: 'كل رقم جديد يبدأ **متوقف**: لا يردّ المساعد على أحد حتى تشغّله أنت بنفسك. ويمكنك تجربته على جوالك أولًا: انظر [[whatsapp#test]].' },
                         ],
                         en: [
                             'The WhatsApp assistant answers the messages that reach your business number, in your voice, while you are busy or asleep. These are its limits:',
@@ -2630,10 +2630,10 @@ const HelpContent = {
                     title: { ar: 'تجهيز ميتا (مرة واحدة)', en: 'Setting up Meta (once)' },
                     body: {
                         ar: [
-                            'هذه خطوات ميتا. تجريها مرة واحدة، ولا تدفع فيها شيئاً ولا تحتاج إلى بطاقة:',
+                            'هذه خطوات ميتا. تجريها مرة واحدة، ولا تدفع فيها شيئًا ولا تحتاج إلى بطاقة:',
                             { ol: [
-                                'افتح تطبيق ميتا (رقمه `847772258381375`) من developers.facebook.com، وأضف له حالة الاستخدام الخاصة بواتساب: Use cases ثم Add. وإن لم تظهر كخيار متوافق مع التطبيق، فتوقف عندها وبلّغ مسؤول المنصة.',
-                                'من واتساب ← API Setup تنشئ لك ميتا رقماً تجريبياً مجانياً. أضف جوالك مستلماً، واكتب الرمز الذي يصلك من واتساب لتأكيده.',
+                                'افتح تطبيق ميتا (رقمه `847772258381375`) من developers.facebook.com، وأضف له حالة الاستخدام الخاصة بواتساب: Use cases ثم Add. وإن لم تظهر كخيار متوافق مع التطبيق، فتوقف عندها وبلّغ مشرف المنصة.',
+                                'من واتساب ← API Setup تنشئ لك ميتا رقمًا تجريبيًا مجانيًا. أضف جوالك مستلمًا، واكتب الرمز الذي يصلك من واتساب لتأكيده.',
                                 'من واتساب ← Configuration ضع رابط الويبهوك (تحت القائمة) في خانة Callback URL. وفي خانة رمز التحقق الصق الرمز الموجود في **الإعدادات** ← **متقدم** ← **رمز التحقق للويبهوك** في مساحة العمل الافتراضية، واضغط **Verify and save**. بعدها اشترك في الحقول السبعة المكتوبة أدناه.',
                                 'من business.facebook.com افتح Business Settings ← Users ← **System users**، وأضف مستخدم نظام بدور مدير (Admin).',
                                 'اضغط **Assign assets** وأعطه التطبيق وحساب واتساب للأعمال بتحكم كامل (Full control).',
@@ -2647,7 +2647,7 @@ const HelpContent = {
                         en: [
                             'These are the Meta steps. You do them once, they cost nothing, and they need no payment card:',
                             { ol: [
-                                'Open the Meta app (ID `847772258381375`) at developers.facebook.com and add the WhatsApp use case: Use cases, then Add. If WhatsApp is not offered as compatible with the app, stop there and tell the platform administrator.',
+                                'Open the Meta app (ID `847772258381375`) at developers.facebook.com and add the WhatsApp use case: Use cases, then Add. If WhatsApp is not offered as compatible with the app, stop there and tell the platform admin.',
                                 'Under WhatsApp → API Setup, Meta creates a free test number for you. Add your own phone as a recipient and enter the code WhatsApp sends you to confirm it.',
                                 'Under WhatsApp → Configuration, put the webhook address (below the list) in Callback URL. For the verify token, paste the one saved under **Settings** → **Advanced** → **Webhook verify token** in the Default workspace, and press **Verify and save**. Then subscribe to the seven fields listed below.',
                                 'At business.facebook.com open Business Settings → Users → **System users** and add a system user with the Admin role.',
@@ -2669,19 +2669,19 @@ const HelpContent = {
                             'بعد أن تجهّز ميتا، افتح **الإعدادات** وانزل إلى قسم **واتساب** (بعد يوتيوب):',
                             { ol: [
                                 'الصق **معرّف حساب واتساب للأعمال**: أرقام فقط، وتجده في ميتا ← واتساب ← API Setup.',
-                                'الصق **معرّف رقم الهاتف**: أرقام فقط أيضاً، وهو غير رقم الهاتف نفسه.',
+                                'الصق **معرّف رقم الهاتف**: أرقام فقط أيضًا، وهو غير رقم الهاتف نفسه.',
                                 'الصق الرمز الدائم في **رمز الوصول**. الحقل مخفي، ويُمسح من الصفحة لحظة ضغط الزر، ولا يظهر لك بعد ذلك ولا لأحد.',
-                                'اضغط **اربط الرقم**. اللوحة تفحص الرمز مع ميتا، وتشترك في أحداث الحساب، وتحفظ الرمز مشفّراً.',
+                                'اضغط **اربط الرقم**. اللوحة تفحص الرمز مع ميتا، وتشترك في أحداث الحساب، وتحفظ الرمز مشفّرًا.',
                             ] },
-                            { note: 'الزر يظهر لمالك مساحة العمل فقط. أما بقية الأعضاء فيرون الحالة دون أن يغيّروا شيئاً.' },
+                            { note: 'الزر يظهر لمالك مساحة العمل فقط. أما بقية الأعضاء فيرون الحالة دون أن يغيّروا شيئًا.' },
                             'وبعد الربط ترى في القسم:',
                             { dl: [
-                                ['متصل', 'الربط يعمل. وإذا رأيت **يحتاج إعادة ربط** فقد رفضت ميتا الرمز المخزَّن: أصدر رمزاً جديداً والصقه في نموذج **أعد الربط**.'],
+                                ['متصل', 'الربط يعمل. وإذا رأيت **يحتاج إعادة ربط** فقد رفضت ميتا الرمز المخزَّن: أصدر رمزًا جديدًا والصقه في نموذج **أعد الربط**.'],
                                 ['رقم اختبار', 'رقم تجريبي من ميتا: يصل إلى الأرقام التي أضفتها مستلمين فقط، ولا يمكن تشغيل المساعد للجميع عليه.'],
                                 ['حالة الرقم', 'حالة الرقم عند ميتا، مثل متصل أو مقيَّد.'],
                                 ['الجودة', 'تقييم ميتا لجودة رسائلك: عالية أو متوسطة أو منخفضة.'],
-                                ['حد المراسلة', 'عدد جهات الاتصال التي يمكنك بدء محادثة معها خلال 24 ساعة. ولا يقيّد ردّك على من يراسلك أولاً.'],
-                                ['الردود المجانية هذا الشهر', 'عدّاد من 1,000: كم ردّاً مجانياً استُخدم، مع التكلفة المقدّرة. وإذا ظهرت رسالة بدل الأرقام فالعدّاد غير متاح الآن، وهذا لا يعني أن الردود توقفت.'],
+                                ['حد المراسلة', 'عدد جهات الاتصال التي يمكنك بدء محادثة معها خلال 24 ساعة. ولا يقيّد ردّك على من يراسلك أولًا.'],
+                                ['الردود المجانية هذا الشهر', 'عدّاد من 1,000: كم ردًّا مجانيًا استُخدم، مع التكلفة المقدّرة. وإذا ظهرت رسالة بدل الأرقام فالعدّاد غير متاح الآن، وهذا لا يعني أن الردود توقفت.'],
                             ] },
                             'وتحت بطاقة الرقم زران: **حدّث الحالة** يقرأ حالة الرقم من ميتا من جديد، و**افصل واتساب** يحذف الرمز المخزَّن ويعيد المساعد إلى **متوقف**، ويسألك قبل أن ينفّذ.',
                         ],
@@ -2718,7 +2718,7 @@ const HelpContent = {
                                 'اكتب رقم جوالك في **مرسلو الاختبار**: بالأرقام الدولية مع رمز الدولة، بلا + ولا صفر في أوله (مثل `201001234567` أو `966501234567`)، ورقم في كل سطر.',
                                 'اضغط **احفظ**.',
                                 'من جوالك أرسل رسالة للرقم التجريبي.',
-                                'افتح **الرسائل**: يجب أن تجد رسالتك هناك. لا تنتظر رداً الآن: هذه الخطوة تثبت فقط أن الرسالة تصل.',
+                                'افتح **الرسائل**: يجب أن تجد رسالتك هناك. لا تنتظر ردًا الآن: هذه الخطوة تثبت فقط أن الرسالة تصل.',
                             ] },
                             { tip: 'خيار **الجميع** معطّل حتى تكتمل شروط الإطلاق: صفحات الخصوصية والفحوصات المطلوبة. ويمكنك إيقاف المساعد في أي وقت باختيار **متوقف**.' },
                         ],
@@ -2740,11 +2740,11 @@ const HelpContent = {
                     title: { ar: 'الروابط ورموز QR', en: 'Links and QR codes' },
                     body: {
                         ar: [
-                            'الرابط القصير ورمز QR يفتحان محادثة واتساب مع رقمك مباشرة، ويجد العميل رسالتك الأولى مكتوبة وجاهزة للإرسال. ضع الرابط في سيرة حسابك، أو اطبع الرمز على ملصق، أو استخدمهما في إعلان. وأنشئ رابطاً لكل مكان، لتعرف أي مكان يجلب لك محادثات:',
+                            'الرابط القصير ورمز QR يفتحان محادثة واتساب مع رقمك مباشرة، ويجد العميل رسالتك الأولى مكتوبة وجاهزة للإرسال. ضع الرابط في سيرة حسابك، أو اطبع الرمز على ملصق، أو استخدمهما في إعلان. وأنشئ رابطًا لكل مكان، لتعرف أي مكان يجلب لك محادثات:',
                             { ol: [
                                 'افتح **الإعدادات** وانزل لقسم **واتساب**، ثم لقسم **الروابط ورموز QR**.',
-                                'اكتب في **اسم الرابط** اسماً لك أنت، مثل «سيرة إنستجرام». العميل لا يراه.',
-                                'اكتب في **الرسالة الأولى** الجملة التي يبدأ بها العميل المحادثة، حتى 120 حرفاً.',
+                                'اكتب في **اسم الرابط** اسمًا لك أنت، مثل «سيرة إنستجرام». العميل لا يراه.',
+                                'اكتب في **الرسالة الأولى** الجملة التي يبدأ بها العميل المحادثة، حتى 120 حرفًا.',
                                 'اضغط **أنشئ الرابط**. يظهر الرابط ورمز QR في القائمة أدناه.',
                             ] },
                             'وفي القائمة، لكل رابط:',
@@ -2752,7 +2752,7 @@ const HelpContent = {
                                 ['الرابط القصير', 'اضغط **انسخ الرابط** والصقه حيث تريد.'],
                                 ['رمز QR', 'اضغط **نزّل الصورة**. قد تنفتح الصورة في تبويب جديد، فاحفظها منه ثم ركّبها في تصميمك أو اطبعها.'],
                                 ['رمز التتبّع', 'رمز قصير مثل `#K7M3QA` نضيفه في آخر رسالتك الأولى. يراه العميل داخل الرسالة، فلا تحذفه من الرابط. ولو حذفه العميل نفسه قبل الإرسال لن نعرف من أي رابط جاء.'],
-                                ['المحادثات التي بدأت منه', 'يظهر العدد عند توفره. وإن لم ترَ رقماً فالعدّ لم يبدأ بعد، وهذا لا يعني أن الرابط لا يعمل.'],
+                                ['المحادثات التي بدأت منه', 'يظهر العدد عند توفره. وإن لم ترَ رقمًا فالعدّ لم يبدأ بعد، وهذا لا يعني أن الرابط لا يعمل.'],
                             ] },
                             { note: 'المالك وحده ينشئ الروابط ويحذفها، وبقية الأعضاء يرون القائمة فقط. وزر **احذف** يسألك قبل التنفيذ: عند حذف الرابط يُحذف رمزه معه عند ميتا، وتتوقف كل نسخة مطبوعة أو منشورة منهما.' },
                         ],
@@ -2783,11 +2783,11 @@ const HelpContent = {
                             'أسئلة البداية أسئلة قصيرة يضغط عليها العميل عندما يفتح محادثة جديدة مع رقمك، دون أن يكتب. تصلك الضغطة كرسالة عادية منه، ويجيب عنها المساعد. يمكنك وضع حتى 4 أسئلة:',
                             { ol: [
                                 'افتح **الإعدادات** ← **القنوات** ← **واتساب** ← **أسئلة البداية في واتساب**.',
-                                'اكتب سؤالاً في كل خانة **السؤال**: حتى 80 حرفاً، وبلا إيموجي. اترك الخانات الزائدة فارغة.',
+                                'اكتب سؤالًا في كل خانة **السؤال**: حتى 80 حرفًا، وبلا إيموجي. اترك الخانات الزائدة فارغة.',
                                 'اضغط **احفظ الأسئلة**. بعد الحفظ تقرأ اللوحة ما عند ميتا وتعرضه، فإن اختلف عمّا كتبته نبّهتك.',
                             ] },
                             { note: 'يخفي واتساب هذه الأسئلة عمّن يفتح المحادثة من رابط فيه رسالة جاهزة، وكل رابط تنشئه من **الروابط ورموز QR** فيه رسالة جاهزة. فتظهر الأسئلة لمن يبدأ المحادثة من رقمك مباشرة. هذه قاعدة ميتا، لا إعداد عندنا.' },
-                            { tip: 'اكتب الأسئلة كما يسأل العميل فعلاً، مثل «كم السعر؟» أو «ما المنتجات؟»، لأن الضغطة تصل المساعد نصاً عادياً.' },
+                            { tip: 'اكتب الأسئلة كما يسأل العميل فعلًا، مثل «كم السعر؟» أو «ما المنتجات؟»، لأن الضغطة تصل المساعد نصًا عاديًا.' },
                         ],
                         en: [
                             'Ice breakers are short questions a customer can tap when they open a new chat with your number, without typing. A tap reaches you as an ordinary message from them, and the assistant answers it. You can set up to 4:',
@@ -2808,7 +2808,7 @@ const HelpContent = {
                         ar: [
                             'إذا كنت تدير واتساب لعميل لديك على اللوحة، فقل له من البداية:',
                             { ul: [
-                                'يجلب شريحة جديدة لم تُستخدم من قبل على واتساب، وتستطيع استقبال رسالة نصية أو مكالمة واحدة للتحقق. رقمه المسجّل حالياً على واتساب لا يصلح.',
+                                'يجلب شريحة جديدة لم تُستخدم من قبل على واتساب، وتستطيع استقبال رسالة نصية أو مكالمة واحدة للتحقق. رقمه المسجّل حاليًا على واتساب لا يصلح.',
                                 'يرى عملاؤه الرقم نفسه لا اسم نشاطه، حتى يوثّق النشاط عند ميتا.',
                                 'أي تكلفة بعد الألف ردّ المجانية في الشهر تُرسل له بفاتورة.',
                             ] },
@@ -2832,9 +2832,9 @@ const HelpContent = {
                         ar: [
                             { ul: [
                                 'أول 1,000 ردّ في الشهر لكل رقم مجانية.',
-                                'بعدها يكلّف الردّ تقريباً 0.0036 دولار في مصر و0.0107 دولار في السعودية.',
+                                'بعدها يكلّف الردّ تقريبًا 0.0036 دولار في مصر و0.0107 دولار في السعودية.',
                                 'المحادثات التي تبدأ من إعلان «انقر للمراسلة على واتساب» تكون ردودها مجانية حتى 7 أيام.',
-                                'الإرسال المدفوع ممنوع إلا إذا فعّلت خيار **الرسائل المدفوعة** في بطاقة واتساب. هو مغلق افتراضياً، وعند تفعيله تطلب منك اللوحة تأكيداً. وما دام مغلقاً لا يرسل المساعد شيئاً تحاسب عليه ميتا.',
+                                'الإرسال المدفوع ممنوع إلا إذا فعّلت خيار **الرسائل المدفوعة** في بطاقة واتساب. هو مغلق افتراضيًا، وعند تفعيله تطلب منك اللوحة تأكيدًا. وما دام مغلقًا لا يرسل المساعد شيئًا تحاسب عليه ميتا.',
                             ] },
                             { note: 'التكلفة المقدّرة في بطاقة الرقم تقدير. وفاتورة ميتا هي المرجع.' },
                         ],
@@ -2861,14 +2861,14 @@ const HelpContent = {
                                 ['لا يصل شيء وصفحة «الرسائل» فارغة', { ul: [
                                     'لم تشترك في الحقول السبعة في صفحة Configuration عند ميتا. راجع [[whatsapp#meta-setup]].',
                                     'الرقم غير متصل هنا: افتح **الإعدادات** ← **القنوات** ← **واتساب** وتأكد أن الحالة **متصل**.',
-                                    'الرقم متصل بمساحة عمل أخرى: افصله هناك أولاً.',
+                                    'الرقم متصل بمساحة عمل أخرى: افصله هناك أولًا.',
                                 ] }],
                                 ['اللوحة ترفض الربط', ['تكتب اللوحة سبب الرفض بنفسها تحت الحقل المقصود، وتضيف كلام ميتا أسفله. هذه أشهر الرسائل:', { dl: [
-                                    ['«رفضت ميتا هذا الرمز»', 'الرمز منتهٍ أو ملغى أو صادر لتطبيق آخر. أصدر رمزاً جديداً.'],
+                                    ['«رفضت ميتا هذا الرمز»', 'الرمز منتهٍ أو ملغى أو صادر لتطبيق آخر. أصدر رمزًا جديدًا.'],
                                     ['«الرمز صالح لكنه لا يحمل الصلاحيتين المطلوبتين»', 'أصدره من جديد وفعّل `whatsapp_business_messaging` و`whatsapp_business_management`.'],
                                     ['«لا يستطيع هذا الرمز قراءة رقم الهاتف»', 'راجع **معرّف رقم الهاتف**، وتأكد أن مستخدم النظام يملك حساب واتساب هذا.'],
                                     ['«لم تؤكد ميتا اشتراك التطبيق في أحداث حساب واتساب للأعمال هذا»', 'راجع **معرّف حساب واتساب للأعمال**.'],
-                                    ['«هذا الرقم متصل بمساحة عمل أخرى»', 'افصله من هناك أولاً.'],
+                                    ['«هذا الرقم متصل بمساحة عمل أخرى»', 'افصله من هناك أولًا.'],
                                     ['«تعذّر الوصول إلى ميتا، ولم يُحفظ شيء»', 'مشكلة مؤقتة عند ميتا. أعد المحاولة بعد قليل.'],
                                 ] }]],
                             ] },
@@ -2917,10 +2917,10 @@ const HelpContent = {
                             'تعمل الإعلانات في أوتوريبلاي برو برمز وصول خاص بك أنت، من حساب ميتا للأعمال الذي يملك الحساب الإعلاني. والرمز يُنشأ من «مستخدم نظام»، أي حساب تقني داخل ميتا للأعمال لا يرتبط بشخص ولا تنتهي صلاحيته بتغيير كلمة سر. الخطوات نفسها للمالك ولكل عميل يدير حسابه هنا.',
                             { ol: [
                                 'افتح **إعدادات الأعمال** في ميتا (Business Settings)، ثم **المستخدمون** ثم **مستخدمو النظام**.',
-                                'اضغط **إضافة**، واكتب اسماً (مثلاً «أوتوريبلاي»)، واختر الدور **مسؤول** أو **موظف**، ثم أنشئه.',
+                                'اضغط **إضافة**، واكتب اسمًا (مثلًا «أوتوريبلاي»)، واختر الدور **مسؤول** أو **موظف**، ثم أنشئه.',
                                 'اضغط **إسناد الأصول** للمستخدم الجديد، وأسند إليه ثلاثة أصول: **الحساب الإعلاني** مع الصلاحية **إدارة الحملات** (أو التحكم الكامل)، والصفحة، و**حساب إنستجرام**.',
-                                'اضغط **إنشاء رمز جديد** (Generate new token)، واختر التطبيق الذي تحدده لك منصة أوتوريبلاي (يذكر مدير المنصة اسمه).',
-                                'في **انتهاء صلاحية الرمز** اختر **أبداً** (Never).',
+                                'اضغط **إنشاء رمز جديد** (Generate new token)، واختر التطبيق الذي تحدده لك منصة أوتوريبلاي (يذكر مشرف المنصة اسمه).',
+                                'في **انتهاء صلاحية الرمز** اختر **أبدًا** (Never).',
                                 'علّم الأذونات الخمسة الآتية ثم أنشئ الرمز وانسخه مباشرة، فلن تعرض ميتا الرمز مرة أخرى.',
                                 'في أوتوريبلاي افتح **الإعدادات** ثم **القنوات** ثم **إعلانات ميتا (الترويج)**، والصق الرمز في خانة **رمز إعلانات مستخدم النظام**، وأدخل **معرّف الحساب الإعلاني**، ثم اضغط **احفظ**.',
                                 'اضغط **اختبر الاتصال**. تقرأ أوتوريبلاي ما يستطيع الرمز الوصول إليه، وتعرض الأذونات الناقصة والأصول المُسندة (الحسابات الإعلانية والصفحات وحسابات إنستجرام). إن ظهر نقص فعالجه في ميتا ثم أعد الاختبار.',
@@ -2933,8 +2933,8 @@ const HelpContent = {
                                 ['`pages_manage_ads`', 'استخدام الصفحة داخل الإعلانات.'],
                             ] },
                             'ولمعرفة **معرّف الحساب الإعلاني**: افتح مدير الإعلانات (Ads Manager) وانظر في عنوان الصفحة، فالرقم الذي يلي `act=` هو المعرّف. أو افتح **إعدادات الأعمال** ثم **الحسابات** ثم **الحسابات الإعلانية**، فيظهر المعرّف تحت اسم كل حساب.',
-                            { warn: 'الرمز يعمل مثل كلمة السر: من يملكه يستطيع الإنفاق من حسابك الإعلاني. لا ترسله في محادثة ولا بريد ولا لقطة شاشة، ولا تعطه لأحد. يلصقه كل عميل بنفسه في لوحته، وتحفظه أوتوريبلاي مشفّراً ولا تعرضه بعد الحفظ.' },
-                            { tip: 'لا حاجة إلى زر «اتصال عبر فيسبوك» لتعمل الإعلانات. هو خيار إضافي للمالك، ورمزه ينتهي بعد نحو 60 يوماً. أما رمز مستخدم النظام فلا ينتهي، ولهذا نوصي به.' },
+                            { warn: 'الرمز يعمل مثل كلمة السر: من يملكه يستطيع الإنفاق من حسابك الإعلاني. لا ترسله في محادثة ولا بريد ولا لقطة شاشة، ولا تعطه لأحد. يلصقه كل عميل بنفسه في لوحته، وتحفظه أوتوريبلاي مشفّرًا ولا تعرضه بعد الحفظ.' },
+                            { tip: 'لا حاجة إلى زر «اتصال عبر فيسبوك» لتعمل الإعلانات. هو خيار إضافي للمالك، ورمزه ينتهي بعد نحو 60 يومًا. أما رمز مستخدم النظام فلا ينتهي، ولهذا نوصي به.' },
                         ],
                         en: [
                             'Ads in AutoReply Pro run on an access token that belongs to you, from the Meta business that owns the ad account. The token is made from a “system user”, a technical account inside Meta Business that is not tied to a person and does not stop working when someone changes a password. The steps are the same for the owner and for every workspace that manages its own account here.',
@@ -2942,7 +2942,7 @@ const HelpContent = {
                                 'Open **Business Settings** in Meta, then **Users**, then **System users**.',
                                 'Press **Add**, type a name (for example “AutoReply”), choose the **Admin** or **Employee** role, and create it.',
                                 'Press **Assign assets** for the new system user and assign three assets: the ad account with **Manage campaigns** (or full control), the **Page**, and the **Instagram account**.',
-                                'Press **Generate new token**, and choose the app that your AutoReply platform names (the platform administrator tells you which).',
+                                'Press **Generate new token**, and choose the app that your AutoReply platform names (the platform admin tells you which).',
                                 'For **Token expiration**, choose **Never**.',
                                 'Tick the five permissions listed below, generate the token and copy it at once. Meta never shows it a second time.',
                                 'In AutoReply open **Settings**, then **Channels**, then **Meta ads (Boost)**, paste the token into **System-user ads token**, enter the **Ad account ID**, and press **Save**.',
@@ -2976,10 +2976,10 @@ const HelpContent = {
                             { dl: [
                                 ['**سقف الإنفاق الشهري**', 'أكبر مبلغ تسمح به لهذا الشهر في الحساب الإعلاني. يبدأ الشهر وينتهي بحسب المنطقة الزمنية للحساب الإعلاني نفسه، لا بتوقيتك.'],
                                 ['**أقصى ميزانية يومية**', 'لا يجوز أن تتجاوز ميزانية أي مجموعة إعلانية هذا الحد في اليوم. والميزانية الإجمالية تُقسم على عدد الأيام وتُقارن به.'],
-                                ['سقف المنصة', 'إن كنت عميلاً مُدارَ الحساب فلمدير المنصة سقف لا يجوز أن يتجاوزه حداك. وإن حاولت تجاوزه ظهر لك الحد المسموح.'],
+                                ['سقف المنصة', 'إن كنت عميلًا مُدارَ الحساب فلمشرف المنصة سقف لا يجوز أن يتجاوزه حداك. وإن حاولت تجاوزه ظهر لك الحد المسموح.'],
                                 ['**حدّ إنفاق الحساب (لدى ميتا)**', 'حد تضعه ميتا نفسها على الحساب الإعلاني، وهو شبكة أمان ثانية فوق سقفك. يمكنك ضبطه أو إزالته من **الإعدادات**، بتأكيد منك، وبحد أقصى 10 تغييرات في اليوم. وتعرض الشاشة عدد التغييرات المتبقية اليوم.'],
                             ] },
-                            { note: 'كل أرقام الإنفاق بدون ضريبة، وفواتير ميتا هي السجل المحاسبي الرسمي. قد يختلف المبلغ المخصوم في فاتورتك قليلاً عمّا تراه هنا.' },
+                            { note: 'كل أرقام الإنفاق بدون ضريبة، وفواتير ميتا هي السجل المحاسبي الرسمي. قد يختلف المبلغ المخصوم في فاتورتك قليلًا عمّا تراه هنا.' },
                         ],
                         en: [
                             'There is one money rule, and every screen works it out the same way: this month’s spend + the most the running budgets can still spend this month + what you are about to switch on must stay at or below your monthly cap. In detail:',
@@ -2992,7 +2992,7 @@ const HelpContent = {
                             { dl: [
                                 ['**Monthly spend cap**', 'The most you allow for this month in the ad account. The month starts and ends by the time zone of the ad account itself, not yours.'],
                                 ['**Max daily budget**', 'No ad set may have a daily budget above this. A lifetime budget is divided by its number of days and compared with it.'],
-                                ['Platform ceiling', 'If your account is managed, the platform administrator sets a ceiling that your two limits may not exceed. If you try, the screen tells you the allowed value.'],
+                                ['Platform ceiling', 'If your account is managed, the platform admin sets a ceiling that your two limits may not exceed. If you try, the screen tells you the allowed value.'],
                                 ['**Account spending limit (at Meta)**', 'A limit Meta itself puts on the ad account, a second safety net above your cap. You can set or remove it in **Settings**, with a confirmation, at most 10 changes a day. The screen shows how many changes are left today.'],
                             ] },
                             { note: 'Every spend figure is excluding tax, and Meta’s invoices are the accounting record. The amount charged on your invoice may differ slightly from what you see here.' },
@@ -3004,31 +3004,31 @@ const HelpContent = {
                     title: { ar: 'التنبيهات', en: 'Alerts' },
                     body: {
                         ar: [
-                            'ترسل أوتوريبلاي تنبيهاً حين يحدث ما يستحق انتباهك. هذه هي الأنواع بالأسماء التي تعرضها خانات الاختيار في **الإعدادات** ← **القنوات** ← **إعلانات ميتا (الترويج)** ← **مستلمو التنبيهات**، وما يعنيه كل منها:',
+                            'ترسل أوتوريبلاي تنبيهًا حين يحدث ما يستحق انتباهك. هذه هي الأنواع بالأسماء التي تعرضها خانات الاختيار في **الإعدادات** ← **القنوات** ← **إعلانات ميتا (الترويج)** ← **مستلمو التنبيهات**، وما يعنيه كل منها:',
                             { ul: [
-                                '**إيقاف الحملات لأن السقف بُلغ:** أوقف الحارس كل الحملات النشطة لأن إنفاق هذا الشهر بلغ سقفك الشهري، أو لأن يوماً آخر من الإنفاق سيتجاوزه. مطلوب: لا يمكن إيقافه.',
+                                '**إيقاف الحملات لأن السقف بُلغ:** أوقف الحارس كل الحملات النشطة لأن إنفاق هذا الشهر بلغ سقفك الشهري، أو لأن يومًا آخر من الإنفاق سيتجاوزه. مطلوب: لا يمكن إيقافه.',
                                 '**مشكلات الدفع:** على الحساب مبلغ مستحق لم يُدفع، أو هو في مهلة سداد، أو لا توجد فيه وسيلة دفع صالحة.',
                                 '**تعطيل الحساب الإعلاني:** عطّلت ميتا الحساب، أو هو قيد الإغلاق أو مغلق.',
-                                '**رفض إعلان:** يُرسَل حين يجد التحديث الذي يقرأ حسابك الإعلاني كل ساعة أن حالة أحد إعلاناتك تغيّرت عند ميتا إلى **مرفوض**، مرة واحدة لكل إعلان في اليوم، إلى محادثة تيليجرام و/أو بريدك الإلكتروني كباقي التنبيهات، ومعه سبب ميتا إن ذكرت سبباً. ولا يُعلَن إلا هذا التغيّر: فلا يُرسَل عن إعلان يبقى مرفوضاً أو يُقبل من جديد، ولا عن إعلان كان مرفوضاً أصلاً حين قرأ التطبيق الحساب أول مرة، ولا عن إعلان أُنشئ في مدير إعلانات ميتا (Ads Manager) وكان مرفوضاً حين رآه التطبيق أول مرة. وكل إعلان مرفوض الآن تجده في قائمة **يحتاج إلى انتباه** في شاشة الإعلانات، ويبقى قالب القاعدة **إعلان مرفوض ← نبّهني** بديلاً: [[ads#rule-templates]].',
-                                '**وجود مشكلات في إعلان:** يُرسَل بالشروط نفسها حين يجد التحديث الذي يقرأ حسابك الإعلاني كل ساعة أن حالة أحد إعلاناتك تغيّرت عند ميتا إلى **به مشكلات**: مرة واحدة لكل إعلان في اليوم، ومعه سبب ميتا إن ذكرت سبباً، ولا يُعلَن إلا هذا التغيّر، فلا يُرسَل عن إعلان كان على هذه الحال حين رآه التطبيق أول مرة. ويغطيه قالب القاعدة نفسه: [[ads#rule-templates]].',
+                                '**رفض إعلان:** يُرسَل حين يجد التحديث الذي يقرأ حسابك الإعلاني كل ساعة أن حالة أحد إعلاناتك تغيّرت عند ميتا إلى **مرفوض**، مرة واحدة لكل إعلان في اليوم، إلى محادثة تيليجرام و/أو بريدك الإلكتروني كباقي التنبيهات، ومعه سبب ميتا إن ذكرت سببًا. ولا يُعلَن إلا هذا التغيّر: فلا يُرسَل عن إعلان يبقى مرفوضًا أو يُقبل من جديد، ولا عن إعلان كان مرفوضًا أصلًا حين قرأ التطبيق الحساب أول مرة، ولا عن إعلان أُنشئ في مدير إعلانات ميتا (Ads Manager) وكان مرفوضًا حين رآه التطبيق أول مرة. وكل إعلان مرفوض الآن تجده في قائمة **يحتاج إلى انتباه** في شاشة الإعلانات، ويبقى قالب القاعدة **إعلان مرفوض ← نبّهني** بديلًا: [[ads#rule-templates]].',
+                                '**وجود مشكلات في إعلان:** يُرسَل بالشروط نفسها حين يجد التحديث الذي يقرأ حسابك الإعلاني كل ساعة أن حالة أحد إعلاناتك تغيّرت عند ميتا إلى **به مشكلات**: مرة واحدة لكل إعلان في اليوم، ومعه سبب ميتا إن ذكرت سببًا، ولا يُعلَن إلا هذا التغيّر، فلا يُرسَل عن إعلان كان على هذه الحال حين رآه التطبيق أول مرة. ويغطيه قالب القاعدة نفسه: [[ads#rule-templates]].',
                                 '**توقف وصول الإعلانات عن العمل:** رفضت ميتا الرمز لأنه انتهى أو أُلغي، فلا تستطيع أوتوريبلاي قراءة الحساب ولا إيقاف الحملات. مطلوب: لا يمكن إيقافه.',
-                                '**قرب انتهاء وصول الإعلانات:** ينتهي الرمز خلال 14 يوماً. يخص الرموز التي لها تاريخ انتهاء، مثل رمز الاتصال عبر فيسبوك.',
+                                '**قرب انتهاء وصول الإعلانات:** ينتهي الرمز خلال 14 يومًا. يخص الرموز التي لها تاريخ انتهاء، مثل رمز الاتصال عبر فيسبوك.',
                                 '**الإنفاق غير مُراقَب:** لم يستطع الحارس فحص سقفك الشهري ساعتين متتاليتين، فتواصل الحملات النشطة الإنفاق دون أن يوقفها السقف. مطلوب: لا يمكن إيقافه.',
                                 '**تغيّر إصدار واجهة ميتا الذي تجيب عليه:** ردّت ميتا بإصدار غير الإصدار الذي نثبّته، فقد تختلف بعض السلوكيات.',
                                 '**تولّى ذكاء ميتا للأعمال محادثة (لا يستطيع المساعد الرد):** ذكاء ميتا نفسها يتولى محادثة على إنستجرام ويرفض رسائل المساعد فيها. التفاصيل في [[inbox#business-ai]].',
                                 '**رفضت ميتا ردًّا خارج النافذة (أُطفئت النافذة الأطول):** رُفض رد في محادثة بدأت من إعلان لأنه خارج نافذة المراسلة، فأطفأ التطبيق النافذة الأطول لتلك المنصة من تلقاء نفسه. التفاصيل في [[ads#reply-window]].',
                                 '**اقترح Claude تغييرات على إعلاناتك الجارية (المراجعة اليومية):** أعدّت المراجعة اليومية مقترحات. لا يتغير شيء ولا يُنفَق شيء قبل أن توافق، وتنتهي صلاحيتها بعد 7 أيام. التفاصيل في [[ads#ai-proposals]].',
-                                '**نفّذت قاعدة إجراءً: إيقافًا أو خفضًا أو مقترحًا أو تنبيهًا:** طابقت إحدى قواعدك إعلاناً أو مجموعة إعلانية أو حملة، ونفّذت ما ضبطتها عليه. التفاصيل في [[ads#rules]].',
-                                '**قاعدة لا تراقب إعلاناتك منذ 24 ساعة:** لم تستطع القاعدة قراءة أرقام حديثة منذ يوم كامل، فلا تتخذ أي إجراء في هذه الأثناء، ويبقى السقف الشهري نافذاً. التفاصيل في [[ads#rules]].',
+                                '**نفّذت قاعدة إجراءً: إيقافًا أو خفضًا أو مقترحًا أو تنبيهًا:** طابقت إحدى قواعدك إعلانًا أو مجموعة إعلانية أو حملة، ونفّذت ما ضبطتها عليه. التفاصيل في [[ads#rules]].',
+                                '**قاعدة لا تراقب إعلاناتك منذ 24 ساعة:** لم تستطع القاعدة قراءة أرقام حديثة منذ يوم كامل، فلا تتخذ أي إجراء في هذه الأثناء، ويبقى السقف الشهري نافذًا. التفاصيل في [[ads#rules]].',
                             ] },
                             'لا يصلك التنبيه نفسه عن الشيء نفسه أكثر من مرة واحدة في اليوم، حتى لا تُغرَق بالرسائل.',
                             { ul: [
-                                'يصل التنبيه إلى محادثة تيليجرام و/أو إلى بريدك الإلكتروني، وتحدّدهما في **الإعدادات** ← **القنوات** ← **إعلانات ميتا (الترويج)** ← **مستلمو التنبيهات**. ويصل إلى مدير المنصة نسخة منه.',
-                                'ولمعرفة معرّف محادثتك في تيليجرام: افتح حساب التنبيهات الذي يعطيك اسمه مدير المنصة واضغط **Start**، ثم أرسل أي رسالة إلى `@userinfobot` فيردّ عليك برقم Id. الصقه في خانة **معرّف محادثة تيليجرام**.',
-                                'اضغط **أرسل تنبيهاً تجريبياً** لتتأكد أن التنبيه يصلك. يحفظ الزر ما كتبته، ثم يرسل رسالة تجريبية واحدة، ويعرض بجانب تيليجرام والبريد هل أُرسلت أم فشلت أم أن القناة غير مُعدّة.',
+                                'يصل التنبيه إلى محادثة تيليجرام و/أو إلى بريدك الإلكتروني، وتحدّدهما في **الإعدادات** ← **القنوات** ← **إعلانات ميتا (الترويج)** ← **مستلمو التنبيهات**. ويصل إلى مشرف المنصة نسخة منه.',
+                                'ولمعرفة معرّف محادثتك في تيليجرام: افتح حساب التنبيهات الذي يعطيك اسمه مشرف المنصة واضغط **Start**، ثم أرسل أي رسالة إلى `@userinfobot` فيردّ عليك برقم Id. الصقه في خانة **معرّف محادثة تيليجرام**.',
+                                'اضغط **أرسل تنبيهًا تجريبيًا** لتتأكد أن التنبيه يصلك. يحفظ الزر ما كتبته، ثم يرسل رسالة تجريبية واحدة، ويعرض بجانب تيليجرام والبريد هل أُرسلت أم فشلت أم أن القناة غير مُعدّة.',
                                 'تحت **ما الذي تريد أن تُبلَّغ به** لكل نوع خانته، عدا ثلاثة عليها علامة **(مطلوب)**: لا يمكن إيقافها، لأنها التي تحمي مالك.',
                             ] },
-                            { tip: 'ضع الوسيلتين معاً، تيليجرام وبريداً، إن كان الإنفاق كبيراً. فقد تفوتك رسالة واحدة.' },
+                            { tip: 'ضع الوسيلتين معًا، تيليجرام وبريدًا، إن كان الإنفاق كبيرًا. فقد تفوتك رسالة واحدة.' },
                         ],
                         en: [
                             'AutoReply sends an alert when something happens that deserves your attention. These are the kinds, with the names the checkboxes under **Settings** → **Channels** → **Meta ads (Boost)** → **Alert recipients** give them, and what each one means:',
@@ -3050,8 +3050,8 @@ const HelpContent = {
                             ] },
                             'You never get the same alert about the same thing more than once a day, so you are not flooded.',
                             { ul: [
-                                'An alert goes to your Telegram chat id and/or your email, both set in **Settings** → **Channels** → **Meta ads (Boost)** → **Alert recipients**. The platform administrator gets a copy.',
-                                'To find your Telegram chat id: open the alerts account whose name the platform administrator gives you and press **Start**, then send any message to `@userinfobot`, which replies with your Id. Paste it into **Telegram chat ID**.',
+                                'An alert goes to your Telegram chat id and/or your email, both set in **Settings** → **Channels** → **Meta ads (Boost)** → **Alert recipients**. The platform admin gets a copy.',
+                                'To find your Telegram chat id: open the alerts account whose name the platform admin gives you and press **Start**, then send any message to `@userinfobot`, which replies with your Id. Paste it into **Telegram chat ID**.',
                                 'Press **Send a test** to be sure the alert reaches you. It saves what you typed, sends one test message, and shows beside Telegram and Email whether it was sent, failed or is not set up.',
                                 'Under **What to be told about**, each kind has its own checkbox, except three marked **(required)**: they cannot be switched off, because they are the ones that protect your money.',
                             ] },
@@ -3067,19 +3067,19 @@ const HelpContent = {
                             'تفحص أوتوريبلاي الحساب الإعلاني مرة كل يوم، وتعرض حالته في **الإعلانات** و**الإعدادات**. هذه حالات ميتا بكلمات بسيطة، وما تفعله في كل حالة:',
                             { dl: [
                                 ['1 نشط', 'كل شيء سليم.'],
-                                ['2 معطّل', 'عطّلت ميتا الحساب، ويظهر السبب. افتح **جودة الحساب** في ميتا وقدّم اعتراضاً. لا يمكن إنشاء إعلانات ولا تشغيلها حتى يُعاد تفعيله.'],
+                                ['2 معطّل', 'عطّلت ميتا الحساب، ويظهر السبب. افتح **جودة الحساب** في ميتا وقدّم اعتراضًا. لا يمكن إنشاء إعلانات ولا تشغيلها حتى يُعاد تفعيله.'],
                                 ['3 غير مسوّى', 'عليك مبلغ مستحق ولم يُدفع. ادفعه من صفحة الفوترة في ميتا.'],
                                 ['7 قيد مراجعة المخاطر', 'تراجع ميتا الحساب. انتظر، وتجنّب إنشاء حساب جديد. يصلك الجواب في ميتا.'],
-                                ['8 قيد التسوية', 'تُعالج ميتا دفعة قريبة. يعود الحساب نشطاً عادة خلال ساعات.'],
-                                ['9 في فترة سماح', 'تأخرت دفعة، وما زال الحساب يعمل مؤقتاً. ادفع قبل أن تنتهي المهلة.'],
+                                ['8 قيد التسوية', 'تُعالج ميتا دفعة قريبة. يعود الحساب نشطًا عادة خلال ساعات.'],
+                                ['9 في فترة سماح', 'تأخرت دفعة، وما زال الحساب يعمل مؤقتًا. ادفع قبل أن تنتهي المهلة.'],
                                 ['100 قيد الإغلاق', 'سيُغلق الحساب. إن كان ذلك خطأً فاتصل بدعم ميتا قبل أن يكتمل.'],
-                                ['101 مغلق', 'الحساب مغلق نهائياً. استخدم حساباً إعلانياً آخر.'],
+                                ['101 مغلق', 'الحساب مغلق نهائيًا. استخدم حسابًا إعلانيًا آخر.'],
                                 ['201 و202', 'قيمتان تستعملهما ميتا للاستعلام: «أي حساب نشط» و«أي حساب مغلق». لا يظهران لحساب بعينه.'],
                             ] },
                             { ul: [
                                 '**لا توجد وسيلة دفع**: لا يُفعَّل أي إعلان. أضفها من ميتا (الفوترة)، فأوتوريبلاي لا تستطيع إضافة وسيلة دفع عنك.',
                                 'حساب مسبق الدفع: يُخصم الإنفاق من رصيد دفعته. إن نفد الرصيد توقف الإنفاق حتى تشحنه. تعرض الشاشة ذلك.',
-                                'الفحص اليومي: يقرأ حالة الحساب وسبب التعطيل ووسيلة الدفع (موجودة أو لا) وحد الإنفاق والمبلغ المُنفَق وصلاحية الرمز، ولا يقرأ أرقام البطاقات. وإذا وجد مشكلة أرسل لك تنبيهاً.',
+                                'الفحص اليومي: يقرأ حالة الحساب وسبب التعطيل ووسيلة الدفع (موجودة أو لا) وحد الإنفاق والمبلغ المُنفَق وصلاحية الرمز، ولا يقرأ أرقام البطاقات. وإذا وجد مشكلة أرسل لك تنبيهًا.',
                             ] },
                         ],
                         en: [
@@ -3111,20 +3111,20 @@ const HelpContent = {
                         ar: [
                             'يعرض تبويب **الحملات** كل ما في حسابك الإعلاني: الحملات، وتحت كل حملة مجموعاتها الإعلانية، وتحت كل مجموعة إعلاناتها. ويشمل ذلك ما أنشأته من هنا بزر **ترويج**، وما أنشأته في مدير إعلانات ميتا نفسه.',
                             { ul: [
-                                'الأرقام والحالات نسخة محفوظة لدينا، لا قراءة مباشرة من ميتا في كل مرة. تُحدَّث البنية كل ساعة، ونتائج اليوم كل أربع ساعات، ونتائج آخر 28 يوماً مرة في اليوم. ويظهر وقت آخر تحديث أعلى الصفحة.',
+                                'الأرقام والحالات نسخة محفوظة لدينا، لا قراءة مباشرة من ميتا في كل مرة. تُحدَّث البنية كل ساعة، ونتائج اليوم كل أربع ساعات، ونتائج آخر 28 يومًا مرة في اليوم. ويظهر وقت آخر تحديث أعلى الصفحة.',
                                 'زر **تحديث النتائج** يقرأ الآن قائمة الحملات ونتائج اليوم، مرة كل 15 دقيقة على الأكثر.',
-                                'نتائج آخر ثلاثة أيام مبدئية: قد تعدّلها ميتا قليلاً حتى تستقر.',
+                                'نتائج آخر ثلاثة أيام مبدئية: قد تعدّلها ميتا قليلًا حتى تستقر.',
                                 'كل مبلغ يُعرض دون الضريبة؛ فواتير ميتا هي السجل المحاسبي.',
                             ] },
                             'في كل صف تجد الحالة بكلمات واضحة، وأسباب المراجعة إن رُفض الإعلان، والميزانية مع عدد التغييرات المتبقية لها في هذه الساعة، ثم الأزرار:',
                             { dl: [
-                                ['**إيقاف مؤقت**', 'يوقف الصرف. لا يحتاج تأكيداً.'],
-                                ['**استئناف**', 'يعيد الصرف، لذلك يطلب تأكيداً ويتحقق من حدّك الشهري قبل الإرسال.'],
-                                ['**تعديل الميزانية**', 'رفع ميزانية حملة تعمل يطلب تأكيداً. ولكل مجموعة إعلانية أربعة تغييرات في الساعة.'],
+                                ['**إيقاف مؤقت**', 'يوقف الصرف. لا يحتاج تأكيدًا.'],
+                                ['**استئناف**', 'يعيد الصرف، لذلك يطلب تأكيدًا ويتحقق من حدّك الشهري قبل الإرسال.'],
+                                ['**تعديل الميزانية**', 'رفع ميزانية حملة تعمل يطلب تأكيدًا. ولكل مجموعة إعلانية أربعة تغييرات في الساعة.'],
                                 ['**أرشفة**', 'الطريقة المعتادة لإنهاء حملة: تتوقف وتبقى نتائجها محفوظة.'],
                                 ['**حذف**', 'إجراء منفصل بتأكيد مستقل، ولا يُتاح والحملة تعمل.'],
                             ] },
-                            { note: 'التغيير لا يظهر في ميتا في اللحظة نفسها دائماً؛ انظر [[ads#queued-changes|التغييرات في الانتظار]].' },
+                            { note: 'التغيير لا يظهر في ميتا في اللحظة نفسها دائمًا؛ انظر [[ads#queued-changes|التغييرات في الانتظار]].' },
                         ],
                         en: [
                             'The **Campaigns** tab shows everything in your ad account: campaigns, their ad sets under each, and the ads under each ad set. That includes what you made here with **Boost** and what you made in Meta Ads Manager itself.',
@@ -3151,7 +3151,7 @@ const HelpContent = {
                     title: { ar: 'التغييرات في الانتظار', en: 'Queued changes' },
                     body: {
                         ar: [
-                            'كل تغيير ترسله إلى ميتا (إيقاف، استئناف، ميزانية، أرشفة، حذف) يدخل قائمة انتظار ويُرسل بالترتيب. إن كان ممكناً يُرسل فوراً، وإلا تراه في شريط «تغييرات في الانتظار» مع «الوقت المتوقع».',
+                            'كل تغيير ترسله إلى ميتا (إيقاف، استئناف، ميزانية، أرشفة، حذف) يدخل قائمة انتظار ويُرسل بالترتيب. إن كان ممكنًا يُرسل فورًا، وإلا تراه في شريط «تغييرات في الانتظار» مع «الوقت المتوقع».',
                             'لماذا الانتظار؟ لأن ميتا تحدّ عدد الطلبات المسموح بها لكل حساب إعلاني في المستوى المحدود (Limited)، وتوقف الحساب خمس دقائق إن تجاوزها. ولذلك ننظّم الطلبات حتى لا يتوقف شيء، بما فيه حارس الحد الشهري.',
                             { dl: [
                                 ['أربعة تغييرات للميزانية في الساعة', 'لكل مجموعة إعلانية. التغيير الخامس ينتظر حتى تمر ساعة على أقدمها.'],
@@ -3161,7 +3161,7 @@ const HelpContent = {
                             { ul: [
                                 '**في الانتظار**: لم يُرسل بعد، وسيُرسل في الوقت المتوقع أو بعده بقليل.',
                                 '**قيد الإرسال**: يُرسل الآن.',
-                                '**قيد التحقق**: لم تصل إجابة ميتا، فنقرأ الحساب لنتأكد هل تم التغيير. لا نعيد إرسال إنشاء أبداً دون هذا التحقق، حتى لا تتكرر حملة.',
+                                '**قيد التحقق**: لم تصل إجابة ميتا، فنقرأ الحساب لنتأكد هل تم التغيير. لا نعيد إرسال إنشاء أبدًا دون هذا التحقق، حتى لا تتكرر حملة.',
                                 '**تم** أو **فشل**: مع سبب الفشل بكلمات واضحة.',
                             ] },
                             { tip: 'لا تكرر الضغط على الزر: الطلب نفسه محفوظ مرة واحدة، والضغط مرة أخرى لا يرسله مرتين.' },
@@ -3192,13 +3192,13 @@ const HelpContent = {
                             'الحالة المعروضة هي حالة التشغيل كما تراها ميتا، وهي التي تحدد هل يُصرف المال الآن:',
                             { dl: [
                                 ['يعمل', 'يُعرض ويصرف من ميزانيته.'],
-                                ['متوقف مؤقتاً', 'أوقفته أنت أو أوقفه الحارس. لا يصرف.'],
+                                ['متوقف مؤقتًا', 'أوقفته أنت أو أوقفه الحارس. لا يصرف.'],
                                 ['الحملة متوقفة / المجموعة متوقفة', 'العنصر نفسه سليم، لكن الحملة أو المجموعة التي فوقه متوقفة.'],
                                 ['قيد المراجعة', 'ميتا تراجع الإعلان قبل عرضه، وقد يستغرق ذلك حتى 24 ساعة.'],
                                 ['مرفوض', 'لم يجتز مراجعة ميتا. السبب يظهر تحت الإعلان؛ عدّل الإعلان ثم أعد المحاولة.'],
-                                ['موافق عليه مسبقاً', 'اجتاز المراجعة وسيعمل عند بدء جدوله.'],
-                                ['به مشكلات', 'يعمل جزئياً أو لا يعمل بسبب مشكلة تذكرها ميتا تحته.'],
-                                ['قيد المعالجة', 'ميتا تطبّق تغييراً للتو.'],
+                                ['موافق عليه مسبقًا', 'اجتاز المراجعة وسيعمل عند بدء جدوله.'],
+                                ['به مشكلات', 'يعمل جزئيًا أو لا يعمل بسبب مشكلة تذكرها ميتا تحته.'],
+                                ['قيد المعالجة', 'ميتا تطبّق تغييرًا للتو.'],
                                 ['بانتظار بيانات الدفع', 'لا توجد وسيلة دفع صالحة في الحساب الإعلاني؛ انظر [[ads#account-health]].'],
                                 ['مؤرشف', 'انتهى ولا يصرف، ونتائجه محفوظة.'],
                                 ['محذوف', 'حُذف من ميتا، أو لم يعد يظهر في الحساب في مزامنتين متتاليتين.'],
@@ -3228,26 +3228,26 @@ const HelpContent = {
                     title: { ar: 'أنشئ إعلان رسائل من ريلز', en: 'Create a message ad from a reel' },
                     body: {
                         ar: [
-                            'إعلان الرسائل زرّه يفتح محادثة في إنستجرام أو ماسنجر أو واتساب بدل أن يفتح موقعاً، ويردّ المساعد على من يراسلك من الإعلان. تبدأ من منشور منشور فعلاً، وكل ما تنشئه هنا يُنشأ متوقفاً، فلا يُنفَق شيء حتى تفعّله أنت.',
-                            'قبل أن تبدأ تأكّد من ثلاثة أمور: الحساب الإعلاني متصل وحدّاك مضبوطان ([[ads#connect]] و[[ads#limits]])، والمنشور منشور فعلاً (الأفضل ريلز على إنستجرام)، ووجهتك مستوفية شرطها:',
+                            'إعلان الرسائل زرّه يفتح محادثة في إنستجرام أو ماسنجر أو واتساب بدل أن يفتح موقعًا، ويردّ المساعد على من يراسلك من الإعلان. تبدأ من منشور منشور فعلًا، وكل ما تنشئه هنا يُنشأ متوقفًا، فلا يُنفَق شيء حتى تفعّله أنت.',
+                            'قبل أن تبدأ تأكّد من ثلاثة أمور: الحساب الإعلاني متصل وحدّاك مضبوطان ([[ads#connect]] و[[ads#limits]])، والمنشور منشور فعلًا (الأفضل ريلز على إنستجرام)، ووجهتك مستوفية شرطها:',
                             { dl: [
                                 ['إنستجرام', 'حساب إنستجرام احترافي متصل بالصفحة.'],
-                                ['ماسنجر', 'الصفحة نفسها. ولا يصلح منشور فيسبوك لإعلان ماسنجر حالياً، فاستخدم نسخة إنستجرام من الريلز.'],
+                                ['ماسنجر', 'الصفحة نفسها. ولا يصلح منشور فيسبوك لإعلان ماسنجر حاليًا، فاستخدم نسخة إنستجرام من الريلز.'],
                                 ['واتساب', 'رقم واتساب للأعمال متصل بالصفحة.'],
                             ] },
                             { ol: [
-                                'في **الجدولة** افتح منشوراً ثم اضغط **روّج**.',
+                                'في **الجدولة** افتح منشورًا ثم اضغط **روّج**.',
                                 'في **الهدف** اختر **إرسال رسائل**.',
                                 'في **الوجهات** علّم وجهة واحدة أو أكثر.',
                                 'اختر **الدول**، ثم **الميزانية اليومية** و**عدد الأيام**. يعرض النموذج الإجمالي (اليومية × الأيام)، وهو الميزانية الكاملة للإعلان ولا يتجاوزها ميتا. ويُفحص هذا الإجمالي أمام سقفك الشهري بالقاعدة نفسها في [[ads#limits]].',
-                                'اقرأ نص الإعلان. هو وصف المنشور نفسه ويظهر للقراءة فقط. فإن حجبه فحص السياسة فاختر منشوراً آخر.',
-                                'لا تكتب رسالة ترحيب هنا: لا تسمح ميتا بأن يحمل المنشور المروَّج ترحيباً خاصاً به، فتبدأ المحادثة بترحيب ميتا. وتظهر أسئلة البداية التي ضبطتها لإنستجرام في الإعدادات حين يفتح أحدٌ محادثة جديدة.',
+                                'اقرأ نص الإعلان. هو وصف المنشور نفسه ويظهر للقراءة فقط. فإن حجبه فحص السياسة فاختر منشورًا آخر.',
+                                'لا تكتب رسالة ترحيب هنا: لا تسمح ميتا بأن يحمل المنشور المروَّج ترحيبًا خاصًا به، فتبدأ المحادثة بترحيب ميتا. وتظهر أسئلة البداية التي ضبطتها لإنستجرام في الإعدادات حين يفتح أحدٌ محادثة جديدة.',
                                 'اضغط **راجع**. يعرض لك النموذج فحص السياسة ([[ads#policy-check]])، وفحص المال أمام المتبقي من سقف الشهر، وأدنى ميزانية تقبلها ميتا لحسابك، وأي تحذير آخر.',
-                                'عدّل ما يحجبه الفحص، وإن بقيت تحذيرات فاقرأها ثم علّم **قرأت التحذيرات**. ثم اضغط **أنشئ متوقفاً**.',
-                                'يُنشأ الإعلان متوقفاً ولا يُنفَق شيء. افتح **الإعلانات** واضغط **فعّل** حين تكون جاهزاً. تراجع ميتا الإعلان غالباً خلال 24 ساعة.',
+                                'عدّل ما يحجبه الفحص، وإن بقيت تحذيرات فاقرأها ثم علّم **قرأت التحذيرات**. ثم اضغط **أنشئ متوقفًا**.',
+                                'يُنشأ الإعلان متوقفًا ولا يُنفَق شيء. افتح **الإعلانات** واضغط **فعّل** حين تكون جاهزًا. تراجع ميتا الإعلان غالبًا خلال 24 ساعة.',
                             ] },
-                            { warn: 'يفحص النموذج المساعد في كل وجهة اخترتها. إن كان متوقفاً فلن يردّ أحد على من يراسلك من الإعلان. وإن كان مساعد واتساب في وضع التجربة فلن يردّ إلا على أرقام الاختبار. وإن كان البيع في الرسائل في وضع التجربة فسيردّ المساعد على الجميع لكنه لن يعرض البيع إلا على المختبرين. وإن لم تكن الوجهة متصلة فلا رد كذلك. فعِّل المساعد قبل تفعيل الإعلان: [[whatsapp#connect]] لواتساب، وإعدادات المساعد للرسائل في إنستجرام وماسنجر.' },
-                            { note: 'في **راجع** تفحص ميتا الإعلان نفسه دون أن تنشئ شيئاً. فإن رفضت شيئاً ظهر سببها هناك، ولم يُنشأ شيء.' },
+                            { warn: 'يفحص النموذج المساعد في كل وجهة اخترتها. إن كان متوقفًا فلن يردّ أحد على من يراسلك من الإعلان. وإن كان مساعد واتساب في وضع التجربة فلن يردّ إلا على أرقام الاختبار. وإن كان البيع في الرسائل في وضع التجربة فسيردّ المساعد على الجميع لكنه لن يعرض البيع إلا على المختبرين. وإن لم تكن الوجهة متصلة فلا رد كذلك. فعِّل المساعد قبل تفعيل الإعلان: [[whatsapp#connect]] لواتساب، وإعدادات المساعد للرسائل في إنستجرام وماسنجر.' },
+                            { note: 'في **راجع** تفحص ميتا الإعلان نفسه دون أن تنشئ شيئًا. فإن رفضت شيئًا ظهر سببها هناك، ولم يُنشأ شيء.' },
                             { tip: 'يردّ المساعد على المحادثات القادمة من الإعلان بقواعده المعتادة، وتُحسب كل محادثة للإعلان الذي بدأت منه، فترى أي إعلان يجلب رسائل أكثر.' },
                         ],
                         en: [
@@ -3280,15 +3280,15 @@ const HelpContent = {
                     title: { ar: 'فحص السياسة: ما الذي يُحجب ولماذا', en: 'The policy check: what is blocked and why' },
                     body: {
                         ar: [
-                            'قبل أي إنشاء يفحص أوتوريبلاي نص إعلانك بقواعد ثابتة تطابق ما ترفضه ميتا غالباً. السبب أن تكرار رفض الإعلانات قد يقيّد حسابك الإعلاني، وقد يمتد التقييد إلى الصفحة نفسها التي يعمل عليها المساعد. فمنع نص مخالف قبل إرساله أهون من تقييد الصفحة.',
+                            'قبل أي إنشاء يفحص أوتوريبلاي نص إعلانك بقواعد ثابتة تطابق ما ترفضه ميتا غالبًا. السبب أن تكرار رفض الإعلانات قد يقيّد حسابك الإعلاني، وقد يمتد التقييد إلى الصفحة نفسها التي يعمل عليها المساعد. فمنع نص مخالف قبل إرساله أهون من تقييد الصفحة.',
                             { dl: [
-                                ['حجب', 'تظهر العبارة مظلّلة مع سبب الرفض وبديل مقترح، ويتعطل زر **أنشئ متوقفاً** حتى تعدّل النص.'],
+                                ['حجب', 'تظهر العبارة مظلّلة مع سبب الرفض وبديل مقترح، ويتعطل زر **أنشئ متوقفًا** حتى تعدّل النص.'],
                                 ['تحذير', 'يمكنك المتابعة بعد أن تعلّم **قرأت التحذيرات**. لكن اقرأه، فقد يغيّر مصير الإعلان.'],
                             ] },
-                            'يفحص النموذج ما تكتبه (الترحيب وأسئلة البداية وردودها) ووصف المنشور، ويعيد الخادم الفحص قبل الإنشاء. لا يتصل الفحص بميتا ولا يكلّف شيئاً. واجتيازه لا يضمن قبول الإعلان: تراجع ميتا كل إعلان، وقد تعيد مراجعته بعد تشغيله.',
+                            'يفحص النموذج ما تكتبه (الترحيب وأسئلة البداية وردودها) ووصف المنشور، ويعيد الخادم الفحص قبل الإنشاء. لا يتصل الفحص بميتا ولا يكلّف شيئًا. واجتيازه لا يضمن قبول الإعلان: تراجع ميتا كل إعلان، وقد تعيد مراجعته بعد تشغيله.',
                             'القواعد المحجوبة، لكل واحدة نص مرفوض وبديل مقبول:',
                             { dl: [
-                                ['أرقام الدخل', 'مرفوض: «اكسب 500$ يومياً». مقبول: «تعلّم بناء وكلاء الذكاء الاصطناعي خطوة بخطوة بمشاريع عملية».'],
+                                ['أرقام الدخل', 'مرفوض: «اكسب 500$ يوميًا». مقبول: «تعلّم بناء وكلاء الذكاء الاصطناعي خطوة بخطوة بمشاريع عملية».'],
                                 ['الدخل السلبي والثراء والحرية المالية', 'مرفوض: «دخل سلبي من الإنترنت» و«ثراء سريع» و«حقق الحرية المالية». مقبول: «ابدأ رحلتك في البرمجة اليوم».'],
                                 ['الجهد القليل', 'مرفوض: «بدون مجهود» و«اربح وأنت نائم». مقبول: «دورة عملية بخطوات واضحة للمبتدئين».'],
                                 ['ترك الوظيفة', 'مرفوض: «اترك وظيفتك» و«بديل لراتبك». مقبول: «طوّر مهاراتك في البرمجة بجانب عملك».'],
@@ -3296,15 +3296,15 @@ const HelpContent = {
                                 ['وعود التوظيف', 'مرفوض: «احصل على وظيفة» و«وظيفة مضمونة». مقبول: «تعلّم الأدوات التي تعمل بها فرق البرمجة».'],
                                 ['صفات الجمهور', 'مرفوض: «هل أنت عاطل عن العمل؟» و«ديونك؟». مقبول: «دورة في البرمجة للمبتدئين». لا تخاطب الجمهور بصفة فيه (دَين أو بطالة أو صحة أو عمر أو ديانة)، بل صِف ما في الدورة.'],
                             ] },
-                            'هذه تُعرض تحذيراً لا حجباً:',
+                            'هذه تُعرض تحذيرًا لا حجبًا:',
                             { dl: [
-                                ['سؤال عن الجمهور', 'مثل «هل أنت مبرمج؟». ليست صفة محظورة نصاً، لكن المراجعين يطبّقون قاعدة «أنت + صفة» بسعة. مقبول: «تعلّم لغة Go خطوة بخطوة».'],
+                                ['سؤال عن الجمهور', 'مثل «هل أنت مبرمج؟». ليست صفة محظورة نصًا، لكن المراجعين يطبّقون قاعدة «أنت + صفة» بسعة. مقبول: «تعلّم لغة Go خطوة بخطوة».'],
                                 ['كلمة «معتمدة» عن الشهادة', 'مثل «شهادة معتمدة». قد يعدّها ميتا إعلان توظيف ويضيّق الاستهداف (فئة إعلانات خاصة: التوظيف، بعمر وجنس ثابتين وبلا استبعادات). الأسلم أن تصف ما يتعلمه الطالب، أو تقول «شهادة إتمام الدورة».'],
                                 ['«لفترة محدودة» بلا تاريخ', 'مثل «عرض لفترة محدودة». مقبول: «الخصم ساري حتى 30 أكتوبر».'],
                             ] },
-                            { note: 'وصف المنشور هو نص الإعلان عند الترويج، فإذا حُجب وصفه فاختر منشوراً آخر. وتراجع ميتا الصفحة التي يفتحها الإعلان أيضاً: لا تضع في صفحة المنتج التي يفتحها الإعلان أرقام دخل ولا وعوداً بالثراء.' },
+                            { note: 'وصف المنشور هو نص الإعلان عند الترويج، فإذا حُجب وصفه فاختر منشورًا آخر. وتراجع ميتا الصفحة التي يفتحها الإعلان أيضًا: لا تضع في صفحة المنتج التي يفتحها الإعلان أرقام دخل ولا وعودًا بالثراء.' },
                             { tip: 'القاعدة الجامعة: بِع المهارة لا المال. صِف ما سيتعلمه الطالب وما سيبنيه بيده، ولا تذكر ما سيربحه.' },
-                            { warn: 'لا ترسل مراجعة جديدة في كل مرة يُرفض فيها إعلان. أصلح السبب أولاً ثم اطلب مراجعة واحدة، فكثرة الطلبات تبطّئ الرد وتضر الحساب.' },
+                            { warn: 'لا ترسل مراجعة جديدة في كل مرة يُرفض فيها إعلان. أصلح السبب أولًا ثم اطلب مراجعة واحدة، فكثرة الطلبات تبطّئ الرد وتضر الحساب.' },
                         ],
                         en: [
                             'Before anything is created, AutoReply checks your ad text against fixed rules that match what Meta most often rejects. The reason: repeated rejections can restrict your ad account, and the restriction can reach the same Page the assistant runs on. Stopping a bad text before it is sent costs far less than a restricted Page.',
@@ -3315,7 +3315,7 @@ const HelpContent = {
                             'The form checks what you write (the greeting, the ice breakers and their answers) and the post’s caption, and the server checks again before it creates anything. The check never calls Meta and costs nothing. Passing it does not guarantee approval: Meta reviews every ad, and may review it again after it is running.',
                             'The blocked patterns. Each one has a rejected example and an accepted rewrite (the Arabic phrases are examples of wording that gets blocked):',
                             { dl: [
-                                ['Income figures', 'Rejected: “Earn $500 a day” («اكسب 500$ يومياً»). Accepted: “Learn to build AI agents step by step with hands-on projects”.'],
+                                ['Income figures', 'Rejected: “Earn $500 a day” («اكسب 500$ يوميًا»). Accepted: “Learn to build AI agents step by step with hands-on projects”.'],
                                 ['Passive income, getting rich, financial freedom', 'Rejected: “passive income”, “get rich quick”, “financial freedom” («دخل سلبي», «ثراء سريع»). Accepted: “Start your programming journey today”.'],
                                 ['Minimal effort', 'Rejected: “no effort”, “while you sleep” («بدون مجهود», «وأنت نائم»). Accepted: “A hands-on course with clear steps for beginners”.'],
                                 ['Quitting your job', 'Rejected: “quit your job”, “replace your salary” («اترك وظيفتك», «بديل لراتبك»). Accepted: “Grow your programming skills alongside your job”.'],
@@ -3424,21 +3424,21 @@ const HelpContent = {
                     title: { ar: 'اقرأ نتائج إعلاناتك', en: 'Read your ad results' },
                     body: {
                         ar: [
-                            'تبويب **النتائج** في شاشة الإعلانات يعرض ما فعله المال يوماً بيوم. اختر الفترة (7 أو 28 أو 90 يوماً)، ثم اختر ما تُعرض نتائجه: الحساب الإعلاني كله، أو حملة واحدة، أو إعلاناً واحداً.',
+                            'تبويب **النتائج** في شاشة الإعلانات يعرض ما فعله المال يومًا بيوم. اختر الفترة (7 أو 28 أو 90 يومًا)، ثم اختر ما تُعرض نتائجه: الحساب الإعلاني كله، أو حملة واحدة، أو إعلانًا واحدًا.',
                             { ul: [
                                 '**الإنفاق**: ما أنفقته ميتا في كل يوم.',
                                 '**النتائج**: ما اشتُري الإعلان من أجله، كما اخترته في الحملة: محادثات، أو نقرات على الرابط، أو عملاء محتملون، أو متابعون. وفي الحملة التي فيها إعلانات بأهداف مختلفة تُعدّ نتيجة كل إعلان بهدفه هو ثم تُجمع.',
-                                '**تكلفة النتيجة** و**تكلفة المحادثة** و**تكلفة النقرة المتتبَّعة**: الإنفاق مقسوماً على العدد. وإن كان العدد صفراً تظهر «—»، لا صفر.',
-                                '**قارن حسب**: الإعلان، أو الدولة (مصر والسعودية مثلاً)، أو مكان الظهور (الريلز، والقصص، والخلاصة). ومجموع الدول يساوي المجموع الكلي.',
+                                '**تكلفة النتيجة** و**تكلفة المحادثة** و**تكلفة النقرة المتتبَّعة**: الإنفاق مقسومًا على العدد. وإن كان العدد صفرًا تظهر «—»، لا صفر.',
+                                '**قارن حسب**: الإعلان، أو الدولة (مصر والسعودية مثلًا)، أو مكان الظهور (الريلز، والقصص، والخلاصة). ومجموع الدول يساوي المجموع الكلي.',
                                 '**كل إعلان**: جدول بالإنفاق والمحادثات ونقرات الرابط والنقرات المتتبَّعة والتحويلات إلى شخص والمتابعين الجدد والعملاء المحتملين.',
                             ] },
-                            'الأرقام من نسخة محفوظة لدى أوتوريبلاي تُحدَّث من ميتا كل بضع ساعات، وتُعاد قراءة آخر 28 يوماً كل ليلة. لذلك تفتح الشاشة فوراً ولا تستهلك من حصة ميتا المحدودة لحسابك شيئاً. ويظهر في أعلاها وقت **آخر تحديث**، ويستطيع المالك أن يضغط **تحديث النتائج** ليطلب تحديثاً، مرة كل 15 دقيقة على الأكثر. والطلب يدخل الطابور ويُنفَّذ في حدود ميتا، وتعرض الشاشة متى يُتوقَّع.',
+                            'الأرقام من نسخة محفوظة لدى أوتوريبلاي تُحدَّث من ميتا كل بضع ساعات، وتُعاد قراءة آخر 28 يومًا كل ليلة. لذلك تفتح الشاشة فورًا ولا تستهلك من حصة ميتا المحدودة لحسابك شيئًا. ويظهر في أعلاها وقت **آخر تحديث**، ويستطيع المالك أن يضغط **تحديث النتائج** ليطلب تحديثًا، مرة كل 15 دقيقة على الأكثر. والطلب يدخل الطابور ويُنفَّذ في حدود ميتا، وتعرض الشاشة متى يُتوقَّع.',
                             { ul: [
                                 'الأيام أيام منطقة الحساب الإعلاني الزمنية، كما في مدير الإعلانات، لا منطقة جهازك.',
                                 'المبالغ دون الضريبة، وفواتير ميتا هي السجل المحاسبي المعتمد.',
-                                'إن كان في النتائج عملتان فلا تُجمعان أبداً: لكل عملة مجاميعها، والرسوم بعملة واحدة.',
+                                'إن كان في النتائج عملتان فلا تُجمعان أبدًا: لكل عملة مجاميعها، والرسوم بعملة واحدة.',
                             ] },
-                            { tip: 'تجد ملخصاً للإعلانات أيضاً في شاشة **النمو والتسويق** (بطاقة «المدفوع (الإعلانات)» تحت الأرقام العضوية)، وفي شاشة **النتائج** (صف لكل إعلان تحت حملات الرسائل، عليه شارة «إعلان»).' },
+                            { tip: 'تجد ملخصًا للإعلانات أيضًا في شاشة **النمو والتسويق** (بطاقة «المدفوع (الإعلانات)» تحت الأرقام العضوية)، وفي شاشة **النتائج** (صف لكل إعلان تحت حملات الرسائل، عليه شارة «إعلان»).' },
                         ],
                         en: [
                             'The **Results** tab of the Ads screen shows what the money did, day by day. Pick a period (7, 28 or 90 days), then what to show: the whole ad account, one campaign or one ad.',
@@ -3464,11 +3464,11 @@ const HelpContent = {
                     title: { ar: 'لماذا تتغيّر أرقام آخر ثلاثة أيام', en: 'Why the last three days change' },
                     body: {
                         ar: [
-                            'لا تثبت أرقام ميتا يوم حدوثها. فالمحادثة أو النقرة قد تُنسب إلى الإعلان بعد أيام، وقد تُستبعد نقرات غير صالحة، ولذلك تعدّل ميتا نتائج اليوم الواحد حتى 28 يوماً بعده. ومعظم التعديل يقع في الأيام الأولى.',
+                            'لا تثبت أرقام ميتا يوم حدوثها. فالمحادثة أو النقرة قد تُنسب إلى الإعلان بعد أيام، وقد تُستبعد نقرات غير صالحة، ولذلك تعدّل ميتا نتائج اليوم الواحد حتى 28 يومًا بعده. ومعظم التعديل يقع في الأيام الأولى.',
                             { ul: [
-                                'تُعاد قراءة آخر 28 يوماً من ميتا كل ليلة، فتُصحَّح الأرقام المحفوظة تلقائياً.',
+                                'تُعاد قراءة آخر 28 يومًا من ميتا كل ليلة، فتُصحَّح الأرقام المحفوظة تلقائيًا.',
                                 'آخر ثلاثة أيام أولية: مظلّلة في الرسوم، ومعلَّمة بكلمة «أولي» في الجداول، وتذكر الشاشة من أي يوم تبدأ.',
-                                'حين تقارن بمدير الإعلانات فقارن الأيام المستقرة. أما الأيام الأولية فقد تختلف قليلاً حتى تُعاد قراءتها.',
+                                'حين تقارن بمدير الإعلانات فقارن الأيام المستقرة. أما الأيام الأولية فقد تختلف قليلًا حتى تُعاد قراءتها.',
                             ] },
                             { tip: 'لا تحكم على إعلان من أرقام يومه الأول. انتظر حتى تستقر الأيام، أو قارن فترات متساوية مستقرة.' },
                         ],
@@ -3488,14 +3488,14 @@ const HelpContent = {
                     title: { ar: 'تكلفة المحادثة والنقرة المتتبَّعة', en: 'Cost per conversation and per tracked click' },
                     body: {
                         ar: [
-                            'تكلفة المحادثة هي الإنفاق مقسوماً على عدد المحادثات التي قالت ميتا إن الإعلان بدأها. وأوتوريبلاي تضيف ما لا تراه ميتا، من سجلاتها هي:',
+                            'تكلفة المحادثة هي الإنفاق مقسومًا على عدد المحادثات التي قالت ميتا إن الإعلان بدأها. وأوتوريبلاي تضيف ما لا تراه ميتا، من سجلاتها هي:',
                             { dl: [
                                 ['نقرات رابط الإعلان', 'نقرات الناس على الرابط المتتبَّع الخاص بالإعلان (رابط `/r/` الذي تصنعه أوتوريبلاي لعرضك).'],
                                 ['نقرات عبر المحادثة', 'نقرات الناس على الروابط التي أرسلها المساعد في محادثات بدأها هذا الإعلان.'],
                                 ['تحويلات إلى شخص', 'محادثات بدأها الإعلان ثم طُلب فيها أن يتولّاها شخص منكم.'],
                             ] },
-                            'وتكلفة النقرة المتتبَّعة هي الإنفاق مقسوماً على مجموع النوعين. لا تُعدّ إلا نقرات الناس، فمعاينات الروابط التي تصنعها التطبيقات والبرامج الآلية مستبعدة. والنقرة تُحسب في يوم وقوعها بمنطقة الحساب الإعلاني الزمنية. وليس للنقرة دولة ولا مكان ظهور، فهي في المقارنة حسب الإعلان وحدها.',
-                            { warn: 'لا نعرض رقماً يقارن الإنفاق بالمبيعات. فالبيع يتم على موقع آخر (متجر، أو منصة تعليمية، أو صفحة دفع)، ولا تراه ميتا ولا أوتوريبلاي، وأي رقم من هذا النوع سيكون مختلَقاً. أقرب ما نعرفه هو النقرات المتتبَّعة على رابط العرض، والمحادثات التي تحوّلت إلى شخص.' },
+                            'وتكلفة النقرة المتتبَّعة هي الإنفاق مقسومًا على مجموع النوعين. لا تُعدّ إلا نقرات الناس، فمعاينات الروابط التي تصنعها التطبيقات والبرامج الآلية مستبعدة. والنقرة تُحسب في يوم وقوعها بمنطقة الحساب الإعلاني الزمنية. وليس للنقرة دولة ولا مكان ظهور، فهي في المقارنة حسب الإعلان وحدها.',
+                            { warn: 'لا نعرض رقمًا يقارن الإنفاق بالمبيعات. فالبيع يتم على موقع آخر (متجر، أو منصة تعليمية، أو صفحة دفع)، ولا تراه ميتا ولا أوتوريبلاي، وأي رقم من هذا النوع سيكون مختلَقًا. أقرب ما نعرفه هو النقرات المتتبَّعة على رابط العرض، والمحادثات التي تحوّلت إلى شخص.' },
                         ],
                         en: [
                             'Cost per conversation is spend divided by the conversations Meta says the ad started. AutoReply adds what Meta cannot see, from its own records:',
@@ -3516,7 +3516,7 @@ const HelpContent = {
                         ar: [
                             'يرشدك المُنشئ في ثماني خطوات، وهي نفسها أيًّا كان الهدف. لا يعرض في كل خطوة إلا الخيارات التي تقبلها ميتا لهذا الهدف، ومع كل خيار جملة تشرحه.',
                             { ol: [
-                                '**الهدف:** رسائل، أو وصول، أو تفاعل، أو زيارات لرابط. وهدف **العملاء المحتملون** في القائمة أيضًا، لكنه يظهر **مقفل** حتى يسجّل مدير المنصة اعتمادًا قانونيًا لمساحة عملك: [[ads#lead-ads]]. ويبدأ المُنشئ على **الرسائل** ووجهة إنستجرام، وهي حلقة المنتج نفسها: إعلان ثم رسالة ثم المساعد.',
+                                '**الهدف:** رسائل، أو وصول، أو تفاعل، أو زيارات لرابط. وهدف **العملاء المحتملون** في القائمة أيضًا، لكنه يظهر **مقفل** حتى يسجّل مشرف المنصة اعتمادًا قانونيًا لمساحة عملك: [[ads#lead-ads]]. ويبدأ المُنشئ على **الرسائل** ووجهة إنستجرام، وهي حلقة المنتج نفسها: إعلان ثم رسالة ثم المساعد.',
                                 '**الوجهة:** أين تصل الرسائل (إنستجرام أو ماسنجر أو واتساب)، أو الرابط الذي تُفتح عليه الزيارات. رابط العرض يكون رابطًا متتبَّعًا افتراضيًا حتى تُحسب النقرات.',
                                 '**التصميم:** منشور منشور من قبل، أو صورة أو فيديو ترفعه من جهازك، ومعه نسخة عمودية 9:16 إن شئت.',
                                 '**النص:** النص الأساسي والعنوان وزر الدعوة إلى الإجراء.',
@@ -3654,7 +3654,7 @@ const HelpContent = {
                         ar: [
                             { qa: [
                                 ['لا يظهر زر «اتصال»', 'هذا طبيعي. الاتصال عبر فيسبوك خيار إضافي، والإعلانات لا تحتاج إليه: ألصق رمز مستخدم النظام كما في [[ads#connect]].'],
-                                ['الرمز توقف عن العمل', ['انتهت صلاحيته أو أُلغي أو حُذف مستخدم النظام. أنشئ رمزاً جديداً بالخطوات في [[ads#connect]]، والصقه في **رمز إعلانات مستخدم النظام**، واضغط **احفظ** ثم **اختبر الاتصال**.', 'حتى يُصلَح، لا تستطيع أوتوريبلاي إيقاف الحملات عند السقف. فأصلحه سريعاً.']],
+                                ['الرمز توقف عن العمل', ['انتهت صلاحيته أو أُلغي أو حُذف مستخدم النظام. أنشئ رمزًا جديدًا بالخطوات في [[ads#connect]]، والصقه في **رمز إعلانات مستخدم النظام**، واضغط **احفظ** ثم **اختبر الاتصال**.', 'حتى يُصلَح، لا تستطيع أوتوريبلاي إيقاف الحملات عند السقف. فأصلحه سريعًا.']],
                                 ['فشل الدفع', 'أصلح وسيلة الدفع من صفحة الفوترة في ميتا. أوتوريبلاي لا تستطيع إضافة وسيلة دفع عنك. بعد التسوية يعود الحساب إلى «نشط» في الفحص اليومي التالي.'],
                                 ['ظهرت رسالة تجاوز حد الطلبات (`RATE_LIMITED`)', 'لميتا حد للطلبات، نحو 60 نقطة كل 5 دقائق في الفئة المحدودة. تنتظر أوتوريبلاي حتى الوقت المكتوب في الرسالة، ولا تعيد المحاولة في حلقة. انتظر ذلك الوقت ثم أعد المحاولة.'],
                                 ['شريط **الإنفاق غير مُراقَب**', ['يعني أن الحارس لم يستطع فحص حسابك ساعتين. الأسباب المحتملة: الرمز لا يعمل، أو عطل عند ميتا، أو حد الطلبات.', 'اضغط **اختبر الاتصال**. إن نجح وبقي الشريط، فانتظر ساعة، فالحارس يعمل كل ساعة. وراقب إنفاقك في ميتا مباشرة إلى أن يزول الشريط.']],
@@ -3683,18 +3683,18 @@ const HelpContent = {
                                 'اضغط **اقترح حملة** (في المقترحات أو في النظرة العامة) واكتب بجملة ما تريد الإعلان عنه، أو اضغط الزر نفسه على منشور منشور في **الجدولة** ليبني Claude الحملة على ذلك المنشور.',
                                 'تظهر بطاقة **قيد الكتابة**. مسودات حسابك أنت يكتبها Claude على جهازك، وقد تستغرق بضع دقائق؛ يمكنك مغادرة الصفحة، وتتحدّث البطاقة وحدها.',
                                 'حين تجهز تعرض البطاقة: الهدف، والميزانية، والدول والأعمار، ونص الإعلان، وسبب الاقتراح، وما افترضه Claude، وما يضيفه إلى أسوأ حالات الإنفاق هذا الشهر.',
-                                'اختر: **وافق** فتُنشأ الحملة متوقفة مؤقتاً ولا تنفق حتى تشغّلها من **الحملات**؛ أو **عدّل في المنشئ** لتغيّر أي شيء قبل الإنشاء؛ أو **ارفض** فلا يُنشأ شيء.',
+                                'اختر: **وافق** فتُنشأ الحملة متوقفة مؤقتًا ولا تنفق حتى تشغّلها من **الحملات**؛ أو **عدّل في المنشئ** لتغيّر أي شيء قبل الإنشاء؛ أو **ارفض** فلا يُنشأ شيء.',
                             ] },
                             'قبل أن تراها تمرّ كل مسودة بالفحوص نفسها التي يمرّ بها ما تكتبه بيدك:',
                             { ul: [
                                 'فحص السياسة: إن خالف النص قاعدة تمنعها ميتا طُلب من Claude أن يعيد الكتابة مرة واحدة، فإن بقيت المخالفة لم يُعرض المقترح.',
                                 'قاعدة المال: إن زادت الميزانية على حدّك اليومي أو على ما تبقّى من سقفك الشهري خُفِّضت لتتسع، مع ملاحظة تقول ذلك. وإن كان ما يتسع أقل من الحد الأدنى الذي تشترطه ميتا فشل المقترح.',
-                                '**الأرقام**: لا يُعرض رقم في «الأرقام التي بُني عليها» إلا إن كان من نتائج حسابك أنت. والتقدير المتوقَّع يأتي من تاريخ حسابك فقط، ولا يخترع Claude متوسطاً للسوق.',
+                                '**الأرقام**: لا يُعرض رقم في «الأرقام التي بُني عليها» إلا إن كان من نتائج حسابك أنت. والتقدير المتوقَّع يأتي من تاريخ حسابك فقط، ولا يخترع Claude متوسطًا للسوق.',
                             ] },
                             'وعند الموافقة يُعاد فحص السياسة وقاعدة المال مرة أخرى، ثم تفحص ميتا الحملة دون إنشائها. فإن رفض أيٌّ منها لم يتغيّر شيء، وظهر السبب في نافذة الموافقة.',
                             { h: 'المراجعة اليومية' },
-                            'مرة في اليوم يراجع Claude إعلاناتك الجارية التي لها 3 أيام من النتائج على الأقل، وقد يقترح حتى ثلاثة تغييرات: إيقاف مؤقت، أو خفض ميزانية أو رفعها، أو نقل ميزانية من مجموعة إعلانية أضعف إلى أقوى، أو إعلان جديد من منشور. ويصلك تنبيه «اقترح Claude تغييرات» إن كان مفعَّلاً في الإعدادات ← تنبيهات الإعلانات.',
-                            { tip: 'تنتهي صلاحية المقترح بعد 7 أيام إن لم تقرر فيه، لأن الأرقام التي بُني عليها تتغيّر. اطلب مقترحاً جديداً متى شئت.' },
+                            'مرة في اليوم يراجع Claude إعلاناتك الجارية التي لها 3 أيام من النتائج على الأقل، وقد يقترح حتى ثلاثة تغييرات: إيقاف مؤقت، أو خفض ميزانية أو رفعها، أو نقل ميزانية من مجموعة إعلانية أضعف إلى أقوى، أو إعلان جديد من منشور. ويصلك تنبيه «اقترح Claude تغييرات» إن كان مفعَّلًا في الإعدادات ← تنبيهات الإعلانات.',
+                            { tip: 'تنتهي صلاحية المقترح بعد 7 أيام إن لم تقرر فيه، لأن الأرقام التي بُني عليها تتغيّر. اطلب مقترحًا جديدًا متى شئت.' },
                         ],
                         en: [
                             'In the **Proposals** tab of the Ads screen, Claude drafts whole campaigns and changes to your running ads, then waits for you. Nothing is created, changed or spent until you approve.',
@@ -3729,13 +3729,13 @@ const HelpContent = {
                                 'حدودك (الحد اليومي والسقف الشهري وما تبقّى منه) والحد الأدنى الذي تشترطه ميتا، وأوصاف قواعد السياسة.',
                                 'كلماتك أنت في «اقترح حملة»، وعند البدء من منشور: نص المنشور وأرقامه العامة (المشاهدات والوصول والحفظ).',
                             ] },
-                            'لا يرى أبداً: رسائل عملائك، ولا أسماءهم، ولا أرقام هواتفهم أو بريدهم، ولا إجابات نماذج العملاء المحتملين، ولا قوائم التواصل.',
+                            'لا يرى أبدًا: رسائل عملائك، ولا أسماءهم، ولا أرقام هواتفهم أو بريدهم، ولا إجابات نماذج العملاء المحتملين، ولا قوائم التواصل.',
                             { h: 'من يكتب' },
                             { ul: [
                                 'حساب صاحب المنصة: يكتب Claude المسودات على جهازه (Claude Code على اشتراكه الشخصي)، لا عبر مفتاح API.',
                                 'كل نشاط آخر: تُكتب المسودات عبر مزوّد الذكاء الاصطناعي المضبوط له في العمليات ← مزوّدو الذكاء الاصطناعي (الغرضان «مسودات الإعلانات» و«المراجعة اليومية للإعلانات»). وإن لم يُضبط مزوّد ظهرت رسالة بذلك ولم يُكتب شيء.',
                             ] },
-                            { tip: 'سياسة الخصوصية تذكر ذلك أيضاً، مع قائمة المزوّدين.' },
+                            { tip: 'سياسة الخصوصية تذكر ذلك أيضًا، مع قائمة المزوّدين.' },
                         ],
                         en: [
                             'Claude is given aggregates only, never data about people:',
@@ -3850,7 +3850,7 @@ const HelpContent = {
                         ar: [
                             'قائمة العملاء جمهور تبنيه من بريد عملائك الإلكتروني أو أرقام هواتفهم. ورفعها معالجةٌ لبيانات شخصية يخضع لقانون حماية البيانات الشخصية في مصر (رقم 151 لسنة 2020، ومهلة الامتثال تنتهي في 1 نوفمبر 2026) ونظام حماية البيانات الشخصية في السعودية، اللذين يشترطان الموافقة وحق الاعتراض وحفظ السجلات.',
                             { h: 'لماذا هي مقفلة' },
-                            'تبقى قوائم العملاء مقفلة لكل حساب حتى يسجّل مدير المنصة اعتمادًا قانونيًا لدول ذلك الحساب: من أصدر الرأي القانوني، ومتى، ولأي دول. يظهر الخيار في تبويب الجماهير لكنه مقفل، ومعه ما يلزم لفتحه. وإذا أُلغي الاعتماد أُقفلت القوائم من جديد.',
+                            'تبقى قوائم العملاء مقفلة لكل حساب حتى يسجّل مشرف المنصة اعتمادًا قانونيًا لدول ذلك الحساب: من أصدر الرأي القانوني، ومتى، ولأي دول. يظهر الخيار في تبويب الجماهير لكنه مقفل، ومعه ما يلزم لفتحه. وإذا أُلغي الاعتماد أُقفلت القوائم من جديد.',
                             { h: 'بعد فتحها' },
                             { ol: [
                                 'الصق القائمة أو اختر ملف ‎.csv أو ‎.txt حتى 3 ميغابايت. يساعد سطر عناوين مثل email, phone, first name.',
@@ -3894,36 +3894,36 @@ const HelpContent = {
                     title: { ar: 'لعملاء الخدمة المُدارة', en: 'For managed workspaces' },
                     body: {
                         ar: [
-                            'إذا كان حسابك مُداراً من أوتوريبلاي برو، فإعلانات ميتا تعمل بحسابك الإعلاني أنت، وبوسيلة الدفع التي تخصك أنت، ولا يمرّ إنفاقك عبر أوتوريبلاي برو. التهيئة تستغرق نحو عشرين دقيقة، وتُنجَز مرة واحدة.',
+                            'إذا كان حسابك مُدارًا من أوتوريبلاي برو، فإعلانات ميتا تعمل بحسابك الإعلاني أنت، وبوسيلة الدفع التي تخصك أنت، ولا يمرّ إنفاقك عبر أوتوريبلاي برو. التهيئة تستغرق نحو عشرين دقيقة، وتُنجَز مرة واحدة.',
                             'تأكد مما يلي قبل أن تبدأ. وتجد شرح كل خطوة بالتفصيل في [[ads#connect|اربط حسابك الإعلاني]].',
                             { ul: [
                                 'أنت مدير (Admin) في نشاطك التجاري على ميتا، أي في business.facebook.com.',
                                 'في نشاطك التجاري حساب إعلاني، وصفحة فيسبوك، وحساب إنستجرام احترافي.',
                                 'دورك في هذا الحساب «مالك»، لأن المالك وحده يحفظ رمز الإعلانات والحدود.',
-                                'فعّل مدير حسابك الإعلانات لحسابك وحدّد السقف الأعلى المسموح به. إن لم تجد بطاقة «إعلانات ميتا» في **الإعدادات**، فاطلب ذلك منه.',
+                                'فعّل مشرف المنصة الإعلانات لحسابك وحدّد السقف الأعلى المسموح به. إن لم تجد بطاقة «إعلانات ميتا» في **الإعدادات**، فاطلب ذلك منه.',
                             ] },
                             { ol: [
-                                'افتح business.facebook.com ← Business Settings ← Users ← **System users**، واضغط Add. اكتب اسماً مثل «AutoReply Ads»، واختر الدور Employee (مستخدم عادي)، ثم أنشئ المستخدم.',
-                                'اضغط **Assign assets** وامنحه بتحكم كامل (Full control): حسابك الإعلاني، وصفحة فيسبوك، وحساب إنستجرام، وتطبيق أوتوريبلاي برو (رقمه `847772258381375`). إن لم يظهر التطبيق في القائمة فأضفه أولاً من Business Settings ← Accounts ← Apps ← Add ← Connect an app ID، أو اطلب من مدير حسابك مشاركته معك.',
+                                'افتح business.facebook.com ← Business Settings ← Users ← **System users**، واضغط Add. اكتب اسمًا مثل «AutoReply Ads»، واختر الدور Employee (مستخدم عادي)، ثم أنشئ المستخدم.',
+                                'اضغط **Assign assets** وامنحه بتحكم كامل (Full control): حسابك الإعلاني، وصفحة فيسبوك، وحساب إنستجرام، وتطبيق أوتوريبلاي برو (رقمه `847772258381375`). إن لم يظهر التطبيق في القائمة فأضفه أولًا من Business Settings ← Accounts ← Apps ← Add ← Connect an app ID، أو اطلب من مشرف المنصة مشاركته معك.',
                                 'اضغط **Generate token**، واختر التطبيق، واجعل الانتهاء Never، وفعّل الصلاحيات `ads_management` و`ads_read` و`business_management`، ومعها `pages_read_engagement` و`pages_show_list` و`pages_manage_ads` لتعمل الصفحة وحساب إنستجرام مع الإعلانات.',
                                 'انسخ الرمز مباشرة، فهو يظهر مرة واحدة فقط.',
                                 'في أوتوريبلاي برو افتح **الإعدادات** ← بطاقة «إعلانات ميتا»، والصق الرمز في خانة **رمز إعلانات مستخدم النظام**، ثم اضغط **اختبر الاتصال**.',
-                                'اختر حسابك من **اختر حساباً إعلانياً**، وتأكد أن الاسم والعملة صحيحان وأن الحالة نشطة.',
+                                'اختر حسابك من **اختر حسابًا إعلانيًا**، وتأكد أن الاسم والعملة صحيحان وأن الحالة نشطة.',
                                 'تأكد من وسيلة الدفع: تعرض شاشة الإعلانات إن كانت مضافة. وإن لم تكن، فأضفها من ميتا نفسها (Billing & payments في مدير الإعلانات)، فلا تتيح ميتا إضافتها من مكان آخر.',
                                 'حدّد **أقصى ميزانية يومية** و**سقف الإنفاق الشهري**، ثم اضغط **احفظ**.',
-                                'اضغط **افتح شاشة الإعلانات** وتأكد أنها لا تعرض أي خطوة غير مكتملة. كل ما تنشئه يبدأ متوقفاً، ولا يُنفَق شيء قبل أن تضغط «فعّل».',
+                                'اضغط **افتح شاشة الإعلانات** وتأكد أنها لا تعرض أي خطوة غير مكتملة. كل ما تنشئه يبدأ متوقفًا، ولا يُنفَق شيء قبل أن تضغط «فعّل».',
                             ] },
-                            { warn: 'امنح المستخدم أصوله كلها قبل أن تنشئ الرمز. فالرمز يحمل ما كان ممنوحاً وقت إنشائه، وما أضفته بعد ذلك قد يستلزم رمزاً جديداً. ولا تُرسل الرمز لأحد، ولا تلصقه إلا في الإعدادات.' },
+                            { warn: 'امنح المستخدم أصوله كلها قبل أن تنشئ الرمز. فالرمز يحمل ما كان ممنوحًا وقت إنشائه، وما أضفته بعد ذلك قد يستلزم رمزًا جديدًا. ولا تُرسل الرمز لأحد، ولا تلصقه إلا في الإعدادات.' },
                             { dl: [
                                 ['أقصى ميزانية يومية', 'أكبر ميزانية يومية يجوز لأي حملة أو مجموعة إعلانية. يرفض النظام أي ميزانية فوقها.'],
-                                ['سقف الإنفاق الشهري', 'مجموع ما يجوز إنفاقه في الشهر على كل إعلاناتك. إذا بلغه الإنفاق أوقف النظام الحملات النشطة وأرسل لك تنبيهاً.'],
-                                ['الحد الأعلى المسموح به', 'يضعه مدير حسابك لك، ولا يجوز أن تتجاوزه حدودك. تراه في بطاقة «إعلانات ميتا».'],
+                                ['سقف الإنفاق الشهري', 'مجموع ما يجوز إنفاقه في الشهر على كل إعلاناتك. إذا بلغه الإنفاق أوقف النظام الحملات النشطة وأرسل لك تنبيهًا.'],
+                                ['الحد الأعلى المسموح به', 'يضعه مشرف المنصة لك، ولا يجوز أن تتجاوزه حدودك. تراه في بطاقة «إعلانات ميتا».'],
                             ] },
-                            'إذا حفظت حداً أعلى من المسموح به، يرفض النظام الحفظ برسالة «فوق الحد الأعلى» ويعرض لك القيمة المسموح بها. الحل: أدخل قيمة تساويها أو تقلّ عنها. وإن كنت تحتاج إلى أكثر، فاطلب من مدير حسابك رفع الحد، ثم احفظ من جديد.',
-                            { note: 'تعرض اللوحة المبالغ بعملة حسابك الإعلاني ودون ضريبة. وقد تُضيف ميتا ضريبة، مثل القيمة المضافة، في فاتورتها، فاترك هامشاً للضريبة عند تحديد سقفك.' },
-                            'من يدفع لميتا؟ أنت. وسيلة الدفع مرتبطة بحسابك الإعلاني في نشاطك التجاري، وتصدر ميتا فواتيرها باسمك مباشرة. لا تدفع المنصة لميتا شيئاً عنك، ولا يمرّ إنفاقك الإعلاني عبرها.',
-                            'مشاركة الإنفاق: يرى مدير حسابك صحة إعلاناتك، أي هل الرمز يعمل، وحالة الحساب الإعلاني، ووجود وسيلة دفع، والتنبيهات المفتوحة، والنسبة المستهلكة من السقف الشهري. أما المبالغ فلا يراها إلا إذا فعّلت أنت الخيار **شارك إنفاقي الإعلاني مع مدير حسابي** في **الإعدادات** ← بطاقة «إعلانات ميتا».',
-                            'عند تفعيله يرى مدير حسابك ما أُنفق هذا الشهر واليوم، وسقفك الشهري وأقصى ميزانية يومية. وهو مطفأ ما لم تفعّله. لإيقاف المشاركة أطفئ الخيار نفسه، ويسري ذلك في الحال. ويسجَّل كل تغيير في سجل التدقيق، ولا يغيّره إلا المالك.',
+                            'إذا حفظت حدًا أعلى من المسموح به، يرفض النظام الحفظ برسالة «فوق الحد الأعلى» ويعرض لك القيمة المسموح بها. الحل: أدخل قيمة تساويها أو تقلّ عنها. وإن كنت تحتاج إلى أكثر، فاطلب من مشرف المنصة رفع الحد، ثم احفظ من جديد.',
+                            { note: 'تعرض اللوحة المبالغ بعملة حسابك الإعلاني ودون ضريبة. وقد تُضيف ميتا ضريبة، مثل القيمة المضافة، في فاتورتها، فاترك هامشًا للضريبة عند تحديد سقفك.' },
+                            'من يدفع لميتا؟ أنت. وسيلة الدفع مرتبطة بحسابك الإعلاني في نشاطك التجاري، وتصدر ميتا فواتيرها باسمك مباشرة. لا تدفع المنصة لميتا شيئًا عنك، ولا يمرّ إنفاقك الإعلاني عبرها.',
+                            'مشاركة الإنفاق: يرى مشرف المنصة صحة إعلاناتك، أي هل الرمز يعمل، وحالة الحساب الإعلاني، ووجود وسيلة دفع، والتنبيهات المفتوحة، والنسبة المستهلكة من السقف الشهري. أما المبالغ فلا يراها إلا إذا فعّلت أنت الخيار **شارك إنفاقي الإعلاني مع مشرف المنصة** في **الإعدادات** ← بطاقة «إعلانات ميتا».',
+                            'عند تفعيله يرى مشرف المنصة ما أُنفق هذا الشهر واليوم، وسقفك الشهري وأقصى ميزانية يومية. وهو مطفأ ما لم تفعّله. لإيقاف المشاركة أطفئ الخيار نفسه، ويسري ذلك في الحال. ويسجَّل كل تغيير في سجل التدقيق، ولا يغيّره إلا المالك.',
                         ],
                         en: [
                             'If your account is managed by AutoReply Pro, Meta ads run on your own ad account and your own payment method, and your spend never passes through AutoReply Pro. Setup takes about twenty minutes and you do it once.',
@@ -3932,11 +3932,11 @@ const HelpContent = {
                                 'You are an Admin of your own business on Meta, at business.facebook.com.',
                                 'Your business has an ad account, a Facebook Page and an Instagram professional account.',
                                 'You have the Owner role in this account, because only owners can save the ads token and the limits.',
-                                'The account manager has switched ads on for your account and set the ceiling. If you do not see the “Meta ads” card in **Settings**, ask for that.',
+                                'The platform admin has switched ads on for your account and set the ceiling. If you do not see the “Meta ads” card in **Settings**, ask for that.',
                             ] },
                             { ol: [
                                 'Open business.facebook.com → Business Settings → Users → **System users** and press Add. Name it something like “AutoReply Ads”, pick the Employee role, and create it.',
-                                'Press **Assign assets** and give it, with full control: your ad account, your Facebook Page, your Instagram account and the AutoReply Pro app (ID `847772258381375`). If the app is not in the list, add it first under Business Settings → Accounts → Apps → Add → Connect an app ID, or ask the account manager to share it with you.',
+                                'Press **Assign assets** and give it, with full control: your ad account, your Facebook Page, your Instagram account and the AutoReply Pro app (ID `847772258381375`). If the app is not in the list, add it first under Business Settings → Accounts → Apps → Add → Connect an app ID, or ask the platform admin to share it with you.',
                                 'Press **Generate token**, choose the app, set the expiry to Never, and turn on `ads_management`, `ads_read` and `business_management`, plus `pages_read_engagement`, `pages_show_list` and `pages_manage_ads` so the Page and the Instagram account work with ads.',
                                 'Copy the token right away. It is shown only once.',
                                 'In AutoReply Pro open **Settings** → the “Meta ads” card, paste the token into **System-user ads token**, then press **Test connection**.',
@@ -3949,13 +3949,13 @@ const HelpContent = {
                             { dl: [
                                 ['Max daily budget', 'The largest daily budget any campaign or ad set may have. The server refuses any budget above it.'],
                                 ['Monthly spend cap', 'The most that can be spent in a month across all your ads. When spending reaches it, the system pauses the active campaigns and sends you an alert.'],
-                                ['The ceiling', 'Set by the account manager for your account; your limits cannot exceed it. You see it on the “Meta ads” card.'],
+                                ['The ceiling', 'Set by the platform admin for your account; your limits cannot exceed it. You see it on the “Meta ads” card.'],
                             ] },
-                            'If you save a limit above the ceiling, the save is refused with an “over the ceiling” message that shows the allowed value. Enter that value or less. If you need more, ask the account manager to raise the ceiling, then save again.',
+                            'If you save a limit above the ceiling, the save is refused with an “over the ceiling” message that shows the allowed value. Enter that value or less. If you need more, ask the platform admin to raise the ceiling, then save again.',
                             { note: 'The dashboard shows amounts in your ad account’s currency and excluding tax. Meta may add tax, such as VAT, on its invoice, so leave room for it when you set your cap.' },
                             'Who pays Meta? You do. The payment method belongs to your ad account in your own business, and Meta invoices you directly. The platform pays Meta nothing on your behalf, and your ad spend never passes through it.',
-                            'Share spend: your account manager sees the health of your ads: whether the token works, the ad account’s status, whether a payment method is set, open alerts, and the percentage of the monthly cap used. The amounts stay hidden unless you turn on **Share my ad spend with my account manager** in **Settings** → the “Meta ads” card.',
-                            'When it is on, your account manager sees what was spent this month and today, plus your monthly cap and max daily budget. It is off until you turn it on. To stop sharing, switch the same option off and it takes effect immediately. Every change is written to the audit log, and only the owner can change it.',
+                            'Share spend: your platform admin sees the health of your ads: whether the token works, the ad account’s status, whether a payment method is set, open alerts, and the percentage of the monthly cap used. The amounts stay hidden unless you turn on **Share my ad spend with my platform admin** in **Settings** → the “Meta ads” card.',
+                            'When it is on, your platform admin sees what was spent this month and today, plus your monthly cap and max daily budget. It is off until you turn it on. To stop sharing, switch the same option off and it takes effect immediately. Every change is written to the audit log, and only the owner can change it.',
                         ],
                     },
                 },
@@ -3968,8 +3968,8 @@ const HelpContent = {
                             { dl: [
                                 ['الإنفاق', 'ما صُرف من المال.'],
                                 ['النتائج', 'عدد النتائج التي حققها الإعلان.'],
-                                ['تكلفة النتيجة', 'الإنفاق مقسوماً على عدد النتائج.'],
-                                ['تكلفة المحادثة', 'الإنفاق مقسوماً على عدد المحادثات التي بدأها الناس معك.'],
+                                ['تكلفة النتيجة', 'الإنفاق مقسومًا على عدد النتائج.'],
+                                ['تكلفة المحادثة', 'الإنفاق مقسومًا على عدد المحادثات التي بدأها الناس معك.'],
                                 ['نسبة النقر', 'نسبة من نقروا على الرابط إلى من شاهدوا الإعلان (CTR).'],
                                 ['التكرار', 'كم مرة شاهد الشخص الواحد إعلانك في المتوسط. يُقرأ لليوم فقط وفي الحملات أو الإعلانات، لأن ميتا لا تجمع الوصول عبر عدة أيام.'],
                                 ['تكلفة الألف ظهور', 'كم تدفع مقابل كل ألف ظهور (CPM).'],
@@ -3977,28 +3977,28 @@ const HelpContent = {
                                 ['إعلان مرفوض', 'رفضته ميتا أو وجدت فيه مشكلة. هذا الشرط لا يقبل إلا التنبيه.'],
                             ] },
                             'لكل شرط نافذة زمنية تختارها: اليوم، أو آخر ثلاثة أيام، أو آخر سبعة أيام (تشمل اليوم). وتُحسب الأيام بتوقيت الحساب الإعلاني نفسه.',
-                            'يمكنك وضع خمسة شروط كحدٍّ أقصى، ويجب أن تتحقق كلها معاً حتى تعمل القاعدة. والقاعدة لا تحكم على عنصر قبل أن يتوفر له الحد الأدنى من البيانات الذي حددته (عدد الظهور، أو الإنفاق، أو كليهما). وحتى يتوفر هذا الحد تسجّل «بيانات غير كافية» ولا تفعل شيئاً.',
-                            { note: 'إعلان أنفق مالاً ولم يحقق أي محادثة تُعدّ تكلفته مرتفعة جداً. لذلك ضع حداً أدنى للظهور، وإلا قد تعمل القاعدة على أول ظهور للإعلان.' },
-                            'تراقب القاعدة العناصر التي تعمل فعلاً. أما المتوقفة والمؤرشفة والمحذوفة فتتركها، إلا قاعدة «استئناف» فتنظر إلى المتوقفة، وقاعدة «الإعلان المرفوض» فتنظر إلى كل العناصر غير المؤرشفة.',
+                            'يمكنك وضع خمسة شروط كحدٍّ أقصى، ويجب أن تتحقق كلها معًا حتى تعمل القاعدة. والقاعدة لا تحكم على عنصر قبل أن يتوفر له الحد الأدنى من البيانات الذي حددته (عدد الظهور، أو الإنفاق، أو كليهما). وحتى يتوفر هذا الحد تسجّل «بيانات غير كافية» ولا تفعل شيئًا.',
+                            { note: 'إعلان أنفق مالًا ولم يحقق أي محادثة تُعدّ تكلفته مرتفعة جدًا. لذلك ضع حدًا أدنى للظهور، وإلا قد تعمل القاعدة على أول ظهور للإعلان.' },
+                            'تراقب القاعدة العناصر التي تعمل فعلًا. أما المتوقفة والمؤرشفة والمحذوفة فتتركها، إلا قاعدة «استئناف» فتنظر إلى المتوقفة، وقاعدة «الإعلان المرفوض» فتنظر إلى كل العناصر غير المؤرشفة.',
                             { dl: [
                                 ['تعمل وحدها بعد الحفظ', 'إيقاف العنصر، وخفض الميزانية بنسبة مئوية (من 5% إلى 90%)، والتنبيه.'],
-                                ['تصبح اقتراحاً توافق عليه في كل مرة', 'رفع الميزانية بنسبة مئوية (من 5% إلى 100%)، واستئناف العنصر المتوقف.'],
+                                ['تصبح اقتراحًا توافق عليه في كل مرة', 'رفع الميزانية بنسبة مئوية (من 5% إلى 100%)، واستئناف العنصر المتوقف.'],
                             ] },
                             'حفظ القاعدة يعني موافقتك عليها. وإذا عدّل شخص شروطها أو إجراءاتها فتُعدّ موافقة جديدة منه. والقاعدة إما أن تحمي (إيقاف أو خفض) وإما أن ترفع (رفع أو استئناف)، ولا تجمع الاثنين.',
                             'لماذا هذا الفرق؟',
                             { ul: [
                                 'أي زيادة في الإنفاق تحتاج موافقتك أنت في كل مرة. القاعدة تقترح ولا تنفّذ.',
-                                'السقف الشهري والحد الأقصى اليومي يسريان دائماً، فالاقتراح الذي توافق عليه يمر بالفحص نفسه الذي يمر به أي تعديل تجريه بيدك.',
+                                'السقف الشهري والحد الأقصى اليومي يسريان دائمًا، فالاقتراح الذي توافق عليه يمر بالفحص نفسه الذي يمر به أي تعديل تجريه بيدك.',
                                 'تسمح ميتا بأربعة تعديلات للميزانية فقط لكل مجموعة إعلانية في الساعة. فإذا استُنفدت هذه التعديلات تتخطى القاعدة الخفض هذه المرة وتسجّل السبب.',
-                                'الخفض لا ينزل أبداً دون الحد الأدنى للميزانية اليومية عند ميتا.',
+                                'الخفض لا ينزل أبدًا دون الحد الأدنى للميزانية اليومية عند ميتا.',
                             ] },
                             { dl: [
                                 ['إجراء واحد لكل عنصر', 'في الفحص الواحد لا يُغيَّر العنصر الواحد إلا مرة، حتى لو تحققت فيه شروط عدة قواعد. ومن يسبق من القواعد يأخذ العنصر، وتسجّل الأخرى أنه «مأخوذ». وكذلك تترك القاعدة العنصر الذي يوجد عليه تغيير قيد التنفيذ.'],
-                                ['استراحة 24 ساعة', 'بعد أن تغيّر قاعدة عنصراً ما، لا تغيّره القاعدة نفسها مرة أخرى قبل مرور 24 ساعة. فخفض 20% لا يتكرر كل ساعة.'],
+                                ['استراحة 24 ساعة', 'بعد أن تغيّر قاعدة عنصرًا ما، لا تغيّره القاعدة نفسها مرة أخرى قبل مرور 24 ساعة. فخفض 20% لا يتكرر كل ساعة.'],
                             ] },
                             'السجل: كل فحص تجريه القاعدة يُسجَّل، ولكل سجل إحدى هذه الحالات. وفي كل سجل ترى العناصر التي تحققت فيها الشروط وقيمها، وما نُفّذ، وسبب ما تُرك.',
                             { dl: [
-                                ['راقبت ولا شيء يلزم', 'فحصت القاعدة أرقاماً حقيقية، ولم يلزم شيء.'],
+                                ['راقبت ولا شيء يلزم', 'فحصت القاعدة أرقامًا حقيقية، ولم يلزم شيء.'],
                                 ['نفّذت', 'أُوقف عنصر أو خُفضت ميزانية أو أُرسل تنبيه.'],
                                 ['اقترحت', 'وُضع مقترح برفع أو استئناف ينتظر موافقتك في الإعلانات ← المقترحات.'],
                                 ['بيانات غير كافية', 'العناصر المراقَبة كلها دون الحد الأدنى للبيانات.'],
@@ -4007,9 +4007,9 @@ const HelpContent = {
                             { warn: 'إذا مرّت 24 ساعة دون فحص حقيقي (أي دون «راقبت ولا شيء يلزم» أو «نفّذت» أو «اقترحت»)، يصلك تنبيه بأن القاعدة لا تراقب. فهي تكون عمياء طوال تلك المدة.' },
                             'أسباب ذلك وما تفعله:',
                             { qa: [
-                                ['بيانات غير كافية', 'الإعلان جديد أو إنفاقه قليل. انتظر حتى يجمع بيانات، أو خفّض الحد الأدنى للظهور إن كان مرتفعاً أكثر من اللازم.'],
-                                ['رفضت ميتا رمز الإعلانات', 'الصق رمزاً جديداً أو أعد الاتصال. الخطوات في [[ads#connect]].'],
-                                ['ميتا مشغولة أو أبطأت الطلبات', 'ينتهي هذا غالباً وحده، فتعود القاعدة في الساعة التالية. وإذا استمر فراجع [[troubleshooting]].'],
+                                ['بيانات غير كافية', 'الإعلان جديد أو إنفاقه قليل. انتظر حتى يجمع بيانات، أو خفّض الحد الأدنى للظهور إن كان مرتفعًا أكثر من اللازم.'],
+                                ['رفضت ميتا رمز الإعلانات', 'الصق رمزًا جديدًا أو أعد الاتصال. الخطوات في [[ads#connect]].'],
+                                ['ميتا مشغولة أو أبطأت الطلبات', 'ينتهي هذا غالبًا وحده، فتعود القاعدة في الساعة التالية. وإذا استمر فراجع [[troubleshooting]].'],
                             ] },
                         ],
                         en: [
@@ -4070,19 +4070,19 @@ const HelpContent = {
                         ar: [
                             'أربعة قوالب جاهزة تبدأ منها بدل أن تكتب القاعدة من الصفر. يمكنك تعديل أرقامها قبل الحفظ.',
                             { dl: [
-                                ['**تكلفة المحادثة مرتفعة ← إيقاف**', 'تنظر إلى الإعلانات. إذا زادت تكلفة المحادثة في آخر ثلاثة أيام على الحد الذي تضعه أنت، وبعد أن يبلغ الإعلان 500 ظهور، أوقفته وأرسلت تنبيهاً. استخدمها حين تريد ألا يستمر إعلان في استهلاك المال دون محادثات.'],
-                                ['**الإنفاق سريع جدًا ← نبّهني**', 'تنظر إلى المجموعات الإعلانية. إذا تجاوزت وتيرة الإنفاق اليوم 1.5 مرة، أرسلت تنبيهاً ولم تغيّر شيئاً. استخدمها حين تريد أن تعرف فقط أن ميزانية اليوم تنفد مبكراً.'],
-                                ['**التكرار فوق 3 ← خفّض الميزانية 20%**', 'تنظر إلى الحملات. إذا زاد التكرار اليوم على 3، وبعد 1000 ظهور، خفضت الميزانية اليومية للحملة بنسبة 20% وأرسلت تنبيهاً. استخدمها حين يملّ الجمهور من رؤية الإعلان نفسه. ولا تعمل إلا على حملة لها ميزانية يومية خاصة بها.'],
-                                ['**إعلان مرفوض ← نبّهني**', 'تنظر إلى الإعلانات. إذا رفضت ميتا إعلاناً أو وجدت فيه مشكلة أرسلت تنبيهاً. استخدمها دائماً تقريباً، فهي لا تغيّر شيئاً.'],
+                                ['**تكلفة المحادثة مرتفعة ← إيقاف**', 'تنظر إلى الإعلانات. إذا زادت تكلفة المحادثة في آخر ثلاثة أيام على الحد الذي تضعه أنت، وبعد أن يبلغ الإعلان 500 ظهور، أوقفته وأرسلت تنبيهًا. استخدمها حين تريد ألا يستمر إعلان في استهلاك المال دون محادثات.'],
+                                ['**الإنفاق سريع جدًا ← نبّهني**', 'تنظر إلى المجموعات الإعلانية. إذا تجاوزت وتيرة الإنفاق اليوم 1.5 مرة، أرسلت تنبيهًا ولم تغيّر شيئًا. استخدمها حين تريد أن تعرف فقط أن ميزانية اليوم تنفد مبكرًا.'],
+                                ['**التكرار فوق 3 ← خفّض الميزانية 20%**', 'تنظر إلى الحملات. إذا زاد التكرار اليوم على 3، وبعد 1000 ظهور، خفضت الميزانية اليومية للحملة بنسبة 20% وأرسلت تنبيهًا. استخدمها حين يملّ الجمهور من رؤية الإعلان نفسه. ولا تعمل إلا على حملة لها ميزانية يومية خاصة بها.'],
+                                ['**إعلان مرفوض ← نبّهني**', 'تنظر إلى الإعلانات. إذا رفضت ميتا إعلانًا أو وجدت فيه مشكلة أرسلت تنبيهًا. استخدمها دائمًا تقريبًا، فهي لا تغيّر شيئًا.'],
                             ] },
                             'أمثلة بأرقام:',
                             { ul: [
-                                'أوقف الإعلان إذا زادت تكلفة المحادثة على 15 ريالاً خلال ثلاثة أيام، بعد 500 ظهور. إعلان صرف 60 ريالاً وجاءته 3 محادثات تكلفته 20 ريالاً، فيُوقَف وتصلك رسالة تنبيه.',
-                                'نبّهني إذا تجاوزت وتيرة الإنفاق 1.5. مجموعة ميزانيتها 100 ريال صرفت 50 ريالاً عند الساعة السادسة صباحاً (ربع اليوم) وتيرتها 2، فيصلك تنبيه.',
-                                'اخفض الميزانية 20% إذا زاد التكرار اليوم على 3، بعد 1000 ظهور. حملة ميزانيتها 50 ريالاً في اليوم تصبح 40 ريالاً، ولا تُخفض مرة أخرى قبل مرور 24 ساعة.',
+                                'أوقف الإعلان إذا زادت تكلفة المحادثة على 15 ريالًا خلال ثلاثة أيام، بعد 500 ظهور. إعلان صرف 60 ريالًا وجاءته 3 محادثات تكلفته 20 ريالًا، فيُوقَف وتصلك رسالة تنبيه.',
+                                'نبّهني إذا تجاوزت وتيرة الإنفاق 1.5. مجموعة ميزانيتها 100 ريال صرفت 50 ريالًا عند الساعة السادسة صباحًا (ربع اليوم) وتيرتها 2، فيصلك تنبيه.',
+                                'اخفض الميزانية 20% إذا زاد التكرار اليوم على 3، بعد 1000 ظهور. حملة ميزانيتها 50 ريالًا في اليوم تصبح 40 ريالًا، ولا تُخفض مرة أخرى قبل مرور 24 ساعة.',
                                 'نبّهني إذا رُفض إعلان. إذا وجدت ميتا مشكلة في أحد إعلاناتك يصلك تنبيه به في الفحص التالي.',
                             ] },
-                            { tip: 'ابدأ بقاعدة تنبّه فقط، وراجع السجل أياماً، ثم أضف الإيقاف أو الخفض حين تطمئن إلى أن الأرقام تعمل كما تتوقع.' },
+                            { tip: 'ابدأ بقاعدة تنبّه فقط، وراجع السجل أيامًا، ثم أضف الإيقاف أو الخفض حين تطمئن إلى أن الأرقام تعمل كما تتوقع.' },
                         ],
                         en: [
                             'Four ready-made templates to start from, instead of writing a rule from scratch. You can change their numbers before you save.',
@@ -4110,7 +4110,7 @@ const HelpContent = {
                         ar: [
                             'يفتح إعلان جمع العملاء نموذجًا قصيرًا داخل فيسبوك أو إنستجرام: يكتب الشخص اسمه ورقم هاتفه أو بريده دون أن يغادر التطبيق، وتصل إجاباته إلى تبويب **العملاء المحتملون** في قسم الإعلانات.',
                             { h: 'مقفلة حتى الاعتماد القانوني' },
-                            'إجابات النموذج بيانات شخصية، لذلك تبقى إعلانات جمع العملاء مقفلة لكل مساحة عمل حتى يسجّل مدير المنصة اعتمادًا قانونيًا يغطيها لدول بعينها. وما دامت مقفلة لا يُجمع شيء: لا يمكن إنشاء نموذج، ويبقى هدف **العملاء المحتملون** في تبويب الإنشاء مقفلًا، ولا تشترك صفحتك في إشعارات العملاء المحتملين. التفاصيل في [[ads#leads-and-privacy]].',
+                            'إجابات النموذج بيانات شخصية، لذلك تبقى إعلانات جمع العملاء مقفلة لكل مساحة عمل حتى يسجّل مشرف المنصة اعتمادًا قانونيًا يغطيها لدول بعينها. وما دامت مقفلة لا يُجمع شيء: لا يمكن إنشاء نموذج، ويبقى هدف **العملاء المحتملون** في تبويب الإنشاء مقفلًا، ولا تشترك صفحتك في إشعارات العملاء المحتملين. التفاصيل في [[ads#leads-and-privacy]].',
                             { h: 'إنشاء نموذج' },
                             { ol: [
                                 'افتح الإعلانات ← **العملاء المحتملون** واضغط **نموذج جديد**.',
@@ -4164,7 +4164,7 @@ const HelpContent = {
                         ar: [
                             'كل إجابة في نموذج جمع العملاء بيانات شخصية لإنسان وثق بك. ولذلك بُنيت هذه الميزة على أن تحفظ الأقل وأطول ما يلزم فقط.',
                             { h: 'ما معنى الاعتماد القانوني' },
-                            'يشترط قانون حماية البيانات الشخصية في مصر (رقم 151 لسنة 2020، ومهلة الامتثال تنتهي في 1 نوفمبر 2026) ترخيصًا لمن يعالج البيانات، وترخيصًا منفصلًا للتسويق الإلكتروني المباشر، وموافقة الشخص على نقل بياناته خارج مصر. ويشترط نظام حماية البيانات الشخصية في السعودية الموافقة على التسويق وحق إلغاء الاشتراك وحفظ السجلات. الاعتماد هو أن يسجّل مدير المنصة أن رأيًا قانونيًا يغطي ذلك لدولك: من أصدره، ومتى، ولأي دول. وإذا أُلغي الاعتماد توقف جمع العملاء الجدد في الحال، وبقي من جُمع قبلُ خاضعًا لمدة الحفظ نفسها.',
+                            'يشترط قانون حماية البيانات الشخصية في مصر (رقم 151 لسنة 2020، ومهلة الامتثال تنتهي في 1 نوفمبر 2026) ترخيصًا لمن يعالج البيانات، وترخيصًا منفصلًا للتسويق الإلكتروني المباشر، وموافقة الشخص على نقل بياناته خارج مصر. ويشترط نظام حماية البيانات الشخصية في السعودية الموافقة على التسويق وحق إلغاء الاشتراك وحفظ السجلات. الاعتماد هو أن يسجّل مشرف المنصة أن رأيًا قانونيًا يغطي ذلك لدولك: من أصدره، ومتى، ولأي دول. وإذا أُلغي الاعتماد توقف جمع العملاء الجدد في الحال، وبقي من جُمع قبلُ خاضعًا لمدة الحفظ نفسها.',
                             { h: 'ما يُحفظ وكيف' },
                             { ul: [
                                 'تُحفظ الإجابات مشفّرة (AES-256-GCM) بمفتاح خارج قاعدة البيانات، ولا تُفك إلا لعرضها لك أو تنزيلها.',
@@ -4204,28 +4204,28 @@ const HelpContent = {
                     title: { ar: 'الاختبار المقسَّم', en: 'Split tests' },
                     body: {
                         ar: [
-                            'ما هو؟ اختبار تُجريه ميتا نفسها: نسختان من الإعلان، أو جمهوران، تعملان في الوقت نفسه. تقسّم ميتا الجمهور بينهما قسمة لا تتقاطع، فلا يرى أحدٌ النسختين معاً، وتبقى المقارنة عادلة. وعند نهايته تقول ميتا أيّ النسختين أفضل أداءً، وبأيّ درجة من الثقة.',
-                            'كيف تنشئ اختباراً؟',
+                            'ما هو؟ اختبار تُجريه ميتا نفسها: نسختان من الإعلان، أو جمهوران، تعملان في الوقت نفسه. تقسّم ميتا الجمهور بينهما قسمة لا تتقاطع، فلا يرى أحدٌ النسختين معًا، وتبقى المقارنة عادلة. وعند نهايته تقول ميتا أيّ النسختين أفضل أداءً، وبأيّ درجة من الثقة.',
+                            'كيف تنشئ اختبارًا؟',
                             { ol: [
-                                'أنشئ النسخ أولاً في أداة البناء وهي متوقفة مؤقتاً: إعلانات في مجموعة إعلانية واحدة لاختبار النسخ، أو مجموعات إعلانية لاختبار الجمهور.',
+                                'أنشئ النسخ أولًا في أداة البناء وهي متوقفة مؤقتًا: إعلانات في مجموعة إعلانية واحدة لاختبار النسخ، أو مجموعات إعلانية لاختبار الجمهور.',
                                 'افتح **الإعلانات**، ثم تبويب الاختبارات، ثم **اختبار جديد**.',
                                 'اختر ما تقارنه: **نسختان من الإعلان** أو **جمهوران**، ثم ضع علامة على النسخ المتوقفة التي تريدها.',
                                 'أدخل الميزانية اليومية وتاريخي البدء والانتهاء، ثم اضغط **أنشئ الاختبار**.',
                             ] },
                             'الميزانية والتواريخ:',
                             { ul: [
-                                'مدة الاختبار من يوم واحد إلى ثلاثين يوماً، ويبدأ من الغد فصاعداً.',
-                                'إنشاء الاختبار لا يُنفق شيئاً: تبقى كل النسخ متوقفة مؤقتاً حتى تضغط **ابدأ**، وتسألك الصفحة قبل ذلك وتذكر لك المبلغ.',
+                                'مدة الاختبار من يوم واحد إلى ثلاثين يومًا، ويبدأ من الغد فصاعدًا.',
+                                'إنشاء الاختبار لا يُنفق شيئًا: تبقى كل النسخ متوقفة مؤقتًا حتى تضغط **ابدأ**، وتسألك الصفحة قبل ذلك وتذكر لك المبلغ.',
                                 'أسوأ حالة هي الميزانية اليومية × عدد الأيام. تظهر في النموذج قبل الإنشاء، وتُحتسب من سقفك الشهري، فإن تجاوزها رفضه النظام.',
                                 'يظهر التقسيم المتساوي أثناء الاختيار: نسختان 50% و50%، وثلاث نسخ 34% و33% و33%.',
                             ] },
-                            'قراءة النتيجة: تعرض الصفحة الفائز الذي حدّدته ميتا ونسبة ثقتها به. إن كانت النسبة منخفضة فالفرق بين النسخ ليس مؤكداً بعد: شغّل الاختبار مدة أطول أو بميزانية أكبر. وإن لم تستطع ميتا التمييز بين النسخ فستقرأ «لا فائز واضحاً»، وهذه نتيجة صحيحة وليست عطلاً.',
-                            'إبقاء الفائز: حين تنتهي النتيجة يظهر اقتراح بإيقاف النسخة الأضعف مؤقتاً، يصلك في شاشة الاقتراحات ولا يُنفَّذ إلا إذا وافقتَ عليه أنت. لا يتغيّر شيء من تلقاء نفسه.',
+                            'قراءة النتيجة: تعرض الصفحة الفائز الذي حدّدته ميتا ونسبة ثقتها به. إن كانت النسبة منخفضة فالفرق بين النسخ ليس مؤكدًا بعد: شغّل الاختبار مدة أطول أو بميزانية أكبر. وإن لم تستطع ميتا التمييز بين النسخ فستقرأ «لا فائز واضحًا»، وهذه نتيجة صحيحة وليست عطلًا.',
+                            'إبقاء الفائز: حين تنتهي النتيجة يظهر اقتراح بإيقاف النسخة الأضعف مؤقتًا، يصلك في شاشة الاقتراحات ولا يُنفَّذ إلا إذا وافقتَ عليه أنت. لا يتغيّر شيء من تلقاء نفسه.',
                             'الحدود:',
                             { ul: [
                                 'الاختبار يحتاج محفظة أعمال في ميتا؛ إن لم تكن محفوظة بعد ستطلب منك الصفحة اختيار واحدة، وتُحفظ مع إعدادات الإعلانات.',
                                 'من نسختين إلى سبع نسخ للإعلان، ومن جمهورين إلى خمسة جماهير.',
-                                'غيّر شيئاً واحداً فقط بين النسخ (الصورة، أو النص، أو العنوان)، وإلا لن تعرف أيّ تغيير أحدث الفرق.',
+                                'غيّر شيئًا واحدًا فقط بين النسخ (الصورة، أو النص، أو العنوان)، وإلا لن تعرف أيّ تغيير أحدث الفرق.',
                             ] },
                             { tip: 'ابدأ باختبار قصير بمبلغ صغير لتتأكد أن كل شيء يعمل، ثم كرّره بمدة أطول.' },
                         ],
@@ -4277,7 +4277,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             'الاستوديو يكتب لك منشورات كاروسيل من دروسك المصوّرة: يقرأ الدرس، ويكتب الشرائح بأسلوبك، ويختار لقطات من الفيديو، ويجهّز نص إنستجرام ووصف تيك توك، والكلمة المفتاحية، والرسالة الخاصة.',
-                            'ويرسم كل كاروسيل بمقاسين: **إنستجرام 4:5** و**تيك توك 9:16**. ولا ينشر شيئاً دون أن تراجعه وتضغط **جدوِل** بنفسك.',
+                            'ويرسم كل كاروسيل بمقاسين: **إنستجرام 4:5** و**تيك توك 9:16**. ولا ينشر شيئًا دون أن تراجعه وتضغط **جدوِل** بنفسك.',
                         ],
                         en: [
                             'The Studio writes carousel posts from your recorded lessons: it reads the lesson, writes the slides in your voice, picks screenshots from the video, and prepares the Instagram caption, the TikTok description, the keyword and the DM.',
@@ -4292,7 +4292,7 @@ const HelpContent = {
                         ar: [
                             { ol: [
                                 '**اختر الموضوع:** في **كاروسيل جديد** اختر **من درس** (حتى ثلاثة دروس مفهرسة) أو **من فكرة** تكتبها بجملة أو جملتين.',
-                                '**أنشئ:** اضغط **أنشئ الكاروسيل**. تستغرق الكتابة دقيقة تقريباً (وقد تصل إلى دقيقتين)، وبعدها يرسم العامل الشرائح. يمكنك مغادرة الصفحة، وتنتظرك المسودّة في **المسودات**.',
+                                '**أنشئ:** اضغط **أنشئ الكاروسيل**. تستغرق الكتابة دقيقة تقريبًا (وقد تصل إلى دقيقتين)، وبعدها يرسم العامل الشرائح. يمكنك مغادرة الصفحة، وتنتظرك المسودّة في **المسودات**.',
                                 '**راجع وجدوِل:** افتح المسودّة، وتحقّق من الشرائح في المعاينة، وعدّل ما تريد، ثم اضغط **احفظ وحدّث المعاينة**. بعدها **إلى الجدولة**، واختر الموعد، واضغط **جدوِل**.',
                             ] },
                             'التفاصيل في [[create]] و[[studio-schedule]].',
@@ -4335,7 +4335,7 @@ const HelpContent = {
                             'عند أول فتح للاستوديو ترى **جهّز مكتبة الدروس**: ثلاث خطوات تُجريها مرة واحدة فقط.',
                             { ol: [
                                 '**اختر مجلد فيديوهات الدروس:** مسار المجلد على جهازك، في **الإعدادات** داخل الاستوديو.',
-                                '**اربط العامل على جهاز الماك:** أنشئ عاملاً، والصق رمزه في إعدادات العامل على جهازك. الطريقة في [[worker#install]].',
+                                '**اربط العامل على جهاز الماك:** أنشئ عاملًا، والصق رمزه في إعدادات العامل على جهازك. الطريقة في [[worker#install]].',
                                 '**افحص الدروس وفهرسها:** **افحص المكتبة**، وبعدها فهرسة الدروس. التفاصيل في [[library]].',
                             ] },
                             { tip: 'لا تريد الانتظار؟ يمكنك كتابة **من فكرة** الآن حتى قبل تجهيز المكتبة، ويرسم العامل الشرائح حين يتصل.' },
@@ -4386,7 +4386,7 @@ const HelpContent = {
                         ar: [
                             'العامل برنامج صغير يعمل على جهازك، بجانب فيديوهات دروسك، وينفّذ العمل الثقيل عن الاستوديو: يبحث عن الدروس في مجلدك، ويشاهد كل درس ويستخرج منه ملاحظات ولقطات، ويرسم شرائح الكاروسيل.',
                             'فكّر فيه كمساعد يقيم عند جهازك: يعطيه الاستوديو المهام، فينفّذها ويعيد النتيجة. ولو أطفأت الجهاز، تنتظره المهام حتى يعود، ولا يضيع شيء.',
-                            { note: 'العامل حالياً يعمل على أجهزة **ماك**.' },
+                            { note: 'العامل حاليًا يعمل على أجهزة **ماك**.' },
                         ],
                         en: [
                             'The worker is a small helper program that runs on your computer, next to your lesson videos, and does the Studio’s heavy lifting: it finds the lessons in your folder, watches each one to take notes and screenshots, and draws the carousel slides.',
@@ -4401,9 +4401,9 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                '**فيديوهاتك كبيرة:** رفع ساعات من الفيديو إلى أي خادم يستغرق وقتاً طويلاً ويستهلك الإنترنت. يعمل العامل عليها وهي في مكانها.',
+                                '**فيديوهاتك كبيرة:** رفع ساعات من الفيديو إلى أي خادم يستغرق وقتًا طويلًا ويستهلك الإنترنت. يعمل العامل عليها وهي في مكانها.',
                                 '**الرسم يحتاج إلى جهاز:** رسم الشرائح بالخطوط والألوان واللقطات يحتاج إلى متصفح وأدوات فيديو، وهذا لا يناسب خوادم الويب الخفيفة.',
-                                '**خصوصيتك:** فيديوهاتك الأصلية لا تغادر جهازك أبداً.',
+                                '**خصوصيتك:** فيديوهاتك الأصلية لا تغادر جهازك أبدًا.',
                             ] },
                         ],
                         en: [
@@ -4480,11 +4480,11 @@ const HelpContent = {
                                 '**يتصل بالخارج فقط:** العامل هو الذي يسأل «هل هناك مهام لي؟» كل بضع ثوانٍ (كل 5 ثوانٍ وهو مشغول، وحتى 30 ثانية وهو فارغ). لا يفتح أي منفذ على جهازك، ولا يظهر شيء على جهازك للإنترنت.',
                                 '**رمز خاص لكل عامل:** لكل عامل رمزه، الخاص بمساحة عملك وحدها. يظهر لك الرمز مرة واحدة حين تنشئه، ونحن نحفظ بصمة مشفّرة منه، لا الرمز نفسه.',
                                 '**تلغيه بضغطة:** من إعدادات الاستوديو ← **العمّال** ← **ألغِ**، ويُرفض الرمز من اللحظة نفسها.',
-                                '**لا يصل إلى Google إلا نسخ صغيرة:** للفهرسة، يصنع العامل نسخة صغيرة وخفيفة من الدرس (عرض 640 بكسل، لقطة واحدة كل ثانية، وصوت أحادي)، ويرفعها إلى Gemini، ويحذفها حين ينتهي. ولو فشل الحذف لأي سبب، تحذفها Google تلقائياً خلال 48 ساعة. الفيديو الأصلي لا يغادر جهازك.',
+                                '**لا يصل إلى Google إلا نسخ صغيرة:** للفهرسة، يصنع العامل نسخة صغيرة وخفيفة من الدرس (عرض 640 بكسل، لقطة واحدة كل ثانية، وصوت أحادي)، ويرفعها إلى Gemini، ويحذفها حين ينتهي. ولو فشل الحذف لأي سبب، تحذفها Google تلقائيًا خلال 48 ساعة. الفيديو الأصلي لا يغادر جهازك.',
                                 'الذي يصل إلى حسابك في أوتوريبلاي برو: صور مصغّرة للقطات (480 بكسل)، والشرائح المرسومة، لأنها هي التي تُنشر.',
                                 'ملف الإعدادات `studio.config.json` يحتوي على رمز العامل ومفتاح Gemini، فاحتفظ به لنفسك ولا تشاركه مع أحد. يقفله سكربت التثبيت على مستخدمك وحده.',
                             ] },
-                            { note: 'مفتاح Gemini الموجود في العامل هو مفتاحك أنت، وتنطبق عليه شروط Google. انظر [[ai-usage#billing|لماذا الفوترة مهمة]] قبل أن تفهرس دروساً فيها معلومات خاصة.' },
+                            { note: 'مفتاح Gemini الموجود في العامل هو مفتاحك أنت، وتنطبق عليه شروط Google. انظر [[ai-usage#billing|لماذا الفوترة مهمة]] قبل أن تفهرس دروسًا فيها معلومات خاصة.' },
                         ],
                         en: [
                             { ul: [
@@ -4506,17 +4506,17 @@ const HelpContent = {
                         ar: [
                             'تحتاج إلى: ماك عليه **Node 22** أو أحدث، و**ffmpeg** (`brew install ffmpeg`)، ومجلد العامل على جهازك وقد شغّلت فيه `npm install`.',
                             { ol: [
-                                'من الاستوديو ← **الإعدادات** ← **العمّال**: اكتب اسماً في **عامل جديد** (مثلاً «ماك الاستوديو») واضغط **أنشئ عاملاً**. انسخ الرمز الآن لأنه لا يظهر مرة أخرى، واضغط **نسخته**.',
+                                'من الاستوديو ← **الإعدادات** ← **العمّال**: اكتب اسمًا في **عامل جديد** (مثلًا «ماك الاستوديو») واضغط **أنشئ عاملًا**. انسخ الرمز الآن لأنه لا يظهر مرة أخرى، واضغط **نسخته**.',
                                 'في مجلد العامل، انسخ ملف المثال واملأه: `cp studio.config.example.json studio.config.json`. اكتب فيه رابط التطبيق (`appUrl`)، والرمز (`token`)، ومفتاح Gemini (`geminiApiKey`)، ومجلد الكورس (`courseRoot`)، واسم العامل (`name`).',
                                 'ثبّته ليعمل وحده كلما سجّلت دخولك إلى الماك، بالأمر الموجود أدناه.',
                                 'ارجع إلى الاستوديو، وخلال ثوانٍ تقول الشارة في الأعلى «الماك متصل».',
                             ] },
                             { code: 'scripts/install-studio-worker.sh', caption: 'التثبيت والتشغيل (ويعمل مع كل تسجيل دخول)' },
-                            'أوامر ستحتاجها لاحقاً، تكتبها في الطرفية (Terminal) من داخل مجلد العامل:',
+                            'أوامر ستحتاجها لاحقًا، تكتبها في الطرفية (Terminal) من داخل مجلد العامل:',
                             { code: "launchctl print gui/$(id -u)/com.aicourse.studio-worker | grep -E 'state|pid'", caption: 'هل يعمل؟' },
                             { code: 'launchctl kickstart -k gui/$(id -u)/com.aicourse.studio-worker', caption: 'إعادة التشغيل' },
                             { code: 'launchctl bootout gui/$(id -u)/com.aicourse.studio-worker', caption: 'إيقاف مؤقت (يعود مع أول تسجيل دخول، أو شغّل سكربت التثبيت)' },
-                            { code: 'scripts/uninstall-studio-worker.sh', caption: 'إلغاء التثبيت نهائياً' },
+                            { code: 'scripts/uninstall-studio-worker.sh', caption: 'إلغاء التثبيت نهائيًا' },
                             { code: 'tail -f ~/Library/Logs/aicourse-studio-worker.log', caption: 'السجل: ماذا يفعل الآن' },
                             { code: 'node scripts/studio-worker.mjs', caption: 'تشغيل يدوي دون تثبيت (Ctrl‑C يوقفه، وينتظر حتى 15 ثانية لينهي المهمة التي يعمل عليها)' },
                             { tip: 'غيّرت نسخة Node أو نقلت مجلد العامل؟ شغّل سكربت التثبيت مرة أخرى.' },
@@ -4549,8 +4549,8 @@ const HelpContent = {
                             'شارة واحدة تظهر في أعلى كل أقسام الاستوديو (الكاروسيل والمونتور والإنفوجرافيك والشروحات) وفي «اقتراحات الذكاء الاصطناعي» في الإعلانات. لها ثلاث حالات:',
                             { dl: [
                                 ['● الماك متصل · Claude مسجّل الدخول', 'تواصل العامل مع الاستوديو خلال آخر 90 ثانية، وClaude على الماك يجيب. يظهر بعدها عدد الأعمال التي بالانتظار. كل شيء يعمل.'],
-                                ['▲ Claude على الماك غير مسجّل الدخول', 'العامل متصل لكن Claude الذي يكتب عنه طلب تسجيل الدخول من جديد، فلا يكتب الاستوديو شيئاً. شغّل `claude /login` على الماك (التفاصيل في «تنبيه: Claude على الماك مسجَّل الخروج» أدناه).'],
-                                ['○ الماك نائم منذ ٣ س · مهمتان تنتظران', 'لم يتواصل العامل منذ أكثر من 90 ثانية، ويقول لك الرقم منذ متى. أيقظ الماك فتكمل الأعمال وحدها. وإن لم يتصل أبداً فالشارة تقول «الماك لم يتصل بعد»: تأكد من الرمز في ملف الإعدادات.'],
+                                ['▲ Claude على الماك غير مسجّل الدخول', 'العامل متصل لكن Claude الذي يكتب عنه طلب تسجيل الدخول من جديد، فلا يكتب الاستوديو شيئًا. شغّل `claude /login` على الماك (التفاصيل في «تنبيه: Claude على الماك مسجَّل الخروج» أدناه).'],
+                                ['○ الماك نائم منذ ٣ س · مهمتان تنتظران', 'لم يتواصل العامل منذ أكثر من 90 ثانية، ويقول لك الرقم منذ متى. أيقظ الماك فتكمل الأعمال وحدها. وإن لم يتصل أبدًا فالشارة تقول «الماك لم يتصل بعد»: تأكد من الرمز في ملف الإعدادات.'],
                             ] },
                             'وهو غير متصل يمكنك كتابة كاروسيل عادي، لأن الكتابة تجري على الخادم. وما ينتظره: الفحص والفهرسة ورسم الشرائح، وترى عددها في **بالانتظار**. وحين يعود يكمّلها وحده. وزر **تحقّق مرة أخرى** يفحص الحالة الآن.',
                         ],
@@ -4572,10 +4572,10 @@ const HelpContent = {
                         ar: [
                             { ul: [
                                 'حين ينام الماك (أو تغلق غطاء اللابتوب)، ينام العامل معه، وبعد 90 ثانية تقول الشارة «الماك نائم منذ …». تنتظر المهام في الطابور ولا يضيع شيء.',
-                                'وحين يستيقظ الجهاز، يكمّل وحده دون أن تفعل شيئاً.',
+                                'وحين يستيقظ الجهاز، يكمّل وحده دون أن تفعل شيئًا.',
                                 'لو نام في منتصف مهمة، ولم يصل عنها خبر 15 دقيقة، يعيدها الاستوديو إلى الطابور ويسندها إلى العامل من جديد. تُسنَد المهمة الواحدة 3 مرات كحد أقصى، وبعدها تفشل مع رسالة توجّهك إلى السجل.',
                             ] },
-                            { tip: 'لديك فهرسة طويلة؟ أبقِ الماك مستيقظاً: افتح الطرفية واكتب `caffeinate -i` واتركها مفتوحة حتى تنتهي (Ctrl‑C يوقفها). وإن كان لابتوباً، فاتركه على الشاحن ولا تغلق الغطاء.' },
+                            { tip: 'لديك فهرسة طويلة؟ أبقِ الماك مستيقظًا: افتح الطرفية واكتب `caffeinate -i` واتركها مفتوحة حتى تنتهي (Ctrl‑C يوقفها). وإن كان لابتوبًا، فاتركه على الشاحن ولا تغلق الغطاء.' },
                         ],
                         en: [
                             { ul: [
@@ -4596,7 +4596,7 @@ const HelpContent = {
                             { ul: [
                                 'الريلز تنتظر ولا تغيّر النموذج. لا تنتقل إلى Gemini أو أي نموذج آخر، ولا تهدر محاولاتها: تبقى فيديوهاتك في مكانها حتى يعود Claude.',
                                 'أول إجابة ناجحة من Claude تزيل التنبيه وحدها، وتعيد الأعمال التي توقفت بسبب الدخول (الإنفوجرافيك والاقتراحات والشروحات التي فشلت قبل أقل من 3 أيام).',
-                                'يصلك بريد إلكتروني مرة واحدة في اليوم ما دام التنبيه قائماً.',
+                                'يصلك بريد إلكتروني مرة واحدة في اليوم ما دام التنبيه قائمًا.',
                             ] },
                             { h: 'الحل' },
                             { ol: [
@@ -4605,7 +4605,7 @@ const HelpContent = {
                             ] },
                             { code: 'claude /login', caption: 'تسجيل الدخول من جديد' },
                             { code: 'launchctl kickstart -k gui/$(id -u)/com.aicourse.studio-worker', caption: 'ثم أعد تشغيل العامل إن لم يرجع العمل خلال دقائق' },
-                            { note: 'يسأل التطبيق Claude سؤالاً صغيراً كل نصف ساعة وهو مسجَّل الخروج، فيعرف وحده أنك دخلت. لا تحتاج إلى الضغط على شيء.' },
+                            { note: 'يسأل التطبيق Claude سؤالًا صغيرًا كل نصف ساعة وهو مسجَّل الخروج، فيعرف وحده أنك دخلت. لا تحتاج إلى الضغط على شيء.' },
                         ],
                         en: [
                             'Today and the Mac chip at the top of the Studio say “Claude on the Mac is signed out”. That means the worker is running and online, but the Claude program it writes with asked to be signed in again (it happens when the session expires). So the Studio can write nothing: no clip picks, captions, infographics or ad drafts.',
@@ -4630,11 +4630,11 @@ const HelpContent = {
                     title: { ar: 'تنبيه: عامل الاستوديو متوقف وهناك أعمال تنتظره', en: 'Alarm: the worker is offline with work waiting' },
                     body: {
                         ar: [
-                            'يظهر هذا التنبيه حين لا يتصل العامل لأكثر من 30 دقيقة وتنتظره في الوقت نفسه أعمال أكثر من 30 دقيقة. غالباً يكون الماك نائماً أو العامل متوقفاً.',
+                            'يظهر هذا التنبيه حين لا يتصل العامل لأكثر من 30 دقيقة وتنتظره في الوقت نفسه أعمال أكثر من 30 دقيقة. غالبًا يكون الماك نائمًا أو العامل متوقفًا.',
                             { ul: [
                                 'أيقظ الماك. يكمّل العامل وحده ويأخذ الأعمال المنتظرة (راجع «حين ينام الجهاز» أعلاه).',
-                                'إذا كان الماك مستيقظاً وما زال التنبيه موجوداً، أعد تشغيل العامل بالأمر في قسم التثبيت، وانظر السجل: `tail -f ~/Library/Logs/aicourse-studio-worker.log`.',
-                                'لا يضيع شيء من الطابور. وترسل لك الخدمة بريداً إلكترونياً مرة واحدة في اليوم ما دام الوضع هكذا.',
+                                'إذا كان الماك مستيقظًا وما زال التنبيه موجودًا، أعد تشغيل العامل بالأمر في قسم التثبيت، وانظر السجل: `tail -f ~/Library/Logs/aicourse-studio-worker.log`.',
+                                'لا يضيع شيء من الطابور. وترسل لك الخدمة بريدًا إلكترونيًا مرة واحدة في اليوم ما دام الوضع هكذا.',
                             ] },
                         ],
                         en: [
@@ -4653,7 +4653,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                'يمكنك ربط أكثر من عامل بمساحة العمل نفسها، مثل ماك آخر. أنشئ عاملاً مستقلاً لكل جهاز، فيكون لكل واحد رمزه، ويمكنك إلغاء أي واحد وحده.',
+                                'يمكنك ربط أكثر من عامل بمساحة العمل نفسها، مثل ماك آخر. أنشئ عاملًا مستقلًا لكل جهاز، فيكون لكل واحد رمزه، ويمكنك إلغاء أي واحد وحده.',
                                 'تذهب المهام إلى أول عامل فارغ يطلبها، وتعرض الشارة في الاستوديو آخر عامل تواصل.',
                                 'مهم: تُحفظ مسارات الدروس من الجهاز الذي فحص المكتبة. أي أن أي عامل آخر يجب أن تكون عنده الفيديوهات نفسها وبالمسار نفسه، وإلا فستفشل مهامه. الأسهل: عامل واحد للفهرسة والرسم.',
                                 'على الجهاز الواحد، عامل واحد فقط لكل ملف إعدادات. فإن شغّلت آخر، يكتب `another studio worker is running` ويخرج.',
@@ -4694,7 +4694,7 @@ const HelpContent = {
                                 'رقم الدرس في آخر اسم الملف: `context pyramid 1.2.mp4` هو الدرس 1.2.',
                                 'الفيديو الذي بلا رقم يُحتسب مقدمة القسم.',
                                 'الصيغ المقبولة: mp4 و mov و m4v.',
-                                'الفيديوهات الملقاة مباشرة في المجلد الرئيسي، أو في مجلدي `marketing` و`out`، لا تُحتسب دروساً.',
+                                'الفيديوهات الملقاة مباشرة في المجلد الرئيسي، أو في مجلدي `marketing` و`out`، لا تُحتسب دروسًا.',
                             ] },
                         ],
                         en: [
@@ -4714,8 +4714,8 @@ const HelpContent = {
                     title: { ar: 'فحص المكتبة', en: 'Scanning the library' },
                     body: {
                         ar: [
-                            'اضغط **افحص المكتبة** في أعلى صفحة **منشورات الكاروسيل**. يبحث العامل عن الفيديوهات ويضيفها دروساً بحالة **غير مفهرس بعد**. الفحص لا يحذف أي درس، ولو أضفت فيديوهات لاحقاً فافحص مرة أخرى.',
-                            'ولو كان الزر معطّلاً ومكتوباً عليه **لم يُحدَّد مجلد المكتبة**، فاضغط **حدّده من الإعدادات**.',
+                            'اضغط **افحص المكتبة** في أعلى صفحة **منشورات الكاروسيل**. يبحث العامل عن الفيديوهات ويضيفها دروسًا بحالة **غير مفهرس بعد**. الفحص لا يحذف أي درس، ولو أضفت فيديوهات لاحقًا فافحص مرة أخرى.',
+                            'ولو كان الزر معطّلًا ومكتوبًا عليه **لم يُحدَّد مجلد المكتبة**، فاضغط **حدّده من الإعدادات**.',
                         ],
                         en: [
                             'Press **Scan library** at the top of the **Carousels** screen. The worker finds the videos and adds them as lessons marked **Not indexed yet**. A scan never deletes a lesson; add more videos later and simply scan again.',
@@ -4730,7 +4730,7 @@ const HelpContent = {
                         ar: [
                             'الفهرسة أن يشاهد الذكاء الاصطناعي الدرس مرة واحدة ويكتب عنه:',
                             { ul: [
-                                'ملخصاً قصيراً.',
+                                'ملخصًا قصيرًا.',
                                 '**ما يعلّمه الدرس**: النقاط الأساسية.',
                                 'البرومبتات التي ظهرت على الشاشة، بحروفها.',
                                 'الأدوات التي استُخدمت، والنتائج التي عُرضت.',
@@ -4800,10 +4800,10 @@ const HelpContent = {
                         ar: [
                             { ul: [
                                 'عادة بضع دقائق للدرس، وتطول مع الدروس الطويلة أو الإنترنت البطيء، لأن أطول خطوة هي رفع النسخة الصغيرة.',
-                                'تُفهرس الدروس واحداً تلو الآخر، فقد يستغرق الكورس كاملاً ساعة أو أكثر.',
-                                'لا تحتاج إلى انتظارها كلها: يصبح كل درس جاهزاً للاختيار حين يُفهرس، ويتحدّث العدّاد وحده.',
-                                'تريد سرعة أكبر؟ `indexConcurrency` في ملف إعدادات العامل يجعله يعمل على حتى 4 دروس معاً، ويظل الرفع واحداً تلو الآخر.',
-                                'أبقِ الجهاز مستيقظاً والعامل متصلاً طوال الفهرسة: [[worker#sleep]].',
+                                'تُفهرس الدروس واحدًا تلو الآخر، فقد يستغرق الكورس كاملًا ساعة أو أكثر.',
+                                'لا تحتاج إلى انتظارها كلها: يصبح كل درس جاهزًا للاختيار حين يُفهرس، ويتحدّث العدّاد وحده.',
+                                'تريد سرعة أكبر؟ `indexConcurrency` في ملف إعدادات العامل يجعله يعمل على حتى 4 دروس معًا، ويظل الرفع واحدًا تلو الآخر.',
+                                'أبقِ الجهاز مستيقظًا والعامل متصلًا طوال الفهرسة: [[worker#sleep]].',
                             ] },
                         ],
                         en: [
@@ -4862,7 +4862,7 @@ const HelpContent = {
                                 ['الزاوية', 'شكل المنشور: **نصائح**، أو **خطوة بخطوة**، أو **أخطاء شائعة**، أو **قبل وبعد**، أو **قالب برومبت**، أو **نظرة على الكورس**، أو **يختارها الذكاء الاصطناعي**.'],
                                 ['عدد الشرائح', 'من 6 إلى 10. الأولى غلاف، والأخيرة دعوة لاتخاذ إجراء.'],
                                 ['الكلمة المفتاحية', 'كلمة واحدة يكتبها المتابع في التعليقات ليصله الرابط. اتركها فارغة وسيقترح لك كلمة لا تتعارض مع ردودك التلقائية المفعّلة. وتجنّب الكلمات القصيرة: [[campaigns#pitfall]].'],
-                                ['لون التمييز', 'اللون الذي تتلوّن به الكلمات المميزة. **من ألواني** يختار من ألوانك ويتجنب ما استخدمته مؤخراً، أو اختر لوناً بنفسك، أو اكتبه بصيغة `#RRGGBB`.'],
+                                ['لون التمييز', 'اللون الذي تتلوّن به الكلمات المميزة. **من ألواني** يختار من ألوانك ويتجنب ما استخدمته مؤخرًا، أو اختر لونًا بنفسك، أو اكتبه بصيغة `#RRGGBB`.'],
                             ] },
                             'واختياراتك تُحفظ على هذا الجهاز للكاروسيل القادم.',
                         ],
@@ -4884,7 +4884,7 @@ const HelpContent = {
                     title: { ar: 'المعاينة', en: 'The preview' },
                     body: {
                         ar: [
-                            'افتح المسودّة من **المسودات** عندما تصبح **جاهز**. المعاينة تعرض الشرائح المرسومة فعلاً:',
+                            'افتح المسودّة من **المسودات** عندما تصبح **جاهز**. المعاينة تعرض الشرائح المرسومة فعلًا:',
                             { ul: [
                                 'بدّل بين **إنستجرام 4:5** و**تيك توك 9:16**.',
                                 'تنقّل بين الشرائح بالأسهم، واضغط على شريحة (أو Enter) لتفتح تعديلها.',
@@ -4907,12 +4907,12 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                'عدّل النص في الحقول بجانب المعاينة: **العنوان**، و**الجزء المميّز** (كلمات من العنوان تتلوّن، ويجب أن تُكتب حرفياً كما هي في العنوان)، و**النص**، والعناصر.',
+                                'عدّل النص في الحقول بجانب المعاينة: **العنوان**، و**الجزء المميّز** (كلمات من العنوان تتلوّن، ويجب أن تُكتب حرفيًا كما هي في العنوان)، و**النص**، والعناصر.',
                                 '**نوع الشريحة**: غيّره، ويبقى العنوان والنص المشترك.',
                                 'قدّم الشرائح وأخّرها، أو **كرّر** شريحة، أو **أضف شريحة**، أو احذفها. حذفتها بالخطأ؟ **تراجع** يعيدها.',
                                 'للكاروسيل غلاف واحد ودعوة واحدة في آخره، وعدد الشرائح من 6 إلى 10.',
                                 '**المظهر**: غيّر لون التمييز للكاروسيل كله.',
-                                '**النصوص المرافقة**: **نص إنستجرام وفيسبوك**، و**عنوان تيك توك** (90 حرفاً كحد أقصى)، و**وصف تيك توك**. وتحت كل واحد السطر الذي يجب أن يكون فيه: نص إنستجرام فيه جملة التعليق بالكلمة المفتاحية، ووصف تيك توك فيه سطر البايو.',
+                                '**النصوص المرافقة**: **نص إنستجرام وفيسبوك**، و**عنوان تيك توك** (90 حرفًا كحد أقصى)، و**وصف تيك توك**. وتحت كل واحد السطر الذي يجب أن يكون فيه: نص إنستجرام فيه جملة التعليق بالكلمة المفتاحية، ووصف تيك توك فيه سطر البايو.',
                                 '**أتمتة الكلمة المفتاحية**: الكلمة، والرسالة الخاصة التي تصل كل من يعلّق بها.',
                             ] },
                             'وإن وُجدت أخطاء، تظهر **مشكلات يلزم إصلاحها** مع رابط لكل مشكلة في مكانها.',
@@ -4939,7 +4939,7 @@ const HelpContent = {
                             { ul: [
                                 'في شريحة **لقطة شاشة** (وفي الغلاف)، اضغط **غيّر اللقطة** أو **اختر لقطة**.',
                                 'ترى لقطات **دروس هذا الكاروسيل**، ويمكنك الاختيار من **دروس أخرى**.',
-                                '**اللقطات النظيفة فقط** مفعّل افتراضياً: يخفي اللقطات التي فيها أسهم أو خربشة أو شاشة تحميل. ومرّر المؤشر على لقطة لتراها كبيرة.',
+                                '**اللقطات النظيفة فقط** مفعّل افتراضيًا: يخفي اللقطات التي فيها أسهم أو خربشة أو شاشة تحميل. ومرّر المؤشر على لقطة لتراها كبيرة.',
                                 '**أزل** يزيل اللقطة من الشريحة.',
                             ] },
                         ],
@@ -4961,7 +4961,7 @@ const HelpContent = {
                             { ul: [
                                 'على أي شريحة اضغط **أعد الكتابة بالذكاء الاصطناعي**، واكتب في **التوجيه** ما تريد، مثل «أقصر» أو «ابدأ بالنتيجة»، ثم اضغط **أعد الكتابة**.',
                                 'يعيد كتابة هذه الشريحة فقط، ومن نفس الدروس، وضمن حدودها.',
-                                'تعديلاتك التي لم تُحفظ تُحفظ أولاً، ليعيد كتابة النسخة التي أمامك.',
+                                'تعديلاتك التي لم تُحفظ تُحفظ أولًا، ليعيد كتابة النسخة التي أمامك.',
                                 'تريد نسخة جديدة كاملة؟ **اكتبه من جديد** يكتب مسودّة أخرى بزاوية تختارها، وتبقى المسودّة الحالية كما هي.',
                             ] },
                         ],
@@ -5024,7 +5024,7 @@ const HelpContent = {
                                 'عندما يصبح الرسم **جاهز** وتكون قد حفظت كل تعديلاتك، اضغط **إلى الجدولة**.',
                                 'في **الموعد** ترى أقرب المواعيد الفارغة من جدولك في الإعدادات (منشور واحد لكل موعد)، أو اختر **وقت آخر…** وحدّده بنفسك.',
                                 'اختر ما سيحدث مع تيك توك (أدناه).',
-                                'اترك **إنشاء أتمتة الكلمة المفتاحية أيضاً** مفعّلاً، لتصل الرسالة كل من يعلّق بالكلمة.',
+                                'اترك **إنشاء أتمتة الكلمة المفتاحية أيضًا** مفعّلًا، لتصل الرسالة كل من يعلّق بالكلمة.',
                                 'اقرأ **ما الذي سيحدث**، واضغط زر الجدولة.',
                             ] },
                             { note: 'الأوقات المقترحة بتوقيت المنطقة الزمنية التي في إعدادات الاستوديو، والوقت المخصص بالتوقيت نفسه، توقيت مساحة العمل.' },
@@ -5047,7 +5047,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                'يُضاف منشور كاروسيل على إنستجرام وفيسبوك معاً في **الجدولة**، بالشرائح المرسومة ونص إنستجرام. حالاته في [[scheduling#statuses]].',
+                                'يُضاف منشور كاروسيل على إنستجرام وفيسبوك معًا في **الجدولة**، بالشرائح المرسومة ونص إنستجرام. حالاته في [[scheduling#statuses]].',
                                 'يُنشأ رد تلقائي للكلمة المفتاحية، إلا إذا كان لديك رد تلقائي مفعّل يردّ على الكلمة نفسها من قبل.',
                                 'تصبح المسودّة **مجدول** ويُغلق التعديل. تريد تغييرها؟ احذف المنشور من **الجدولة**.',
                                 '**افتح في الجدولة** يأخذك إلى المنشور.',
@@ -5068,9 +5068,9 @@ const HelpContent = {
                     title: { ar: 'خيارات تيك توك', en: 'The TikTok choices' },
                     body: {
                         ar: [
-                            'يبدأ المربع على **بلا نشر على تيك توك** ما لم تفعّل **الإرسال إلى تيك توك افتراضياً** في إعدادات الاستوديو، وعندها يبدأ على الإرسال.',
+                            'يبدأ المربع على **بلا نشر على تيك توك** ما لم تفعّل **الإرسال إلى تيك توك افتراضيًا** في إعدادات الاستوديو، وعندها يبدأ على الإرسال.',
                             { dl: [
-                                ['إضافة إلى طابور تيك توك', 'ما دام تيك توك لم يعتمد التطبيق: ينتظر الكاروسيل، وتنشره لاحقاً مع غيره في دفعة واحدة.'],
+                                ['إضافة إلى طابور تيك توك', 'ما دام تيك توك لم يعتمد التطبيق: ينتظر الكاروسيل، وتنشره لاحقًا مع غيره في دفعة واحدة.'],
                                 ['النشر على تيك توك في الموعد نفسه', 'يظهر بعد أن يعتمد تيك توك التطبيق، ويُنشر مع منشور إنستجرام.'],
                                 ['بلا نشر على تيك توك', 'إنستجرام وفيسبوك فقط.'],
                             ] },
@@ -5092,13 +5092,13 @@ const HelpContent = {
                         ar: [
                             'تجد الكاروسيل الذي في الطابور تحت **بانتظار تيك توك** أعلى الاستوديو.',
                             { ol: [
-                                'اجعل حسابك في تيك توك **خاصاً**.',
+                                'اجعل حسابك في تيك توك **خاصًا**.',
                                 'اضغط **انشر منشورات الكاروسيل المنتظرة على تيك توك**، وبعدها **انشر على تيك توك**.',
                                 'تُرسل كلها الآن، بفاصل 40 ثانية بين كل منشور، وكل واحد بخصوصية **أنا فقط**.',
-                                'عندما تنتهي كلها، أعِد الحساب عاماً، واجعل كل منشور عاماً من **⋯** ← **الخصوصية** ← **الجميع**.',
-                                'وفي كل مسودّة أشّر على **جُعل عامّاً على تيك توك**، لتتذكر ما أنهيته.',
+                                'عندما تنتهي كلها، أعِد الحساب عامًا، واجعل كل منشور عامًا من **⋯** ← **الخصوصية** ← **الجميع**.',
+                                'وفي كل مسودّة أشّر على **جُعل عامًّا على تيك توك**، لتتذكر ما أنهيته.',
                             ] },
-                            { warn: 'لا تُعد الحساب عاماً قبل أن تنتهي الدفعة كلها: قبل الاعتماد، يرفض تيك توك منشورات هذا التطبيق من الحساب العام.' },
+                            { warn: 'لا تُعد الحساب عامًا قبل أن تنتهي الدفعة كلها: قبل الاعتماد، يرفض تيك توك منشورات هذا التطبيق من الحساب العام.' },
                             'القواعد كاملة في [[tiktok#before-approval]].',
                         ],
                         en: [
@@ -5122,7 +5122,7 @@ const HelpContent = {
             slug: 'studio-settings',
             group: 'studio',
             icon: 'sliders-horizontal',
-            title: { ar: 'إعدادات الاستوديو حقلاً حقلاً', en: 'Studio settings, field by field' },
+            title: { ar: 'إعدادات الاستوديو حقلًا حقلًا', en: 'Studio settings, field by field' },
             summary: {
                 ar: 'الهوية البصرية، والأسلوب، والمنتج والدعوات، والجدول، ومجلد المكتبة، والعمّال.',
                 en: 'Brand kit, voice, product and calls to action, schedule, library folder and workers.',
@@ -5139,7 +5139,7 @@ const HelpContent = {
                                 ['اسم العلامة', 'الاسم الذي يناديك به الاستوديو.'],
                                 ['التوقيع (بالحروف اللاتينية)', 'التوقيع الذي في أسفل الشرائح، بالإنجليزية، مثل «AGENTIC AI».'],
                                 ['التوقيع (بلغتك)', 'نفس التوقيع بلغتك، مثل «علامتي».'],
-                                ['ألوان التمييز', 'الألوان التي يتناوب عليها الكاروسيل، ويتجنب أحدث لون استخدمته. **أضف لوناً** يضيف لوناً، ويجب أن يبقى لون واحد على الأقل.'],
+                                ['ألوان التمييز', 'الألوان التي يتناوب عليها الكاروسيل، ويتجنب أحدث لون استخدمته. **أضف لونًا** يضيف لونًا، ويجب أن يبقى لون واحد على الأقل.'],
                                 ['لون الحبر / لون الورق / اللون الخافت', 'لون النص، ولون الخلفية، ولون النص الثانوي.'],
                                 ['خط العناوين', 'Cairo أو Tajawal أو IBM Plex Sans Arabic أو Inter.'],
                                 ['خط الكود', 'الخط الذي تُكتب به البرومبتات والأكواد.'],
@@ -5171,7 +5171,7 @@ const HelpContent = {
                                 ['الأرقام', '**هندية (١٢٣)** أو **لاتينية (123)**.'],
                                 ['دليل الأسلوب', 'كيف تكتب: النبرة، واللهجة، والكلمات التي تحبها، والتي تتجنبها. يلتزم الكاتب به في كل كاروسيل.'],
                             ] },
-                            { tip: 'دليل أسلوب جيد قصير ومحدد، مثل: «فصحى بسيطة، جمل قصيرة، النتيجة أولاً وبعدها الأداة، بدون مبالغة ولا وعود».' },
+                            { tip: 'دليل أسلوب جيد قصير ومحدد، مثل: «فصحى بسيطة، جمل قصيرة، النتيجة أولًا وبعدها الأداة، بدون مبالغة ولا وعود».' },
                         ],
                         en: [
                             { dl: [
@@ -5191,7 +5191,7 @@ const HelpContent = {
                             { dl: [
                                 ['اسم المنتج', 'الذي تروّج له.'],
                                 ['رابط المنتج', 'الرابط الذي ترسله الرسالة الخاصة، ومعه رمز الإحالة. يجب أن يبدأ بـ `https://`.'],
-                                ['حقائق', 'حقائق قصيرة وصحيحة يجوز للشرائح ذكرها، مثل «34 درساً». لا يدّعي الكاتب عن منتجك شيئاً غيرها.'],
+                                ['حقائق', 'حقائق قصيرة وصحيحة يجوز للشرائح ذكرها، مثل «34 درسًا». لا يدّعي الكاتب عن منتجك شيئًا غيرها.'],
                                 ['نقاط الرسالة الخاصة', 'القائمة التي توضع مكان `{bullets}` في قالب الرسالة.'],
                             ] },
                             '**الدعوات لاتخاذ إجراء:**',
@@ -5258,8 +5258,8 @@ const HelpContent = {
                         ar: [
                             { dl: [
                                 ['المنطقة الزمنية', 'المواعيد اليومية بتوقيت هذه المنطقة، مثل `Europe/London`.'],
-                                ['المواعيد اليومية', 'الأوقات التي يُنشر فيها منشور كل يوم، مثل 13:00 و21:00. **أضف موعداً** يضيف وقتاً، ويجب أن يبقى وقت واحد على الأقل. وتقترح الجدولة عليك أقرب موعد فارغ، منشوراً واحداً لكل موعد.'],
-                                ['الإرسال إلى تيك توك افتراضياً', 'متوقف في البداية: يبدأ مربع الجدولة على «بلا نشر على تيك توك». فعّله إن كنت تريد أن يبدأ على الإرسال (الطابور، أو الموعد نفسه بعد اعتماد التطبيق). ويمكنك دائماً تغيير الاختيار لكل منشور.'],
+                                ['المواعيد اليومية', 'الأوقات التي يُنشر فيها منشور كل يوم، مثل 13:00 و21:00. **أضف موعدًا** يضيف وقتًا، ويجب أن يبقى وقت واحد على الأقل. وتقترح الجدولة عليك أقرب موعد فارغ، منشورًا واحدًا لكل موعد.'],
+                                ['الإرسال إلى تيك توك افتراضيًا', 'متوقف في البداية: يبدأ مربع الجدولة على «بلا نشر على تيك توك». فعّله إن كنت تريد أن يبدأ على الإرسال (الطابور، أو الموعد نفسه بعد اعتماد التطبيق). ويمكنك دائمًا تغيير الاختيار لكل منشور.'],
                             ] },
                         ],
                         en: [
@@ -5277,7 +5277,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { dl: [
-                                ['المجلد على جهاز الماك', 'المسار الكامل للمجلد الذي يفحصه العامل، مثل `/Users/you/Videos`. يجب أن يكون داخل مجلد الكورس في إعدادات العامل (`courseRoot`). وإذا تركته فارغاً، يتوقف الفحص.'],
+                                ['المجلد على جهاز الماك', 'المسار الكامل للمجلد الذي يفحصه العامل، مثل `/Users/you/Videos`. يجب أن يكون داخل مجلد الكورس في إعدادات العامل (`courseRoot`). وإذا تركته فارغًا، يتوقف الفحص.'],
                             ] },
                             'ترتيب المجلد والأسماء في [[library#folder]].',
                         ],
@@ -5295,9 +5295,9 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                '**عامل جديد** ← **أنشئ عاملاً**: يظهر لك رمزه مرة واحدة. انسخه والصقه في الحقل `token` داخل `studio.config.json` على جهازك، واضغط **نسخته**.',
+                                '**عامل جديد** ← **أنشئ عاملًا**: يظهر لك رمزه مرة واحدة. انسخه والصقه في الحقل `token` داخل `studio.config.json` على جهازك، واضغط **نسخته**.',
                                 'ترى بجانب كل عامل **آخر ظهور** أو **لم يتصل بعد**.',
-                                '**ألغِ** يوقف العامل في الحال ويرفض رمزه. ولاستخدام الجهاز نفسه مرة أخرى، أنشئ عاملاً جديداً والصق رمزه.',
+                                '**ألغِ** يوقف العامل في الحال ويرفض رمزه. ولاستخدام الجهاز نفسه مرة أخرى، أنشئ عاملًا جديدًا والصق رمزه.',
                             ] },
                             'كل شيء عن العامل في [[worker]].',
                         ],
@@ -5342,7 +5342,7 @@ const HelpContent = {
                     title: { ar: 'ماذا تفعل صفحة الريلز؟', en: 'What the Monteur does' },
                     body: {
                         ar: [
-                            'تحوّل صفحة الريلز فيديوهاتك الطويلة إلى ريلز قصيرة. تستمع إلى كل فيديو، وتختار اللحظات التي تبدأ بجملة تشدّ، وفيها فكرة واحدة لها نتيجة، وتُفهم دون ما قبلها، وتقصّ كل لحظة ريلاً عمودياً: العنوان على الشاشة من أول لقطة، والكلام مكتوب فوق الصورة، وآخر بطاقة تطلب الكلمة المفتاحية. بعدها تكتب النصوص، وأنت تعتمد كل ريل قبل أن يُنشر أي شيء.',
+                            'تحوّل صفحة الريلز فيديوهاتك الطويلة إلى ريلز قصيرة. تستمع إلى كل فيديو، وتختار اللحظات التي تبدأ بجملة تشدّ، وفيها فكرة واحدة لها نتيجة، وتُفهم دون ما قبلها، وتقصّ كل لحظة ريلًا عموديًا: العنوان على الشاشة من أول لقطة، والكلام مكتوب فوق الصورة، وآخر بطاقة تطلب الكلمة المفتاحية. بعدها تكتب النصوص، وأنت تعتمد كل ريل قبل أن يُنشر أي شيء.',
                             { dl: [
                                 ['جهازك الماك (العامل)', 'يقرأ المجلد، ويستمع إلى الفيديو ويكتب كلامه، ويرسم الريلز الجاهزة. يجب أن يكون قيد التشغيل في هذه الخطوات: [[worker]].'],
                                 ['الذكاء الاصطناعي', 'يختار اللحظات ويكتب العناوين والنصوص. وأنت تحدد من الإعدادات أي ذكاء اصطناعي يتولى ذلك: [[monteur#settings]].'],
@@ -5366,14 +5366,14 @@ const HelpContent = {
                     title: { ar: 'أول مرة: التجهيز', en: 'The first time: set it up' },
                     body: {
                         ar: [
-                            'عندما تفتح **الاستوديو** ← **الريلز** تنفتح الصفحة على **جهّز الريلز**: ثلاث خطوات تُحفظ معاً بزر **احفظ وابدأ**، ولا يُحفظ شيء قبل أن تضغطه.',
+                            'عندما تفتح **الاستوديو** ← **الريلز** تنفتح الصفحة على **جهّز الريلز**: ثلاث خطوات تُحفظ معًا بزر **احفظ وابدأ**، ولا يُحفظ شيء قبل أن تضغطه.',
                             { ol: [
-                                '**اختر مصدر الفيديوهات:** **مجلدي** (فيديوهات جديدة تضعها في مجلد على جهازك الماك) أو **مكتبة الكورس** (الدروس التالية من مكتبة الاستوديو بالترتيب، وكل درس يُستخدم مرة واحدة). ومع **مجلدي** اختر المجلد أيضاً: [[monteur#folder]].',
+                                '**اختر مصدر الفيديوهات:** **مجلدي** (فيديوهات جديدة تضعها في مجلد على جهازك الماك) أو **مكتبة الكورس** (الدروس التالية من مكتبة الاستوديو بالترتيب، وكل درس يُستخدم مرة واحدة). ومع **مجلدي** اختر المجلد أيضًا: [[monteur#folder]].',
                                 '**اختر الأوقات:** **وقت التشغيل** وهو وقت التشغيل اليومي، و**أوقات النشر** وتصل لأربعة أوقات في اليوم.',
                                 '**اختر العدد والطول:** **فيديوهات في كل تشغيل**، و**أقصى عدد ريلز من كل فيديو**، و**طول الريل**، و**انشر على**، وبقية الخيارات التي في [[monteur#settings]].',
                             ] },
-                            'مفتاح **شغّله كل يوم** يبدأ مفعّلاً في هذا التجهيز. وبعد الحفظ ينطوي التجهيز في سطر واحد تحت **الإعدادات** وبجانبه **عدّل الإعدادات**، وتظهر لك **قائمة المراجعة**.',
-                            { note: 'إن لم يعرف ملفك بعد من يظهر في الفيديو، يفتح لك تفعيل الريلز ورقة قصيرة عنوانها «بضعة تفاصيل أولًا»: عبّئها ويكتمل التفعيل. ولو ردّت الصفحة بـ«أكمل ملفك قبل تشغيل هذا» فأساسيات إعدادك ناقصة، أكملها أولاً: [[onboarding#steps]].' },
+                            'مفتاح **شغّله كل يوم** يبدأ مفعّلًا في هذا التجهيز. وبعد الحفظ ينطوي التجهيز في سطر واحد تحت **الإعدادات** وبجانبه **عدّل الإعدادات**، وتظهر لك **قائمة المراجعة**.',
+                            { note: 'إن لم يعرف ملفك بعد من يظهر في الفيديو، يفتح لك تفعيل الريلز ورقة قصيرة عنوانها «بضعة تفاصيل أولًا»: عبّئها ويكتمل التفعيل. ولو ردّت الصفحة بـ«أكمل ملفك قبل تشغيل هذا» فأساسيات إعدادك ناقصة، أكملها أولًا: [[onboarding#steps]].' },
                         ],
                         en: [
                             'The first time you open **Studio** → **Reels**, the page opens as **Set up Reels**: three steps, saved together with **Save and start**. Nothing is saved until you press it.',
@@ -5392,12 +5392,12 @@ const HelpContent = {
                     title: { ar: 'اختيار المجلد', en: 'Choosing the folder' },
                     body: {
                         ar: [
-                            'مع **مجلدي** اضغط **اختر المجلد** بجانب **المجلد**. تنفتح نافذة اختيار مجلد على جهازك الماك، الذي يشغّل العامل. اختر المجلد من هناك ويتعبّأ مساره هنا. تنتظرك النافذة 5 دقائق. وإن لم يُختر شيء، اضغط الزر مرة أخرى أو اكتب المسار كاملاً بنفسك، مثل `/Users/you/Videos/Reels`.',
+                            'مع **مجلدي** اضغط **اختر المجلد** بجانب **المجلد**. تنفتح نافذة اختيار مجلد على جهازك الماك، الذي يشغّل العامل. اختر المجلد من هناك ويتعبّأ مساره هنا. تنتظرك النافذة 5 دقائق. وإن لم يُختر شيء، اضغط الزر مرة أخرى أو اكتب المسار كاملًا بنفسك، مثل `/Users/you/Videos/Reels`.',
                             { ul: [
-                                'إن كان الماك مطفأً أو نائماً، تنفتح النافذة عندما يعود متصلاً، وتخبرك الصفحة بذلك وهي تنتظر. وإن مرّت 10 دقائق قبل أن يعود، تخبرك الصفحة بأن أحداً لم يكن ينتظر النافذة، فاضغط **اختر المجلد** مرة أخرى.',
+                                'إن كان الماك مطفأً أو نائمًا، تنفتح النافذة عندما يعود متصلًا، وتخبرك الصفحة بذلك وهي تنتظر. وإن مرّت 10 دقائق قبل أن يعود، تخبرك الصفحة بأن أحدًا لم يكن ينتظر النافذة، فاضغط **اختر المجلد** مرة أخرى.',
                                 'يُقرأ المستوى الأول من المجلد فقط، فالفيديوهات داخل المجلدات الفرعية لا تُؤخذ. ولا يُؤخذ الملف إلا بعد أن تمر عليه دقيقة في المجلد، لئلا يُقرأ فيديو لا يزال يُنسخ.',
-                                'الملفات التي تُؤخذ `.mp4` و`.mov` و`.m4v` و`.mkv` و`.webm`، الأقدم أولاً، حتى **فيديوهات في كل تشغيل** (من 1 إلى 10) في كل تشغيل.',
-                                'ومع **مكتبة الكورس** لا يوجد مجلد تختاره: تأخذ الصفحة دروس مكتبة الاستوديو واحداً واحداً بترتيب الدروس، وكل درس مرة واحدة. وحين يصبح لكل الدروس ريلز، يخبرك **شغّل الآن** بذلك ويطلب منك أن تفحص المكتبة في الاستوديو أولاً: [[library]].',
+                                'الملفات التي تُؤخذ `.mp4` و`.mov` و`.m4v` و`.mkv` و`.webm`، الأقدم أولًا، حتى **فيديوهات في كل تشغيل** (من 1 إلى 10) في كل تشغيل.',
+                                'ومع **مكتبة الكورس** لا يوجد مجلد تختاره: تأخذ الصفحة دروس مكتبة الاستوديو واحدًا واحدًا بترتيب الدروس، وكل درس مرة واحدة. وحين يصبح لكل الدروس ريلز، يخبرك **شغّل الآن** بذلك ويطلب منك أن تفحص المكتبة في الاستوديو أولًا: [[library]].',
                             ] },
                         ],
                         en: [
@@ -5417,10 +5417,10 @@ const HelpContent = {
                     body: {
                         ar: [
                             { dl: [
-                                ['**شغّله كل يوم**', 'مفعّل: يعمل وحده في **وقت التشغيل** بتوقيت مساحتك. وإذا كان الماك نائماً وقتها يعمل حين يستيقظ. متوقف: لا يوجد تشغيل يومي، ويبقى **شغّل الآن** يعمل.'],
-                                ['**شغّل الآن**', 'يقرأ المجلد في الحال، سواء كان التشغيل اليومي مفعّلاً أو لا. يحتاج إلى مجلد (أو دروساً باقية)، ويتعطّل الزر ما دام هناك تشغيل منتظر بالفعل.'],
+                                ['**شغّله كل يوم**', 'مفعّل: يعمل وحده في **وقت التشغيل** بتوقيت مساحتك. وإذا كان الماك نائمًا وقتها يعمل حين يستيقظ. متوقف: لا يوجد تشغيل يومي، ويبقى **شغّل الآن** يعمل.'],
+                                ['**شغّل الآن**', 'يقرأ المجلد في الحال، سواء كان التشغيل اليومي مفعّلًا أو لا. يحتاج إلى مجلد (أو دروسًا باقية)، ويتعطّل الزر ما دام هناك تشغيل منتظر بالفعل.'],
                             ] },
-                            'يخبرك الشريط تحت التبويبات إن كان التشغيل اليومي مفعّلاً، ومتى التشغيل القادم، وماذا وجد آخر تشغيل (مثل «فيديوهان جديدان»)، وإن كان العامل متصلاً. وإذا كان المصدر **مكتبة الكورس** وصار لكل درس فيها ريلزه، تتحول حالة التشغيل إلى شارة برتقالية **لا جديد لقصّه** بدل «مفعّل»، لأن التشغيل اليومي لن يجد ما يقصّه: أضف فيديوهات، أو انتقل إلى مجلد. ويعرض قسم **الفيديوهات** (تحت قائمة المراجعة) كل فيديو وأين وصل:',
+                            'يخبرك الشريط تحت التبويبات إن كان التشغيل اليومي مفعّلًا، ومتى التشغيل القادم، وماذا وجد آخر تشغيل (مثل «فيديوهان جديدان»)، وإن كان العامل متصلًا. وإذا كان المصدر **مكتبة الكورس** وصار لكل درس فيها ريلزه، تتحول حالة التشغيل إلى شارة برتقالية **لا جديد لقصّه** بدل «مفعّل»، لأن التشغيل اليومي لن يجد ما يقصّه: أضف فيديوهات، أو انتقل إلى مجلد. ويعرض قسم **الفيديوهات** (تحت قائمة المراجعة) كل فيديو وأين وصل:',
                             { dl: [
                                 ['تفريغ الكلام', 'العامل يسمع الفيديو ويكتب كلامه.'],
                                 ['بانتظار القص', 'الكلام جاهز وينتظر اختيار اللحظات.'],
@@ -5453,10 +5453,10 @@ const HelpContent = {
                 },
                 {
                     id: 'count',
-                    title: { ar: 'كم ريلاً يخرج من الفيديو؟', en: 'How many reels one video gives' },
+                    title: { ar: 'كم ريلًا يخرج من الفيديو؟', en: 'How many reels one video gives' },
                     body: {
                         ar: [
-                            'ريل واحد لكل 10 دقائق بدأت من الفيديو، ولا يزيد على **أقصى عدد ريلز من كل فيديو** (من 1 إلى 5)، ومن اللحظات القوية فقط. أي أن فيديو من 5 دقائق ينتج ريلاً واحداً على الأكثر، وفيديو من 11 دقيقة ريلين، وفيديو من 33 دقيقة ثلاثة (إن كان الإعداد 3). والرقم سقف وليس حصة: فيديو ليس فيه لحظة قوية لا ينتج شيئاً، وترى عليه «لا لحظة قوية».',
+                            'ريل واحد لكل 10 دقائق بدأت من الفيديو، ولا يزيد على **أقصى عدد ريلز من كل فيديو** (من 1 إلى 5)، ومن اللحظات القوية فقط. أي أن فيديو من 5 دقائق ينتج ريلًا واحدًا على الأكثر، وفيديو من 11 دقيقة ريلين، وفيديو من 33 دقيقة ثلاثة (إن كان الإعداد 3). والرقم سقف وليس حصة: فيديو ليس فيه لحظة قوية لا ينتج شيئًا، وترى عليه «لا لحظة قوية».',
                             { ul: [
                                 'لا يُنشر ريل من فيديو واحد في اليوم نفسه مع ريل آخر منه: إن كان ريل من الفيديو نفسه يُنشر ذلك اليوم، ينتقل الاعتماد إلى أقرب يوم متاح.',
                                 'تُستبعد اللحظات الأقصر من **الأقصر (بالثواني)** أو الأطول من **الأطول (بالثواني)**. والافتراضي من 20 إلى 45 ثانية، ويجب أن يكون الأطول أكبر من الأقصر.',
@@ -5476,23 +5476,23 @@ const HelpContent = {
                     title: { ar: 'مراجعة الريل وتعديله', en: 'Reviewing and editing a reel' },
                     body: {
                         ar: [
-                            'تظهر الريلز في **قائمة المراجعة**، أحدث فيديو أولاً وأفضل ريل منه أولاً. وفي كل بطاقة:',
+                            'تظهر الريلز في **قائمة المراجعة**، أحدث فيديو أولًا وأفضل ريل منه أولًا. وفي كل بطاقة:',
                             { dl: [
-                                ['الفيديو', 'شغّله مع غلافه. وإذا وُجدت نسخة لتيك توك أو يوتيوب يفتحها **شاهد نسخة تيك توك**: آخر بطاقة فيها تقول إن الرابط في البايو بدل أن تطلب تعليقاً.'],
+                                ['الفيديو', 'شغّله مع غلافه. وإذا وُجدت نسخة لتيك توك أو يوتيوب يفتحها **شاهد نسخة تيك توك**: آخر بطاقة فيها تقول إن الرابط في البايو بدل أن تطلب تعليقًا.'],
                                 ['التقييم', 'مدى احتمال انتشار اللحظة برأي صفحة الريلز من 10، والعلامات الأربع التي خرج منها: البداية والاستقلال والنتيجة وقابلية الإرسال.'],
                                 ['يبدأ بـ / لماذا هذه اللحظة', 'أول جملة منطوقة في الريل، وسبب اختيار اللحظة.'],
-                                ['**العنوان على الفيديو**', 'حتى 60 حرفاً، ويظهر من أول لقطة، فهو على صورة الريل في شبكة ملفك أيضاً.'],
+                                ['**العنوان على الفيديو**', 'حتى 60 حرفًا، ويظهر من أول لقطة، فهو على صورة الريل في شبكة ملفك أيضًا.'],
                                 ['**نص إنستجرام وفيسبوك** و**نص تيك توك**', 'كل واحد حتى 2,200 حرف.'],
                                 ['**الكلمة المفتاحية للتعليقات**', 'كلمة واحدة من 4 أحرف على الأقل. تظهر على آخر بطاقة في الفيديو، وهي التي يكتبها المتابع في التعليقات لتصله رسالتك.'],
                                 ['**الرسالة الخاصة والنص البديل**', 'قسم مطوي فيه الرسالة الخاصة التي تصل من يعلّق بالكلمة، والنص البديل للصورة.'],
                             ] },
                             { ul: [
-                                'يجب أن يبقى في نص إنستجرام وفيسبوك السطر الذي يطلب الكلمة المفتاحية، والكلمة بين « » مثل «سعر». تعرض البطاقة علامة صح أو تحذيراً، ويرفض الحفظ نصاً أسقطها: لأن الناس سيعلّقون ولن يردّ عليهم أحد.',
+                                'يجب أن يبقى في نص إنستجرام وفيسبوك السطر الذي يطلب الكلمة المفتاحية، والكلمة بين « » مثل «سعر». تعرض البطاقة علامة صح أو تحذيرًا، ويرفض الحفظ نصًا أسقطها: لأن الناس سيعلّقون ولن يردّ عليهم أحد.',
                                 'إن غيّرت العنوان أو الكلمة المفتاحية، يُرسم الفيديو من جديد على جهازك الماك لأنهما مطبوعان عليه، وتنبّهك البطاقة قبل الحفظ. أما تغيير النص فقط فلا يعيد الرسم.',
                                 'تحلّ الكلمة الجديدة محل القديمة داخل النص، وتمسح الصيغ الأخرى للقديمة.',
-                                '**احفظ التعديلات** يحفظ تعديلاتك، و**اعتمد** يتوقف حتى تحفظ أو تتجاهل ("احفظ تعديلاتك أو تجاهلها أولاً").',
+                                '**احفظ التعديلات** يحفظ تعديلاتك، و**اعتمد** يتوقف حتى تحفظ أو تتجاهل ("احفظ تعديلاتك أو تجاهلها أولًا").',
                             ] },
-                            { tip: 'قبل أن تعتمد شغّل الفيديو كاملاً وأنت تستمع إليه. تختار الصفحة وتقصّ، لكن من يوقّع على الريل هو أنت.' },
+                            { tip: 'قبل أن تعتمد شغّل الفيديو كاملًا وأنت تستمع إليه. تختار الصفحة وتقصّ، لكن من يوقّع على الريل هو أنت.' },
                         ],
                         en: [
                             'Reels land in the **Review queue**, newest video first and the Monteur’s best reel of each first. Each card shows:',
@@ -5524,10 +5524,10 @@ const HelpContent = {
                             { dl: [
                                 ['الموعد', 'أول موعد متاح من **أوقات النشر** بتوقيت مساحتك. **غيّر الموعد** يتيح لك كتابة يوم ووقت آخرين، و**استخدم أقرب موعد متاح** يعيدك إلى الموعد التلقائي. وريلان من فيديو واحد لا يخرجان في يوم واحد: إن كان ريل منه يُنشر ذلك اليوم يصبح الزر **اعتمد لأقرب يوم متاح**.'],
                                 ['إنستجرام وفيسبوك', 'منشور واحد للاثنين (أو لواحد منهما حسب **انشر على**): الفيديو وغلافه و**نص إنستجرام وفيسبوك**.'],
-                                ['تيك توك', 'منشور خاص به، بنسخة الفيديو لتيك توك و**نص تيك توك**. يجب أن يكون تيك توك متصلاً وإلا فسيرفض الاعتماد: صِل تيك توك من الإعدادات أو أزله من **انشر على**: [[tiktok#connect]]. وقبل أن يعتمد تيك توك التطبيق يُنشر بخصوصية «أنا فقط»: [[tiktok#before-approval]].'],
-                                ['يوتيوب', 'منشور Short بنسخة تيك توك من الفيديو، وعنوان الريل، ونص تيك توك (ومعه رابط منتجك إذا حددت واحداً). ويوتيوب غير المتصل لا يمنع نشر الريل في إنستجرام وفيسبوك: يفشل منشوره في **الجدولة** ويذكر السبب: [[youtube#disconnected]].'],
+                                ['تيك توك', 'منشور خاص به، بنسخة الفيديو لتيك توك و**نص تيك توك**. يجب أن يكون تيك توك متصلًا وإلا فسيرفض الاعتماد: صِل تيك توك من الإعدادات أو أزله من **انشر على**: [[tiktok#connect]]. وقبل أن يعتمد تيك توك التطبيق يُنشر بخصوصية «أنا فقط»: [[tiktok#before-approval]].'],
+                                ['يوتيوب', 'منشور Short بنسخة تيك توك من الفيديو، وعنوان الريل، ونص تيك توك (ومعه رابط منتجك إذا حددت واحدًا). ويوتيوب غير المتصل لا يمنع نشر الريل في إنستجرام وفيسبوك: يفشل منشوره في **الجدولة** ويذكر السبب: [[youtube#disconnected]].'],
                             ] },
-                            'والرد التلقائي بالرسائل: كل ريل له منشور في إنستجرام أو فيسبوك يلزمه رد تلقائي على كلمته. إن كان لديك رد تلقائي مفعّل لكل المنشورات يردّ على الكلمة، يُستخدم هو. وإلا ينشئ الاعتماد رداً تلقائياً مفعّلاً للكلمة (وصيغها الأخرى): يرسل الرسالة التي كُتبت للريل، بدون رد علني، ويطابق الكلمة كاملة. وإذا كانت الكلمة تتعارض مع كلمة مفعّلة لديك يرفض الاعتماد ويخبرك أي كلمة، فغيّر الكلمة.',
+                            'والرد التلقائي بالرسائل: كل ريل له منشور في إنستجرام أو فيسبوك يلزمه رد تلقائي على كلمته. إن كان لديك رد تلقائي مفعّل لكل المنشورات يردّ على الكلمة، يُستخدم هو. وإلا ينشئ الاعتماد ردًا تلقائيًا مفعّلًا للكلمة (وصيغها الأخرى): يرسل الرسالة التي كُتبت للريل، بدون رد علني، ويطابق الكلمة كاملة. وإذا كانت الكلمة تتعارض مع كلمة مفعّلة لديك يرفض الاعتماد ويخبرك أي كلمة، فغيّر الكلمة.',
                             { ul: [
                                 'تصبح منشورات الريل بعدها منشورات جدولة عادية: عدّلها أو احذفها أو انشرها الآن من **الجدولة**. ولا يُعدَّل الريل المجدول من هنا.',
                                 'إن حذفت كل منشورات الريل قبل موعدها، يعود الريل إلى **قائمة المراجعة**.',
@@ -5556,10 +5556,10 @@ const HelpContent = {
                     title: { ar: 'الجدولة التلقائية', en: 'Automatic scheduling' },
                     body: {
                         ar: [
-                            'تحت **عندما يجهز الريل** اختر **أراجعه بنفسي** (الافتراضي)، أو **جدوِله تلقائياً**: تعتمد الصفحة نفسها كل ريل بمجرد أن يجهز، بأقرب موعد نشر متاح وبالرد التلقائي، وبفحوصات زر **اعتمد** نفسها.',
+                            'تحت **عندما يجهز الريل** اختر **أراجعه بنفسي** (الافتراضي)، أو **جدوِله تلقائيًا**: تعتمد الصفحة نفسها كل ريل بمجرد أن يجهز، بأقرب موعد نشر متاح وبالرد التلقائي، وبفحوصات زر **اعتمد** نفسها.',
                             { ul: [
-                                'الريل الذي لا تستطيع الصفحة جدولته (لا يوجد يوم متاح، أو كلمة تتعارض، أو تيك توك غير جاهز) يبقى في **قائمة المراجعة** ومعه السبب: «لم يُجدول تلقائياً». تجرّب الصفحة مرة أخرى لاحقاً، ويمكنك تعديله أو اعتماده بنفسك.',
-                                'هذا الإعداد مستقل عن **شغّله كل يوم**: إن كان التشغيل اليومي متوقفاً والجدولة التلقائية مفعّلة، فالريلز التي تجهز تُجدول أيضاً.',
+                                'الريل الذي لا تستطيع الصفحة جدولته (لا يوجد يوم متاح، أو كلمة تتعارض، أو تيك توك غير جاهز) يبقى في **قائمة المراجعة** ومعه السبب: «لم يُجدول تلقائيًا». تجرّب الصفحة مرة أخرى لاحقًا، ويمكنك تعديله أو اعتماده بنفسك.',
+                                'هذا الإعداد مستقل عن **شغّله كل يوم**: إن كان التشغيل اليومي متوقفًا والجدولة التلقائية مفعّلة، فالريلز التي تجهز تُجدول أيضًا.',
                             ] },
                         ],
                         en: [
@@ -5573,14 +5573,14 @@ const HelpContent = {
                 },
                 {
                     id: 'settings',
-                    title: { ar: 'الإعدادات واحداً واحداً', en: 'The settings, one by one' },
+                    title: { ar: 'الإعدادات واحدًا واحدًا', en: 'The settings, one by one' },
                     body: {
                         ar: [
                             'افتح **الإعدادات** ثم **عدّل الإعدادات**، وبعد التعديل اضغط **احفظ الإعدادات**:',
                             { dl: [
-                                ['**الذكاء الاصطناعي لاختيار المقاطع وكتابة النصوص والتعديلات**', 'من يختار اللحظات ويكتب النصوص: **Gemini (داخل التطبيق)**، أو **Claude على الماك** (للمساحات التي سمح لها مسؤول المنصة فقط)، أو **مزوّدو الذكاء الاصطناعي (تعدّهم المنصّة)** وهو ما تبدأ به المساحة الجديدة. وإن لم يوجد مزوّد جاهز يتوقف الفيديو ويقول السبب، وزر **أعد المحاولة** يطلبه من جديد حين يجهز واحد.'],
+                                ['**الذكاء الاصطناعي لاختيار المقاطع وكتابة النصوص والتعديلات**', 'من يختار اللحظات ويكتب النصوص: **Gemini (داخل التطبيق)**، أو **Claude على الماك** (للمساحات التي سمح لها مشرف المنصة فقط)، أو **مزوّدو الذكاء الاصطناعي (تعدّهم المنصّة)** وهو ما تبدأ به المساحة الجديدة. وإن لم يوجد مزوّد جاهز يتوقف الفيديو ويقول السبب، وزر **أعد المحاولة** يطلبه من جديد حين يجهز واحد.'],
                                 ['**نمط التعديلات**', '**كلاسيكي** أو **ورقي** (بطاقات تنفتح وحروف من ورق وأيقونات تُرسم أمامك ولقطات مساندة بالأبيض والأسود). يسري التغيير على الفيديو التالي الذي يُجهَّز.'],
-                                ['«لمسات بشرية»', 'تبديل الكاميرا ورسومات باليد وتظليل الكلمات وانتقالات وتجميد اللقطة، ليبدو الريل كأنه مُحرَّر يدوياً. تبديل الكاميرا وتجميد اللقطة والكلمات التي خلفك لا تكون إلا في الفيديوهات التي تتكلم فيها أمام الكاميرا.'],
+                                ['«لمسات بشرية»', 'تبديل الكاميرا ورسومات باليد وتظليل الكلمات وانتقالات وتجميد اللقطة، ليبدو الريل كأنه مُحرَّر يدويًا. تبديل الكاميرا وتجميد اللقطة والكلمات التي خلفك لا تكون إلا في الفيديوهات التي تتكلم فيها أمام الكاميرا.'],
                                 ['**انشر على**', 'إنستجرام وفيسبوك وتيك توك ويوتيوب، ويجب أن تختار منصة واحدة على الأقل. تيك توك ويوتيوب يأخذان نسخة أخرى من الفيديو، آخر بطاقة فيها تقول إن الرابط في البايو، لأنهما لا يردّان على التعليق برسالة خاصة.'],
                                 ['**أوقات النشر**', 'من وقت إلى أربعة أوقات في اليوم بتوقيت مساحتك. يأخذ الاعتماد أول وقت متاح.'],
                             ] },
@@ -5589,7 +5589,7 @@ const HelpContent = {
                         en: [
                             'Open **Settings**, then **Edit settings**, and press **Save settings** when you are done:',
                             { dl: [
-                                ['**AI for picking, captions and edits**', 'Who picks the moments and writes the texts: **Gemini (in the app)**, **Claude on the Mac** (only for workspaces the platform administrator has allowed to use it), or **AI providers (set up by the platform)**, which is what a new workspace starts with. If no AI provider is ready, the video stops with the reason, and **Retry** asks again once one is.'],
+                                ['**AI for picking, captions and edits**', 'Who picks the moments and writes the texts: **Gemini (in the app)**, **Claude on the Mac** (only for workspaces the platform admin has allowed to use it), or **AI providers (set up by the platform)**, which is what a new workspace starts with. If no AI provider is ready, the video stops with the reason, and **Retry** asks again once one is.'],
                                 ['**Edit style**', '**Classic** or **Paper** (unfolding cards, paper letters, drawn icons and black-and-white b-roll). A change applies to the next video prepared.'],
                                 ['“Human touches”', 'Camera cuts, doodles, highlighted words, transitions and freeze-frames, so a reel looks edited by hand. Camera cuts, freeze-frames and words behind you are only for videos of you talking to camera.'],
                                 ['**Post to**', 'Instagram, Facebook, TikTok and YouTube, with at least one ticked. TikTok and YouTube get a second copy of the video whose last card says the link is in your bio, because they cannot answer a comment with a DM.'],
@@ -5605,11 +5605,11 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['ضغطت **شغّل الآن** ولم يحدث شيء', ['تحقق من العامل: إن كُتب **العامل غير متصل** فالتشغيل ينتظر الماك: [[worker#status]].', 'ومع **مجلدي** يجب أن يكون المجلد موجوداً على ذلك الماك. وإن قال الشريط إنه لم يجد المجلد، اختره من جديد بزر **اختر المجلد**.']],
-                                ['نافذة اختيار المجلد لم تنفتح', 'تنفتح على الماك الذي يشغّل العامل، لا على الجهاز الذي تتصفح منه، وتنتظرك 5 دقائق. وإن كان الماك مطفأً تنفتح عندما يعود. ويمكنك كتابة المسار كاملاً بنفسك بدلاً منها.'],
+                                ['ضغطت **شغّل الآن** ولم يحدث شيء', ['تحقق من العامل: إن كُتب **العامل غير متصل** فالتشغيل ينتظر الماك: [[worker#status]].', 'ومع **مجلدي** يجب أن يكون المجلد موجودًا على ذلك الماك. وإن قال الشريط إنه لم يجد المجلد، اختره من جديد بزر **اختر المجلد**.']],
+                                ['نافذة اختيار المجلد لم تنفتح', 'تنفتح على الماك الذي يشغّل العامل، لا على الجهاز الذي تتصفح منه، وتنتظرك 5 دقائق. وإن كان الماك مطفأً تنفتح عندما يعود. ويمكنك كتابة المسار كاملًا بنفسك بدلًا منها.'],
                                 ['ريل مكتوب عليه **فشلت**', 'فشل رسمه. اضغط **أعد المحاولة** ليُرسم من جديد على جهازك الماك، أو **أخفِه** ليخرج من القائمة.'],
                                 ['الاعتماد يرفض لأن تيك توك غير متصل', 'صِل تيك توك من **الإعدادات** أو أزله من **انشر على**: [[tiktok#connect]].'],
-                                ['الاعتماد يقول إن ريلاً من الفيديو نفسه في ذلك اليوم، أو لا يوجد موعد متاح', 'تنفتح لك خانة الموعد مع السبب: اختر يوماً ووقتاً آخرين.'],
+                                ['الاعتماد يقول إن ريلًا من الفيديو نفسه في ذلك اليوم، أو لا يوجد موعد متاح', 'تنفتح لك خانة الموعد مع السبب: اختر يومًا ووقتًا آخرين.'],
                                 ['الاعتماد يقول إن الكلمة تتعارض مع كلمة مفعّلة', 'غيّر الكلمة المفتاحية في البطاقة واحفظ، ثم اعتمد.'],
                                 ['الحفظ يرفض لأن النص ليس فيه الكلمة', 'أعد سطر الكلمة بين « » في نص إنستجرام وفيسبوك.'],
                                 ['لا أستطيع تفعيل الريلز: «أكمل ملفك قبل تشغيل هذا»', 'أساسيات إعدادك ناقصة (الاسم، ومجال عملك، وعرضك الرئيسي، والمنطقة الزمنية، والأسلوب). أكملها: [[onboarding#steps]].'],
@@ -5648,13 +5648,13 @@ const HelpContent = {
                     title: { ar: 'ما الإنفوجرافيك هنا؟', en: 'What an infographic is here' },
                     body: {
                         ar: [
-                            'الإنفوجرافيك هنا مقارنة متحركة بين شيئين أو ثلاثة، مثل «RAG vs CAG vs KAG». يأخذ كل شيء عموداً فيه: اسمه، ونوع المشكلة التي يناسبها، وملاحظة من سطر، وثلاث خطوات بالضبط، لكل خطوة رسم صغير متحرك. ويُرسم بهويتك أنت، ويخرج منه ثلاثة ملفات:',
+                            'الإنفوجرافيك هنا مقارنة متحركة بين شيئين أو ثلاثة، مثل «RAG vs CAG vs KAG». يأخذ كل شيء عمودًا فيه: اسمه، ونوع المشكلة التي يناسبها، وملاحظة من سطر، وثلاث خطوات بالضبط، لكل خطوة رسم صغير متحرك. ويُرسم بهويتك أنت، ويخرج منه ثلاثة ملفات:',
                             { dl: [
                                 ['MP4', 'الفيديو الذي تنشره **جدولة** على إنستجرام وفيسبوك، وعلى يوتيوب إذا اخترته.'],
-                                ['GIF', 'لأي مكان يقبل GIF مثل لينكدإن وإكس. لا يُنشر عنك أبداً: حمّله بزر **GIF**. وفي القائمة تظهر البطاقة بغلافها الثابت، ولا يتحرك الـ GIF إلا إذا ضغطت «شغّل»، ويتوقف إذا ضغطت «أوقِف مؤقتًا».'],
+                                ['GIF', 'لأي مكان يقبل GIF مثل لينكدإن وإكس. لا يُنشر عنك أبدًا: حمّله بزر **GIF**. وفي القائمة تظهر البطاقة بغلافها الثابت، ولا يتحرك الـ GIF إلا إذا ضغطت «شغّل»، ويتوقف إذا ضغطت «أوقِف مؤقتًا».'],
                                 ['الغلاف', 'الصورة الثابتة التي مع الـ MP4: غلافه في إنستجرام وفيسبوك، وصورته المصغّرة في يوتيوب. بعد النشر يُحذف ملف MP4 والغلاف، ويبقى الـ GIF ما دام الإنفوجرافيك موجودًا، فتعرض البطاقة مربعًا بعنوانه بدل الغلاف وتخفي تنزيل MP4.'],
                             ] },
-                            'تُكتب الصفحة ووصفها معاً من المحتوى نفسه، فيبقى الوصف مطابقاً للـ GIF دائماً.',
+                            'تُكتب الصفحة ووصفها معًا من المحتوى نفسه، فيبقى الوصف مطابقًا للـ GIF دائمًا.',
                             { note: 'الإنفوجرافيك للمالك والمشغّل. وإذا كان دورك «مُطّلع» فسترى رسالة تقول إنه لا يناسب دورك.' },
                         ],
                         en: [
@@ -5678,7 +5678,7 @@ const HelpContent = {
                             { dl: [
                                 ['**ماذا تقارن**', 'شيئين أو ثلاثة، مثل «RAG vs CAG vs KAG». من 3 أحرف إلى 300.'],
                                 ['**أضف ملاحظات للذكاء الاصطناعي**', 'يفتح **ملاحظات**: نقاط تريد ذكرها، أو الدرس الذي جاءت منه، أو الجمهور. حتى 2,000 حرف.'],
-                                ['**اللغة**', 'العربية الفصحى أو الإنجليزية. والصفحة العربية تُكتب بالفصحى دائماً، بلا لهجة. وتبدأ بـ**اللغة الافتراضية** من هويتك.'],
+                                ['**اللغة**', 'العربية الفصحى أو الإنجليزية. والصفحة العربية تُكتب بالفصحى دائمًا، بلا لهجة. وتبدأ بـ**اللغة الافتراضية** من هويتك.'],
                                 ['**التصميم**', '**داكن وفاتح** أو **داكن** أو **فاتح**، وتبدأ على «داكن وفاتح». ومع **داكن وفاتح** تُكتب الصفحة مرة واحدة وتُرسم مرتين: إنفوجرافيكان، واحد بكل تصميم.'],
                             ] },
                             'اضغط **أنشئ**. يظهر الإنفوجرافيك تحت **الإنفوجرافيك الخاص بك** وهو يُكتب ويُرسم، ويصبح **جاهز** عندما تنتهي ملفاته، وهذا يستغرق دقيقة أو دقيقتين على جهازك الماك. يمكنك مغادرة الصفحة وهو يكمل.',
@@ -5701,15 +5701,15 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                'في مساحة مالك المنصة، وفي أي مساحة سمح لها مسؤول المنصة، يكتب Claude الصفحة والوصف على جهازك الماك، بحساب Claude المسجَّل فيه. وبعدها يرسم عاملك الملفات.',
-                                'وفي كل مساحة أخرى تُكتب الصفحة والوصف على الخادم، بمزوّد الذكاء الاصطناعي الذي أعدّه مسؤول المنصة (نفس المزوّدين الذين يستطيع مساعد الرسائل استخدامهم)، ويرسم الماك الملفات فقط. وإن لم يوجد مزوّد جاهز، أو انتهت ميزانيته، أو كان معطّلاً، يرفض **أنشئ** ويذكر لك السبب ولا يُصنع شيء. ولا يعود إلى الماك بدلاً منه أبداً.',
-                                'وفي الحالتين يرسم عاملك على الماك الملفات، فيجب أن يكون متصلاً. وإن لم يكن، تقول البطاقة **بانتظار جهازك الماك** ولا يضيع شيء: [[worker]].',
+                                'في مساحة مالك المنصة، وفي أي مساحة سمح لها مشرف المنصة، يكتب Claude الصفحة والوصف على جهازك الماك، بحساب Claude المسجَّل فيه. وبعدها يرسم عاملك الملفات.',
+                                'وفي كل مساحة أخرى تُكتب الصفحة والوصف على الخادم، بمزوّد الذكاء الاصطناعي الذي أعدّه مشرف المنصة (نفس المزوّدين الذين يستطيع مساعد الرسائل استخدامهم)، ويرسم الماك الملفات فقط. وإن لم يوجد مزوّد جاهز، أو انتهت ميزانيته، أو كان معطّلًا، يرفض **أنشئ** ويذكر لك السبب ولا يُصنع شيء. ولا يعود إلى الماك بدلًا منه أبدًا.',
+                                'وفي الحالتين يرسم عاملك على الماك الملفات، فيجب أن يكون متصلًا. وإن لم يكن، تقول البطاقة **بانتظار جهازك الماك** ولا يضيع شيء: [[worker]].',
                             ] },
                         ],
                         en: [
                             { ul: [
-                                'In the platform owner’s workspace, and in any workspace the platform administrator has allowed it for, Claude writes the page and the caption on your Mac, with the Claude account signed in there. Then your worker draws the files.',
-                                'In every other workspace the page and the caption are written on the server, by the AI provider the platform administrator set up (the same ones the DM assistant can use), and the Mac only draws the files. If no provider is ready, or its budget is used up, or it is down, **Create** is refused with the reason and nothing is made. It never falls back to a Mac.',
+                                'In the platform owner’s workspace, and in any workspace the platform admin has allowed it for, Claude writes the page and the caption on your Mac, with the Claude account signed in there. Then your worker draws the files.',
+                                'In every other workspace the page and the caption are written on the server, by the AI provider the platform admin set up (the same ones the DM assistant can use), and the Mac only draws the files. If no provider is ready, or its budget is used up, or it is down, **Create** is refused with the reason and nothing is made. It never falls back to a Mac.',
                                 'Either way your Mac’s worker draws the files, so it has to be online. When it is not, the card says **Waiting for your Mac** and nothing is lost: [[worker]].',
                             ] },
                         ],
@@ -5724,7 +5724,7 @@ const HelpContent = {
                             { dl: [
                                 ['**تعديل**', 'يفتح **الوصف**، وتحت **عدّل نصوص الصفحة** الصفحة نفسها: العنوان الفرعي وكلماته المميّزة، ولكل عمود اسمه وما يناسبه وملاحظته ورسمه الرئيسي وخطواته الثلاث. تعديل الوصف وحده يُحفظ فقط. أما تعديل الصفحة فيُرسم من جديد على جهازك الماك.'],
                                 ['**نسخة فاتحة** / **نسخة داكنة**', 'تُنشئ الإنفوجرافيك نفسه بالتصميم الآخر، في بطاقة مستقلة.'],
-                                ['**إعادة الكتابة**', 'تطلب صفحة ووصفاً جديدين لنفس الموضوع. تسألك قبلها، وتعديلاتك على هذا الإنفوجرافيك تُستبدل.'],
+                                ['**إعادة الكتابة**', 'تطلب صفحة ووصفًا جديدين لنفس الموضوع. تسألك قبلها، وتعديلاتك على هذا الإنفوجرافيك تُستبدل.'],
                                 ['**أعد المحاولة**', 'على إنفوجرافيك فشل: يرسمه من جديد.'],
                                 ['**احذف الإنفوجرافيك**', 'أيقونة سلة المهملات. تحذفه وتحذف الـ GIF معه، والمنشورات التي جدولتها تبقى في **الجدولة**.'],
                             ] },
@@ -5750,11 +5750,11 @@ const HelpContent = {
                     title: { ar: 'يجب أن يذكر الوصف كل عمود', en: 'The caption must name every column' },
                     body: {
                         ar: [
-                            'الإنفوجرافيك يُنشر مع وصفه، ولذلك يجب أن يكون الوصف عن الـ GIF. والقاعدة: يجب أن يذكر كل عمود يظهر في الـ GIF بالاسم المكتوب في الصفحة. لا فرق في حالة الحرف اللاتيني، ولا في أشكال الحرف العربي مثل أ وإ وا. ولا يجوز أن يكون الوصف فارغاً أو أطول من 2,200 حرف، وهذا حد إنستجرام.',
+                            'الإنفوجرافيك يُنشر مع وصفه، ولذلك يجب أن يكون الوصف عن الـ GIF. والقاعدة: يجب أن يذكر كل عمود يظهر في الـ GIF بالاسم المكتوب في الصفحة. لا فرق في حالة الحرف اللاتيني، ولا في أشكال الحرف العربي مثل أ وإ وا. ولا يجوز أن يكون الوصف فارغًا أو أطول من 2,200 حرف، وهذا حد إنستجرام.',
                             { ul: [
                                 'في **تعديل**، خانة **الوصف** تفحصه وأنت تكتب: يظهر كل اسم عمود بعلامة صح إن كان في الوصف، وعلامة خطأ إن لم يكن.',
                                 'والإنفوجرافيك الجاهز الذي يخالف القاعدة يعرض **ما يحتاج إلى إصلاح** على بطاقته، ويرفض **جدولة** حتى تصلحه، ويسمّي الرفض الأعمدة الناقصة.',
-                                'إن غيّرت اسم عمود في نصوص الصفحة، يتبع الفحص الاسم الجديد: اجعل الوصف مواكباً.',
+                                'إن غيّرت اسم عمود في نصوص الصفحة، يتبع الفحص الاسم الجديد: اجعل الوصف مواكبًا.',
                             ] },
                         ],
                         en: [
@@ -5785,7 +5785,7 @@ const HelpContent = {
                                 'لا يُنشر الـ GIF في أي مكان. حمّله بزر **GIF** وانشره بنفسك على لينكدإن وإكس وغيرهما. وتيك توك ليس من الخيارات.',
                             ] },
                             'وبعد الجدولة تقول البطاقة متى يُنشر، وبجانبها رابط **افتح في الجدولة**.',
-                            { note: 'تحتاج الجدولة إلى منصة واحدة على الأقل معلّم عليها في **تنشر الجدولة ملف MP4 على**، وإلا فستطلب منك تحديد أين يُنشر الإنفوجرافيك أولاً.' },
+                            { note: 'تحتاج الجدولة إلى منصة واحدة على الأقل معلّم عليها في **تنشر الجدولة ملف MP4 على**، وإلا فستطلب منك تحديد أين يُنشر الإنفوجرافيك أولًا.' },
                         ],
                         en: [
                             'On a **Ready** infographic press **Schedule**. The dialog, **Schedule the infographic**, says where the MP4 and its caption go: the platforms ticked under **Schedule posts the MP4 to** in your brand settings. Under **When**, choose:',
@@ -5810,7 +5810,7 @@ const HelpContent = {
                     title: { ar: 'هويتك على كل صفحة', en: 'Your brand on every page' },
                     body: {
                         ar: [
-                            'في أسفل الصفحة قسم **هويتك على كل إنفوجرافيك** (يكون مفتوحاً من تلقاء نفسه حتى تحفظ اسماً). ما تحدده يُطبع أسفل كل صفحة:',
+                            'في أسفل الصفحة قسم **هويتك على كل إنفوجرافيك** (يكون مفتوحًا من تلقاء نفسه حتى تحفظ اسمًا). ما تحدده يُطبع أسفل كل صفحة:',
                             { dl: [
                                 ['**الاسم بالعربية** و**الاسم بالإنجليزية**', 'اسمك أو اسم نشاطك بكل لغة.'],
                                 ['**الموقع** و**المعرّف**', 'عنوان موقعك (مثل example.dev) ومعرّفك (مثل @you).'],
@@ -5843,7 +5843,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['**أنشئ** يقول إنه لا يوجد مزوّد ذكاء اصطناعي جاهز، أو إن ميزانية اليوم انتهت', 'لم يُصنع شيء. مسؤول المنصة هو من يحفظ المفتاح في التشغيل ← مزوّدو الذكاء الاصطناعي، أو ينتظر تجدد الميزانية. تواصل معه وجرّب لاحقاً.'],
+                                ['**أنشئ** يقول إنه لا يوجد مزوّد ذكاء اصطناعي جاهز، أو إن ميزانية اليوم انتهت', 'لم يُصنع شيء. مشرف المنصة هو من يحفظ المفتاح في التشغيل ← مزوّدو الذكاء الاصطناعي، أو ينتظر تجدد الميزانية. تواصل معه وجرّب لاحقًا.'],
                                 ['**أنشئ** يقول «أكمل ملفك قبل تشغيل هذا»', 'أساسيات إعدادك ناقصة. أكملها: [[onboarding#steps]].'],
                                 ['البطاقة متوقفة عند **بانتظار جهازك الماك**', 'العامل غير متصل، والرسم ينتظره. شغّل الماك والعامل وسيكمل وحده: [[worker#status]].'],
                                 ['مكتوب عليه **فشل**', 'تحته السبب. اضغط **أعد المحاولة**، أو **إعادة الكتابة** إن أردت صفحة جديدة.'],
@@ -5854,7 +5854,7 @@ const HelpContent = {
                         ],
                         en: [
                             { qa: [
-                                ['**Create** says no AI provider is ready, or today’s budget is used up', 'Nothing was made. The platform administrator saves the key in Operations → AI providers, or waits for the budget to renew. Ask them and try again later.'],
+                                ['**Create** says no AI provider is ready, or today’s budget is used up', 'Nothing was made. The platform admin saves the key in Operations → AI providers, or waits for the budget to renew. Ask them and try again later.'],
                                 ['**Create** says “Finish your profile before switching this on”', 'The basics of your setup are missing. Finish them: [[onboarding#steps]].'],
                                 ['A card sits on **Waiting for your Mac**', 'The worker is offline, and the drawing waits for it. Start the Mac and the worker and it carries on by itself: [[worker#status]].'],
                                 ['It says **Failed**', 'The reason is under it. Press **Try again**, or **Rewrite** for a new page.'],
@@ -5893,7 +5893,7 @@ const HelpContent = {
                                 '**النشر:** تنشره الجدولة، أو تنسخ ما تحتاجه إلى لينكدإن بنفسك.',
                             ] },
                             { note: 'لا يُسجَّل صوت ولا تُرسم صورة قبل أن تعتمد النص، ولا يُجهَّز فيديو قبل أن تعتمد الصور، ولا يُنشر شيء قبل أن تضغط **جدولة**.' },
-                            { tip: 'الشروحات المصوّرة لمساحة مالك المنصة، ويشغّلها مسؤول المنصة. إن قالت الصفحة إنها متوقفة ففي [[explainers#troubleshooting]] ما يلزم.' },
+                            { tip: 'الشروحات المصوّرة لمساحة مالك المنصة، ويشغّلها مشرف المنصة. إن قالت الصفحة إنها متوقفة ففي [[explainers#troubleshooting]] ما يلزم.' },
                         ],
                         en: [
                             'An illustrated explainer is a narrated video made of still pictures, one per scene, with a short label on each. You give a topic. Claude researches it and writes the script, you approve it, the pictures are drawn, you approve those, the videos are rendered, and then you schedule it.',
@@ -5905,7 +5905,7 @@ const HelpContent = {
                                 '**Publish:** Schedule posts it, or you copy what you need to LinkedIn yourself.',
                             ] },
                             { note: 'Nothing is voiced or drawn until you approve the script, nothing is rendered until you approve the pictures, and nothing is posted until you press **Schedule**.' },
-                            { tip: 'Explainers are for the platform owner’s workspace, and the platform administrator switches them on. If the page says they are switched off, [[explainers#troubleshooting]] has the way out.' },
+                            { tip: 'Explainers are for the platform owner’s workspace, and the platform admin switches them on. If the page says they are switched off, [[explainers#troubleshooting]] has the way out.' },
                         ],
                     },
                 },
@@ -6146,7 +6146,7 @@ const HelpContent = {
                             ] },
                             'في **الشخصيات** تضيف حتى 6 شخصيات، لكل منها اسم ومعرّف ووصف بالإنجليزية. اضغط **ولّد 4** لترى أربعة مرشحين بحجم 448 بكسل، تستهلك نحو أربع صور من حصة اليوم، واعتمد أحدها صورةً مرجعية، أو **ارفع صورة**: تُصغَّر في متصفحك إلى 448 بكسل على الأكثر. ولا امرأة ولا فتاة أبدًا: يُرفض الوصف الذي يذكرهما.',
                             'مكتبة الموسيقى في [[explainers#music]].',
-                            'وبطاقة مسؤول المنصة في **الإعدادات** ← **المنصة** ← **الشروحات المصوّرة**: تشغّل الشروحات لمساحتك، وتدخل Account ID ورمز Workers AI (يُحفظ مشفّرًا ولا يُعرض منه إلا آخر أربعة أحرف)، وتضبط الحد اليومي والوحدات لكل صورة، وتضغط **اختبر** لترسم صورة تجريبية. ومن أين تأتي بهذه القيم: في لوحة Cloudflare افتح AI ← Workers AI ← Use REST API وانسخ Account ID، ثم أنشئ رمزًا من «Create a Workers AI API Token».',
+                            'وبطاقة مشرف المنصة في **الإعدادات** ← **المنصة** ← **الشروحات المصوّرة**: تشغّل الشروحات لمساحتك، وتدخل Account ID ورمز Workers AI (يُحفظ مشفّرًا ولا يُعرض منه إلا آخر أربعة أحرف)، وتضبط الحد اليومي والوحدات لكل صورة، وتضغط **اختبر** لترسم صورة تجريبية. ومن أين تأتي بهذه القيم: في لوحة Cloudflare افتح AI ← Workers AI ← Use REST API وانسخ Account ID، ثم أنشئ رمزًا من «Create a Workers AI API Token».',
                         ],
                         en: [
                             'Open **Studio** → **Explainers** → **Look and settings**. You set these once and every new explainer uses them.',
@@ -6161,7 +6161,7 @@ const HelpContent = {
                             ] },
                             'In **Characters** you add up to 6, each with a name, a key and a description in English. Press **Generate 4** to see four candidates at 448 px, which use about four pictures of today’s allowance, and approve one as the reference picture, or **Upload a picture**: it is resized in your browser to at most 448 px. No women or girls are drawn: a description that names one is refused.',
                             'The music library is in [[explainers#music]].',
-                            'The platform administrator’s card is in **Settings** → **Platform** → **Explainers**: switch Explainers on for your workspace, enter the Cloudflare Account ID and the Workers AI token (stored encrypted, and only its last four characters are ever shown), set the daily cap and the units per picture, and press **Test** to draw a test picture. To find these: in the Cloudflare dashboard open AI → Workers AI → Use REST API and copy the Account ID, then create a token with “Create a Workers AI API Token”.',
+                            'The platform admin’s card is in **Settings** → **Platform** → **Explainers**: switch Explainers on for your workspace, enter the Cloudflare Account ID and the Workers AI token (stored encrypted, and only its last four characters are ever shown), set the daily cap and the units per picture, and press **Test** to draw a test picture. To find these: in the Cloudflare dashboard open AI → Workers AI → Use REST API and copy the Account ID, then create a token with “Create a Workers AI API Token”.',
                         ],
                     },
                 },
@@ -6171,7 +6171,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { dl: [
-                                ['الصور', 'تمنح Cloudflare Workers AI نحو 10,000 وحدة مجانية كل يوم، وتكلّف الصورة بمرجع واحد نحو 110 وحدات، فيُرسم نحو 90 صورة في اليوم. والحد اليومي في بطاقة المسؤول (80 افتراضيًا) يوقف الرسم قبل نفاد الحصة.'],
+                                ['الصور', 'تمنح Cloudflare Workers AI نحو 10,000 وحدة مجانية كل يوم، وتكلّف الصورة بمرجع واحد نحو 110 وحدات، فيُرسم نحو 90 صورة في اليوم. والحد اليومي في بطاقة مشرف المنصة (80 افتراضيًا) يوقف الرسم قبل نفاد الحصة.'],
                                 ['شرح 60 إلى 90 ثانية', 'نحو 20 صورة، أي يوم واحد.'],
                                 ['شرح 10 إلى 15 دقيقة', 'من 150 إلى 250 مشهدًا تقريبًا، أي يومان أو ثلاثة.'],
                                 ['الصوت', 'نسخة Gemini المجانية، وحدّها اليومي غير معلن. يُرسل طلب واحد للشرح القصير.'],
@@ -6182,7 +6182,7 @@ const HelpContent = {
                         ],
                         en: [
                             { dl: [
-                                ['Pictures', 'Cloudflare Workers AI gives about 10,000 free units a day, and a picture with one reference costs about 110, so about 90 pictures a day. The daily cap on the administrator’s card (80 by default) stops drawing before the allowance runs out.'],
+                                ['Pictures', 'Cloudflare Workers AI gives about 10,000 free units a day, and a picture with one reference costs about 110, so about 90 pictures a day. The daily cap on the platform admin’s card (80 by default) stops drawing before the allowance runs out.'],
                                 ['A 60–90 second explainer', 'About 20 pictures: one day.'],
                                 ['A 10–15 minute explainer', 'Roughly 150 to 250 scenes: two or three days.'],
                                 ['Voice', 'Gemini’s free tier, whose daily limit is not published. A short explainer sends one request.'],
@@ -6264,7 +6264,7 @@ const HelpContent = {
                                 ['رُفضت صورة أو وصف', ['يذكر وصف الصورة أو وصف الشخصية امرأة أو فتاة، ولا يُرسل شيء إلى مزوّد الصور حينها. عدّل الوصف في خطوة النص أو في إعدادات الشخصيات، ثم **أعد الرسم**.']],
                                 ['ظهرت «راجع التوقيت»', ['تعذّرت مطابقة بعض الكلمات مع التسجيل، فاعتمدت قطعاتها على عدد الكلمات. استمع إلى التسجيل، وعدّل المشهد الذي جاء قطعه مبكرًا أو متأخرًا، ثم **سجّل الصوت من جديد**.']],
                                 ['توقف التجهيز وطلب مقطعًا آخر', ['حُذف مقطع الموسيقى الذي اخترته من المكتبة. اختر مقطعًا آخر أو **المؤثرات الصوتية فقط** تحت المشغّلين، ثم **أعد المحاولة**.']],
-                                ['تقول الصفحة إن الشروحات متوقفة في هذه المساحة', ['يشغّلها مسؤول المنصة من **الإعدادات** ← **المنصة** ← **الشروحات المصوّرة**. ولا تُشغَّل في هذا الإصدار إلا لمساحة مالك المنصة.']],
+                                ['تقول الصفحة إن الشروحات متوقفة في هذه المساحة', ['يشغّلها مشرف المنصة من **الإعدادات** ← **المنصة** ← **الشروحات المصوّرة**. ولا تُشغَّل في هذا الإصدار إلا لمساحة مالك المنصة.']],
                                 ['النص بلا مصادر كافية', ['أضف روابط المصادر في صندوق «روابط المصادر» أو في مصادر النص، ثم **أعد الكتابة بملاحظة**.']],
                             ] },
                         ],
@@ -6281,7 +6281,7 @@ const HelpContent = {
                                 ['A picture or a description was refused', ['The picture brief or the character description names a woman or a girl, and nothing is sent to the image provider then. Edit the description in the script step or in the characters settings, then **Redraw**.']],
                                 ['“Check the timing” appeared', ['Some words could not be matched to the audio, so their cuts follow word counts. Listen through, edit the scene whose cut is early or late, then **Voice it again**.']],
                                 ['The render stopped and asked for another track', ['The music track you chose was removed from the library. Choose another track, or **Sound effects only**, under the players, then **Try again**.']],
-                                ['The page says Explainers are switched off for this workspace', ['The platform administrator switches them on, in **Settings** → **Platform** → **Explainers**. In this version they can only be on for the platform owner’s workspace.']],
+                                ['The page says Explainers are switched off for this workspace', ['The platform admin switches them on, in **Settings** → **Platform** → **Explainers**. In this version they can only be on for the platform owner’s workspace.']],
                                 ['The script has too few sources', ['Add source links in “Source links”, or in the script’s sources, then **Rewrite with a note**.']],
                             ] },
                         ],
@@ -6440,7 +6440,7 @@ const HelpContent = {
             icon: 'cloud',
             title: { ar: 'أين تُحفظ الملفات: Supabase وCloudflare R2', en: 'Where files are kept: Supabase and Cloudflare R2' },
             summary: {
-                ar: 'أين تذهب الصور والفيديوهات التي ترفعها، وكيف تفعّل Cloudflare R2 (تنزيله مجاني)، وكيف تنسخ ملفاتك القديمة إليه، ولماذا لا يتجاوز التطبيق باقته المجانية أبداً.',
+                ar: 'أين تذهب الصور والفيديوهات التي ترفعها، وكيف تفعّل Cloudflare R2 (تنزيله مجاني)، وكيف تنسخ ملفاتك القديمة إليه، ولماذا لا يتجاوز التطبيق باقته المجانية أبدًا.',
                 en: 'Where the pictures and videos you upload go, how to switch on Cloudflare R2 (free downloads), how to copy your existing files to it, and why the app never goes over its free tier.',
             },
             related: ['scheduling', 'troubleshooting', 'faq'],
@@ -6450,7 +6450,7 @@ const HelpContent = {
                     title: { ar: 'ما هو R2 ولماذا أضفناه', en: 'What R2 is, and why it was added' },
                     body: {
                         ar: [
-                            'كل صورة أو فيديو ترفعه تُحفظ في مكان تخزين، ويبقى رابطه دائماً من عنوان التطبيق نفسه (`/api/uploads/…`): هذا العنوان الذي تسحب منه ميتا وتيك توك ملفاتك، ولا يتغير مهما كان مكان التخزين.',
+                            'كل صورة أو فيديو ترفعه تُحفظ في مكان تخزين، ويبقى رابطه دائمًا من عنوان التطبيق نفسه (`/api/uploads/…`): هذا العنوان الذي تسحب منه ميتا وتيك توك ملفاتك، ولا يتغير مهما كان مكان التخزين.',
                             'المكان الأول **Supabase Storage**. لكن باقة Supabase المجانية لها حد على كمية التنزيل، وإذا انتهى يرفض Supabase كل قراءة، فتتوقف الملفات عن الظهور. لهذا أضفنا **Cloudflare R2**: يخزّن الملفات بنفس الطريقة، وتنزيله مجاني، وباقته المجانية 10 جيجابايت.',
                             { note: 'أنت تختار مكان الملفات الجديدة فقط. كل ملف مرفوع من قبل يبقى يُقدَّم من مكانه، ولا ينكسر أي رابط.' },
                         ],
@@ -6467,7 +6467,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ol: [
-                                'في Cloudflare افتح R2 ثم Create bucket، وسمّه مثلاً `media`. أنشئه أنت: التطبيق لا ينشئ حاويات.',
+                                'في Cloudflare افتح R2 ثم Create bucket، وسمّه مثلًا `media`. أنشئه أنت: التطبيق لا ينشئ حاويات.',
                                 'من صفحة R2 الرئيسية انسخ Account ID.',
                                 'افتح Manage API tokens ثم Create API token، واختر الصلاحية Object Read & Write لهذه الحاوية وحدها. انسخ Access Key ID وSecret Access Key في الحال: Cloudflare يعرض المفتاح السري مرة واحدة.',
                                 'في أوتوريبلاي برو افتح **الإعدادات** ← **المنصة** ← **تخزين الوسائط**، وفي قسم **Cloudflare R2** الصق الأربع قيم واضغط **احفظ وتحقق**. لا يُحفظ شيء إلا بعد أن يقبله Cloudflare.',
@@ -6499,7 +6499,7 @@ const HelpContent = {
                             'زر **انسخ الملفات الموجودة إلى R2** يطلب من التطبيق أن ينقل ملفات Supabase إلى R2 في الخلفية، بضعة ملفات كل دقيقة. كل ملف يُنسخ ويُتحقق من حجمه ثم يتحول رابطه إلى R2، وتبقى نسخة Supabase كما هي.',
                             { ul: [
                                 'البطاقة تعرض «N من M ملف في R2» وآخر سبب أوقف النسخ.',
-                                'إذا رفض Supabase تسليم الملفات (مثلاً لأن حد التنزيل انتهى) ينتظر النسخ ويعيد المحاولة وحده، ولا يتغير شيء.',
+                                'إذا رفض Supabase تسليم الملفات (مثلًا لأن حد التنزيل انتهى) ينتظر النسخ ويعيد المحاولة وحده، ولا يتغير شيء.',
                                 'يتوقف النسخ وحده قبل أن يتجاوز باقة R2 المجانية.',
                             ] },
                         ],
@@ -6545,11 +6545,11 @@ const HelpContent = {
                     body: {
                         ar: [
                             'باقة R2 المجانية كل شهر: 10 جيجابايت تخزين، ومليون عملية كتابة (Class A: الرفع والقوائم)، و10 ملايين عملية قراءة (Class B: عرض ملف أو فحصه). التنزيل نفسه مجاني.',
-                            'التطبيق لا يتجاوز هذه الباقة أبداً: يعدّ كل طلب يرسله إلى R2 قبل إرساله، ويحتفظ بهامش (9 جيجابايت، و900 ألف كتابة، و9 ملايين قراءة). يمكنك خفض هذه الحدود من البطاقة، لكن لا ترفعها فوق باقة Cloudflare.',
+                            'التطبيق لا يتجاوز هذه الباقة أبدًا: يعدّ كل طلب يرسله إلى R2 قبل إرساله، ويحتفظ بهامش (9 جيجابايت، و900 ألف كتابة، و9 ملايين قراءة). يمكنك خفض هذه الحدود من البطاقة، لكن لا ترفعها فوق باقة Cloudflare.',
                             { dl: [
                                 ['عند 80%', 'تصلك رسالة بريد مرة في اليوم لكل حد، ويظهر تنبيه في **اليوم** وفي بطاقة تخزين الوسائط.'],
                                 ['عند 100% من التخزين', 'يُرفض أي رفع جديد إلى R2 برسالة واضحة. حوّل الملفات الجديدة إلى Supabase أو احذف ملفات.'],
-                                ['عند 100% من الكتابة أو القراءة', 'يُرفض الرفع، وتتوقف ملفات R2 عن الظهور (الرد 503) حتى يتجدد العدّاد تلقائياً في أول الشهر بتوقيت UTC. ملفات Supabase لا تتأثر.'],
+                                ['عند 100% من الكتابة أو القراءة', 'يُرفض الرفع، وتتوقف ملفات R2 عن الظهور (الرد 503) حتى يتجدد العدّاد تلقائيًا في أول الشهر بتوقيت UTC. ملفات Supabase لا تتأثر.'],
                             ] },
                             { note: 'العدّاد يحسب ما يرسله هذا التطبيق فقط. لوحة Cloudflare نفسها لها الكلمة الأخيرة، فراجعها إن استخدمت الحاوية من أداة أخرى.' },
                         ],
@@ -6571,10 +6571,10 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['«Cloudflare R2 refused … AccessDenied» عند الحفظ', 'المفتاح لا يملك صلاحية هذه الحاوية. أنشئ مفتاحاً بصلاحية Object Read & Write على الحاوية نفسها.'],
-                                ['«SignatureDoesNotMatch»', 'المفتاح السري أو معرّف الحساب فيه خطأ. انسخهما من جديد (المفتاح السري يظهر مرة واحدة، فأنشئ مفتاحاً جديداً إن ضاع).'],
+                                ['«Cloudflare R2 refused … AccessDenied» عند الحفظ', 'المفتاح لا يملك صلاحية هذه الحاوية. أنشئ مفتاحًا بصلاحية Object Read & Write على الحاوية نفسها.'],
+                                ['«SignatureDoesNotMatch»', 'المفتاح السري أو معرّف الحساب فيه خطأ. انسخهما من جديد (المفتاح السري يظهر مرة واحدة، فأنشئ مفتاحًا جديدًا إن ضاع).'],
                                 ['رسالة «free allowance is used up» (R2_LIMIT) عند الرفع', 'بلغتَ أحد حدود R2. راجع البطاقة لتعرف أيها، ثم حوّل الملفات الجديدة إلى Supabase أو انتظر أول الشهر.'],
-                                ['صور R2 لا تظهر (503)', 'غالباً انتهت قراءات الشهر. تتجدد وحدها في أول الشهر UTC، ويمكنك التأكد من البطاقة.'],
+                                ['صور R2 لا تظهر (503)', 'غالبًا انتهت قراءات الشهر. تتجدد وحدها في أول الشهر UTC، ويمكنك التأكد من البطاقة.'],
                             ] },
                         ],
                         en: [
@@ -6612,7 +6612,7 @@ const HelpContent = {
                                 ['كتابة الكاروسيل', '**أنشئ الكاروسيل** و**أعد الكتابة بالذكاء الاصطناعي** و**اكتبه من جديد** و**خطّط أسبوعي**، وكلها على الخادم.'],
                                 ['فهرسة الدروس', 'على العامل في جهازك، بمفتاح Gemini الموجود في ملف إعداداته.'],
                             ] },
-                            { note: 'توجد استثناءات. ردود الرسائل يمكنك كتابتها بمزوّد آخر من **محرّك الردّ**: [[dm-assistant#engine]]. والريلز والإنفوجرافيك ليسا دائماً من Gemini: بحسب مساحتك يكتبهما Claude على الماك، أو مزوّد أعدّه مسؤول المنصة: [[monteur#settings]] و[[infographics#who]]. وحدود Gemini وفوترته في هذه الصفحة تخص ما يكتبه Gemini فقط.' },
+                            { note: 'توجد استثناءات. ردود الرسائل يمكنك كتابتها بمزوّد آخر من **محرّك الردّ**: [[dm-assistant#engine]]. والريلز والإنفوجرافيك ليسا دائمًا من Gemini: بحسب مساحتك يكتبهما Claude على الماك، أو مزوّد أعدّه مشرف المنصة: [[monteur#settings]] و[[infographics#who]]. وحدود Gemini وفوترته في هذه الصفحة تخص ما يكتبه Gemini فقط.' },
                         ],
                         en: [
                             'The product’s main AI is Google’s **Gemini**, used in three places:',
@@ -6621,7 +6621,7 @@ const HelpContent = {
                                 ['Writing carousels', '**Generate carousel**, **Rewrite with AI**, **Write it again** and **Plan my week**, all on the server.'],
                                 ['Indexing lessons', 'On the worker on your computer, with the Gemini key in its config file.'],
                             ] },
-                            { note: 'There are exceptions. DM replies can be written by another provider, through **Reply engine**: [[dm-assistant#engine]]. And the Monteur and infographics are not always Gemini: depending on your workspace they are written by Claude on the Mac, or by a provider the platform administrator set up: [[monteur#settings]] and [[infographics#who]]. The Gemini limits and billing on this page apply to what Gemini writes.' },
+                            { note: 'There are exceptions. DM replies can be written by another provider, through **Reply engine**: [[dm-assistant#engine]]. And the Monteur and infographics are not always Gemini: depending on your workspace they are written by Claude on the Mac, or by a provider the platform admin set up: [[monteur#settings]] and [[infographics#who]]. The Gemini limits and billing on this page apply to what Gemini writes.' },
                         ],
                     },
                 },
@@ -6644,9 +6644,9 @@ const HelpContent = {
                         ar: [
                             { ul: [
                                 'Google يحدد لكل مفتاح عدد طلبات في الدقيقة وفي اليوم، لكل نموذج على حدة.',
-                                '**المفتاح المجاني حدوده ضيقة:** بعض النماذج تسمح بحوالي 20 طلباً في اليوم فقط. والكاروسيل الواحد قد يأخذ أكثر من طلب: الكتابة، ثم حتى جولتي تصحيح إن احتاج.',
+                                '**المفتاح المجاني حدوده ضيقة:** بعض النماذج تسمح بحوالي 20 طلبًا في اليوم فقط. والكاروسيل الواحد قد يأخذ أكثر من طلب: الكتابة، ثم حتى جولتي تصحيح إن احتاج.',
                                 'عندما تنتهي الحصة يردّ Google بالخطأ 429: ترى في الاستوديو رسالة فيها `HTTP 429`، أو يتوقف المساعد عن الرد على الرسائل.',
-                                'تتجدد الحصة اليومية عند منتصف الليل بتوقيت المحيط الهادئ، أي قرابة 10 أو 11 صباحاً بتوقيت الرياض.',
+                                'تتجدد الحصة اليومية عند منتصف الليل بتوقيت المحيط الهادئ، أي قرابة 10 أو 11 صباحًا بتوقيت الرياض.',
                             ] },
                         ],
                         en: [
@@ -6665,7 +6665,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                'فعّل الفوترة (Billing) على مشروع Google Cloud الذي فيه المفتاح، فترتفع الحدود كثيراً، ولا تتوقف الردود ولا الكاروسيل في منتصف اليوم.',
+                                'فعّل الفوترة (Billing) على مشروع Google Cloud الذي فيه المفتاح، فترتفع الحدود كثيرًا، ولا تتوقف الردود ولا الكاروسيل في منتصف اليوم.',
                                 '**الخصوصية:** حسب شروط Gemini API، قد يستخدم Google المحتوى الذي يمر عبر الخطة المجانية لتحسين منتجاته، أما الخطة المدفوعة فلا. وهذا يشمل رسائل عملائك ولقطات دروسك.',
                                 'التكلفة بحسب الاستخدام: لكل كاروسيل عدة طلبات، ولكل درس فهرسة واحدة. الأرقام الحقيقية تجدها في صفحة الاستخدام في Google AI Studio.',
                                 'ضع تنبيه ميزانية (Budget alert) في Google Cloud كي لا تُفاجأ بالفاتورة.',
@@ -6686,17 +6686,17 @@ const HelpContent = {
                     title: { ar: 'نماذج Meta (Muse)', en: 'Meta (Muse)' },
                     body: {
                         ar: [
-                            'نماذج Muse من Meta مزوّد إضافي يستطيع مسؤول المنصة إضافته من **التشغيل** ← **مزوّدو الذكاء الاصطناعي**. يستقبل نموذج Muse Spark النص والصور والفيديو والصوت ويجيب نصاً، ولهذا توجد مهام في جدول المسارات لا يجيب عنها غيره: قراءة الصور والفيديو التي تصل في الرسائل، وإيجاد الريل المناسب، وقراءة الريلز، وقراءة التعليقات. ولا يُرسل شيء إلى Meta قبل أن يُحفظ مفتاحها.',
+                            'نماذج Muse من Meta مزوّد إضافي يستطيع مشرف المنصة إضافته من **التشغيل** ← **مزوّدو الذكاء الاصطناعي**. يستقبل نموذج Muse Spark النص والصور والفيديو والصوت ويجيب نصًا، ولهذا توجد مهام في جدول المسارات لا يجيب عنها غيره: قراءة الصور والفيديو التي تصل في الرسائل، وإيجاد الريل المناسب، وقراءة الريلز، وقراءة التعليقات. ولا يُرسل شيء إلى Meta قبل أن يُحفظ مفتاحها.',
                             { dl: [
-                                ['المفتاح', 'يأتي من منصة المطوّرين عند Meta الخاصة بواجهة النماذج (dev.meta.ai). الصقه في **مفتاح جديد** واضغط **افحص واحفظ**: قبل الحفظ تُسأل Meta عن قائمة نماذجها، والمفتاح الذي ترفضه لا يُحفظ. يُخزَّن مشفّراً ولا يظهر مرة أخرى.'],
-                                ['النماذج', 'النماذج القياسية فقط. `muse-spark-1.3` هو الافتراضي والنسخة التي توصي بها Meta للعمل الجديد، و`muse-spark-1.2` النسخة السابقة. **حمّل النماذج** يعرض النماذج القياسية ويترك باقي كتالوج Meta. وتبيع Meta نسخة أرخص من Muse Spark مقابل حقها في التدريب على ما يُرسل إليها: لا تُستخدم هنا أبداً، وأي مسار أو نموذج افتراضي يسمّي واحدة منها يُرفض.'],
+                                ['المفتاح', 'يأتي من منصة المطوّرين عند Meta الخاصة بواجهة النماذج (dev.meta.ai). الصقه في **مفتاح جديد** واضغط **افحص واحفظ**: قبل الحفظ تُسأل Meta عن قائمة نماذجها، والمفتاح الذي ترفضه لا يُحفظ. يُخزَّن مشفّرًا ولا يظهر مرة أخرى.'],
+                                ['النماذج', 'النماذج القياسية فقط. `muse-spark-1.3` هو الافتراضي والنسخة التي توصي بها Meta للعمل الجديد، و`muse-spark-1.2` النسخة السابقة. **حمّل النماذج** يعرض النماذج القياسية ويترك باقي كتالوج Meta. وتبيع Meta نسخة أرخص من Muse Spark مقابل حقها في التدريب على ما يُرسل إليها: لا تُستخدم هنا أبدًا، وأي مسار أو نموذج افتراضي يسمّي واحدة منها يُرفض.'],
                                 ['الخصوصية', 'حسب شروط Meta للنماذج القياسية، لا تدرّب Meta نماذجها على المحتوى المُرسل.'],
-                                ['السعر', 'بحسب الاستخدام، لكل مليون رمز: 1.25 دولار للمُرسل، و4.25 دولار للراجع، و0.15 دولار للجزء المُرسل الذي يتكرر من طلب حديث. يفكّر Muse Spark دائماً قبل أن يجيب، ويُحسب هذا التفكير مع ما يرجع، فحتى الجواب بكلمة واحدة يكلّف مئات الرموز. والصورة نحو 800 رمز مُدخل والفيديو نحو 280 رمزاً في الثانية. وتحاسبك Meta على الحساب الذي يخصّه المفتاح، فحدّد ميزانية في البطاقة وحداً للصرف عند Meta.'],
+                                ['السعر', 'بحسب الاستخدام، لكل مليون رمز: 1.25 دولار للمُرسل، و4.25 دولار للراجع، و0.15 دولار للجزء المُرسل الذي يتكرر من طلب حديث. يفكّر Muse Spark دائمًا قبل أن يجيب، ويُحسب هذا التفكير مع ما يرجع، فحتى الجواب بكلمة واحدة يكلّف مئات الرموز. والصورة نحو 800 رمز مُدخل والفيديو نحو 280 رمزًا في الثانية. وتحاسبك Meta على الحساب الذي يخصّه المفتاح، فحدّد ميزانية في البطاقة وحدًا للصرف عند Meta.'],
                             ] },
-                            { tip: 'جرّب أي مسار قبل أن تعتمد عليه: **جرّب** يرسل طلباً صغيراً جداً ويعرض النموذج والزمن والتكلفة.' },
+                            { tip: 'جرّب أي مسار قبل أن تعتمد عليه: **جرّب** يرسل طلبًا صغيرًا جدًا ويعرض النموذج والزمن والتكلفة.' },
                         ],
                         en: [
-                            'Meta’s Muse models are one more provider the platform administrator can add in **Operations** → **AI providers**. Muse Spark takes text, pictures, video and audio in and answers in text, so a few jobs in the routing table can be answered only by Meta: reading the photos and videos people send in DMs, finding the right reel, reading reels, and reading comments. Nothing is sent to Meta until its key is saved.',
+                            'Meta’s Muse models are one more provider the platform admin can add in **Operations** → **AI providers**. Muse Spark takes text, pictures, video and audio in and answers in text, so a few jobs in the routing table can be answered only by Meta: reading the photos and videos people send in DMs, finding the right reel, reading reels, and reading comments. Nothing is sent to Meta until its key is saved.',
                             { dl: [
                                 ['The key', 'It comes from Meta’s developer platform for its Model API (dev.meta.ai). Paste it in **New key** and press **Check and save**: before it is saved, Meta is asked to list its models, and a key Meta refuses is not saved. It is stored encrypted and never shown again.'],
                                 ['The models', 'The Standard models only. `muse-spark-1.3` is the default and the version Meta recommends for new work; `muse-spark-1.2` is the previous one. **Load models** lists the Standard models and leaves out the rest of Meta’s catalogue. Meta also sells a cheaper copy of Muse Spark in exchange for the right to train on what is sent to it; it is never used here, and a route or a default model that names one is refused.'],
@@ -6712,19 +6712,19 @@ const HelpContent = {
                     title: { ar: 'رؤية ميتا (تجريبية)', en: 'Meta vision (beta)' },
                     body: {
                         ar: [
-                            '**رؤية ميتا** تجعل مساعد المبيعات يقرأ ما يرسله لك الناس على إنستجرام، بدل السطر الثابت الواحد الذي يأخذونه اليوم: صورة أو لقطة شاشة، أو ريل أو منشور مُشارَك، أو ردّ على قصتك، أو قصة يشيرون فيها إليك، أو رسالة صوتية. يرى نموذج Muse من ميتا الصورة أو الفيديو ويصفه، ويكتب نموذج الكلام من ميتا الرسالة الصوتية نصاً، ويردّ المساعد من عروضك، وتعرض **الرسائل** تحت الرسالة ما رآه أو سمعه، وتحت الرد ما قرّره ولماذا. هي تجريبية ومتوقفة حتى تشغّلها، من **مساعد الرسائل** ← **رؤية ميتا**.',
+                            '**رؤية ميتا** تجعل مساعد المبيعات يقرأ ما يرسله لك الناس على إنستجرام، بدل السطر الثابت الواحد الذي يأخذونه اليوم: صورة أو لقطة شاشة، أو ريل أو منشور مُشارَك، أو ردّ على قصتك، أو قصة يشيرون فيها إليك، أو رسالة صوتية. يرى نموذج Muse من ميتا الصورة أو الفيديو ويصفه، ويكتب نموذج الكلام من ميتا الرسالة الصوتية نصًا، ويردّ المساعد من عروضك، وتعرض **الرسائل** تحت الرسالة ما رآه أو سمعه، وتحت الرد ما قرّره ولماذا. هي تجريبية ومتوقفة حتى تشغّلها، من **مساعد الرسائل** ← **رؤية ميتا**.',
                             { dl: [
                                 ['المفاتيح', 'كل مفتاح مستقل. **الردّ على الصور والريلز والإشارات في القصص** و**الرسائل الصوتية** و**ذاكرة الفيديو** كلها تعمل اليوم، وشرح ذاكرة الفيديو في [[ai-usage#video-memory]].'],
-                                ['الرسائل الصوتية', 'يكتب نموذج الكلام من ميتا الرسالة الصوتية نصاً (عربي وإنجليزي)، ويردّ المساعد على الكلام مثل الرسالة المكتوبة: استرجاع أو شكوى تُقال بالصوت تُقرأ مثل المكتوبة. وتذهب أسماء عروضك وعلامتك مع الصوت كتلميحات، كي تُكتب كما تكتبها أنت. مدة الرسالة تصل إلى 3 دقائق. وإذا لم تُفهم منها كلمات يُطلب من الشخص أن يرسلها مرة أخرى، وإذا لم تُسمع أبداً (طويلة جداً، أو تالفة، أو الخدمة متوقفة) يأخذ السطر المعتاد، وتذكر **الرسائل** السبب. وتنطبق قائمة الأشخاص نفسها والحد اليومي نفسه، لكن المفتاح مستقل. وتكلّف 0.18 دولار لكل ساعة صوت: الدقيقة تقريباً ثلث سنت.'],
+                                ['الرسائل الصوتية', 'يكتب نموذج الكلام من ميتا الرسالة الصوتية نصًا (عربي وإنجليزي)، ويردّ المساعد على الكلام مثل الرسالة المكتوبة: استرجاع أو شكوى تُقال بالصوت تُقرأ مثل المكتوبة. وتذهب أسماء عروضك وعلامتك مع الصوت كتلميحات، كي تُكتب كما تكتبها أنت. مدة الرسالة تصل إلى 3 دقائق. وإذا لم تُفهم منها كلمات يُطلب من الشخص أن يرسلها مرة أخرى، وإذا لم تُسمع أبدًا (طويلة جدًا، أو تالفة، أو الخدمة متوقفة) يأخذ السطر المعتاد، وتذكر **الرسائل** السبب. وتنطبق قائمة الأشخاص نفسها والحد اليومي نفسه، لكن المفتاح مستقل. وتكلّف 0.18 دولار لكل ساعة صوت: الدقيقة تقريبًا ثلث سنت.'],
                                 ['إذا سألوا قبل أن يرسلوا', 'إذا سأل أحدهم هل يستطيع إرسال رسالة صوتية أو صورة، يقول له المساعد نعم، لكن للأشخاص الذين يجيبهم فقط، ما دام المفتاح يعمل وفي الحد اليومي متسع. وبدون هذا تبقى الجملة القديمة «ما أقدر أفتحه هنا» في المحادثة التي بدأت قبل أن تشغّله، وكان المساعد يكررها.'],
-                                ['من يُجاب عنهم', 'اختر **هؤلاء الأشخاص فقط** واضغط **أضف شخصاً**: تختار من محادثات إنستجرام الأخيرة بالاسم أو اسم المستخدم الذي تعرضه **الرسائل**، ويبقى أي شخص آخر على الردود المعتادة. واختر **الجميع** حين تطمئن، وبعدها يمكن أن يُقرأ ما يرسله كل من يراسل حسابك على إنستجرام.'],
+                                ['من يُجاب عنهم', 'اختر **هؤلاء الأشخاص فقط** واضغط **أضف شخصًا**: تختار من محادثات إنستجرام الأخيرة بالاسم أو اسم المستخدم الذي تعرضه **الرسائل**، ويبقى أي شخص آخر على الردود المعتادة. واختر **الجميع** حين تطمئن، وبعدها يمكن أن يُقرأ ما يرسله كل من يراسل حسابك على إنستجرام.'],
                                 ['الحد اليومي', '**الحد اليومي (بالدولار)** هو أقصى ما تصرفه في اليوم، من 0 إلى 50 (من منتصف الليل إلى منتصفه بتوقيت UTC). وتعرض البطاقة كم صُرف اليوم. إذا بلغ الحد توقفت الميزة حتى اليوم التالي، وتأخذ هذه الرسائل السطر الثابت المعتاد، ويصلك تنبيه مرة واحدة. والصفر يجعلها متوقفة.'],
                                 ['ماذا يُحفظ', 'تُرسل الصورة أو الفيديو إلى نموذج Muse من ميتا ليقرأها، وتُرسل الرسالة الصوتية إلى نموذج الكلام من ميتا ليكتبها، ولا نحفظ الملف. الذي يبقى مع الرسالة وصف قصير، أو كلام الرسالة الصوتية، لتقرأه في **الرسائل** ويتذكره المساعد في المحادثة.'],
                                 ['إنستجرام فقط', 'يقرأ رسائل إنستجرام. ماسنجر وواتساب لا تُقرأ، والرسالة التي لا يرسل إنستجرام رابط محتواها (صورة تُشاهد مرة واحدة) يأخذ صاحبها السطر المعتاد.'],
                                 ['النماذج القياسية فقط', 'تُستخدم نماذج ميتا القياسية فقط، ولا تدرّب ميتا نماذجها على ما يُرسل إليها. وأي نموذج يمكن أن يُدرَّب على المُرسل يُرفض، أينما اختير.'],
                             ] },
                             { tip: 'ابدأ باختيار **هؤلاء الأشخاص فقط** وحساباتك التجريبية: أرسل من واحد منها ريل ولقطة شاشة، واقرأ **الرسائل**، وبعدها اختر **الجميع**. واضغط **احفظ رؤية ميتا** بعد أي تغيير: لها زرها الخاص، غير زر المساعد الذي فوقها.' },
-                            'وإذا لم يستطع قراءة شيء بثقة فلا يخمّن: يأخذ الشخص السطر المعتاد، أو يُطلب منه أن يرسله مرة أخرى، وتقول **الرسائل** ما حدث بصراحة: غير مقروء، أو انتهى رابطه، أو كبير جداً، أو تُرك، ولماذا.',
+                            'وإذا لم يستطع قراءة شيء بثقة فلا يخمّن: يأخذ الشخص السطر المعتاد، أو يُطلب منه أن يرسله مرة أخرى، وتقول **الرسائل** ما حدث بصراحة: غير مقروء، أو انتهى رابطه، أو كبير جدًا، أو تُرك، ولماذا.',
                         ],
                         en: [
                             '**Meta vision** lets the sales assistant read what people send you on Instagram, instead of giving them the one fixed line they get today: a photo or screenshot, a shared reel or post, a reply to your story, a story that mentions you, or a voice note. Meta’s Muse model looks at a picture or video and describes it, Meta’s speech model writes a voice note down, the assistant answers from your offers, and the **Inbox** shows under the message what it saw or heard, and under the reply what it decided and why. It is in beta and off until you switch it on, in **DM assistant** → **Meta vision**.',
@@ -6751,20 +6751,20 @@ const HelpContent = {
                             '**ذاكرة الفيديو** تجعل المساعد يردّ على «عندك فيديو عن…؟» بالريل المناسب من ريلزك، وبالثانية التي يبدأ منها المشاهدة. حين تشغّلها يشاهد نموذج Muse Spark من ميتا كل ريل نشرته مرة واحدة، ويدوّن ما رآه وسمعه: ماذا يُقال فيه، وماذا يظهر على الشاشة (نص، كود، شخصيات)، واللحظات المهمة بثوانيها، والمواضيع. هي تجريبية ومتوقفة حتى تشغّلها، من **مساعد الرسائل** ← **رؤية ميتا**.',
                             { dl: [
                                 ['ماذا يشاهد', 'ريلزك أنت المنشورة فقط، وهي عامة. ولا يدخل فيها شيء كتبه متابع: يذهب الريل إلى النموذج مع تعليماتنا له، ولا يصحبه رسالة ولا تعليق ولا متابع. ملف الفيديو لا نحتفظ به: تبقى الملاحظات فقط، مع رابط الريل وتاريخه.'],
-                                ['من يشاهده', 'Muse Spark من ميتا: النموذج المفتوح الذي يشغّله لنا شريكنا Baseten، أو نموذج ميتا المستضاف عندها، بحسب اختيار مسؤول المنصة. وإذا فشل الأول جُرّب الريل نفسه مرة واحدة على نموذج ميتا المستضاف.'],
-                                ['ماذا يفعل الرد فيها', 'حين يطلب شخصٌ مسموحٌ له فيديو (يكتب مثل «عندك فيديو عن دوكر؟») يبحث المساعد في المكتبة: تُرسل ملاحظات المكتبة وكلام الشخص إلى نموذج Muse من ميتا، وهو يختار الريل الوحيد الذي يغطي طلبه. بعدها يرسل له الرد رابط ذلك الريل ويقول من أين يبدأ المشاهدة، مثل «من 0:13»، والريل الذي له نسخة على يوتيوب يربط نسخة يوتيوب عند هذه الثانية. وإذا لم يوجد ريل يغطيه، يقول الرد إنه لا يوجد فيديو عن هذا الموضوع بعد، بدون أي رابط. ولا يرسل أبداً رابطاً ليس في مكتبتك.'],
-                                ['افهرس ريلزي', 'اضغط **افهرس ريلزي** ليُشاهَد كل ريل نشرته. يعمل بعد أن تشغّل **ذاكرة الفيديو** وتضغط **احفظ رؤية ميتا**. تُشاهَد الريلز واحداً بعد الآخر، نحو 40 ثانية ونحو 0.02 دولار للريل، أي نحو 1.50 دولار لسبعين ريل، وتُحسب من **الحد اليومي (بالدولار)**. وكل يوم تُضاف تلقائياً الريلز التي نشرتها بعد آخر مرة، ما دامت **ذاكرة الفيديو** مشغّلة.'],
-                                ['القائمة', 'تحت **مكتبة الفيديو** في البطاقة نفسها ترى ريلزك: **شوهد** أو **في الانتظار** أو **تعذّرت المشاهدة**، وسببها بالكلمات. **التفاصيل** تفتح ما تتذكره المكتبة عن الريل: عمّ يتحدث، وما يُقال فيه، وما يظهر على الشاشة، واللحظات، والمواضيع، والخطّاف، ووصفاً مقترحاً. **شاهده مرة أخرى** يعيد مشاهدة ريل واحد، و**حدّث** يقرأ القائمة من جديد.'],
+                                ['من يشاهده', 'Muse Spark من ميتا: النموذج المفتوح الذي يشغّله لنا شريكنا Baseten، أو نموذج ميتا المستضاف عندها، بحسب اختيار مشرف المنصة. وإذا فشل الأول جُرّب الريل نفسه مرة واحدة على نموذج ميتا المستضاف.'],
+                                ['ماذا يفعل الرد فيها', 'حين يطلب شخصٌ مسموحٌ له فيديو (يكتب مثل «عندك فيديو عن دوكر؟») يبحث المساعد في المكتبة: تُرسل ملاحظات المكتبة وكلام الشخص إلى نموذج Muse من ميتا، وهو يختار الريل الوحيد الذي يغطي طلبه. بعدها يرسل له الرد رابط ذلك الريل ويقول من أين يبدأ المشاهدة، مثل «من 0:13»، والريل الذي له نسخة على يوتيوب يربط نسخة يوتيوب عند هذه الثانية. وإذا لم يوجد ريل يغطيه، يقول الرد إنه لا يوجد فيديو عن هذا الموضوع بعد، بدون أي رابط. ولا يرسل أبدًا رابطًا ليس في مكتبتك.'],
+                                ['افهرس ريلزي', 'اضغط **افهرس ريلزي** ليُشاهَد كل ريل نشرته. يعمل بعد أن تشغّل **ذاكرة الفيديو** وتضغط **احفظ رؤية ميتا**. تُشاهَد الريلز واحدًا بعد الآخر، نحو 40 ثانية ونحو 0.02 دولار للريل، أي نحو 1.50 دولار لسبعين ريل، وتُحسب من **الحد اليومي (بالدولار)**. وكل يوم تُضاف تلقائيًا الريلز التي نشرتها بعد آخر مرة، ما دامت **ذاكرة الفيديو** مشغّلة.'],
+                                ['القائمة', 'تحت **مكتبة الفيديو** في البطاقة نفسها ترى ريلزك: **شوهد** أو **في الانتظار** أو **تعذّرت المشاهدة**، وسببها بالكلمات. **التفاصيل** تفتح ما تتذكره المكتبة عن الريل: عمّ يتحدث، وما يُقال فيه، وما يظهر على الشاشة، واللحظات، والمواضيع، والخطّاف، ووصفًا مقترحًا. **شاهده مرة أخرى** يعيد مشاهدة ريل واحد، و**حدّث** يقرأ القائمة من جديد.'],
                                 ['حدود', 'الريل الأكبر من 35 ميغابايت لا يُشاهَد، والقائمة تقول ذلك. وتُقرأ أحدث 300 منشور فقط. وتعمل في رسائل إنستجرام فقط، مثل بقية رؤية ميتا.'],
                             ] },
                             { tip: 'شغّل **ذاكرة الفيديو**، واضغط **احفظ رؤية ميتا**، ثم **افهرس ريلزي** وشاهد القائمة تمتلئ. بعدها اسأل من حسابك التجريبي «عندك فيديو عن …؟» واقرأ **الرسائل**: يظهر تحت الرد «تذكّر: فيديو من مكتبتك».' },
-                            'هي تتذكّر ما شاهدته فقط. فموضوع ليس في أي ريل من ريلزك يأخذ جواباً صادقاً بأنه لا يوجد فيديو عنه بعد، ولا يُخمَّن. وإذا بلغ الحد اليومي لا يُشاهَد ريل جديد ولا يُقترح فيديو حتى اليوم التالي.',
+                            'هي تتذكّر ما شاهدته فقط. فموضوع ليس في أي ريل من ريلزك يأخذ جوابًا صادقًا بأنه لا يوجد فيديو عنه بعد، ولا يُخمَّن. وإذا بلغ الحد اليومي لا يُشاهَد ريل جديد ولا يُقترح فيديو حتى اليوم التالي.',
                         ],
                         en: [
                             '**Video memory** lets the assistant answer “do you have a video about…?” with the right one of your reels and the second to watch from. Once you switch it on, Meta’s Muse Spark model watches each reel you published, once, and keeps notes on what it saw and heard: what is said, what is shown on screen (text, code, characters), the key moments with their seconds, and the topics. It is in beta and off until you switch it on, in **DM assistant** → **Meta vision**.',
                             { dl: [
                                 ['What it watches', 'Only your own published reels, which are public. Nothing a follower wrote is part of it: a reel goes to the model with our instructions for it, and no message, comment or follower goes with it. We do not keep the video file: only the notes, with the reel’s link and date.'],
-                                ['Who watches', 'Meta’s Muse Spark: the open-weights model that our partner Baseten runs for us, or Meta’s own hosted one, whichever the platform administrator chose. If the first one fails, the same reel is tried once on Meta’s hosted model.'],
+                                ['Who watches', 'Meta’s Muse Spark: the open-weights model that our partner Baseten runs for us, or Meta’s own hosted one, whichever the platform admin chose. If the first one fails, the same reel is tried once on Meta’s hosted model.'],
                                 ['What a reply does with it', 'When someone you allow asks for a video (they write something like “do you have a video about Docker?”), the assistant looks in the library: the library’s notes and what they wrote are sent to Meta’s Muse model, which picks the one reel that covers it. The reply then gives that reel’s link and says where to watch from, like “from 0:13”; a reel that is also on YouTube links its YouTube copy at that second. If no reel covers it, the reply says there is no video on that yet, with no link. It never sends a link that is not in your library.'],
                                 ['Index my reels', 'Press **Index my reels** to have every reel you published watched. It works once **Video memory** is on and saved (press **Save Meta vision**). The reels are watched one after another: about 40 seconds and about $0.02 a reel, so about $1.50 for seventy, counted toward **Daily cap (USD)**. Every day, the reels you published since are added by themselves while **Video memory** is on.'],
                                 ['The list', 'Under **Video library** in the same card you see your reels: **Watched**, **Waiting** or **Could not watch**, with the reason in words. **Details** opens what the library remembers of a reel: what it is about, what is said, what is on screen, the moments, the topics, the hook and a suggested caption. **Watch again** watches one reel again, and **Refresh** reads the list again.'],
@@ -6782,7 +6782,7 @@ const HelpContent = {
                         ar: [
                             { ul: [
                                 'افهرس الدرس مرة واحدة. إعادة الفهرسة طلب جديد، فلا تعيدها إلا إذا فشلت.',
-                                'لتعديل شريحة واحدة استخدم **أعد الكتابة بالذكاء الاصطناعي** بدلاً من **اكتبه من جديد** للكاروسيل كله.',
+                                'لتعديل شريحة واحدة استخدم **أعد الكتابة بالذكاء الاصطناعي** بدلًا من **اكتبه من جديد** للكاروسيل كله.',
                                 'كل رسالة تجريبية في **اختبار المساعد** طلب حقيقي، فجرّب بأسئلة مدروسة.',
                             ] },
                         ],
@@ -6817,16 +6817,16 @@ const HelpContent = {
                             { qa: [
                                 ['علّقت بالكلمة ولم تصلني رسالة', { ul: [
                                     'هل الرد التلقائي مفعّل؟',
-                                    'هل الكلمة موجودة فعلاً في التعليق؟',
+                                    'هل الكلمة موجودة فعلًا في التعليق؟',
                                     'هل علّقت من حساب آخر؟ تعليقاتك أنت لا تشغّل الردود التلقائية.',
                                     'هل وصلتك رسالة من قبل خلال 24 ساعة؟ رسالة واحدة لكل شخص كل 24 ساعة.',
                                     'هل الرد التلقائي مرتبط بمنشور معيّن؟ يجب أن تعلّق على هذا المنشور.',
                                     '**رمز الوصول** مكتوب عليه **صالح**؟',
                                 ] }],
-                                ['**السجل** فارغ تماماً', 'التعليق الذي لا يطابق أي رد تلقائي لا يُسجَّل أصلاً. جرّب بكلمة رد تلقائي مفعّل.'],
+                                ['**السجل** فارغ تمامًا', 'التعليق الذي لا يطابق أي رد تلقائي لا يُسجَّل أصلًا. جرّب بكلمة رد تلقائي مفعّل.'],
                                 ['أشخاص وصلتهم رسالة لم يطلبوها', 'كلمة قصيرة تطابق داخل كلمات أخرى: [[campaigns#pitfall]].'],
                                 ['الرسالة وصلت والرد العلني لم يظهر', 'يحتاج الرد على تعليقات فيسبوك إلى صلاحية `pages_manage_engagement`: [[connect-meta#token-health]].'],
-                                ['المساعد لا يرد على الرسائل', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل في **مساعد الرسائل**.', 'وتأكد أن المساعد ليس موقوفاً في المحادثة (**المساعد متوقف** في **الرسائل**). أي رد يدوي منك يوقفه في تلك المحادثة.', 'ولو انتهت حصة Gemini: [[ai-usage#quotas]].']],
+                                ['المساعد لا يرد على الرسائل', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل في **مساعد الرسائل**.', 'وتأكد أن المساعد ليس موقوفًا في المحادثة (**المساعد متوقف** في **الرسائل**). أي رد يدوي منك يوقفه في تلك المحادثة.', 'ولو انتهت حصة Gemini: [[ai-usage#quotas]].']],
                                 ['بعض الرسائل **فشلت** ومعها سبب عن الحد', 'الحد 180 رسالة في الساعة لكل حساب، ورسالة واحدة لكل شخص كل 24 ساعة.'],
                             ] },
                         ],
@@ -6859,7 +6859,7 @@ const HelpContent = {
                                 ['نُشر على فيسبوك وفشل على إنستجرام', 'أعد النشر، وسيُنشر على إنستجرام فقط.'],
                                 ['إنستجرام رفض الكاروسيل', 'تأكد أنها من 2 إلى 10 صور، وبالمقاس نفسه: [[scheduling#carousels]].'],
                                 ['شريحة مقصوصة خطأً', 'الصورة الأولى تحدد القصّ للكل. اجعل كل الصور بالمقاس نفسه.'],
-                                ['الريل ظهر مربعاً أسود في الشبكة', 'ارفع صورة غلاف: [[scheduling#cover]].'],
+                                ['الريل ظهر مربعًا أسود في الشبكة', 'ارفع صورة غلاف: [[scheduling#cover]].'],
                                 ['المنشور لم يُنشر في دقيقته بالضبط', 'يُنشر خلال دقائق من موعده. ولو توقف الفحص المتكرر، يُنشر مع التشغيل اليومي الساعة 00:00 بتوقيت UTC.'],
                                 ['**رمز الوصول** مكتوب عليه **غير صالح أو منتهٍ**', 'الحل في [[connect-meta#token-health]].'],
                             ] },
@@ -6911,9 +6911,9 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['**العامل غير متصل** والماك يعمل', ['تأكد أن الماك متصل بالإنترنت وليس نائماً.', 'شغّل أمر «هل هو شغّال؟» من [[worker#install]]. وإذا لم يكن يعمل، شغّل سكربت التثبيت مرة أخرى.']],
-                                ['**لم يتصل بعد** مع أنني أنشأت العامل', 'غالباً لم يُلصق الرمز بشكل صحيح في `studio.config.json`، أو لُصق رمز عامل آخر. يقرأ العامل الملف من جديد عندما يتغيّر، فلا يحتاج إلى إعادة تشغيل.'],
-                                ['السجل يقول `the app rejected the worker token (HTTP 401)`', 'أُلغي الرمز أو هو خاطئ. أنشئ عاملاً جديداً من إعدادات الاستوديو ← **العمّال**، والصق رمزه الجديد.'],
+                                ['**العامل غير متصل** والماك يعمل', ['تأكد أن الماك متصل بالإنترنت وليس نائمًا.', 'شغّل أمر «هل هو شغّال؟» من [[worker#install]]. وإذا لم يكن يعمل، شغّل سكربت التثبيت مرة أخرى.']],
+                                ['**لم يتصل بعد** مع أنني أنشأت العامل', 'غالبًا لم يُلصق الرمز بشكل صحيح في `studio.config.json`، أو لُصق رمز عامل آخر. يقرأ العامل الملف من جديد عندما يتغيّر، فلا يحتاج إلى إعادة تشغيل.'],
+                                ['السجل يقول `the app rejected the worker token (HTTP 401)`', 'أُلغي الرمز أو هو خاطئ. أنشئ عاملًا جديدًا من إعدادات الاستوديو ← **العمّال**، والصق رمزه الجديد.'],
                                 ['السجل يقول `another studio worker is running`', 'يوجد عامل آخر يعمل بالإعدادات نفسها. أوقف أحدهما: `scripts/uninstall-studio-worker.sh` أو Ctrl‑C.'],
                                 ['السجل يقول `ffmpeg not found on PATH`', 'ثبّت ffmpeg (`brew install ffmpeg`)، وبعدها شغّل سكربت التثبيت مرة أخرى.'],
                             ] },
@@ -6960,8 +6960,8 @@ const HelpContent = {
                         ar: [
                             { qa: [
                                 ['**تعذّرت كتابة الكاروسيل** وفي الرسالة `HTTP 429`', 'انتهت حصة Gemini. انتظر حتى تتجدد، أو فعّل الفوترة: [[ai-usage#quotas]].'],
-                                ['زر **أنشئ الكاروسيل** معطّل', 'لا يوجد أي درس مفهرس. افهرس درساً، أو اختر **من فكرة**.'],
-                                ['تستغرق الكتابة وقتاً أطول من المعتاد', 'قد تستغرق الدروس الطويلة دقيقتين. ولا يلزمك الانتظار في الصفحة: تظهر المسودّة في **المسودات** حين تجهز.'],
+                                ['زر **أنشئ الكاروسيل** معطّل', 'لا يوجد أي درس مفهرس. افهرس درسًا، أو اختر **من فكرة**.'],
+                                ['تستغرق الكتابة وقتًا أطول من المعتاد', 'قد تستغرق الدروس الطويلة دقيقتين. ولا يلزمك الانتظار في الصفحة: تظهر المسودّة في **المسودات** حين تجهز.'],
                                 ['**الكلمة المفتاحية يجب أن تكون كلمة واحدة بلا مسافات**', 'في **خيارات أكثر**، اجعل الكلمة كلمة واحدة بدون مسافات.'],
                                 ['رسالة فيها `still breaks … rule(s)`', 'لم يستطع الذكاء الاصطناعي كتابة مسودّة تلتزم بكل القواعد. جرّب مرة أخرى، أو غيّر **الزاوية** أو **عدد الشرائح**.'],
                             ] },
@@ -6984,7 +6984,7 @@ const HelpContent = {
                         ar: [
                             { qa: [
                                 ['المسودّة متوقفة على **يرسم الشرائح**', 'العامل غير متصل، والرسم ينتظره في الطابور. شغّل الماك والعامل، ويبدأ الرسم من تلقاء نفسه.'],
-                                ['**فشل الرسم**', ['النص محفوظ، فاضغط **أعد الرسم**.', 'وإن تكرر فراجع السجل. مثلاً `ffmpeg found no frame at` يعني أن وقت اللقطة بعد نهاية الفيديو، فاختر لقطة أخرى.']],
+                                ['**فشل الرسم**', ['النص محفوظ، فاضغط **أعد الرسم**.', 'وإن تكرر فراجع السجل. مثلًا `ffmpeg found no frame at` يعني أن وقت اللقطة بعد نهاية الفيديو، فاختر لقطة أخرى.']],
                                 ['المعاينة لم تتغير بعد التعديل', 'يجب أن تضغط **احفظ وحدّث المعاينة**، وبعدها ينتظر الرسم الجديد.'],
                             ] },
                         ],
@@ -7003,8 +7003,8 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['المنشور على تيك توك لا يراه أحد', 'طبيعي قبل الاعتماد: يُنشر **أنا فقط**. اجعله عاماً من **⋯** ← **الخصوصية** ← **الجميع**.'],
-                                ['تيك توك رفض المنشور', 'قبل الاعتماد يجب أن يكون حسابك خاصاً وقت النشر. اجعله خاصاً وأعد المحاولة: [[tiktok#before-approval]].'],
+                                ['المنشور على تيك توك لا يراه أحد', 'طبيعي قبل الاعتماد: يُنشر **أنا فقط**. اجعله عامًا من **⋯** ← **الخصوصية** ← **الجميع**.'],
+                                ['تيك توك رفض المنشور', 'قبل الاعتماد يجب أن يكون حسابك خاصًا وقت النشر. اجعله خاصًا وأعد المحاولة: [[tiktok#before-approval]].'],
                                 ['المسودّة لم تصل إلى صندوق تيك توك', 'لا يُعتمد على وضع المسودّات. استخدم **انشره مباشرة في حسابي على تيك توك**: [[tiktok#drafts]].'],
                                 ['منشور تيك توك عاد **بالانتظار** ومعه سبب عن المسودّات', 'لديك 5 مسودّات معلّقة في آخر 24 ساعة. انشر واحدة منها من التطبيق، ويُرسل الباقي من تلقاء نفسه.'],
                                 ['**يحتاج إلى إعادة الربط**', 'اضغط **أعد الربط** في **الإعدادات** ← **القنوات** ← **تيك توك**.'],
@@ -7032,15 +7032,15 @@ const HelpContent = {
                         ar: [
                             'تنبيهات التطبيق تصلك من داخله، فلو توقّف الخادم أو قاعدة البيانات أو عامل الطابور لم يصلك شيء. لهذا يوجد فحصان من الخارج، ومجانيان:',
                             { ul: [
-                                'العنوان `/health` يردّ 200 طالما قاعدة البيانات تردّ والطابور يتحرك، و503 إذا توقف عمل الطابور: أقدم مهمة مستحقة صارت أكبر من 10 دقائق ولا يوجد تشغيل للطابور منذ 5 دقائق. ضع عليه فاحصاً مجانياً مثل UptimeRobot أو Better Stack. لا يكشف أي اسم أو رقم تعريف أو عدد.',
-                                'في **الإعدادات** ← **المنصة** ← **المراقبة** تحفظ **رابط فحص التوقف (ping)** من خدمة مثل Healthchecks.io. بعد كل تشغيل سليم للطابور يفتحه التطبيق (مرة كل 5 دقائق على الأكثر)، فلو انقطعت النبضات أرسلت لك الخدمة بريداً. هذه البطاقة لمسؤول المنصة، والرابط يُحفظ مشفّراً ولا يظهر مرة أخرى.',
+                                'العنوان `/health` يردّ 200 طالما قاعدة البيانات تردّ والطابور يتحرك، و503 إذا توقف عمل الطابور: أقدم مهمة مستحقة صارت أكبر من 10 دقائق ولا يوجد تشغيل للطابور منذ 5 دقائق. ضع عليه فاحصًا مجانيًا مثل UptimeRobot أو Better Stack. لا يكشف أي اسم أو رقم تعريف أو عدد.',
+                                'في **الإعدادات** ← **المنصة** ← **المراقبة** تحفظ **رابط فحص التوقف (ping)** من خدمة مثل Healthchecks.io. بعد كل تشغيل سليم للطابور يفتحه التطبيق (مرة كل 5 دقائق على الأكثر)، فلو انقطعت النبضات أرسلت لك الخدمة بريدًا. هذه البطاقة لمشرف المنصة، والرابط يُحفظ مشفّرًا ولا يظهر مرة أخرى.',
                             ] },
                         ],
                         en: [
                             'AutoReply’s own alerts are sent from inside the app, so if the server, the database or the queue worker stops, nothing reaches you. Two free checks from outside cover that:',
                             { ul: [
                                 'The address `/health` answers 200 while the database answers and the queue is moving, and 503 when the queue is stuck: the oldest due job has waited more than 10 minutes and nothing has drained the queue for 5. Put a free monitor such as UptimeRobot or Better Stack on it. It reveals no name, id or count.',
-                                'In **Settings** → **Platform** → **Monitoring** you save a **Dead-man ping URL** from a service like Healthchecks.io. After every good queue run the app opens it (at most once every 5 minutes), so when the pings stop the service emails you. The card is for the platform administrator, and the address is kept encrypted and never shown again.',
+                                'In **Settings** → **Platform** → **Monitoring** you save a **Dead-man ping URL** from a service like Healthchecks.io. After every good queue run the app opens it (at most once every 5 minutes), so when the pings stop the service emails you. The card is for the platform admin, and the address is kept encrypted and never shown again.',
                             ] },
                         ],
                     },
@@ -7067,7 +7067,7 @@ const HelpContent = {
                             { qa: [
                                 ['هل يمكن أن يُنشر شيء دون موافقتي؟', 'لا. يُنشر المنشور حين تجدوله أنت، وتصدر الردود من ردودك التلقائية ومساعدك وتعليماتك.'],
                                 ['هل يعمل مع حساب إنستجرام شخصي؟', 'لا، يلزم حساب احترافي (أعمال أو صانع محتوى) متصل بصفحة فيسبوك: [[connect-meta#needs]].'],
-                                ['هل أستطيع إيقاف المساعد لعميل معيّن؟', 'نعم. في **الرسائل** افتح المحادثة وأطفئ **المساعد في هذه المحادثة**. وأي رد يدوي منك يوقفه تلقائياً في تلك المحادثة.'],
+                                ['هل أستطيع إيقاف المساعد لعميل معيّن؟', 'نعم. في **الرسائل** افتح المحادثة وأطفئ **المساعد في هذه المحادثة**. وأي رد يدوي منك يوقفه تلقائيًا في تلك المحادثة.'],
                                 ['هل أستطيع تغيير لغة اللوحة؟', 'نعم، من الزر أعلى الصفحة، أو من **الإعدادات** ← **حسابك**.'],
                             ] },
                         ],
@@ -7087,8 +7087,8 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['أي ذكاء اصطناعي يستخدم؟', 'Gemini من Google أساساً، للرسائل والكاروسيل والفهرسة. وللرسائل والريلز والإنفوجرافيك خيارات أخرى بحسب مساحتك: [[ai-usage#where]].'],
-                                ['هل يمكن أن يخترع معلومات؟', 'يُكتب الكاروسيل من ملاحظات الدرس و**حقائق** المنتج فقط، ويعمل المساعد من تعليماتك وقاعدة المعرفة. ومع هذا، راجع دائماً قبل أن تنشر.'],
+                                ['أي ذكاء اصطناعي يستخدم؟', 'Gemini من Google أساسًا، للرسائل والكاروسيل والفهرسة. وللرسائل والريلز والإنفوجرافيك خيارات أخرى بحسب مساحتك: [[ai-usage#where]].'],
+                                ['هل يمكن أن يخترع معلومات؟', 'يُكتب الكاروسيل من ملاحظات الدرس و**حقائق** المنتج فقط، ويعمل المساعد من تعليماتك وقاعدة المعرفة. ومع هذا، راجع دائمًا قبل أن تنشر.'],
                                 ['هل يوجد حد للاستخدام؟', 'نعم، حدود Google على مفتاحك: [[ai-usage#quotas]].'],
                             ] },
                         ],
@@ -7107,10 +7107,10 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['هل يجب أن أُبقي جهازي مفتوحاً؟', 'للردود التلقائية والرسائل والجدولة لا، كلها على الخادم وتعمل وجهازك مطفأ. الاستوديو فقط: الفهرسة والرسم يحتاجان إلى العامل على جهازك.'],
+                                ['هل يجب أن أُبقي جهازي مفتوحًا؟', 'للردود التلقائية والرسائل والجدولة لا، كلها على الخادم وتعمل وجهازك مطفأ. الاستوديو فقط: الفهرسة والرسم يحتاجان إلى العامل على جهازك.'],
                                 ['هل تخرج فيديوهاتي من جهازي؟', 'لا. للفهرسة تُرسل نسخة صغيرة إلى Gemini وتُحذف بعدها، ويبقى الأصلي عندك: [[worker#security]].'],
                                 ['هل أستطيع استخدام الاستوديو بدون دروس؟', 'نعم، اكتب **من فكرة**. لكن رسم الشرائح يحتاج إلى العامل.'],
-                                ['هل يعمل العامل على ويندوز؟', 'حالياً على الماك فقط.'],
+                                ['هل يعمل العامل على ويندوز؟', 'حاليًا على الماك فقط.'],
                                 ['هل أستطيع تعديل الكاروسيل بعد جدولته؟', 'لا، يُغلق التعديل بعد الجدولة. احذف المنشور من **الجدولة** وارجع فعدّله.'],
                                 ['لماذا الأرقام في الشرائح هندية (١٢٣)؟', 'غيّرها من **الأرقام** في إعدادات الاستوديو: [[studio-settings#voice]].'],
                                 ['هل يُكتب الكاروسيل بلهجتي؟', 'يلتزم بـ**دليل الأسلوب** في الإعدادات، فاكتب فيه لهجتك ونبرتك بالتفصيل.'],
@@ -7159,7 +7159,7 @@ const HelpContent = {
             icon: 'building-2',
             title: { ar: 'مساحات العمل ووحداتها', en: 'Workspaces and their modules' },
             summary: {
-                ar: 'كيف تنشئ مساحة عمل لشركة، وما الوحدات التي تحصل عليها، وكيف يتصل ميتا بها، وكيف تغيّر ذلك لاحقاً.',
+                ar: 'كيف تنشئ مساحة عمل لشركة، وما الوحدات التي تحصل عليها، وكيف يتصل ميتا بها، وكيف تغيّر ذلك لاحقًا.',
                 en: 'How to make a workspace for a company, which modules it gets, how Meta connects to it, and how to change that later.',
             },
             related: ['connect-meta', 'getting-started', 'onboarding'],
@@ -7172,7 +7172,7 @@ const HelpContent = {
                             'من **التشغيل** ← **مساحات العمل** اضغط **مساحة عمل جديدة**. تتألف النافذة من ثلاث خطوات: من، ثم ماذا، ثم ميتا.',
                             { ol: [
                                 'اكتب اسم مساحة العمل ولغتها، وإن شئت حساب إنستجرام وموقعها والبريد الإلكتروني للمالك. فإن كتبت البريد لم يعمل رابط الدعوة إلا لهذا العنوان.',
-                                'اختر الوحدات: نوعاً جاهزاً أو وحدات تحددها واحدة واحدة.',
+                                'اختر الوحدات: نوعًا جاهزًا أو وحدات تحددها واحدة واحدة.',
                                 'اختر كيف يتصل ميتا، ثم اضغط **أنشئ واحصل على الرابط**.',
                             ] },
                             'ثم يظهر رابط الدعوة، وتحته ما بقي لك من خطوات لهذه المساحة. أرسل الرابط إلى المالك.',
@@ -7196,7 +7196,7 @@ const HelpContent = {
                             'الوحدات (Modules) هي أجزاء المنتج التي تملكها مساحة العمل: الرسائل، والردود التلقائية، ومساعد الرسائل، والجدولة، والنتائج، والنمو، والاستوديو، والإعلانات، وتيك توك، ويوتيوب، وواتساب، ورؤية ميتا. ما لا تملكه المساحة لا تراه في القوائم ولا في المساعدة، ويرفضه الخادم.',
                             { ul: [
                                 'بعض الوحدات تحتاج إلى غيرها: مساعد الرسائل وواتساب يحتاجان إلى الرسائل، وتيك توك ويوتيوب يحتاجان إلى الجدولة، ورؤية ميتا تحتاج إلى مساعد الرسائل. فإذا فعّلت وحدة فُعّل معها ما تحتاج إليه، وإذا عطّلت وحدة عُطّل ما يعتمد عليها.',
-                                'تتطلب الإعلانات سقفاً: أقصى ميزانية يومية وسقفاً شهرياً، كلاهما مطلوب. ولا تستطيع مساحة العمل أن تضع حدوداً أعلى منهما.',
+                                'تتطلب الإعلانات سقفًا: أقصى ميزانية يومية وسقفًا شهريًا، كلاهما مطلوب. ولا تستطيع مساحة العمل أن تضع حدودًا أعلى منهما.',
                                 'قاعدة المعرفة غير متاحة بعد. والشروحات المصوّرة لمساحة عمل مشرف المنصة وحدها في الوقت الحالي.',
                             ] },
                         ],
@@ -7205,7 +7205,7 @@ const HelpContent = {
                             { ul: [
                                 'Some modules need others: the DM assistant and WhatsApp need the Inbox, TikTok and YouTube need the Scheduler, and Meta vision needs the DM assistant. Switching a module on switches on what it needs, and switching one off switches off what depends on it.',
                                 'Ads need a ceiling: a maximum daily budget and a monthly cap, both required. The workspace can never set limits above them.',
-                                'The knowledge base is not available yet. Explainers are for the platform administrator’s own workspace only, for now.',
+                                'The knowledge base is not available yet. Explainers are for the platform admin’s own workspace only, for now.',
                             ] },
                         ],
                     },
@@ -7218,9 +7218,9 @@ const HelpContent = {
                             { dl: [
                                 ['صندوق رسائل لشركة', 'الرسائل والردود التلقائية ومساعد الرسائل والجدولة والنتائج. وهو الاختيار الأول.'],
                                 ['استوديو لصانع محتوى', 'كل ما سبق مع النمو والاستوديو وتيك توك ويوتيوب وواتساب ورؤية ميتا، من دون الإعلانات.'],
-                                ['مخصّص', 'يظهر تلقائياً إذا غيّرت أي خانة. اختر ما يلزم وحده.'],
+                                ['مخصّص', 'يظهر تلقائيًا إذا غيّرت أي خانة. اختر ما يلزم وحده.'],
                             ] },
-                            'تغيير أي خانة ينقل النوع إلى «مخصّص» إلا إذا طابقت الخانات نوعاً جاهزاً تماماً.',
+                            'تغيير أي خانة ينقل النوع إلى «مخصّص» إلا إذا طابقت الخانات نوعًا جاهزًا تمامًا.',
                         ],
                         en: [
                             { dl: [
@@ -7241,7 +7241,7 @@ const HelpContent = {
                                 ['يربطونه بأنفسهم (موصى به)', 'يضغط مدير صفحتهم زر الربط في **الإعدادات**. تجهّز له الأمر مرة واحدة: [[workspaces#tester]].'],
                                 ['نربطه نحن لهم', 'لا يظهر الزر عندهم. تلصق أنت رمز الصفحة في تبويب «متقدم» من صفحة مساحة العمل.'],
                             ] },
-                            { note: 'الاختيار يخص مساحة العمل كلها. ويمكن تغييره لاحقاً من بطاقة الوحدات في صفحتها.' },
+                            { note: 'الاختيار يخص مساحة العمل كلها. ويمكن تغييره لاحقًا من بطاقة الوحدات في صفحتها.' },
                         ],
                         en: [
                             { dl: [
@@ -7261,8 +7261,8 @@ const HelpContent = {
                             { ol: [
                                 'احصل من الشخص على رابط ملفه الشخصي في فيسبوك.',
                                 'في لوحة مطوّري ميتا افتح التطبيق ← أدوار التطبيق ← الأدوار ← إضافة أشخاص ← مختبِر، والصق الرابط.',
-                                'يقبل الشخص الطلب على فيسبوك. وقد يحتاج أولاً إلى تسجيل نفسه مطوّراً لدى ميتا: لم يتأكد ذلك بعد.',
-                                'يضغط زر الربط في **الإعدادات**، ثم يجرّب تعليقاً على منشوره.',
+                                'يقبل الشخص الطلب على فيسبوك. وقد يحتاج أولًا إلى تسجيل نفسه مطوّرًا لدى ميتا: لم يتأكد ذلك بعد.',
+                                'يضغط زر الربط في **الإعدادات**، ثم يجرّب تعليقًا على منشوره.',
                             ] },
                             { warn: 'لم يتأكد بعد أن أحداث صفحة يربطها مختبِر تصل إلينا. فإن لم يصل التعليق التجريبي، اختر «نربطه نحن لهم» والصق رمز الصفحة.' },
                         ],
@@ -7280,7 +7280,7 @@ const HelpContent = {
                 },
                 {
                     id: 'change',
-                    title: { ar: 'تغيير الوحدات لاحقاً', en: 'Changing modules later' },
+                    title: { ar: 'تغيير الوحدات لاحقًا', en: 'Changing modules later' },
                     body: {
                         ar: [
                             'افتح صفحة مساحة العمل من **مساحات العمل**، فتجد بطاقة الوحدات أسفل الصحة. غيّر الخانات ثم اضغط **احفظ الوحدات**. لا يُفعَّل الزر إلا إذا تغيّر شيء.',
@@ -7302,7 +7302,7 @@ const HelpContent = {
                             { ul: [
                                 'تختفي من القائمة الجانبية ومن الشرائط والإعدادات والمساعدة، ويرفض الخادم طلباتها.',
                                 'لا يُحذف شيء: تعود بكل ما فيها حين تُفعَّل من جديد.',
-                                'لا يتوقف العمل في الخلفية: منشور مجدول سلفاً ما زال يُنشر. وتعطيل وحدة يناسب مساحة عمل لم تستخدمها.',
+                                'لا يتوقف العمل في الخلفية: منشور مجدول سلفًا ما زال يُنشر. وتعطيل وحدة يناسب مساحة عمل لم تستخدمها.',
                             ] },
                         ],
                         en: [

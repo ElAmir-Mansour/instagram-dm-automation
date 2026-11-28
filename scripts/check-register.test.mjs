@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ALLOWED, HELP_FILE, MARKERS, dialectHits, helpArabic, judge, plain, scanHelp } from './check-register.mjs';
+import { ALLOWED, HELP_FILE, MARKERS, TANWEEN_FILES, dialectHits, tanweenFindings, helpArabic, judge, plain, scanHelp } from './check-register.mjs';
 
 const source = readFileSync(HELP_FILE, 'utf8');
 const rulesOf = (text) => dialectHits(text).map((h) => h.rule);
@@ -151,5 +151,33 @@ describe('the allow-list', () => {
     it('goes stale, loudly: an entry that matches nothing is reported', () => {
         const entry = { where: 'x#y', rule: 'wesh', text: 'وش يسوّي', reason: 'a quoted example' };
         assert.deepEqual(judge([], [entry]).stale, [entry]);
+    });
+});
+
+describe('one tanween form (CROSS-L2)', () => {
+    it('the dictionary and the Help write «ـًا», never «ـاً»', () => {
+        assert.deepEqual(tanweenFindings().map((f) => `${f.file}:${f.line} ${f.word}`), []);
+    });
+
+    it('catches the alif form, with or without a shadda, and lets the letter form through', () => {
+        const read = (text) => () => text;
+        const one = (text) => tanweenFindings(read(text), ['x']).length;
+        assert.equal(one("'k': 'شكراً'"), 1);
+        assert.equal(one("'k': 'ردّاً تلقائياً'"), 2);
+        assert.equal(one("'k': 'شكرًا، وأولًا، وردًّا'"), 0);
+        assert.equal(one("'k': 'جزءًا'"), 0);
+    });
+
+    it('a planted «اً» in the real dictionary is a finding that names the line', () => {
+        const path = TANWEEN_FILES[0];
+        const src = readFileSync(path, 'utf8');
+        const anchor = 'تعذّر ربط يوتيوب. أعد المحاولة.';
+        assert.equal(src.split(anchor).length - 1, 1, 'the anchor occurs once');
+        const mutated = src.replace(anchor, () => `${anchor} شكراً`);
+        assert.notEqual(mutated, src);
+        const found = tanweenFindings((f) => (f === path ? mutated : readFileSync(f, 'utf8')));
+        assert.equal(found.length, 1);
+        assert.equal(found[0].file, path);
+        assert.ok(found[0].line > 1);
     });
 });

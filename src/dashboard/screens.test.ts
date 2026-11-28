@@ -2311,7 +2311,7 @@ const studioCarousel = (): Json => ({
     keyword: 'برومبت',
     slides: [
         { kind: 'cover', kicker: 'قبل ما تلوم الأداة', title: 'اعطه هدف بدل سؤال', highlight: 'هدف', subtitle: 'الفرق بين رأي وشغل منجز', shot: { name: 'm-mo1' } },
-        { kind: 'point', n: 1, title: 'ابدأ بالنتيجة', body: 'قل له وش تبي تستلم في النهاية.', tip: 'النتيجة أولاً' },
+        { kind: 'point', n: 1, title: 'ابدأ بالنتيجة', body: 'قل له وش تبي تستلم في النهاية.', tip: 'النتيجة أولًا' },
         { kind: 'list', title: 'ثلاث أدوات', items: [{ icon: '🔎', text: 'بحث' }, { text: 'كود' }, { text: 'صور', sub: 'أداة للصور' }] },
         { kind: 'compare', title: 'قبل وبعد', left: { label: 'سؤال', items: ['رأي', 'عام'] }, right: { label: 'هدف', items: ['تقرير', 'مخصص'] } },
         { kind: 'steps', title: 'بالخطوات', steps: [{ title: 'الدور' }, { title: 'المهمة', body: 'وش المطلوب' }, { title: 'الصيغة' }] },
@@ -2712,7 +2712,7 @@ describe('StudioPage — the draft editor', () => {
         const s = loadStudio();
         await openEditor(s);
         const S = s.Studio;
-        S.slideField({ dataset: { slide: '1', path: 'title' }, value: 'ابدأ بالنتيجة دائماً' });
+        S.slideField({ dataset: { slide: '1', path: 'title' }, value: 'ابدأ بالنتيجة دائمًا' });
         S.slideField({ dataset: { slide: '1', path: 'n', kind: 'int' }, value: '2' });
         S.slideField({ dataset: { slide: '0', path: 'kicker', optional: '1' }, value: '' });
         S.slideField({ dataset: { slide: '2', path: 'items.1.text' }, value: 'برمجة' });
@@ -2739,7 +2739,7 @@ describe('StudioPage — the draft editor', () => {
         assert.deepEqual(Object.keys(body).sort(), ['campaign', 'carousel', 'shots']);
         const slides = body.carousel.slides;
         assert.equal(slides[1].kind, 'list', 'the point moved below the list');
-        assert.deepEqual(slides[2], { kind: 'point', n: 2, title: 'ابدأ بالنتيجة دائماً', body: 'قل له وش تبي تستلم في النهاية.', tip: 'النتيجة أولاً' });
+        assert.deepEqual(slides[2], { kind: 'point', n: 2, title: 'ابدأ بالنتيجة دائمًا', body: 'قل له وش تبي تستلم في النهاية.', tip: 'النتيجة أولًا' });
         assert.equal('kicker' in slides[0], false, 'an emptied optional field is left out, not sent as ""');
         assert.equal(slides[1].items[1].text, 'برمجة');
         assert.deepEqual(slides[3].right.items, ['تقرير جاهز', 'مخصص']);
@@ -2764,7 +2764,7 @@ describe('StudioPage — the draft editor', () => {
         const campaignHost = s.host('studio-campaign');
         const saveBar = s.host('studio-savebar');
         const panel = s.host('studio-problems');
-        s.Studio.slideField({ dataset: { slide: '2', path: 'title' }, value: 'عنوان طويل جداً لا يتسع في مكانه على الشريحة أبداً' });
+        s.Studio.slideField({ dataset: { slide: '2', path: 'title' }, value: 'عنوان طويل جدًا لا يتسع في مكانه على الشريحة أبدًا' });
         const problems = [
             'GoalsNotQuestions[3:list].title: 45 > 36 «عنوان طويل»',
             'GoalsNotQuestions[4:compare].items[2]: 31 > 30 «تقرير»',
@@ -3291,7 +3291,7 @@ describe('StudioPage — editing, preview first', () => {
         await settle();
         assert.equal(patches, 0, 'nothing to save');
         assert.equal(prevented, 1, 'but the browser still does not "Save page"');
-        s.Studio.slideField({ dataset: { slide: '1', path: 'title' }, value: 'ابدأ بالنتيجة دائماً' });
+        s.Studio.slideField({ dataset: { slide: '1', path: 'title' }, value: 'ابدأ بالنتيجة دائمًا' });
         S.onKeydown({ key: 'S', ctrlKey: true, preventDefault: () => { prevented++; } }, 'editor');
         await settle();
         s.Studio.destroy();
