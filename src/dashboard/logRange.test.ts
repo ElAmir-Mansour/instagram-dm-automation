@@ -83,7 +83,7 @@ describe('Log date chips', () => {
         assert.match(en.container.innerHTML, /23 results in the last 7 days/);
         en.page.setRange('today');
         await settle();
-        assert.match(en.container.innerHTML, /23 results in today/);
+        assert.match(en.container.innerHTML, /23 results today</, 'never "results in today"');
         en.page.setRange('');
         await settle();
         assert.match(en.container.innerHTML, /23 results</);
@@ -93,6 +93,9 @@ describe('Log date chips', () => {
         ar.page.setRange('7');
         await settle();
         assert.match(ar.container.innerHTML, /23 نتيجة خلال آخر 7 أيام/);
+        ar.page.setRange('today');
+        await settle();
+        assert.match(ar.container.innerHTML, /23 نتيجة اليوم</);
     });
 
     it('the export carries the same since', async () => {

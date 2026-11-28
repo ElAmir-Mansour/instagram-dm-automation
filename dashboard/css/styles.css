@@ -5359,6 +5359,13 @@ button.chip-more:focus-visible { outline: 2px solid var(--accent); outline-offse
 .activity-range { inline-size: max-content; max-inline-size: 100%; }
 @media (max-width: 768px) {
     .activity-search { inline-size: 100%; }
+    /* The date chips (LOG-1) take their own line, and their width no longer counts toward the filter bar's: sized to its content, the
+       strip pushed the whole filter card 23 px past a 375 px screen. Kept after the base rule above, so it wins at the same specificity. */
+    .activity-range { contain: inline-size; flex: 1 0 100%; inline-size: auto; }
+}
+@media (max-width: 480px) {
+    /* Five chips fit 315 px with 8 px sides instead of 16 (measured live), so "All" is not hidden behind a scroll. */
+    .activity-range .btn { padding-inline: var(--space-2); }
 }
 
 /* Campaigns (C8): the failed count is a way into the log. It keeps the stat's
