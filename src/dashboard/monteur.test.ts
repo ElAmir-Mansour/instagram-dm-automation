@@ -1038,16 +1038,16 @@ describe('Monteur — every string in Arabic and English, and the page wired int
         assert.doesNotMatch(studioTabs, /href="#\/explainers"\s+aria-current/);
     });
 
-    it('ships at cache version 13.36: ASSET_VERSION, every ?v= in the shell, and the pages that pin the stylesheet', () => {
+    it('ships at cache version 13.40: ASSET_VERSION, every ?v= in the shell, and the pages that pin the stylesheet', () => {
         const app = readFileSync('dashboard/js/app.js', 'utf8');
         const index = readFileSync('dashboard/index.html', 'utf8');
         const version = (app.match(/ASSET_VERSION: '([\d.]+)'/) || [])[1];
-        assert.equal(version, '13.36');
+        assert.equal(version, '13.40');
         const refs = [...index.matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]);
         assert.ok(refs.length >= 11, `${refs.length} refs`);
-        assert.deepEqual([...new Set(refs)], ['13.36']);
+        assert.deepEqual([...new Set(refs)], ['13.40']);
         for (const page of ['public/landing.html', 'public/privacy.html', 'public/data-deletion.html', 'public/pricing.html', 'public/terms.html', 'dashboard/eid.html']) {
-            assert.deepEqual([...new Set([...readFileSync(page, 'utf8').matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]))], ['13.36'], page);
+            assert.deepEqual([...new Set([...readFileSync(page, 'utf8').matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]))], ['13.40'], page);
         }
     });
 });
@@ -1747,7 +1747,10 @@ describe('Infographics page', () => {
         await s.Page.render();
         await settle();
         const page = s.dom.get('page-container')!.innerHTML;
-        assert.match(page, new RegExp(`<img src="${UP}a2" alt="RAG vs CAG`));
+        // Nothing moves by itself (WCAG 2.2.2): the still cover and a Play button first; the GIF is only a download until Play.
+        assert.match(page, new RegExp(`<img class="ig-cover" src="${UP}a3" alt="RAG vs CAG`));
+        assert.doesNotMatch(page, new RegExp(`<img[^>]*src="${UP}a2"`));
+        assert.match(page, /data-action="infographics:togglePlay"[^>]*aria-pressed="false"/);
         assert.match(page, new RegExp(`href="${UP}a2" download="RAG-vs-CAG-[^"]*-dark\\.gif"`));
         assert.match(page, new RegExp(`href="${UP}a1" download="[^"]*-dark\\.mp4"`));
         assert.match(page, /data-action="infographics:openSchedule"/);

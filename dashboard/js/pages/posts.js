@@ -970,7 +970,8 @@ const PostsPage = {
      */
     renderTikTokManual(post, withHint = true) {
         if (post && this.isPhotoType(post.post_type)) return this.renderTikTokPhotoKit(post, withHint);
-        const href = safeUrl(post && post.media_url);
+        // The file is gone (`media_missing`): no link to a download that can only answer 404. The caption stays.
+        const href = post && post.media_missing ? '' : safeUrl(post && post.media_url);
         if (!href && !(post && post.caption)) return '';
         return html`
             <div class="tiktok-manual">
@@ -1105,13 +1106,16 @@ const PostsPage = {
         return !!(url && post && Array.isArray(post.media_missing_urls) && post.media_missing_urls.includes(url));
     },
 
-    /** What a card shows in place of media the retention sweep has deleted: no `<video>`, no `<img>`, so no request that can only answer 404. */
+    /**
+     * What a card shows in place of media the retention sweep has deleted: no `<video>`, no `<img>`, so no request that can only answer 404, and no
+     * frame either: one line with the icon (SCHED-L2), where the 170 px grey box used to take a phone's screen.
+     */
     renderMediaGone() {
         return html`
-            <div class="post-media-frame post-media-frame--gone" role="img" aria-label="${t('posts.mediaGone')}">
+            <p class="post-card-meta post-media-gone">
                 <i data-lucide="image-off" aria-hidden="true"></i>
                 <span>${t('posts.mediaGone')}</span>
-            </div>
+            </p>
         `;
     },
 
@@ -1436,7 +1440,7 @@ const PostsPage = {
                         variant: 'secondary', size: 'sm', icon: 'copy', label: t('posts.tiktok.copyCaption'),
                         action: 'app:copyValue', data: { copy: post.caption },
                     }) : ''}
-                    ${safeUrl(post.media_url) ? html`
+                    ${!post.media_missing && safeUrl(post.media_url) ? html`
                         <a class="btn btn-secondary btn-sm" href="${safeUrl(post.media_url)}" download>
                             <i data-lucide="download" aria-hidden="true"></i> ${t('posts.tiktok.download')}
                         </a>

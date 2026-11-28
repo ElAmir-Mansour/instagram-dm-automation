@@ -105,14 +105,29 @@ describe('a card whose media is gone', () => {
         const markup = String(r.P.renderScheduledCard(base({ media_url: up(1), cover_url: up(2), media_missing: true, media_missing_urls: [up(1)] })));
         assert.deepEqual(loads(markup), { video: 0, img: 0, uploads: 0 });
         assert.ok(!markup.includes('/api/uploads/'), 'no upload URL anywhere on the card');
-        assert.match(markup, /post-media-frame--gone/);
-        assert.ok(text(markup).includes('Media no longer stored'), text(markup));
+        assert.ok(!markup.includes('post-media-frame'), 'no 170 px frame: one line (SCHED-L2)');
+        assert.match(markup, /post-media-gone/);
+        assert.ok(text(markup).includes('Media no longer stored here'), text(markup));
+    });
+
+    it('a TikTok card with gone media has no download link, and keeps Copy caption (inbox and manual)', () => {
+        const r = load();
+        const gone = { platform: 'tiktok', media_url: up(1), media_missing: true, media_missing_urls: [up(1)], caption: 'my caption' };
+        const inbox = String(r.P.renderTikTokInboxNote(base({ ...gone, status: 'IN_INBOX' })));
+        const manual = String(r.P.renderTikTokManual(base({ ...gone, status: 'PENDING' })));
+        for (const markup of [inbox, manual]) {
+            assert.ok(!/\sdownload[\s>=]/.test(markup), 'no download anchor');
+            assert.ok(!markup.includes('/api/uploads/'), 'no upload URL');
+            assert.ok(text(markup).includes(r.h.t('posts.tiktok.copyCaption')), 'Copy caption stays');
+        }
+        const live = String(r.P.renderTikTokManual(base({ ...gone, media_missing: false, media_missing_urls: [] })));
+        assert.ok(/\sdownload[\s>=]/.test(live), 'with the file present, the download stays');
     });
 
     it('says it in Arabic', () => {
         const r = load('ar');
         const markup = String(r.P.renderScheduledCard(base({ media_url: up(1), media_missing: true, media_missing_urls: [up(1)] })));
-        assert.ok(text(markup).includes('الوسائط لم تعد محفوظة'), text(markup));
+        assert.ok(text(markup).includes('لم تعد الوسائط محفوظة هنا'), text(markup));
     });
 
     it('a carousel marks only the slide that is gone', () => {

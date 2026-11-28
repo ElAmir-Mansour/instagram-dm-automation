@@ -35,6 +35,7 @@ import { insertVideoPost, metaPlatformFor } from '../monteur/clips.js';
 import { THINK_MODEL } from '../monteur/think.js';
 import { contextFor, profileContext, type ProfileContext } from '../profile/context.js';
 import { legacyBase } from '../profile/legacy.js';
+import { annotateMissingMedia } from '../postMedia.js';
 import { getPlatformOwnerId } from '../tenant.js';
 import { clipText, type Exec, isPlainObject, lockTenantPublishing, problemsError, requireId, StudioError, withTransaction } from './common.js';
 import {
@@ -61,6 +62,12 @@ export type InfographicView = Omit<InfographicRow, 'creator_id' | 'profile_versi
     problems: string[];
     /** The latest job's state and progress line, while one is open. */
     job: { status: string; progress: string | null } | null;
+    /**
+     * Only in the list read: whether the MP4 / the cover no longer exist (the retention sweep removes both once the post has gone out;
+     * the GIF stays while the row does). The row keeps their URLs, so without this the card offers a download that answers 404.
+     */
+    mp4_missing?: boolean;
+    cover_missing?: boolean;
 };
 
 const VIEW_SQL = `
@@ -86,7 +93,28 @@ function present(row: ViewRow): InfographicView {
 
 export async function listInfographics(creatorId: string): Promise<InfographicView[]> {
     const { rows } = await pool.query<ViewRow>(`${VIEW_SQL} ORDER BY i.created_at DESC LIMIT ${LIST_LIMIT}`, [creatorId]);
-    return rows.map(present);
+    return markMissingFiles(rows.map(present));
+}
+
+/**
+ * Says which MP4s and covers are gone, with ONE query for the whole list (`annotateMissingMedia`, the Scheduler's helper): each
+ * infographic's files are shown to it as the `media_url` and `cover_url` of a row. A failed check must not hide the list: the cards
+ * then draw as they always did.
+ */
+export async function markMissingFiles(views: InfographicView[]): Promise<InfographicView[]> {
+    const named = views.map((v) => ({ media_url: v.render?.mp4_url ?? null, cover_url: v.render?.cover_url ?? null }));
+    try {
+        const marked = await annotateMissingMedia(named, (sql, params) => pool.query(sql, params));
+        views.forEach((v, i) => {
+            if (!v.render) return;
+            const gone = marked[i]!.media_missing_urls;
+            v.mp4_missing = marked[i]!.media_missing;
+            v.cover_missing = !!v.render.cover_url && gone.includes(v.render.cover_url);
+        });
+    } catch (err) {
+        log('warn', 'studio.infographics_missing_check_failed', { ...describeError(err) });
+    }
+    return views;
 }
 
 async function loadView(exec: Exec, creatorId: string, id: string): Promise<InfographicView> {

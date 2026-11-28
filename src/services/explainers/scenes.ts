@@ -14,7 +14,8 @@
  * `ready` and `scheduled` (data-model §5: "Editing labels/pictures in `review`, `ready` or `scheduled` never changes status"), and `failed` when it was the drawing
  * that failed, which is where the owner fixes a scene by hand before pressing Retry. Not before (`writing`, `draft`, `voicing`: there is no audio to time the
  * scenes against and no approved script, and the allowance is not for pictures of a script that may still change), and not while `rendering`: the render has
- * already been handed its pictures. Every other state is 409 `EXPLAINER_BAD_STATE`, with the status and what was asked.
+ * already been handed its pictures. Every other state is 409 `EXPLAINER_BAD_STATE`, with the status and what was asked. Once any post of a scheduled explainer is PUBLISHED the pictures
+ * are locked: 409 `EXPLAINER_PICTURES_LOCKED`.
  *
  * THE LOOP'S STEP is refused (409 `EXPLAINER_BAD_STATE`) unless the `job_id` it sends is the explainer's own current job, that job is an `explainer_draw`, and a worker
  * has claimed it: a stale loop, another explainer's job, a job nobody started, or a finished one cannot spend the allowance. The check reads; it holds no lock across
@@ -35,7 +36,7 @@ import type { ExplainerRow } from '../../db/rows.js';
 import { log } from '../../utils/log.js';
 import { isPlainObject, StudioError, UUID_PATTERN, withTransaction } from '../studio/common.js';
 import { ExplainerError } from './errors.js';
-import { explainerIdOf, presentScene, type SceneView } from './explainers.js';
+import { explainerIdOf, postStatesOf, presentScene, type SceneView } from './explainers.js';
 import { allowanceStatus, type AllowanceStatus } from './pictures/allowance.js';
 import { drawCandidates, type Candidate } from './pictures/candidates.js';
 import { drawNext, drawScene, pickPicture, type DrawNextAnswer } from './pictures/draw.js';
@@ -63,8 +64,12 @@ export function setPictureDeps(next: Partial<PictureDeps> | null): PictureDeps {
 
 // ─── When a picture may be touched by hand ──────────────────────────────────────────────────────
 
-/** The states the owner may draw, redraw and pick in (see the top of the file). */
-export function picturesEditable(row: Pick<ExplainerRow, 'status' | 'failed_step'>): boolean {
+/**
+ * The states the owner may draw, redraw and pick in (see the top of the file), and never once a post of the explainer is PUBLISHED (`published`): by then
+ * the audio is on its way out and a redrawn picture can reach no video (EXPLAINERS-L2).
+ */
+export function picturesEditable(row: Pick<ExplainerRow, 'status' | 'failed_step'>, published = false): boolean {
+    if (published) return false;
     return row.status === 'drawing' || row.status === 'review' || row.status === 'ready' || row.status === 'scheduled' || (row.status === 'failed' && row.failed_step === 'draw');
 }
 
@@ -87,6 +92,10 @@ async function editableExplainer(creatorId: string, id: string, to: string): Pro
     const row = await readExplainer(pool, creatorId, id);
     if (!row) throw notFound();
     requireEditable(row, to);
+    // Only a scheduled explainer has posts: the one query is for it alone.
+    if (row.status === 'scheduled' && (await postStatesOf(pool, creatorId, [row])).anyPublished.has(id)) {
+        throw new ExplainerError('EXPLAINER_PICTURES_LOCKED', 'This explainer has gone out, so its pictures are locked.', { status: row.status, to });
+    }
     return row;
 }
 
