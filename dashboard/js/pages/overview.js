@@ -371,8 +371,9 @@ const OverviewPage = {
                 // …but something has to say the page ARRIVED, and it cannot be
                 // a region inside the container that the same write replaces.
                 // The briefing is the page's actual answer, so announce it.
-                Motion.announce(alerts.length
-                    ? t('overview.attentionCount', { count: alerts.length })
+                const needs = this.needCount(alerts);
+                Motion.announce(needs
+                    ? t('overview.attentionCount', { count: needs })
                     : t('overview.allClear'));
             }
         );
@@ -1274,7 +1275,7 @@ const OverviewPage = {
         const studioIcon = { mac_signed_out: 'key-round', worker_offline: 'laptop', tiktok_draft: 'music-2', reel_review: 'scissors' };
         const out = [];
         let threadsDone = false;
-        const params = (item) => Attention.studioParams(item, (n) => UI.formatNumber(n));
+        const params = (item) => Attention.studioParams(item, (n) => UI.formatNumber(n), (days) => t('overview.age.days', { count: days }));
 
         items.forEach((item) => {
             const verb = t(item.action.verb);
@@ -1305,6 +1306,18 @@ const OverviewPage = {
             if (item.type === 'post_failed' || item.type === 'post_failed_old') {
                 const old = item.type === 'post_failed_old';
                 const ids = this.detailIds(item.detail && item.detail.ids);
+                // Every reason is "replaced on purpose" (TODAY-L1): nothing to fix, so it is information, outside the count, with Archive as before.
+                const reasons = item.detail && Array.isArray(item.detail.reasons) ? item.detail.reasons : [];
+                if (!old && reasons.length > 0 && reasons.every((r) => r && r.reason === 'replaced')) {
+                    const replaced = {
+                        key: item.type, level: 'info', icon: 'archive',
+                        title: t('overview.alert.replacedPosts', { count }), body: t('overview.alert.replacedPostsBody'),
+                        action: verb, href: item.action.href,
+                    };
+                    if (canClear && ids.length) replaced.clear = { kind: 'archive', ids, count, icon: 'eye-off', button: t('overview.archiveBtn', { count }) };
+                    out.push(replaced);
+                    return;
+                }
                 const alert = {
                     key: item.type, level: old ? 'info' : 'danger', icon: old ? 'archive' : 'image-off',
                     title: old ? t('overview.alert.failedOld', { count, days: Number(item.sentence.params && item.sentence.params.days) || 14 }) : t('overview.alert.failedPosts', { count }),
@@ -1340,11 +1353,17 @@ const OverviewPage = {
             }
 
             // The Studio's four: the server's own sentence, and its `.body`.
-            out.push({
+            const studio = {
                 key: item.type, level: Attention.studioLevel(item), icon: studioIcon[item.type] || 'info',
                 title: t(item.sentence.key, params(item)), body: t(`${item.sentence.key}.body`),
                 action: verb, href: item.action.href,
-            });
+            };
+            // TikTok drafts nobody will post: Archive them from here, with Undo, like failed posts (TODAY-L2).
+            if (item.type === 'tiktok_draft') {
+                const ids = this.detailIds(item.detail && item.detail.ids);
+                if (canClear && ids.length) studio.clear = { kind: 'archive', ids, count: ids.length, icon: 'eye-off', button: t('overview.archiveBtn', { count: ids.length }) };
+            }
+            out.push(studio);
         });
         return out;
     },
@@ -1438,8 +1457,51 @@ const OverviewPage = {
             .map((x) => x.a);
     },
 
+    /** How many alerts need the owner: danger and warning only (R1-T15). Info cards are worth knowing, and are not counted. */
+    needCount(alerts) {
+        return (Array.isArray(alerts) ? alerts : []).filter((a) => a && a.level !== 'info').length;
+    },
+
+    /** One alert card. */
+    renderAlertCard(a) {
+        return html`
+            <div class="alert-card alert-${html.raw(a.level)}">
+                <span class="alert-icon"><i data-lucide="${a.icon}" aria-hidden="true"></i></span>
+                <div>
+                    <h3>${a.title}</h3>
+                    <p>${a.body}</p>
+                    ${a.reasons && a.reasons.length ? html`<ul class="alert-reasons">${a.reasons.map((line) => html`<li>${line}</li>`)}</ul>` : ''}
+                    ${a.clear ? html`
+                        <div class="alert-clear">
+                            ${a.clear.line ? html`<p class="alert-clear-line">${a.clear.line}</p>` : ''}
+                            ${UI.button({
+                                variant: 'secondary', size: 'sm', icon: a.clear.icon, label: a.clear.button,
+                                action: 'overview:clear', data: { key: a.key },
+                            })}
+                        </div>
+                    ` : ''}
+                    ${a.target ? html`<button type="button" class="alert-link" data-action="app:navigate" data-target="${a.target}"${a.query ? html` data-query="${a.query}"` : ''}>
+                        ${a.action}
+                        <i data-lucide="arrow-right" aria-hidden="true"></i>
+                    </button>` : a.href ? html`<a class="alert-link" href="${a.href}">
+                        ${a.action}
+                        <i data-lucide="arrow-right" aria-hidden="true"></i>
+                    </a>` : ''}
+                </div>
+            </div>
+        `;
+    },
+
+    /** A phone (860 px and below), where the "Also worth knowing" group starts folded. Unknown (no matchMedia) reads as not a phone. */
+    isPhone() {
+        try { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !!window.matchMedia('(max-width: 860px)').matches; } catch { return false; }
+    },
+
     renderBriefing(alerts, at, attentionRes) {
-        const count = alerts.length;
+        // The heading counts what needs the owner (danger and warning); the info cards are a quieter group below it (R1-T15).
+        const needs = alerts.filter((a) => a.level !== 'info');
+        const info = alerts.filter((a) => a.level === 'info');
+        const count = needs.length;
         return html`
             <section class="briefing" aria-labelledby="briefing-heading">
                 <div class="briefing-head">
@@ -1453,7 +1515,7 @@ const OverviewPage = {
                 </div>
                 ${this.renderHeartbeat(attentionRes)}
                 ${count === 0 ? html`
-                    <div class="alert-card alert-success">
+                    <div class="alert-card alert-success briefing-clear">
                         <span class="alert-icon"><i data-lucide="check-circle" aria-hidden="true"></i></span>
                         <div>
                             <h3>${t('overview.allClear')}</h3>
@@ -1462,34 +1524,17 @@ const OverviewPage = {
                     </div>
                 ` : html`
                     <div class="briefing-list">
-                        ${alerts.map((a) => html`
-                            <div class="alert-card alert-${html.raw(a.level)}">
-                                <span class="alert-icon"><i data-lucide="${a.icon}" aria-hidden="true"></i></span>
-                                <div>
-                                    <h3>${a.title}</h3>
-                                    <p>${a.body}</p>
-                                    ${a.reasons && a.reasons.length ? html`<ul class="alert-reasons">${a.reasons.map((line) => html`<li>${line}</li>`)}</ul>` : ''}
-                                    ${a.clear ? html`
-                                        <div class="alert-clear">
-                                            ${a.clear.line ? html`<p class="alert-clear-line">${a.clear.line}</p>` : ''}
-                                            ${UI.button({
-                                                variant: 'secondary', size: 'sm', icon: a.clear.icon, label: a.clear.button,
-                                                action: 'overview:clear', data: { key: a.key },
-                                            })}
-                                        </div>
-                                    ` : ''}
-                                    ${a.target ? html`<button type="button" class="alert-link" data-action="app:navigate" data-target="${a.target}"${a.query ? html` data-query="${a.query}"` : ''}>
-                                        ${a.action}
-                                        <i data-lucide="arrow-right" aria-hidden="true"></i>
-                                    </button>` : a.href ? html`<a class="alert-link" href="${a.href}">
-                                        ${a.action}
-                                        <i data-lucide="arrow-right" aria-hidden="true"></i>
-                                    </a>` : ''}
-                                </div>
-                            </div>
-                        `)}
+                        ${needs.map((a) => this.renderAlertCard(a))}
                     </div>
                 `}
+                ${info.length ? html`
+                    <details class="briefing-more"${this.isPhone() ? '' : html.raw(' open')}>
+                        <summary>${t('overview.alsoKnow')} <span class="briefing-more-count">${UI.formatNumber(info.length)}</span></summary>
+                        <div class="briefing-list">
+                            ${info.map((a) => this.renderAlertCard(a))}
+                        </div>
+                    </details>
+                ` : ''}
                 <p class="form-hint mbs-3 briefing-help">${UI.helpLink('getting-started', t('help.link.gettingStarted'))}</p>
             </section>
         `;

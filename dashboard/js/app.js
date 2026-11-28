@@ -196,7 +196,7 @@ const App = {
     },
 
     /** Must match the `?v=` the rest of the assets are served with. */
-    ASSET_VERSION: '13.30',
+    ASSET_VERSION: '13.31',
 
     _modules: Object.create(null),
 
@@ -1733,12 +1733,18 @@ const App = {
         if (this.currentPage !== 'studio' || this.hashParam('tab') === 'settings') {
             const levels = items.map((item) => Attention.studioLevel(item));
             const level = levels.includes('danger') ? 'danger' : (levels.includes('warning') ? 'warning' : 'info');
+            // Only info items (TikTok drafts nobody posts): shown in the quiet tone as their own sentence, never as "items need you" (STUDIO-L2).
+            const quiet = level === 'info';
+            const first = items[0];
+            const line = quiet
+                ? t(first.sentence.key, Attention.studioParams(first, (n) => UI.formatNumber(n), (days) => t('overview.age.days', { count: days })))
+                : t('nav.studioNeeds', { n: UI.formatNumber(Attention.studioCount(this._studioAttention) || items.length) });
             host.innerHTML = esc(html`
                 <section class="studio-alarm studio-alarm-line surface" aria-label="${t('studio.alarm.label')}">
                     <ul class="studio-alarm-list">
                         <li class="studio-alarm-item studio-alarm-${html.raw(level)}"${level === 'danger' ? html.raw(' role="alert"') : ''}>
                             <i data-lucide="${icon[level]}" aria-hidden="true"></i>
-                            <span class="studio-alarm-text"><strong dir="auto">${t('nav.studioNeeds', { n: UI.formatNumber(Attention.studioCount(this._studioAttention) || items.length) })}</strong></span>
+                            <span class="studio-alarm-text"><strong dir="auto">${line}</strong></span>
                             <a class="btn btn-secondary btn-sm" href="#/studio">${t('shell.studioAlarmOpen')}</a>
                         </li>
                     </ul>
@@ -1752,7 +1758,7 @@ const App = {
                 <ul class="studio-alarm-list">
                     ${items.map((item) => {
                         const level = Attention.studioLevel(item);
-                        const params = Attention.studioParams(item, (n) => UI.formatNumber(n));
+                        const params = Attention.studioParams(item, (n) => UI.formatNumber(n), (days) => t('overview.age.days', { count: days }));
                         return html`
                             <li class="studio-alarm-item studio-alarm-${html.raw(level)}"${level === 'danger' ? html.raw(' role="alert"') : ''}>
                                 <i data-lucide="${icon[level]}" aria-hidden="true"></i>

@@ -18,7 +18,7 @@
  * the Studio's four (research USE-1 and USE-4, 2026-11-27): `mac_signed_out` (Claude on the Mac answered "signed out", the stored flag of
  * `studio/macHealth.ts`), `worker_offline` (no worker call for `WORKER_OFFLINE_MINUTES` while Studio jobs have waited as long), `tiktok_draft`
  * (a TikTok video left in the creator's inbox for `TIKTOK_DRAFT_DAYS`) and `reel_review` (clips waiting for the owner's review). They fill
- * `counts.studio`. The other item types of `AttentionType` (`webhook_silent`, `hot_lead`, `window_closing`, `connection_expiring`,
+ * `counts.studio`, except `tiktok_draft`, which is info and counts nothing (STUDIO-L2). The other item types of `AttentionType` (`webhook_silent`, `hot_lead`, `window_closing`, `connection_expiring`,
  * `timezone_unset`, `platform`) belong to later changes.
  *
  * The two Mac items are shown only to a tenant the Mac works for (`isMacBrainAllowed`): the flag is the platform's, and a tenant whose Claude
@@ -62,7 +62,7 @@ export interface AttentionDetail {
     /** `post_failed*`: why they failed, one entry per reason, most first. `count` is posts (a post on several platforms is one). */
     /** `failedAt` (additive): the latest time a post of that reason was tried, i.e. when the newest of them failed. Absent when no row carried it. */
     reasons?: Array<{ reason: FailureReason; count: number; oldestAt: string | null; failedAt?: string }>;
-    /** `post_failed*`: every row behind the item (all platforms of each post), the ids Archive takes. */
+    /** `post_failed*` and `tiktok_draft`: every row behind the item (all platforms of each post), the ids Archive takes. */
     ids?: string[];
     /** `handoff` and `thread_waiting`: the threads among them whose 24 h window has closed, so a reply can no longer reach them: Mark handled is what is left. */
     closed?: { count: number; ids: string[]; oldestAt: string | null };
@@ -169,6 +169,8 @@ export interface WaitingFact {
     oldestAt: string | null;
     /** The newest customer message among them (ISO), the Inbox's own "last message". Absent: not asked. */
     lastInboundAt?: string | null;
+    /** Row ids behind the count, oldest first, for the facts whose screen can clear them (TikTok drafts: Archive). Absent: not asked. */
+    ids?: string[];
     /** Threads among them whose 24 h window is still open, and the oldest customer message among those (the one that closes first). */
     open?: { count: number; oldestInboundAt: string | null };
 }
@@ -365,6 +367,13 @@ function dated<T extends object>(item: T, oldestAt: string | null): T & { oldest
     return oldestAt ? { ...item, oldestAt } : item;
 }
 
+/** Whole days since the oldest TikTok draft was sent to the inbox; never less than the threshold the rule fired at. */
+function draftAgeDays(oldestAt: string | null, now: number): number {
+    const at = oldestAt ? Date.parse(oldestAt) : NaN;
+    const days = Number.isFinite(at) ? Math.floor((now - at) / 86_400_000) : TIKTOK_DRAFT_DAYS;
+    return Math.max(TIKTOK_DRAFT_DAYS, days);
+}
+
 function withDetail<T extends AttentionItem>(item: T, detail: AttentionDetail | null): T {
     return detail ? { ...item, detail } : item;
 }
@@ -397,7 +406,7 @@ function failedDetail(bucket: FailedBucket): AttentionDetail {
  * A tenant with no connection yet gets nothing at all: it has the Get-started panel, and a count beside a screen it cannot use yet
  * would be noise. (Whatever it holds could only be left over from before.)
  */
-export function buildAttention(facts: AttentionFacts, modules?: readonly string[] | ReadonlySet<string> | null): { items: AttentionItem[]; counts: Omit<AttentionCounts, 'platform'> } {
+export function buildAttention(facts: AttentionFacts, modules?: readonly string[] | ReadonlySet<string> | null, now: number = Date.now()): { items: AttentionItem[]; counts: Omit<AttentionCounts, 'platform'> } {
     if (facts.connections.length === 0) return { items: [], counts: { inbox: 0, studio: 0, scheduler: 0 } };
 
     // The modules the workspace has (U3, contract §1.3): an item of a module that is off is not built, and its nav count is 0. Absent (or null) is everything
@@ -493,12 +502,15 @@ export function buildAttention(facts: AttentionFacts, modules?: readonly string[
         }, w.oldestAt));
     }
     if (studio && has('tiktok') && studio.tiktokDrafts.count > 0) {
-        studioCount += studio.tiktokDrafts.count;
-        items.push(dated({
-            type: 'tiktok_draft', severity: 'info', count: studio.tiktokDrafts.count,
-            sentence: { key: 'attention.tiktok_draft', params: { n: studio.tiktokDrafts.count, days: TIKTOK_DRAFT_DAYS } },
+        // Info, and NOT in `counts.studio` (STUDIO-L2): drafts the owner posts by hand, or no longer wants, are not work waiting for him, so the badge
+        // does not count them. The sentence says the REAL age of the oldest (not the threshold), and the ids are what Archive takes.
+        const drafts = studio.tiktokDrafts;
+        const ids = (drafts.ids ?? []).slice(0, DETAIL_IDS_MAX);
+        items.push(withDetail(dated({
+            type: 'tiktok_draft', severity: 'info', count: drafts.count,
+            sentence: { key: 'attention.tiktok_draft', params: { n: drafts.count, days: draftAgeDays(drafts.oldestAt, now) } },
             action: { verb: 'attention.verb.open', href: HREF.postsNeedsYou },
-        }, studio.tiktokDrafts.oldestAt));
+        }, drafts.oldestAt), ids.length ? { ids } : null));
     }
     if (studio && has('studio') && studio.reelReview.count > 0) {
         studioCount += studio.reelReview.count;
@@ -658,7 +670,8 @@ export const STUDIO_JOBS_WAITING_SQL = `
  * An archived row is the owner's decision and is not counted.
  */
 export const TIKTOK_DRAFTS_ATTENTION_SQL = `
-    SELECT COUNT(*)::int AS n, MIN(s.scheduled_time) AS oldest_at
+    SELECT COUNT(*)::int AS n, MIN(s.scheduled_time) AS oldest_at,
+           (ARRAY_AGG(s.id::text ORDER BY s.scheduled_time))[1:100] AS ids
       FROM scheduled_posts s
      WHERE s.creator_id = $1
        AND s.platform = 'tiktok'
@@ -771,7 +784,7 @@ export async function loadStudioFacts(creatorId: string, now: number, lastSeenAt
     const [macTenant, jobs, tiktok, reels, seen] = await Promise.all([
         isMacBrainAllowed(creatorId),
         queryRows<{ n: number; oldest_at: Date | null }>(STUDIO_JOBS_WAITING_SQL, [creatorId]),
-        queryRows<{ n: number; oldest_at: Date | null }>(TIKTOK_DRAFTS_ATTENTION_SQL, [creatorId, TIKTOK_DRAFT_DAYS]),
+        queryRows<{ n: number; oldest_at: Date | null; ids: string[] | null }>(TIKTOK_DRAFTS_ATTENTION_SQL, [creatorId, TIKTOK_DRAFT_DAYS]),
         queryRows<{ n: number; oldest_at: Date | null }>(REEL_REVIEW_ATTENTION_SQL, [creatorId]),
         lastSeenAt === undefined ? workerSummary(creatorId, now).then((w) => w.lastSeen) : Promise.resolve(lastSeenAt),
     ]);
@@ -779,7 +792,7 @@ export async function loadStudioFacts(creatorId: string, now: number, lastSeenAt
     return {
         signedOutAt: macTenant ? await claudeSignedOutAt() : null,
         workerOffline: workerOfflineFact({ n: waiting.count, oldestAt: waiting.oldestAt }, seen, now),
-        tiktokDrafts: waitingOf(tiktok[0]),
+        tiktokDrafts: { ...waitingOf(tiktok[0]), ids: tiktok[0]?.ids ?? [] },
         reelReview: waitingOf(reels[0]),
     };
 }
@@ -852,7 +865,7 @@ export async function getAttention(creatorId: string, options: AttentionOptions 
         readDocModules(creatorId),
     ]);
 
-    const { items, counts } = buildAttention({ ...threads, ...posts, connections, studio }, modules);
+    const { items, counts } = buildAttention({ ...threads, ...posts, connections, studio }, modules, now);
 
     return {
         checkedAt: new Date(now).toISOString(),

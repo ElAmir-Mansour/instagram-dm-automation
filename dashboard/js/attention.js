@@ -51,14 +51,20 @@ const Attention = {
         return Number.isFinite(n) && n > 0 ? n : 0;
     },
 
-    /** The sentence's values for `t()`: numbers formatted with `format` (the page's own number formatter), the rest as text. Pure. */
-    studioParams(item, format) {
+    /**
+     * The sentence's values for `t()`: numbers formatted with `format` (the page's own number formatter), the rest as text. `n` also goes in as the
+     * number `count`, so a sentence with plural forms picks one (a key with none ignores it). `daysWords`, when given, says the `days` value as a
+     * phrase ("35 days"): the TikTok drafts' real age. Pure.
+     */
+    studioParams(item, format, daysWords) {
         const out = {};
         const params = item && item.sentence && item.sentence.params && typeof item.sentence.params === 'object' ? item.sentence.params : {};
         Object.keys(params).forEach((key) => {
             const value = params[key];
-            out[key] = typeof value === 'number' ? format(value) : String(value);
+            if (key === 'days' && typeof value === 'number' && typeof daysWords === 'function') out[key] = daysWords(value);
+            else out[key] = typeof value === 'number' ? format(value) : String(value);
         });
+        if (typeof params.n === 'number') out.count = params.n;
         return out;
     },
 
