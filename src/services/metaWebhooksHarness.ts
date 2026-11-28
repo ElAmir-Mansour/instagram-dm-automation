@@ -302,16 +302,17 @@ export class FakeWebhookDb {
             const w = this.whatsapp.get(String(params[0]));
             return result(w ? [w] : []);
         }
-        if (/^SELECT tenant_key, MAX\(created_at\) AS latest FROM jobs WHERE tenant_key = ANY\(\$1::text\[\]\) AND kind IN \('comment\.process', 'dm\.process', 'wa\.event', 'ads\.lead'\) GROUP BY tenant_key$/.test(sql)) {
+        if (/^SELECT tenant_key, kind, MAX\(created_at\) AS latest FROM jobs WHERE tenant_key = ANY\(\$1::text\[\]\) AND kind IN \('comment\.process', 'dm\.process', 'wa\.event', 'ads\.lead'\) GROUP BY tenant_key, kind$/.test(sql)) {
             const keys = params[0] as string[];
             const kinds = ['comment.process', 'dm.process', 'wa.event', 'ads.lead'];
-            const latest = new Map<string, Date>();
+            const latest = new Map<string, { tenant_key: string; kind: string; at: Date }>();
             for (const j of this.jobs) {
                 if (j.tenant_key === null || !keys.includes(j.tenant_key) || !kinds.includes(j.kind)) continue;
-                const seen = latest.get(j.tenant_key);
-                if (!seen || j.created_at > seen) latest.set(j.tenant_key, j.created_at);
+                const id = `${j.tenant_key}|${j.kind}`;
+                const seen = latest.get(id);
+                if (!seen || j.created_at > seen.at) latest.set(id, { tenant_key: j.tenant_key, kind: j.kind, at: j.created_at });
             }
-            return result([...latest.entries()].map(([tenant_key, at]) => ({ tenant_key, latest: at })));
+            return result([...latest.values()].map((v) => ({ tenant_key: v.tenant_key, kind: v.kind, latest: v.at })));
         }
 
         // ── the audit ledger, and who the actor is ──

@@ -885,8 +885,10 @@ const OverviewPage = {
 
     // ─── The heartbeat ───────────────────────────────────────────────────────
 
-    /** Events from Meta count as "arriving" when the newest is under this old: a quiet day is normal, a quiet week is not. */
+    /** A channel counts as "arriving" when its newest delivery is under this old: a quiet day is normal, a quiet week is not. */
     EVENTS_FRESH_MS: 24 * 60 * 60 * 1000,
+    /** No comment delivery for a connected Instagram account for this long is a warning (R1-T6): three days, not a quiet day. */
+    COMMENTS_SILENT_MS: 3 * 24 * 60 * 60 * 1000,
 
     /**
      * The one line that answers "is it working?" before "what is wrong?" (U2, DW-T2; research T-d): when the last comment and the last DM came in, whether
@@ -899,19 +901,39 @@ const OverviewPage = {
         const beat = summary && summary.heartbeat && typeof summary.heartbeat === 'object' ? summary.heartbeat : null;
         if (!beat) return [];
         const parts = [];
-        const comment = this.spanWords(beat.lastCommentAt);
-        parts.push({ key: 'comments', level: 'info', icon: 'message-circle',
-            text: comment ? t('overview.heartbeat.comment', { age: comment }) : t('overview.heartbeat.noComment') });
-        const dm = this.spanWords(beat.lastDmAt);
-        parts.push({ key: 'dms', level: 'info', icon: 'send-horizontal',
-            text: dm ? t('overview.heartbeat.dm', { age: dm }) : t('overview.heartbeat.noDm') });
-        const eventAt = beat.lastWebhookAt ? Date.parse(beat.lastWebhookAt) : NaN;
-        if (Number.isFinite(eventAt) && Date.now() - eventAt < this.EVENTS_FRESH_MS) {
-            parts.push({ key: 'events', level: 'ok', icon: 'activity', text: t('overview.heartbeat.eventsOk') });
-        } else {
-            const quiet = this.spanWords(beat.lastWebhookAt);
-            parts.push({ key: 'events', level: 'warn', icon: 'activity',
-                text: quiet ? t('overview.heartbeat.eventsQuiet', { age: quiet }) : t('overview.heartbeat.eventsNone') });
+        const now = Date.now();
+        const ageOf = (iso) => { const at = iso ? Date.parse(iso) : NaN; return Number.isFinite(at) ? now - at : null; };
+        // Two channels, each from its own delivery (R1-T6). `lastWebhookAt` is the newest of both, so DMs alone kept it green while the comment path was silent.
+        // The deliveries are `jobs` rows (matched or not) and finished ones are pruned weekly: null reads "none lately", never "never".
+        if (this.hasModule('keyword_replies')) {
+            const reply = this.spanWords(beat.lastCommentAt);
+            const last = reply ? t('overview.heartbeat.lastReply', { age: reply }) : t('overview.heartbeat.noReply');
+            const gap = ageOf(beat.lastCommentJobAt);
+            const arriving = gap !== null && gap < this.EVENTS_FRESH_MS;
+            const silent = beat.instagramConnected !== false && (gap === null || gap >= this.COMMENTS_SILENT_MS);
+            parts.push({ key: 'comments', level: arriving ? 'ok' : (silent ? 'warn' : 'info'), icon: 'message-circle',
+                text: t(arriving ? 'overview.heartbeat.commentsOk' : 'overview.heartbeat.commentsQuiet', { last }),
+                href: this.hasModule('results') ? '#/activity' : '' });
+            if (silent) {
+                const admin = typeof App !== 'undefined' && typeof App.isAdmin === 'function' && App.isAdmin();
+                // The newest delivery is pruned after a week, so an empty answer says "none in the last 7 days", not "never".
+                const sentence = gap === null
+                    ? t('overview.heartbeat.commentsSilentNone')
+                    : t('overview.heartbeat.commentsSilent', { age: this.spanWords(beat.lastCommentJobAt) });
+                parts.push({ key: 'comments_silent', level: 'warn', icon: 'alert-triangle',
+                    text: `${sentence} — ${t(admin ? 'overview.heartbeat.silentAdmin' : 'overview.heartbeat.silentAsk')}`,
+                    href: admin ? '#/settings?s=platform&card=meta-events' : '' });
+            }
+        }
+        if (this.hasModule('inbox')) {
+            const dm = this.spanWords(beat.lastDmAt);
+            const last = dm ? t('overview.heartbeat.lastDm', { age: dm }) : t('overview.heartbeat.noDm');
+            const gap = ageOf(beat.lastDmJobAt);
+            const arriving = gap !== null && gap < this.EVENTS_FRESH_MS;
+            // A quiet day without DMs is normal, so it is neutral, never amber: only the comment path has a silence warning (R1-T15: colour only what needs action).
+            parts.push({ key: 'dms', level: arriving ? 'ok' : 'info', icon: 'send-horizontal',
+                text: t(arriving ? 'overview.heartbeat.messagesOk' : 'overview.heartbeat.messagesQuiet', { last }),
+                href: '#/inbox?filter=all' });
         }
         const worker = beat.worker && typeof beat.worker === 'object' ? beat.worker : null;
         if (worker && worker.lastSeenAt) {
@@ -927,7 +949,7 @@ const OverviewPage = {
         if (!parts.length) return '';
         return html`
             <ul class="heartbeat" aria-label="${t('overview.heartbeat.label')}">
-                ${parts.map((part) => html`<li class="heartbeat-item heartbeat-${html.raw(part.level)}" data-heartbeat="${part.key}"><i data-lucide="${part.icon}" aria-hidden="true"></i><span>${part.text}</span></li>`)}
+                ${parts.map((part) => html`<li class="heartbeat-item heartbeat-${html.raw(part.level)}" data-heartbeat="${part.key}"><i data-lucide="${part.icon}" aria-hidden="true"></i>${part.href ? html`<a class="heartbeat-link" href="${part.href}">${part.text}</a>` : html`<span>${part.text}</span>`}</li>`)}
             </ul>
         `;
     },

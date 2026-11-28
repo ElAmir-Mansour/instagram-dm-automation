@@ -75,6 +75,24 @@ describe('Facebook posts', () => {
     });
 });
 
+describe('Facebook zeros', () => {
+    const insights = (views: number, rest: Record<string, number>) => [
+        { name: 'post_media_view', values: [{ value: views }] },
+        ...Object.entries(rest).map(([name, value]) => ({ name, values: [{ value }] })),
+    ];
+
+    it('stores a reach, watch time or video-view count of 0 beside real views as null: Facebook did not report it', () => {
+        assert.deepEqual(mapFbInsights(insights(7751, { post_total_media_view_unique: 0, post_video_views: 0, post_video_avg_time_watched: 0, post_clicks: 0 })), {
+            views: 7751, reach: null, video_views: null, avg_watch_time_ms: null, clicks: 0,
+        });
+    });
+
+    it('keeps a 0 when there are no views, and a measured number', () => {
+        assert.deepEqual(mapFbInsights(insights(0, { post_total_media_view_unique: 0 })), { views: 0, reach: 0 });
+        assert.deepEqual(mapFbInsights(insights(90, { post_total_media_view_unique: 40, post_video_views: 12 })), { views: 90, reach: 40, video_views: 12 });
+    });
+});
+
 describe('Account days', () => {
     it('reads the per-day totals under the contract’s names', () => {
         const day = mapIgDay([

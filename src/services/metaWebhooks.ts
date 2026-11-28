@@ -755,7 +755,15 @@ export function viewOf(status: WebhookStatus): WebhooksView {
 }
 
 /** When an event of each kind last reached THIS workspace (a `jobs` row is written before Meta is answered, whether or not a campaign matched). */
-export interface LastEvents { instagram: string | null; facebook: string | null; whatsapp: string | null }
+export interface LastEvents {
+    instagram: string | null;
+    facebook: string | null;
+    whatsapp: string | null;
+    /** The same two Meta platforms, comments and messages apart (R1-T6): a quiet comment path hides behind busy DMs in the single figure above. */
+    byKind: { instagram: KindEvents; facebook: KindEvents };
+}
+export interface KindEvents { comment: string | null; message: string | null }
+const NO_KINDS = (): LastEvents['byKind'] => ({ instagram: { comment: null, message: null }, facebook: { comment: null, message: null } });
 
 /**
  * The newest delivery per platform for one tenant, from `jobs`: the webhook writes `creator_id` NULL on every row and puts the id the delivery was addressed to in
@@ -785,23 +793,28 @@ export async function readLastEvents(creatorId: string): Promise<LastEvents | nu
     const instagramKeys = creator.instagram_page_id ? [creator.instagram_page_id] : [];
     const facebookKeys = creator.facebook_page_id ? [creator.facebook_page_id] : [];
     const keys = [...instagramKeys, ...facebookKeys, ...whatsappKeys];
-    if (keys.length === 0) return { instagram: null, facebook: null, whatsapp: null };
+    if (keys.length === 0) return { instagram: null, facebook: null, whatsapp: null, byKind: NO_KINDS() };
 
-    const rows = await queryRows<{ tenant_key: string; latest: Date | string | null }>(
-        `SELECT tenant_key, MAX(created_at) AS latest
+    const rows = await queryRows<{ tenant_key: string; kind: string; latest: Date | string | null }>(
+        `SELECT tenant_key, kind, MAX(created_at) AS latest
            FROM jobs
           WHERE tenant_key = ANY($1::text[]) AND kind IN ('comment.process', 'dm.process', 'wa.event', 'ads.lead')
-          GROUP BY tenant_key`,
+          GROUP BY tenant_key, kind`,
         [keys]
     );
-    const newest = (ids: readonly string[]): string | null => {
+    const newest = (ids: readonly string[], kinds?: readonly string[]): string | null => {
         let best: number | null = null;
         for (const row of rows) {
             if (!ids.includes(row.tenant_key) || !row.latest) continue;
+            if (kinds && !kinds.includes(row.kind)) continue;
             const at = new Date(row.latest).getTime();
             if (!Number.isNaN(at) && (best === null || at > best)) best = at;
         }
         return best === null ? null : new Date(best).toISOString();
     };
-    return { instagram: newest(instagramKeys), facebook: newest(facebookKeys), whatsapp: newest(whatsappKeys) };
+    const split = (ids: readonly string[]): KindEvents => ({ comment: newest(ids, ['comment.process']), message: newest(ids, ['dm.process']) });
+    return {
+        instagram: newest(instagramKeys), facebook: newest(facebookKeys), whatsapp: newest(whatsappKeys),
+        byKind: { instagram: split(instagramKeys), facebook: split(facebookKeys) },
+    };
 }

@@ -325,7 +325,7 @@ function install(answer: Partial<Record<
 const healthRow = (over: Record<string, unknown> = {}) => ({
     id: TENANT, name: 'A', is_active: true, instagram_page_id: 'ig', facebook_page_id: null,
     token_status: 'valid', token_last_checked_at: null, token_error: null, token_expires_at: null, token_data_access_expires_at: null,
-    last_comment_at: new Date(iso(12)), last_inbound_dm_at: new Date(iso(180)), last_job_at: new Date(iso(3)),
+    last_comment_at: new Date(iso(12)), last_inbound_dm_at: new Date(iso(180)), last_job_at: new Date(iso(3)), last_comment_job_at: new Date(iso(40)), last_dm_job_at: new Date(iso(3)),
     dm_this_hour: 0, jobs_pending: 2, jobs_running: 0, jobs_failed: 1, jobs_oldest_pending_at: new Date(iso(7)),
     posts_pending: 0, posts_failed_7d: 0, ...over,
 });
@@ -343,7 +343,7 @@ describe('getAttention', () => {
         assert.deepEqual(out.items, []);
         assert.deepEqual(out.counts, { inbox: 0, studio: 0, scheduler: 0 });
         assert.deepEqual(out.heartbeat, {
-            lastCommentAt: iso(12), lastDmAt: iso(180), lastWebhookAt: iso(3),
+            lastCommentAt: iso(12), lastDmAt: iso(180), lastWebhookAt: iso(3), lastCommentJobAt: iso(40), lastDmJobAt: iso(3), instagramConnected: true,
             queue: { pending: 2, oldestPendingAt: iso(7), failed: 1 },
             worker: { online: true, lastSeenAt: new Date(NOW - 30_000).toISOString() },
         });
@@ -423,7 +423,7 @@ describe('getAttention', () => {
         install({});
         const out = await getAttention(TENANT, { now: NOW });
         assert.deepEqual(out.heartbeat, {
-            lastCommentAt: null, lastDmAt: null, lastWebhookAt: null,
+            lastCommentAt: null, lastDmAt: null, lastWebhookAt: null, lastCommentJobAt: null, lastDmJobAt: null, instagramConnected: false,
             queue: { pending: 0, oldestPendingAt: null, failed: 0 }, worker: { online: false, lastSeenAt: null },
         });
         assert.deepEqual(out.items, []);

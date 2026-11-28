@@ -97,6 +97,14 @@ export interface Heartbeat {
      * calling us" answer (`health.ts`): silence in `lastCommentAt` with a recent value here means keywords, not delivery. Additive to the contract.
      */
     lastWebhookAt: string | null;
+    /**
+     * The newest `comment.process` / `dm.process` delivery, matched or not (R1-T6): the two heartbeat lines. Done jobs are pruned weekly, so null is
+     * "none in the last 7 days", never "never". Additive.
+     */
+    lastCommentJobAt: string | null;
+    lastDmJobAt: string | null;
+    /** An Instagram account is connected: the three-day comment-silence warning only means something for one. */
+    instagramConnected: boolean;
     queue: { pending: number; oldestPendingAt: string | null; failed: number };
     /** `lastSeenAt: null` is a tenant that never registered a worker. */
     worker: { online: boolean; lastSeenAt: string | null };
@@ -806,6 +814,9 @@ async function loadHeartbeat(creatorId: string, now: number): Promise<Heartbeat>
         lastCommentAt: health?.lastCommentAt ?? null,
         lastDmAt: health?.lastInboundDmAt ?? null,
         lastWebhookAt: health?.lastWebhookAt ?? null,
+        lastCommentJobAt: health?.lastCommentJobAt ?? null,
+        lastDmJobAt: health?.lastDmJobAt ?? null,
+        instagramConnected: health?.instagramConnected ?? false,
         queue: {
             pending: health?.queue.pending ?? 0,
             oldestPendingAt: health?.queue.oldestPendingAt ?? null,

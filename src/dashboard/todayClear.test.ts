@@ -40,6 +40,7 @@ const handoffItem = (over: Json = {}): Json => ({
 });
 const beat = (over: Json = {}): Json => ({
     lastCommentAt: ago(12 * DAY), lastDmAt: ago(4 * DAY), lastWebhookAt: ago(2 * HOUR),
+    lastCommentJobAt: ago(5 * HOUR), lastDmJobAt: ago(2 * HOUR), instagramConnected: true,
     queue: { pending: 0, oldestPendingAt: null, failed: 0 }, worker: { online: true, lastSeenAt: ago(20_000) }, ...over,
 });
 const summary = (items: Json[], over: Json = {}): Json => ({
@@ -93,27 +94,74 @@ function rig(lang: 'ar' | 'en' = 'en', canOperate = true): Rig {
 const alertsOf = (r: Rig, res: Json = ok(r.answers.attention)): Json[] => plain(r.O.attentionAlerts(res, {}));
 const btn = (key: string): Json => ({ dataset: { key }, disabled: false, getAttribute: () => null, setAttribute() {}, removeAttribute() {}, style: {}, innerHTML: '', textContent: '' });
 
-describe('the heartbeat (DW-T2): is it working, before what is wrong', () => {
-    it('says the last comment, the last DM, that events are arriving and that the Mac worker is online', () => {
+describe('the heartbeat (DW-T2, R1-T6): is it working, comments and messages apart', () => {
+    it('says each channel is arriving with its own last answer, and that the Mac worker is online', () => {
         const { h, O } = rig();
         const parts = plain(O.heartbeatParts(ok(summary([]))));
-        assert.deepEqual(parts.map((p: Json) => [p.key, p.level, p.text]), [
-            ['comments', 'info', 'Last comment 12 days ago'],
-            ['dms', 'info', 'Last DM 4 days ago'],
-            ['events', 'ok', 'Events arriving'],
-            ['worker', 'ok', 'Mac worker online'],
+        assert.deepEqual(parts.map((p: Json) => [p.key, p.level, p.text, p.href]), [
+            ['comments', 'ok', 'Comments are arriving · last keyword reply 12 days ago', '#/activity'],
+            ['dms', 'ok', 'Messages are arriving · last DM 4 days ago', '#/inbox?filter=all'],
+            ['worker', 'ok', 'Mac worker online', undefined],
         ]);
         const markup = String(O.renderHeartbeat(ok(summary([]))));
-        assert.equal((markup.match(/class="heartbeat-item/g) || []).length, 4);
+        assert.equal((markup.match(/class="heartbeat-item/g) || []).length, 3);
+        assert.ok(markup.includes('href="#/activity"') && markup.includes('href="#/inbox?filter=all"'));
         assert.ok(markup.includes(h.t('overview.heartbeat.label')));
+        assert.equal(/\bevents?\b/i.test(parts.map((p: Json) => p.text).join(' ')), false, 'no "events" in the copy');
     });
 
-    it('warns when no event has come for a day, and says for how long', () => {
+    it('does not let busy messages keep the comment line green: the comment delivery is its own', () => {
         const { O } = rig();
-        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastWebhookAt: ago(3 * DAY) }) }))));
-        assert.deepEqual(parts.find((p: Json) => p.key === 'events'), { key: 'events', level: 'warn', icon: 'activity', text: 'No events for 3 days' });
-        const never = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastWebhookAt: null, lastCommentAt: null, lastDmAt: null }) }))));
-        assert.deepEqual(never.map((p: Json) => p.text).slice(0, 3), ['No comment yet', 'No DM yet', 'No events yet']);
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastWebhookAt: ago(HOUR), lastDmJobAt: ago(HOUR), lastCommentJobAt: ago(5 * DAY) }) }))));
+        assert.equal(parts.find((p: Json) => p.key === 'comments').level, 'warn');
+        assert.equal(parts.find((p: Json) => p.key === 'dms').level, 'ok');
+    });
+
+    it('a quiet day without DMs is neutral, never amber: only the comment path warns', () => {
+        const { O } = rig();
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastDmJobAt: ago(2 * DAY) }) }))));
+        const dms = parts.find((p: Json) => p.key === 'dms');
+        assert.equal(dms.level, 'info');
+        assert.equal(dms.text, 'No messages lately · last DM 4 days ago');
+    });
+
+    it('after three days with no comment delivery for a connected Instagram account, warns and sends the platform admin to the events card', () => {
+        const { O } = rig();
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(3 * DAY + HOUR) }) }))));
+        const warn = parts.find((p: Json) => p.key === 'comments_silent');
+        assert.deepEqual(warn, {
+            key: 'comments_silent', level: 'warn', icon: 'alert-triangle', href: '#/settings?s=platform&card=meta-events',
+            text: 'No comments have arrived from Instagram for 3 days — check where Meta sends your events',
+        });
+        // Two days is a quiet stretch, not a warning.
+        const two = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(2 * DAY) }) }))));
+        assert.equal(two.some((p: Json) => p.key === 'comments_silent'), false);
+        assert.equal(two.find((p: Json) => p.key === 'comments').level, 'info');
+    });
+
+    it('tells everyone else whom to ask, with no link, and words the empty answer as "in the last 7 days", never "never"', () => {
+        const { h, O } = rig();
+        h.run<Json>('App').isAdmin = () => false;
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: null }) }))));
+        const warn = parts.find((p: Json) => p.key === 'comments_silent');
+        assert.equal(warn.text, 'No comments have arrived from Instagram in the last 7 days — ask your platform admin to check where Meta sends your events');
+        assert.equal(warn.href, '');
+    });
+
+    it('does not warn when no Instagram account is connected', () => {
+        const { O } = rig();
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: null, instagramConnected: false }) }))));
+        assert.equal(parts.some((p: Json) => p.key === 'comments_silent'), false);
+    });
+
+    it('follows the workspace\'s modules: no comments line without keyword replies, no messages line without the inbox', () => {
+        const { O } = rig();
+        O.hasModule = (id: string) => id !== 'keyword_replies';
+        const noKw = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: null }) })))).map((p: Json) => p.key);
+        assert.deepEqual(noKw, ['dms', 'worker']);
+        O.hasModule = (id: string) => id !== 'inbox';
+        const noInbox = plain(O.heartbeatParts(ok(summary([])))).map((p: Json) => p.key);
+        assert.deepEqual(noInbox, ['comments', 'worker']);
     });
 
     it('leaves the worker out for a tenant that never registered one, and warns when it went offline', () => {
@@ -141,10 +189,12 @@ describe('the heartbeat (DW-T2): is it working, before what is wrong', () => {
     it('speaks فصحى with the right plural: dual for two days, «يومًا» past ten', () => {
         const { h, O } = rig('ar');
         const two = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentAt: ago(2 * DAY), lastDmAt: ago(12 * DAY) }) }))));
-        assert.equal(two[0].text, 'آخر تعليق منذ يومين');
-        assert.equal(two[1].text, 'آخر رسالة خاصة منذ 12 يومًا');
-        assert.equal(two[2].text, h.t('overview.heartbeat.eventsOk'));
-        assert.match(two[3].text, /عامل الماك متصل/);
+        assert.equal(two[0].text, 'التعليقات تصل · آخر ردّ تلقائي منذ يومين');
+        assert.equal(two[1].text, 'الرسائل تصل · آخر رسالة خاصة منذ 12 يومًا');
+        assert.match(two[2].text, /عامل الماك متصل/);
+        const silent = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(5 * DAY) }) }))));
+        assert.equal(silent.find((p: Json) => p.key === 'comments_silent').text, 'لم يصل أي تعليق من إنستجرام منذ 5 أيام — تحقّق من وجهة أحداث ميتا');
+        assert.ok(h.t('overview.heartbeat.silentAsk').includes('مشرف المنصة'));
     });
 });
 
