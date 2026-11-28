@@ -945,6 +945,26 @@
     'campaigns.try.useWord': 'استخدم «كلمة كاملة»',
     'campaigns.try.editOther': 'عدّل الردّ التلقائي الآخر',
 
+    // «جرّب تعليقًا» (R1-K2): تجربة لقاعدة المطابقة؛ لا يُرسَل شيء ولا يُحفَظ.
+    'campaigns.tryBox.title': 'جرّب تعليقًا',
+    'campaigns.tryBox.hint': 'اكتب أي تعليق لترى أي ردّ تلقائي يصله. لا يُرسَل شيء ولا يُحفَظ.',
+    'campaigns.tryBox.hintDialog': 'يجرّب الردّ التلقائي كما تحرّره الآن، قبل أن تحفظه. لا يُرسَل شيء ولا يُحفَظ.',
+    'campaigns.tryBox.comment': 'التعليق',
+    'campaigns.tryBox.commentPlaceholder': 'مثال: أرسل لي الرابط',
+    'campaigns.tryBox.post': 'معرّف المنشور (اختياري)',
+    'campaigns.tryBox.run': 'جرّب',
+    'campaigns.tryBox.running': 'جارٍ التجربة…',
+    'campaigns.tryBox.empty': 'اكتب تعليقًا أولًا.',
+    'campaigns.tryBox.got': 'هذا التعليق يصله الردّ التلقائي «{keywords}»',
+    'campaigns.tryBox.none': 'لا يجيب أي ردّ تلقائي عن هذا التعليق',
+    'campaigns.tryBox.dm': 'الرسالة الخاصة التي يرسلها',
+    'campaigns.tryBox.public': 'مثال على الردّ العلني',
+    'campaigns.tryBox.almost': 'كاد يطابق: «{typed}» ليست «{keyword}» في وضع الكلمة الكاملة —',
+    'campaigns.tryBox.draft.shadowed': 'ردّك غير المحفوظ لن يجيب عن هذا التعليق: الردّ الظاهر أعلاه يسبقه.',
+    'campaigns.tryBox.draft.no_keyword': 'ردّك غير المحفوظ لن يجيب عن هذا التعليق: ليست فيه أي من كلماته المفتاحية.',
+    'campaigns.tryBox.draft.word_mode': 'ردّك غير المحفوظ لن يجيب عن هذا التعليق: كلمته المفتاحية ترد داخل كلمة أطول فقط.',
+    'campaigns.tryBox.draft.other_post': 'ردّك غير المحفوظ لن يجيب عن هذا التعليق: هو مرتبط بمنشور آخر.',
+
     // How a campaign's keywords are matched, on its card (CA-08), and what became of its replies (CA-03).
     'campaigns.mode.word': 'كلمة كاملة',
     'campaigns.mode.substring': 'أي موضع',
