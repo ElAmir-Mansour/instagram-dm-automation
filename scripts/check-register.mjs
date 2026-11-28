@@ -110,6 +110,7 @@ export function helpArabic(source, file = HELP_FILE) {
         else if (Array.isArray(value)) value.forEach((v) => walk(v, where));
         else if (value && typeof value === 'object') Object.values(value).forEach((v) => walk(v, where));
     };
+    for (const [kind, rows] of Object.entries(content.tour ?? {})) for (const [key, v] of Object.entries(rows)) walk(v?.ar, `tour ${kind}.${key}`);
     for (const g of content.groups ?? []) walk(g.title?.ar, `group ${g.id}`);
     for (const a of content.articles ?? []) {
         walk(a.title?.ar, `${a.slug} title`);

@@ -51,13 +51,49 @@ const HelpContent = {
     /** Shown on the Help Center's front page. */
     popular: ['getting-started', 'worker', 'tiktok', 'campaigns', 'troubleshooting', 'faq'],
 
+    /**
+     * One line per screen for the tour blocks (`{ tour: 'menu' }`, `{ tour: 'studio' }`). The NAMES come from the menu's own registry
+     * (`Shell.PAGES`, `Shell.AREAS.studio`) and the dictionary (`nav.<page>`), so the tour lists what the session sees, in the menu's order;
+     * only the line under each name is written here. `help.test.ts` fails a sidebar page or a Studio tab with no line.
+     */
+    tour: {
+        menu: {
+            overview: { ar: 'ما هو بحاجة إليك الآن، وهل تعمل الردود والمنشورات.', en: 'What needs you now, and whether replies and posts are working.' },
+            inbox: { ar: 'محادثات عملائك، وفي «المطلوب» من ينتظر ردًّا من شخص. ويمكنك أن تردّ بنفسك، وأي ردّ يدوي يوقف المساعد في تلك المحادثة.', en: 'Your customers’ conversations. To do lists who is waiting for a person. You can reply yourself, and a manual reply pauses the assistant in that conversation.' },
+            campaigns: { ar: 'الكلمات المفتاحية، والرسالة الخاصة التي ترسلها كل كلمة، وردودها العلنية.', en: 'Keywords, the private message each one sends, and the public replies.' },
+            ai_settings: { ar: 'شخصية المساعد ومعلوماته والنموذج، ومكان لتجربته.', en: 'The assistant’s voice and knowledge, the model, and a sandbox to try it.' },
+            studio: { ar: 'كاروسيل وريلز وإنفوجرافيك وشروحات مصوّرة تُصنع من دروسك. اقرأ [[studio]].', en: 'Carousels, reels, infographics and explainers made from your lessons. See [[studio]].' },
+            brand: { ar: 'شعارك وألوانك على ما ينتجه الاستوديو. اقرأ [[brand]].', en: 'Your logo and colours on what the Studio makes. See [[brand]].' },
+            posts: { ar: 'جدولة المنشورات على إنستجرام وفيسبوك والقنوات الأخرى، وما نُشر فعلًا، وإصلاح ما فشل. اقرأ [[scheduling]].', en: 'Schedule posts to Instagram, Facebook and the other channels, see what is live, and fix what failed. See [[scheduling]].' },
+            analytics: { ar: 'أداء الأتمتة بالأرقام.', en: 'How the automation is performing, in numbers.' },
+            growth: { ar: 'أداء محتواك، وخطة مدرب النمو، وأدوات السيو. اقرأ [[growth]].', en: 'How your content performs, the Growth Coach’s plan, and the SEO tools. See [[growth]].' },
+            ads: { ar: 'إعلانات ميتا: الإنفاق والحدود، وبناء الحملات ونتائجها. اقرأ [[ads]].', en: 'Your Meta ads: spend and limits, building campaigns, and their results. See [[ads]].' },
+            operations: { ar: 'هل المنصة بصحة جيدة: الرموز والويبهوك والطابور.', en: 'Whether the platform is healthy: tokens, webhooks and the queue.' },
+            tenants: { ar: 'كل مساحات العمل، وهل تعمل اتصالاتها.', en: 'Every workspace, and whether its connections work.' },
+            admin_ads: { ar: 'لكل مساحة عمل: هل الإعلانات مفعّلة، وسقف الإنفاق، والصحة، والتنبيهات.', en: 'For each workspace: whether ads are on, the spending ceiling, health and alerts.' },
+            users: { ar: 'الحسابات والأدوار، ومن يصل إلى أي مساحة عمل.', en: 'Accounts, roles, and who can reach which workspace.' },
+            jobs: { ar: 'ما ينتظر في الطابور، وما فشل، ولماذا.', en: 'What is waiting in the queue, what failed, and why.' },
+            audit: { ar: 'من فعل ماذا، والأحدث أولًا.', en: 'Who did what, newest first.' },
+            erasure: { ar: 'الحذف النهائي الوحيد في المنتج: معاينة ثم تأكيد.', en: 'The only permanent delete in the product: preview, then confirm.' },
+            settings: { ar: 'قنواتك، وفريقك، وكيف تُبلَّغ، وحسابك.', en: 'Your channels, your team, how you are told, and your account.' },
+            help: { ar: 'أنت هنا: كل الشروحات، بالعربية والإنجليزية.', en: 'You are here: every guide, in Arabic and English.' },
+        },
+        studio: {
+            home: { ar: 'حالة العامل والمكتبة، ونموذج **كاروسيل جديد**، و**خطّط أسبوعي**، و**المسودات**.', en: 'The worker and library status, the **New carousel** form, **Plan my week**, and your **Drafts**.' },
+            monteur: { ar: 'ريلز تُقصّ من فيديوهاتك الطويلة، مع قائمة مراجعة. اقرأ [[monteur]].', en: 'Reels cut from your long videos, with a review queue. See [[monteur]].' },
+            infographics: { ar: 'مقارنات متحركة بهويتك، على شكل GIF وفيديو. اقرأ [[infographics]].', en: 'Animated comparisons in your own brand, as a GIF and a video. See [[infographics]].' },
+            explainers: { ar: 'فيديوهات شرح مروية ومرسومة، بصورة لكل جملة. اقرأ [[explainers]].', en: 'Narrated, illustrated explainer videos, one picture per sentence. See [[explainers]].' },
+            settings: { ar: 'الهوية البصرية، والأسلوب، والمنتج والدعوات، والجدول، ومجلد المكتبة، والعمّال. اقرأ [[studio-settings]].', en: 'Brand kit, voice, product and calls to action, schedule, library folder and workers. See [[studio-settings]].' },
+        },
+    },
+
     articles: [
         // ─── 1. Getting started ──────────────────────────────────────────────
         {
             slug: 'getting-started',
             group: 'start',
             icon: 'rocket',
-            title: { ar: 'ابدأ من هنا', en: 'Getting started' },
+            title: { ar: 'دليل البداية', en: 'Getting started' },
             summary: {
                 ar: 'ماذا يفعل لك أوتوريبلاي برو، وكيف تجهّز حسابك في أول عشر دقائق.',
                 en: 'What AutoReply Pro does for you, and how to set up your account in the first ten minutes.',
@@ -70,21 +106,9 @@ const HelpContent = {
                     body: {
                         ar: [
                             'أوتوريبلاي برو يرد على جمهورك في إنستجرام وفيسبوك بدلاً منك، وينشر محتواك في وقته، حتى وأنت مشغول أو نائم. يعمل على حسابك الرسمي عبر ميتا نفسها، من دون حيل ولا إضافات.',
-                            { ul: [
-                                '**ردود الكلمات المفتاحية:** متابع يكتب كلمة تحددها في التعليقات (مثل «سعر»)، فتصله رسالة خاصة فيها الرابط، ويرى رداً علنياً على تعليقه إن أحببت.',
-                                '**مساعد الرسائل:** أي رسالة تصلك في الخاص يردّ عليها مساعد يعرف منتجك ويتكلم بأسلوبك، ويمكنك إيقافه في أي محادثة.',
-                                '**الجدولة:** صورة أو فيديو أو ريل أو كاروسيل، على إنستجرام وفيسبوك معاً، ومعها تيك توك إذا ربطته.',
-                                '**استوديو الكاروسيل:** يحوّل دروسك المصوّرة إلى منشورات كاروسيل جاهزة، بالنص والكلمة المفتاحية والرسالة الخاصة.',
-                            ] },
                         ],
                         en: [
                             'AutoReply Pro answers your audience on Instagram and Facebook for you, and publishes your content on time, even while you are busy or asleep. It works on your real account through Meta’s own API: no tricks, no browser extensions.',
-                            { ul: [
-                                '**Keyword replies:** someone comments a word you choose (say, “price”), gets a private DM with your link, and sees a public reply under their comment if you want one.',
-                                '**DM assistant:** messages that land in your inbox are answered by an assistant that knows your product and writes in your voice. You can pause it in any conversation.',
-                                '**Post scheduling:** images, videos, reels and carousels, to Instagram and Facebook together, and to TikTok too once it is connected.',
-                                '**Carousel Studio:** turns your recorded lessons into ready carousel posts, with the caption, the keyword and the DM written for you.',
-                            ] },
                         ],
                     },
                 },
@@ -124,36 +148,8 @@ const HelpContent = {
                     id: 'tour',
                     title: { ar: 'جولة سريعة في القائمة', en: 'A quick tour of the menu' },
                     body: {
-                        ar: [
-                            { dl: [
-                                ['نظرة عامة', 'ملخص اليوم، وأي شيء يحتاج انتباهك.'],
-                                ['الردود التلقائية', 'الكلمات المفتاحية، ورسائلها الخاصة، وردودها العلنية.'],
-                                ['جدولة المنشورات', 'طابور المنشورات المجدولة، والمنشور فعلياً على حساباتك.'],
-                                ['الاستوديو', 'كاروسيل من دروسك، من الفكرة إلى الجدولة.'],
-                                ['صندوق الرسائل', 'محادثات عملائك. كل محادثة تُفتح على أحدث رسالة، والرسائل الأقدم تظهر عندما تمرّر للأعلى. يمكنك أن ترد بنفسك، وأي رد يدوي يوقف المساعد في تلك المحادثة.'],
-                                ['مساعد الرسائل', 'شخصية المساعد، ومعلوماته، والنموذج، ومكان تجربته.'],
-                                ['التحليلات', 'أداء الأتمتة بالأرقام.'],
-                                ['النمو والتسويق', 'أرقام محتواك، وخطة مدرب النمو، وأدوات السيو.'],
-                                ['السجل', 'كل تعليق ورسالة وحالتها، لحظة بلحظة.'],
-                                ['الإعدادات', 'قنواتك، وفريقك، وكيف تُبلَّغ، وحسابك.'],
-                                ['المساعدة', 'هنا: كل الشروحات، بالعربية والإنجليزية.'],
-                            ] },
-                        ],
-                        en: [
-                            { dl: [
-                                ['Overview', 'Today at a glance, and anything that needs your attention.'],
-                                ['Keyword replies', 'Keywords, their DMs and their public replies.'],
-                                ['Posts Scheduler', 'The queue of scheduled posts, and what is already live on your accounts.'],
-                                ['Studio', 'Carousels made from your lessons, from the idea to the schedule.'],
-                                ['DM Inbox', 'Your customer conversations. Each one opens at its newest message, and older messages load as you scroll up. You can reply yourself, and a manual reply pauses the assistant in that conversation.'],
-                                ['AI Settings', 'The assistant’s voice, what it knows, the model, and a sandbox to try it.'],
-                                ['Analytics', 'How the automation is performing, in numbers.'],
-                                ['Growth', 'How your content performs, the Growth Coach’s plan, and the SEO tools.'],
-                                ['Log', 'Every comment and message and what happened to it, as it happens.'],
-                                ['Settings', 'Your channels, your team, how you are told, and your account.'],
-                                ['Help', 'You are here: every guide, in Arabic and English.'],
-                            ] },
-                        ],
+                        ar: [{ tour: 'menu' }],
+                        en: [{ tour: 'menu' }],
                     },
                 },
                 {
@@ -162,7 +158,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             'تبدأ شاشة **اليوم** بسطر واحد يجيب عن سؤال «هل يعمل كل شيء؟»: هل تصل التعليقات وآخر ردّ تلقائي، وهل تصل الرسائل وآخر رسالة خاصة (كلٌّ على سطر)، وهل عامل الماك متصل. وإن لم يصل أي تعليق من إنستجرام أسبوعًا كاملًا ظهر تحذير يدلّك على وجهة أحداث ميتا. بعده تأتي البطاقات، وكل بطاقة فعل واحد ورابط يفتح هذه العناصر بالذات.',
-                            'القائمة كلها يبنيها الخادم، فهي الرقم نفسه الذي تراه على شارة «الرسائل». لا تحسب الشاشة شيئًا بنفسها.',
+                            'القائمة كلها يبنيها الخادم من الجواب نفسه الذي تُضبط به شارة «الرسائل». لا تحسب الشاشة شيئًا بنفسها. وتأتي شارة «الرسائل» وعنوان تبويب المتصفح من هذا الجواب أيضًا، وتتجدّدان كل 5 دقائق (وكل دقيقتين لمسؤول المنصة) ما دام التبويب مفتوحًا ومرئيًا.',
                             { dl: [
                                 ['منشورات فشل نشرها', 'تحت البطاقة سطر لكل سبب مع عدده وعمره (أو تاريخه بالسنة إن لم يحن موعده بعد): قاعدة تيك توك، أو مشكلة في الوسائط. «أرشِف هذه» تضعها في «المؤرشفة» بضغطة واحدة ومعها «تراجع». أما منشور استبدلته عمدًا فلا شيء فيه لإصلاحه: ليس أحمر ولا يدخل في العدّ، وهو موصوف أدناه.'],
                                 ['ما الذي يعدّه العنوان', 'العنوان، مثل «3 أشياء بحاجة إليك»، يعدّ البطاقات الحمراء والعنبرية فقط. أما الرمادية فتحت «للعلم» (مطويّة على الهاتف): منشور استُبدل عمدًا، ومسودات تيك توك التي لم تُنشر، وإخفاقات مضى عليها أكثر من 14 يومًا. ولكلٍّ منها زر «أرشِف» ومعه «تراجع».'],
@@ -174,7 +170,7 @@ const HelpContent = {
                         ],
                         en: [
                             '**Today** opens with one line that answers “is it working?”: whether comments are arriving and the last keyword reply, whether messages are arriving and the last DM (each on its own line), and whether the Mac worker is online. If no comment has arrived from Instagram for a whole week, a warning points you to where Meta sends your events. The cards come after it, each with one verb and a link that opens exactly those items.',
-                            'The whole list is built by the server, so it is the same number the **Inbox** badge shows. The screen counts nothing of its own.',
+                            'The whole list is built by the server, from the same answer that sets the **Inbox** badge. The screen counts nothing of its own. The **Inbox** badge and the browser tab’s title come from that answer too, and refresh every 5 minutes (every 2 minutes for a platform admin) while the tab is open and visible.',
                             { dl: [
                                 ['Posts that failed', 'Under the card there is one line per reason with its count and age (or its date, with the year, for one whose time is still ahead): a TikTok rule, a media problem. **Archive these** puts them under Archived in one tap, with an **Undo**. A post you replaced on purpose has nothing to fix: it is not red and not counted, see below.'],
                                 ['What the heading counts', 'The heading, “3 things need you”, counts only the red and amber cards. The grey ones are under **Also worth knowing** (folded on a phone): a post replaced on purpose, TikTok drafts you have not posted, failures older than 14 days. Each has its own **Archive** button and an **Undo**.'],
@@ -1520,11 +1516,11 @@ const HelpContent = {
                     title: { ar: 'ما يصلك دائمًا', en: 'What always reaches you' },
                     body: {
                         ar: [
-                            'شارة قائمة الرسائل وصفحة اليوم تعملان دائمًا ولا تحتاجان إلى أي إعداد. فيهما كل محادثة بحاجة إليك: [[inbox]].',
+                            'شارة قائمة الرسائل وصفحة «اليوم» تعملان دائمًا ولا تحتاجان إلى أي إعداد. فيهما كل محادثة بحاجة إليك: [[inbox]]. وتُضبط الشارة وعنوان تبويب المتصفح حين تُفتح أي صفحة، ثم من جديد كل 5 دقائق (وكل دقيقتين لمسؤول المنصة) ما دام التبويب مفتوحًا ومرئيًا.',
                             'تيليجرام إضافة تصلك على هاتفك، فلا يفوتك عميل وأنت بعيد عن اللوحة.',
                         ],
                         en: [
-                            'The badge on the Inbox menu and Today always work and need no setup. They hold every conversation that needs you: [[inbox]].',
+                            'The badge on the Inbox menu and Today always work and need no setup. They hold every conversation that needs you: [[inbox]]. The badge and the browser tab’s title are set when any page opens, then again every 5 minutes (every 2 minutes for a platform admin) while the tab is open and visible.',
                             'Telegram is an extra that reaches your phone, so a customer is not missed while you are away from the dashboard.',
                         ],
                     },
@@ -2213,7 +2209,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ol: [
-                                'افتح **الإعدادات** ← قسم **تيك توك** واضغط **اربط تيك توك**. (الزر يظهر لمالك مساحة العمل فقط.)',
+                                'افتح **الإعدادات** ← **القنوات**، ثم قسم **تيك توك** واضغط **اربط تيك توك**. (الزر يظهر لمالك مساحة العمل فقط.)',
                                 'يفتح لك تيك توك: سجّل دخولك بالحساب الذي تريد النشر عليه، ووافق على الصلاحيات.',
                                 'ترجع إلى الإعدادات وترى اسم الحساب وبجانبه **متصل**، وتحته **طريقة النشر** الحالية.',
                             ] },
@@ -2225,7 +2221,7 @@ const HelpContent = {
                         ],
                         en: [
                             { ol: [
-                                'Open **Settings**, go to the **TikTok** section and press **Connect TikTok**. (Only the workspace owner sees this button.)',
+                                'Open **Settings** → **Channels**, go to the **TikTok** section and press **Connect TikTok**. (Only the workspace owner sees this button.)',
                                 'TikTok opens: sign in with the account you want to post to, and approve the permissions.',
                                 'Back in Settings you’ll see the account name marked **Connected**, and the current **Posting mode** under it.',
                             ] },
@@ -2492,7 +2488,7 @@ const HelpContent = {
                                 'وتقول إن يوتيوب لم يعد لديه الفيديو (حُذف أو أُزيل)، أو يعرض الرفع مرفوضاً أو فاشلاً.',
                             ] },
                             'وإن كان **ارفع الـ Shorts عامة** متوقفاً فالخاص هو المطلوب، فلا تظهر ملاحظة إلا للفيديو المحذوف أو المُزال أو المرفوض أو الفاشل.',
-                            'وبطاقة يوتيوب في الإعدادات تلخّصها في سطر: كل الـ Shorts كما رُفعت، أو كم منها لم يعد عاماً («انظر إليها في المنشورات»)، أو، قبل أول فحص، أن ظهورها يُفحص مرة كل يوم.',
+                            'وبطاقة يوتيوب في الإعدادات تلخّصها في سطر: كل الـ Shorts كما رُفعت، أو كم منها لم يعد عاماً («انظر إليها في الجدولة»)، أو، قبل أول فحص، أن ظهورها يُفحص مرة كل يوم.',
                         ],
                         en: [
                             'Once a day the app asks YouTube about the Shorts it has published (up to the 500 newest in your workspace). A Short that is no longer as it should be gets a note on its post in the **Scheduler**, beside **Open on YouTube**. The note starts with “Visibility check” and the date, and it is written in English:',
@@ -2501,7 +2497,7 @@ const HelpContent = {
                                 'It says YouTube no longer has the video (deleted or removed), or shows the upload as rejected or failed.',
                             ] },
                             'With **Upload Shorts as public** off, private is what was asked for, so only a deleted, removed, rejected or failed video gets a note.',
-                            'The YouTube card in Settings sums it up in one line: all Shorts are as uploaded, or how many are no longer public (“See them in Posts”), or, before the first check, that visibility is checked once a day.',
+                            'The YouTube card in Settings sums it up in one line: all Shorts are as uploaded, or how many are no longer public (“See them in the Scheduler”), or, before the first check, that visibility is checked once a day.',
                         ],
                     },
                 },
@@ -2638,7 +2634,7 @@ const HelpContent = {
                             { ol: [
                                 'افتح تطبيق ميتا (رقمه `847772258381375`) من developers.facebook.com، وأضف له حالة الاستخدام الخاصة بواتساب: Use cases ثم Add. وإن لم تظهر كخيار متوافق مع التطبيق، فتوقف عندها وبلّغ مسؤول المنصة.',
                                 'من واتساب ← API Setup تنشئ لك ميتا رقماً تجريبياً مجانياً. أضف جوالك مستلماً، واكتب الرمز الذي يصلك من واتساب لتأكيده.',
-                                'من واتساب ← Configuration ضع رابط الويبهوك (تحت القائمة) في خانة Callback URL. وفي خانة رمز التحقق الصق الرمز الموجود في **الإعدادات** ← **رمز التحقق للويبهوك** في مساحة العمل الافتراضية، واضغط **Verify and save**. بعدها اشترك في الحقول السبعة المكتوبة أدناه.',
+                                'من واتساب ← Configuration ضع رابط الويبهوك (تحت القائمة) في خانة Callback URL. وفي خانة رمز التحقق الصق الرمز الموجود في **الإعدادات** ← **متقدم** ← **رمز التحقق للويبهوك** في مساحة العمل الافتراضية، واضغط **Verify and save**. بعدها اشترك في الحقول السبعة المكتوبة أدناه.',
                                 'من business.facebook.com افتح Business Settings ← Users ← **System users**، وأضف مستخدم نظام بدور مدير (Admin).',
                                 'اضغط **Assign assets** وأعطه التطبيق وحساب واتساب للأعمال بتحكم كامل (Full control).',
                                 'اضغط **Generate token**، واختر التطبيق، وفعّل الصلاحيات الثلاث المكتوبة أدناه، واجعل الانتهاء «Never».',
@@ -2653,7 +2649,7 @@ const HelpContent = {
                             { ol: [
                                 'Open the Meta app (ID `847772258381375`) at developers.facebook.com and add the WhatsApp use case: Use cases, then Add. If WhatsApp is not offered as compatible with the app, stop there and tell the platform administrator.',
                                 'Under WhatsApp → API Setup, Meta creates a free test number for you. Add your own phone as a recipient and enter the code WhatsApp sends you to confirm it.',
-                                'Under WhatsApp → Configuration, put the webhook address (below the list) in Callback URL. For the verify token, paste the one saved under **Settings** → **Webhook verify token** in the Default workspace, and press **Verify and save**. Then subscribe to the seven fields listed below.',
+                                'Under WhatsApp → Configuration, put the webhook address (below the list) in Callback URL. For the verify token, paste the one saved under **Settings** → **Advanced** → **Webhook verify token** in the Default workspace, and press **Verify and save**. Then subscribe to the seven fields listed below.',
                                 'At business.facebook.com open Business Settings → Users → **System users** and add a system user with the Admin role.',
                                 'Press **Assign assets** and give it the app and the WhatsApp account with full control.',
                                 'Press **Generate token**, pick the app, tick the three permissions listed below, and set the expiry to “Never”.',
@@ -2786,7 +2782,7 @@ const HelpContent = {
                         ar: [
                             'أسئلة البداية أسئلة قصيرة يضغط عليها العميل عندما يفتح محادثة جديدة مع رقمك، دون أن يكتب. تصلك الضغطة كرسالة عادية منه، ويجيب عنها المساعد. يمكنك وضع حتى 4 أسئلة:',
                             { ol: [
-                                'افتح **الإعدادات** ← **واتساب** ← **أسئلة البداية في واتساب**.',
+                                'افتح **الإعدادات** ← **القنوات** ← **واتساب** ← **أسئلة البداية في واتساب**.',
                                 'اكتب سؤالاً في كل خانة **السؤال**: حتى 80 حرفاً، وبلا إيموجي. اترك الخانات الزائدة فارغة.',
                                 'اضغط **احفظ الأسئلة**. بعد الحفظ تقرأ اللوحة ما عند ميتا وتعرضه، فإن اختلف عمّا كتبته نبّهتك.',
                             ] },
@@ -2796,7 +2792,7 @@ const HelpContent = {
                         en: [
                             'Ice breakers are short questions a customer can tap when they open a new chat with your number, without typing. A tap reaches you as an ordinary message from them, and the assistant answers it. You can set up to 4:',
                             { ol: [
-                                'Open **Settings** → **WhatsApp** → **WhatsApp ice breakers**.',
+                                'Open **Settings** → **Channels** → **WhatsApp** → **WhatsApp ice breakers**.',
                                 'Write one question in each **Question** field: up to 80 characters, with no emoji. Leave the extra fields empty.',
                                 'Press **Save ice breakers**. After saving, the dashboard reads what Meta holds and shows it, and warns you if it differs from what you wrote.',
                             ] },
@@ -2859,12 +2855,12 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['**Verify and save** رمادي ولا أستطيع الضغط عليه', 'خانة رمز التحقق فارغة. الصق فيها الرمز الموجود في **الإعدادات** ← **رمز التحقق للويبهوك**، في مساحة العمل الافتراضية.'],
+                                ['**Verify and save** رمادي ولا أستطيع الضغط عليه', 'خانة رمز التحقق فارغة. الصق فيها الرمز الموجود في **الإعدادات** ← **متقدم** ← **رمز التحقق للويبهوك**، في مساحة العمل الافتراضية.'],
                                 ['يظهر «No permissions available» عند إصدار الرمز', 'لم تعيّن التطبيق لمستخدم النظام. افتح **System users**، واضغط **Assign assets** وأعطه التطبيق بتحكم كامل، وبعدها جرّب **Generate token** من جديد.'],
                                 ['التطبيق لا يظهر في قائمة الأصول', 'أضف التطبيق `847772258381375` إلى محفظة الأعمال (Business portfolio) من Business Settings، وعد إلى **Assign assets**.'],
-                                ['لا يصل شيء وصندوق الرسائل فارغ', { ul: [
+                                ['لا يصل شيء وصفحة «الرسائل» فارغة', { ul: [
                                     'لم تشترك في الحقول السبعة في صفحة Configuration عند ميتا. راجع [[whatsapp#meta-setup]].',
-                                    'الرقم غير متصل هنا: افتح **الإعدادات** ← **واتساب** وتأكد أن الحالة **متصل**.',
+                                    'الرقم غير متصل هنا: افتح **الإعدادات** ← **القنوات** ← **واتساب** وتأكد أن الحالة **متصل**.',
                                     'الرقم متصل بمساحة عمل أخرى: افصله هناك أولاً.',
                                 ] }],
                                 ['اللوحة ترفض الربط', ['تكتب اللوحة سبب الرفض بنفسها تحت الحقل المقصود، وتضيف كلام ميتا أسفله. هذه أشهر الرسائل:', { dl: [
@@ -2879,12 +2875,12 @@ const HelpContent = {
                         ],
                         en: [
                             { qa: [
-                                ['**Verify and save** is greyed out', 'The verify token box is empty. Paste into it the token from **Settings** → **Webhook verify token**, in the Default workspace.'],
+                                ['**Verify and save** is greyed out', 'The verify token box is empty. Paste into it the token from **Settings** → **Advanced** → **Webhook verify token**, in the Default workspace.'],
                                 ['“No permissions available” shows while I generate the token', 'The app isn’t assigned to the system user. Open **System users**, press **Assign assets** and give it the app with full control, then try **Generate token** again.'],
                                 ['The app isn’t in the list of assets', 'Add the app `847772258381375` to the business portfolio in Business Settings, then go back to **Assign assets**.'],
                                 ['Nothing arrives and the inbox is empty', { ul: [
                                     'The seven fields aren’t subscribed on the Configuration page at Meta. See [[whatsapp#meta-setup]].',
-                                    'The number isn’t connected here: open **Settings** → **WhatsApp** and check the status says **Connected**.',
+                                    'The number isn’t connected here: open **Settings** → **Channels** → **WhatsApp** and check the status says **Connected**.',
                                     'The number is connected in another workspace: disconnect it there first.',
                                 ] }],
                                 ['The dashboard refuses to connect', ['The dashboard writes the reason itself under the field it is about, and adds Meta’s own words beneath it. These are the common messages:', { dl: [
@@ -3008,7 +3004,7 @@ const HelpContent = {
                     title: { ar: 'التنبيهات', en: 'Alerts' },
                     body: {
                         ar: [
-                            'ترسل أوتوريبلاي تنبيهاً حين يحدث ما يستحق انتباهك. هذه هي الأنواع بالأسماء التي تعرضها خانات الاختيار في **الإعدادات** ← **إعلانات ميتا (الترويج)** ← **مستلمو التنبيهات**، وما يعنيه كل منها:',
+                            'ترسل أوتوريبلاي تنبيهاً حين يحدث ما يستحق انتباهك. هذه هي الأنواع بالأسماء التي تعرضها خانات الاختيار في **الإعدادات** ← **القنوات** ← **إعلانات ميتا (الترويج)** ← **مستلمو التنبيهات**، وما يعنيه كل منها:',
                             { ul: [
                                 '**إيقاف الحملات لأن السقف بُلغ:** أوقف الحارس كل الحملات النشطة لأن إنفاق هذا الشهر بلغ سقفك الشهري، أو لأن يوماً آخر من الإنفاق سيتجاوزه. مطلوب: لا يمكن إيقافه.',
                                 '**مشكلات الدفع:** على الحساب مبلغ مستحق لم يُدفع، أو هو في مهلة سداد، أو لا توجد فيه وسيلة دفع صالحة.',
@@ -3027,7 +3023,7 @@ const HelpContent = {
                             ] },
                             'لا يصلك التنبيه نفسه عن الشيء نفسه أكثر من مرة واحدة في اليوم، حتى لا تُغرَق بالرسائل.',
                             { ul: [
-                                'يصل التنبيه إلى محادثة تيليجرام و/أو إلى بريدك الإلكتروني، وتحدّدهما في **الإعدادات** ← **إعلانات ميتا (الترويج)** ← **مستلمو التنبيهات**. ويصل إلى مدير المنصة نسخة منه.',
+                                'يصل التنبيه إلى محادثة تيليجرام و/أو إلى بريدك الإلكتروني، وتحدّدهما في **الإعدادات** ← **القنوات** ← **إعلانات ميتا (الترويج)** ← **مستلمو التنبيهات**. ويصل إلى مدير المنصة نسخة منه.',
                                 'ولمعرفة معرّف محادثتك في تيليجرام: افتح حساب التنبيهات الذي يعطيك اسمه مدير المنصة واضغط **Start**، ثم أرسل أي رسالة إلى `@userinfobot` فيردّ عليك برقم Id. الصقه في خانة **معرّف محادثة تيليجرام**.',
                                 'اضغط **أرسل تنبيهاً تجريبياً** لتتأكد أن التنبيه يصلك. يحفظ الزر ما كتبته، ثم يرسل رسالة تجريبية واحدة، ويعرض بجانب تيليجرام والبريد هل أُرسلت أم فشلت أم أن القناة غير مُعدّة.',
                                 'تحت **ما الذي تريد أن تُبلَّغ به** لكل نوع خانته، عدا ثلاثة عليها علامة **(مطلوب)**: لا يمكن إيقافها، لأنها التي تحمي مالك.',
@@ -3035,7 +3031,7 @@ const HelpContent = {
                             { tip: 'ضع الوسيلتين معاً، تيليجرام وبريداً، إن كان الإنفاق كبيراً. فقد تفوتك رسالة واحدة.' },
                         ],
                         en: [
-                            'AutoReply sends an alert when something happens that deserves your attention. These are the kinds, with the names the checkboxes under **Settings** → **Meta ads (Boost)** → **Alert recipients** give them, and what each one means:',
+                            'AutoReply sends an alert when something happens that deserves your attention. These are the kinds, with the names the checkboxes under **Settings** → **Channels** → **Meta ads (Boost)** → **Alert recipients** give them, and what each one means:',
                             { ul: [
                                 '**Campaigns paused because the cap was reached:** the guard paused every active campaign because this month’s spend reached your monthly cap, or one more day of spending would carry it past. Required: it cannot be switched off.',
                                 '**Payment problems:** the account has an unpaid balance or is in a grace period, or it has no valid payment method.',
@@ -3054,7 +3050,7 @@ const HelpContent = {
                             ] },
                             'You never get the same alert about the same thing more than once a day, so you are not flooded.',
                             { ul: [
-                                'An alert goes to your Telegram chat id and/or your email, both set in **Settings** → **Meta ads (Boost)** → **Alert recipients**. The platform administrator gets a copy.',
+                                'An alert goes to your Telegram chat id and/or your email, both set in **Settings** → **Channels** → **Meta ads (Boost)** → **Alert recipients**. The platform administrator gets a copy.',
                                 'To find your Telegram chat id: open the alerts account whose name the platform administrator gives you and press **Start**, then send any message to `@userinfobot`, which replies with your Id. Paste it into **Telegram chat ID**.',
                                 'Press **Send a test** to be sure the alert reaches you. It saves what you typed, sends one test message, and shows beside Telegram and Email whether it was sent, failed or is not set up.',
                                 'Under **What to be told about**, each kind has its own checkbox, except three marked **(required)**: they cannot be switched off, because they are the ones that protect your money.',
@@ -3684,7 +3680,7 @@ const HelpContent = {
                         ar: [
                             'في تبويب **المقترحات** في شاشة الإعلانات يكتب Claude حملات كاملة وتغييرات على إعلاناتك الجارية، ثم ينتظر قرارك. لا يُنشأ شيء ولا يتغيّر شيء ولا يُنفَق شيء قبل أن توافق.',
                             { ol: [
-                                'اضغط **اقترح حملة** (في المقترحات أو في النظرة العامة) واكتب بجملة ما تريد الإعلان عنه، أو اضغط الزر نفسه على منشور منشور في **المنشورات** ليبني Claude الحملة على ذلك المنشور.',
+                                'اضغط **اقترح حملة** (في المقترحات أو في النظرة العامة) واكتب بجملة ما تريد الإعلان عنه، أو اضغط الزر نفسه على منشور منشور في **الجدولة** ليبني Claude الحملة على ذلك المنشور.',
                                 'تظهر بطاقة **قيد الكتابة**. مسودات حسابك أنت يكتبها Claude على جهازك، وقد تستغرق بضع دقائق؛ يمكنك مغادرة الصفحة، وتتحدّث البطاقة وحدها.',
                                 'حين تجهز تعرض البطاقة: الهدف، والميزانية، والدول والأعمار، ونص الإعلان، وسبب الاقتراح، وما افترضه Claude، وما يضيفه إلى أسوأ حالات الإنفاق هذا الشهر.',
                                 'اختر: **وافق** فتُنشأ الحملة متوقفة مؤقتاً ولا تنفق حتى تشغّلها من **الحملات**؛ أو **عدّل في المنشئ** لتغيّر أي شيء قبل الإنشاء؛ أو **ارفض** فلا يُنشأ شيء.',
@@ -3703,7 +3699,7 @@ const HelpContent = {
                         en: [
                             'In the **Proposals** tab of the Ads screen, Claude drafts whole campaigns and changes to your running ads, then waits for you. Nothing is created, changed or spent until you approve.',
                             { ol: [
-                                'Press **Suggest a campaign** (on Proposals or the Overview) and say in a sentence what you want to advertise, or press the same button on a published post in **Posts** to build the campaign on that post.',
+                                'Press **Suggest a campaign** (on Proposals or the Overview) and say in a sentence what you want to advertise, or press the same button on a published post in the **Scheduler** to build the campaign on that post.',
                                 'A **Drafting** card appears. Drafts for your own account are written by Claude on your Mac and can take a few minutes; you can leave the page, and the card updates by itself.',
                                 'When it is ready the card shows the goal, the budget, the countries and ages, the ad text, why Claude proposes it, what it assumed, and what it adds to this month\'s worst case.',
                                 'Choose: **Approve** and the campaign is created paused, spending nothing until you switch it on in **Campaigns**; **Edit in builder** to change anything before it is created; or **Reject** and nothing is created.',
@@ -4263,12 +4259,12 @@ const HelpContent = {
                 },
             ],
         },
-        // ─── 6. Carousel Studio overview ─────────────────────────────────────
+        // ─── 6. The Studio: an overview ─────────────────────────────────────
         {
             slug: 'studio',
             group: 'studio',
             icon: 'layers',
-            title: { ar: 'استوديو الكاروسيل: نظرة عامة', en: 'Carousel Studio overview' },
+            title: { ar: 'الاستوديو: نظرة عامة', en: 'The Studio: an overview' },
             summary: {
                 ar: 'من درس مصوّر إلى كاروسيل مجدول في ثلاث خطوات، ومن يفعل ماذا.',
                 en: 'From a recorded lesson to a scheduled carousel in three steps, and who does what.',
@@ -4360,17 +4356,11 @@ const HelpContent = {
                     title: { ar: 'شاشات الاستوديو', en: 'The Studio’s screens' },
                     body: {
                         ar: [
-                            { dl: [
-                                ['الكاروسيل', 'حالة العامل والمكتبة، ونموذج **كاروسيل جديد**، و**خطّط أسبوعي**، و**المسودات**.'],
-                                ['الإعدادات', 'الهوية البصرية، والأسلوب، والمنتج والدعوات، والجدول، ومجلد المكتبة، والعمّال. اقرأ [[studio-settings]].'],
-                            ] },
+                            { tour: 'studio' },
                             '**خطّط أسبوعي** يقترح لك عدة كاروسيل للأسبوع مع مواعيدها. استبعد ما لا يعجبك، واضغط **أنشئ الكل**، فيُكتب واحد تلو الآخر.',
                         ],
                         en: [
-                            { dl: [
-                                ['Carousels', 'The worker and library status, the **New carousel** form, **Plan my week**, and your **Drafts**.'],
-                                ['Settings', 'Brand kit, voice, product and calls to action, schedule, library folder and workers. See [[studio-settings]].'],
-                            ] },
+                            { tour: 'studio' },
                             '**Plan my week** proposes several carousels for the week, each with a time slot. Remove the ones you don’t like and press **Generate all**: they are written one after another.',
                         ],
                     },
@@ -5340,7 +5330,7 @@ const HelpContent = {
             slug: 'monteur',
             group: 'studio',
             icon: 'scissors',
-            title: { ar: 'صفحة الريلز: ريلز من فيديوهاتك الطويلة', en: 'The Monteur: reels from your long videos' },
+            title: { ar: 'صفحة الريلز: ريلز من فيديوهاتك الطويلة', en: 'The Reels page: reels from your long videos' },
             summary: {
                 ar: 'يقصّ أقوى لحظات فيديوهاتك إلى ريلز، وتعتمد كل ريل قبل نشره: كيف تختار المجلد وتشغّله، وكيف تراجع الريل، وماذا يفعل الاعتماد، وكم ريل يخرج من الفيديو.',
                 en: 'How it cuts the strongest moments of your own videos into reels: choosing the folder and running it, reviewing a reel, what Approve does, and how many reels one video gives.',
@@ -5794,7 +5784,7 @@ const HelpContent = {
                                 'وفي يوتيوب إذا علّمت عليه: فيديو وصفه هو الوصف، وعنوانه عنوان الصفحة («RAG vs CAG: …»)، وصورته المصغّرة الغلاف. ولا يُفحص يوتيوب وقت الجدولة: إن كان غير متصل يفشل منشوره في **الجدولة** ويذكر السبب، ويُنشر منشور إنستجرام وفيسبوك رغم ذلك: [[youtube#disconnected]].',
                                 'لا يُنشر الـ GIF في أي مكان. حمّله بزر **GIF** وانشره بنفسك على لينكدإن وإكس وغيرهما. وتيك توك ليس من الخيارات.',
                             ] },
-                            'وبعد الجدولة تقول البطاقة متى يُنشر، وبجانبها رابط **افتح المنشورات**.',
+                            'وبعد الجدولة تقول البطاقة متى يُنشر، وبجانبها رابط **افتح في الجدولة**.',
                             { note: 'تحتاج الجدولة إلى منصة واحدة على الأقل معلّم عليها في **تنشر الجدولة ملف MP4 على**، وإلا فستطلب منك تحديد أين يُنشر الإنفوجرافيك أولاً.' },
                         ],
                         en: [
@@ -5810,7 +5800,7 @@ const HelpContent = {
                                 'On YouTube, when ticked: a video with the caption as its description, the page’s headline (“RAG vs CAG: …”) as its title and the cover as its thumbnail. YouTube is not checked when you schedule: if it is not connected, its post fails in the **Scheduler** with the reason, and the Instagram and Facebook post still goes out: [[youtube#disconnected]].',
                                 'The GIF is not posted anywhere. Download it with **GIF** and post it yourself on LinkedIn, X and the rest. TikTok is not one of the choices.',
                             ] },
-                            'After scheduling, the card says when it goes out and has a link, **Open Posts**.',
+                            'After scheduling, the card says when it goes out and has a link, **Open in Scheduler**.',
                             { note: 'Schedule needs at least one platform ticked under **Schedule posts the MP4 to**. Without one it asks you to choose where infographics are posted first.' },
                         ],
                     },
@@ -6820,25 +6810,69 @@ const HelpContent = {
             related: ['faq', 'worker', 'campaigns', 'dm-assistant'],
             sections: [
                 {
-                    id: 'worker',
-                    title: { ar: 'العامل', en: 'The worker' },
+                    id: 'dms',
+                    title: { ar: 'الرسائل والردود', en: 'DMs and replies' },
                     body: {
                         ar: [
                             { qa: [
-                                ['**العامل غير متصل** والماك يعمل', ['تأكد أن الماك متصل بالإنترنت وليس نائماً.', 'شغّل أمر «هل هو شغّال؟» من [[worker#install]]. وإذا لم يكن يعمل، شغّل سكربت التثبيت مرة أخرى.']],
-                                ['**لم يتصل بعد** مع أنني أنشأت العامل', 'غالباً لم يُلصق الرمز بشكل صحيح في `studio.config.json`، أو لُصق رمز عامل آخر. يقرأ العامل الملف من جديد عندما يتغيّر، فلا يحتاج إلى إعادة تشغيل.'],
-                                ['السجل يقول `the app rejected the worker token (HTTP 401)`', 'أُلغي الرمز أو هو خاطئ. أنشئ عاملاً جديداً من إعدادات الاستوديو ← **العمّال**، والصق رمزه الجديد.'],
-                                ['السجل يقول `another studio worker is running`', 'يوجد عامل آخر يعمل بالإعدادات نفسها. أوقف أحدهما: `scripts/uninstall-studio-worker.sh` أو Ctrl‑C.'],
-                                ['السجل يقول `ffmpeg not found on PATH`', 'ثبّت ffmpeg (`brew install ffmpeg`)، وبعدها شغّل سكربت التثبيت مرة أخرى.'],
+                                ['علّقت بالكلمة ولم تصلني رسالة', { ul: [
+                                    'هل الرد التلقائي مفعّل؟',
+                                    'هل الكلمة موجودة فعلاً في التعليق؟',
+                                    'هل علّقت من حساب آخر؟ تعليقاتك أنت لا تشغّل الردود التلقائية.',
+                                    'هل وصلتك رسالة من قبل خلال 24 ساعة؟ رسالة واحدة لكل شخص كل 24 ساعة.',
+                                    'هل الرد التلقائي مرتبط بمنشور معيّن؟ يجب أن تعلّق على هذا المنشور.',
+                                    '**رمز الوصول** مكتوب عليه **صالح**؟',
+                                ] }],
+                                ['**السجل** فارغ تماماً', 'التعليق الذي لا يطابق أي رد تلقائي لا يُسجَّل أصلاً. جرّب بكلمة رد تلقائي مفعّل.'],
+                                ['أشخاص وصلتهم رسالة لم يطلبوها', 'كلمة قصيرة تطابق داخل كلمات أخرى: [[campaigns#pitfall]].'],
+                                ['الرسالة وصلت والرد العلني لم يظهر', 'يحتاج الرد على تعليقات فيسبوك إلى صلاحية `pages_manage_engagement`: [[connect-meta#token-health]].'],
+                                ['المساعد لا يرد على الرسائل', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل في **مساعد الرسائل**.', 'وتأكد أن المساعد ليس موقوفاً في المحادثة (**المساعد متوقف** في **الرسائل**). أي رد يدوي منك يوقفه في تلك المحادثة.', 'ولو انتهت حصة Gemini: [[ai-usage#quotas]].']],
+                                ['بعض الرسائل **فشلت** ومعها سبب عن الحد', 'الحد 180 رسالة في الساعة لكل حساب، ورسالة واحدة لكل شخص كل 24 ساعة.'],
                             ] },
                         ],
                         en: [
                             { qa: [
-                                ['**Worker offline** although the Mac is on', ['Check the Mac is online and not asleep.', 'Run the “Is it running?” command from [[worker#install]]. If it isn’t running, run the install script again.']],
-                                ['**Never connected** even though I created the worker', 'Most likely the token wasn’t pasted correctly into `studio.config.json`, or another worker’s token was. The worker re-reads the file when it changes, so no restart is needed.'],
-                                ['The log says `the app rejected the worker token (HTTP 401)`', 'The token was revoked or mistyped. Create a new worker in the Studio settings → **Workers** and paste its new token.'],
-                                ['The log says `another studio worker is running`', 'A second worker is running with the same config. Stop one of them: `scripts/uninstall-studio-worker.sh`, or Ctrl-C.'],
-                                ['The log says `ffmpeg not found on PATH`', 'Install ffmpeg (`brew install ffmpeg`), then run the install script again.'],
+                                ['I commented the keyword and got no DM', { ul: [
+                                    'Is the keyword reply active?',
+                                    'Is the keyword really in the comment?',
+                                    'Did you comment from another account? Your own comments never trigger a keyword reply.',
+                                    'Did you already get a DM in the last 24 hours? It is one per person every 24 hours.',
+                                    'Is the keyword reply tied to one post? Then comment on that post.',
+                                    'Does the **Access token** say **Valid**?',
+                                ] }],
+                                ['The **Log** is completely empty', 'A comment that matches no keyword reply is not recorded at all. Test with the keyword of an active keyword reply.'],
+                                ['People got a DM they never asked for', 'A short keyword is matching inside other words: [[campaigns#pitfall]].'],
+                                ['The DM arrived but the public reply didn’t', 'Replying to Facebook comments needs the `pages_manage_engagement` permission: [[connect-meta#token-health]].'],
+                                ['The assistant isn’t answering DMs', ['Check **The assistant answers DMs** is on in **DM assistant**.', 'Check the assistant isn’t paused in that conversation (**Assistant paused** in the **Inbox**). Any manual reply from you pauses it there.', 'And if your Gemini quota ran out: [[ai-usage#quotas]].']],
+                                ['Some DMs **Failed** with a note about a limit', 'The limits are 180 DMs an hour per account, and one DM per person every 24 hours.'],
+                            ] },
+                        ],
+                    },
+                },
+                {
+                    id: 'publishing',
+                    title: { ar: 'النشر على إنستجرام وفيسبوك', en: 'Publishing to Instagram and Facebook' },
+                    body: {
+                        ar: [
+                            { qa: [
+                                ['منشور عليه **فشلت**', 'اقرأ السبب على المنشور. لم يُحذف شيء: أصلح الوسائط أو النص وأعد النشر.'],
+                                ['نُشر على فيسبوك وفشل على إنستجرام', 'أعد النشر، وسيُنشر على إنستجرام فقط.'],
+                                ['إنستجرام رفض الكاروسيل', 'تأكد أنها من 2 إلى 10 صور، وبالمقاس نفسه: [[scheduling#carousels]].'],
+                                ['شريحة مقصوصة خطأً', 'الصورة الأولى تحدد القصّ للكل. اجعل كل الصور بالمقاس نفسه.'],
+                                ['الريل ظهر مربعاً أسود في الشبكة', 'ارفع صورة غلاف: [[scheduling#cover]].'],
+                                ['المنشور لم يُنشر في دقيقته بالضبط', 'يُنشر خلال دقائق من موعده. ولو توقف الفحص المتكرر، يُنشر مع التشغيل اليومي الساعة 00:00 بتوقيت UTC.'],
+                                ['**رمز الوصول** مكتوب عليه **غير صالح أو منتهٍ**', 'الحل في [[connect-meta#token-health]].'],
+                            ] },
+                        ],
+                        en: [
+                            { qa: [
+                                ['A post says **Failed**', 'Read the reason on the post. Nothing was deleted: fix the media or caption and publish again.'],
+                                ['It went out on Facebook but failed on Instagram', 'Publish again and only Instagram is retried.'],
+                                ['Instagram refused the carousel', 'Check it has 2 to 10 images, all the same size: [[scheduling#carousels]].'],
+                                ['A slide is cropped wrongly', 'The first image sets the crop for all of them. Make every image the same size.'],
+                                ['The reel is a black tile in the grid', 'Upload a cover image: [[scheduling#cover]].'],
+                                ['The post didn’t go out on the exact minute', 'It goes out within minutes of its time. If the frequent check ever stops, it goes out with the daily run at 00:00 UTC.'],
+                                ['The **Access token** says **Invalid / expired**', 'The fix is in [[connect-meta#token-health]].'],
                             ] },
                         ],
                     },
@@ -6867,6 +6901,30 @@ const HelpContent = {
                                 ['TikTok: direct posts only from a private account', 'Until TikTok approves the app, make the account private or send the post as an inbox draft: [[tiktok]].'],
                                 ['Turning the speech into text failed', 'Try a shorter video, or try again when the Mac is not busy. If the video has no clear speech, the system has no moment to cut.'],
                                 ['Meta refused the request', 'The common errors (an expired token, a missing permission, a second private reply) have a sentence that explains them. Anything else shows a general sentence: open Details to read what Meta said.'],
+                            ] },
+                        ],
+                    },
+                },
+                {
+                    id: 'worker',
+                    title: { ar: 'العامل', en: 'The worker' },
+                    body: {
+                        ar: [
+                            { qa: [
+                                ['**العامل غير متصل** والماك يعمل', ['تأكد أن الماك متصل بالإنترنت وليس نائماً.', 'شغّل أمر «هل هو شغّال؟» من [[worker#install]]. وإذا لم يكن يعمل، شغّل سكربت التثبيت مرة أخرى.']],
+                                ['**لم يتصل بعد** مع أنني أنشأت العامل', 'غالباً لم يُلصق الرمز بشكل صحيح في `studio.config.json`، أو لُصق رمز عامل آخر. يقرأ العامل الملف من جديد عندما يتغيّر، فلا يحتاج إلى إعادة تشغيل.'],
+                                ['السجل يقول `the app rejected the worker token (HTTP 401)`', 'أُلغي الرمز أو هو خاطئ. أنشئ عاملاً جديداً من إعدادات الاستوديو ← **العمّال**، والصق رمزه الجديد.'],
+                                ['السجل يقول `another studio worker is running`', 'يوجد عامل آخر يعمل بالإعدادات نفسها. أوقف أحدهما: `scripts/uninstall-studio-worker.sh` أو Ctrl‑C.'],
+                                ['السجل يقول `ffmpeg not found on PATH`', 'ثبّت ffmpeg (`brew install ffmpeg`)، وبعدها شغّل سكربت التثبيت مرة أخرى.'],
+                            ] },
+                        ],
+                        en: [
+                            { qa: [
+                                ['**Worker offline** although the Mac is on', ['Check the Mac is online and not asleep.', 'Run the “Is it running?” command from [[worker#install]]. If it isn’t running, run the install script again.']],
+                                ['**Never connected** even though I created the worker', 'Most likely the token wasn’t pasted correctly into `studio.config.json`, or another worker’s token was. The worker re-reads the file when it changes, so no restart is needed.'],
+                                ['The log says `the app rejected the worker token (HTTP 401)`', 'The token was revoked or mistyped. Create a new worker in the Studio settings → **Workers** and paste its new token.'],
+                                ['The log says `another studio worker is running`', 'A second worker is running with the same config. Stop one of them: `scripts/uninstall-studio-worker.sh`, or Ctrl-C.'],
+                                ['The log says `ffmpeg not found on PATH`', 'Install ffmpeg (`brew install ffmpeg`), then run the install script again.'],
                             ] },
                         ],
                     },
@@ -6940,34 +6998,6 @@ const HelpContent = {
                     },
                 },
                 {
-                    id: 'publishing',
-                    title: { ar: 'النشر على إنستجرام وفيسبوك', en: 'Publishing to Instagram and Facebook' },
-                    body: {
-                        ar: [
-                            { qa: [
-                                ['منشور عليه **فشلت**', 'اقرأ السبب على المنشور. لم يُحذف شيء: أصلح الوسائط أو النص وأعد النشر.'],
-                                ['نُشر على فيسبوك وفشل على إنستجرام', 'أعد النشر، وسيُنشر على إنستجرام فقط.'],
-                                ['إنستجرام رفض الكاروسيل', 'تأكد أنها من 2 إلى 10 صور، وبالمقاس نفسه: [[scheduling#carousels]].'],
-                                ['شريحة مقصوصة خطأً', 'الصورة الأولى تحدد القصّ للكل. اجعل كل الصور بالمقاس نفسه.'],
-                                ['الريل ظهر مربعاً أسود في الشبكة', 'ارفع صورة غلاف: [[scheduling#cover]].'],
-                                ['المنشور لم يُنشر في دقيقته بالضبط', 'يُنشر خلال دقائق من موعده. ولو توقف الفحص المتكرر، يُنشر مع التشغيل اليومي الساعة 00:00 بتوقيت UTC.'],
-                                ['**رمز الوصول** مكتوب عليه **غير صالح أو منتهٍ**', 'الحل في [[connect-meta#token-health]].'],
-                            ] },
-                        ],
-                        en: [
-                            { qa: [
-                                ['A post says **Failed**', 'Read the reason on the post. Nothing was deleted: fix the media or caption and publish again.'],
-                                ['It went out on Facebook but failed on Instagram', 'Publish again and only Instagram is retried.'],
-                                ['Instagram refused the carousel', 'Check it has 2 to 10 images, all the same size: [[scheduling#carousels]].'],
-                                ['A slide is cropped wrongly', 'The first image sets the crop for all of them. Make every image the same size.'],
-                                ['The reel is a black tile in the grid', 'Upload a cover image: [[scheduling#cover]].'],
-                                ['The post didn’t go out on the exact minute', 'It goes out within minutes of its time. If the frequent check ever stops, it goes out with the daily run at 00:00 UTC.'],
-                                ['The **Access token** says **Invalid / expired**', 'The fix is in [[connect-meta#token-health]].'],
-                            ] },
-                        ],
-                    },
-                },
-                {
                     id: 'tiktok',
                     title: { ar: 'تيك توك', en: 'TikTok' },
                     body: {
@@ -6977,7 +7007,7 @@ const HelpContent = {
                                 ['تيك توك رفض المنشور', 'قبل الاعتماد يجب أن يكون حسابك خاصاً وقت النشر. اجعله خاصاً وأعد المحاولة: [[tiktok#before-approval]].'],
                                 ['المسودّة لم تصل إلى صندوق تيك توك', 'لا يُعتمد على وضع المسودّات. استخدم **انشره مباشرة في حسابي على تيك توك**: [[tiktok#drafts]].'],
                                 ['منشور تيك توك عاد **بالانتظار** ومعه سبب عن المسودّات', 'لديك 5 مسودّات معلّقة في آخر 24 ساعة. انشر واحدة منها من التطبيق، ويُرسل الباقي من تلقاء نفسه.'],
-                                ['**يحتاج إلى إعادة الربط**', 'اضغط **أعد الربط** في **الإعدادات** ← **تيك توك**.'],
+                                ['**يحتاج إلى إعادة الربط**', 'اضغط **أعد الربط** في **الإعدادات** ← **القنوات** ← **تيك توك**.'],
                                 ['**أعد ربط تيك توك للسماح بالنشر المباشر**', 'فُعّل النشر المباشر بعد أن ربطت حسابك. أعد الربط مرة واحدة.'],
                                 ['الناس يسألون عن الرابط في تعليقات تيك توك', 'لا يرسل تيك توك رسائل تلقائية. تأكد أن الرابط موجود في البايو: [[tiktok#bio]].'],
                             ] },
@@ -6988,49 +7018,9 @@ const HelpContent = {
                                 ['TikTok refused the post', 'Before approval your account has to be private while posting. Make it private and try again: [[tiktok#before-approval]].'],
                                 ['The draft never reached my TikTok inbox', 'Drafts mode is unreliable. Use **Post directly to my profile** instead: [[tiktok#drafts]].'],
                                 ['A TikTok post went back to **Pending** with a note about drafts', 'You have 5 pending drafts from the last 24 hours. Post one of them from the app, and the rest follow on their own.'],
-                                ['**Needs reconnecting**', 'Press **Reconnect** in **Settings** → **TikTok**.'],
+                                ['**Needs reconnecting**', 'Press **Reconnect** in **Settings** → **Channels** → **TikTok**.'],
                                 ['**Reconnect TikTok to allow direct posting.**', 'Direct Post was switched on after you connected. Reconnect once.'],
                                 ['People ask for the link in the TikTok comments', 'TikTok doesn’t send automatic DMs. Check the link is really in your bio: [[tiktok#bio]].'],
-                            ] },
-                        ],
-                    },
-                },
-                {
-                    id: 'dms',
-                    title: { ar: 'الرسائل والردود', en: 'DMs and replies' },
-                    body: {
-                        ar: [
-                            { qa: [
-                                ['علّقت بالكلمة ولم تصلني رسالة', { ul: [
-                                    'هل الرد التلقائي مفعّل؟',
-                                    'هل الكلمة موجودة فعلاً في التعليق؟',
-                                    'هل علّقت من حساب آخر؟ تعليقاتك أنت لا تشغّل الردود التلقائية.',
-                                    'هل وصلتك رسالة من قبل خلال 24 ساعة؟ رسالة واحدة لكل شخص كل 24 ساعة.',
-                                    'هل الرد التلقائي مرتبط بمنشور معيّن؟ يجب أن تعلّق على هذا المنشور.',
-                                    '**رمز الوصول** مكتوب عليه **صالح**؟',
-                                ] }],
-                                ['**السجل** فارغ تماماً', 'التعليق الذي لا يطابق أي رد تلقائي لا يُسجَّل أصلاً. جرّب بكلمة رد تلقائي مفعّل.'],
-                                ['أشخاص وصلتهم رسالة لم يطلبوها', 'كلمة قصيرة تطابق داخل كلمات أخرى: [[campaigns#pitfall]].'],
-                                ['الرسالة وصلت والرد العلني لم يظهر', 'يحتاج الرد على تعليقات فيسبوك إلى صلاحية `pages_manage_engagement`: [[connect-meta#token-health]].'],
-                                ['المساعد لا يرد على الرسائل', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل في **مساعد الرسائل**.', 'وتأكد أن المساعد ليس موقوفاً في المحادثة (**المساعد متوقف** في **الرسائل**). أي رد يدوي منك يوقفه في تلك المحادثة.', 'ولو انتهت حصة Gemini: [[ai-usage#quotas]].']],
-                                ['بعض الرسائل **فشلت** ومعها سبب عن الحد', 'الحد 180 رسالة في الساعة لكل حساب، ورسالة واحدة لكل شخص كل 24 ساعة.'],
-                            ] },
-                        ],
-                        en: [
-                            { qa: [
-                                ['I commented the keyword and got no DM', { ul: [
-                                    'Is the keyword reply active?',
-                                    'Is the keyword really in the comment?',
-                                    'Did you comment from another account? Your own comments never trigger a keyword reply.',
-                                    'Did you already get a DM in the last 24 hours? It is one per person every 24 hours.',
-                                    'Is the keyword reply tied to one post? Then comment on that post.',
-                                    'Does the **Access token** say **Valid**?',
-                                ] }],
-                                ['The **Log** is completely empty', 'A comment that matches no keyword reply is not recorded at all. Test with the keyword of an active keyword reply.'],
-                                ['People got a DM they never asked for', 'A short keyword is matching inside other words: [[campaigns#pitfall]].'],
-                                ['The DM arrived but the public reply didn’t', 'Replying to Facebook comments needs the `pages_manage_engagement` permission: [[connect-meta#token-health]].'],
-                                ['The assistant isn’t answering DMs', ['Check **The assistant answers DMs** is on in **DM assistant**.', 'Check the assistant isn’t paused in that conversation (**Assistant paused** in the **Inbox**). Any manual reply from you pauses it there.', 'And if your Gemini quota ran out: [[ai-usage#quotas]].']],
-                                ['Some DMs **Failed** with a note about a limit', 'The limits are 180 DMs an hour per account, and one DM per person every 24 hours.'],
                             ] },
                         ],
                     },
@@ -7075,7 +7065,6 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
-                                ['هل يجب أن أُبقي جهازي مفتوحاً؟', 'للردود التلقائية والرسائل والجدولة لا، كلها على الخادم وتعمل وجهازك مطفأ. الاستوديو فقط: الفهرسة والرسم يحتاجان إلى العامل على جهازك.'],
                                 ['هل يمكن أن يُنشر شيء دون موافقتي؟', 'لا. يُنشر المنشور حين تجدوله أنت، وتصدر الردود من ردودك التلقائية ومساعدك وتعليماتك.'],
                                 ['هل يعمل مع حساب إنستجرام شخصي؟', 'لا، يلزم حساب احترافي (أعمال أو صانع محتوى) متصل بصفحة فيسبوك: [[connect-meta#needs]].'],
                                 ['هل أستطيع إيقاف المساعد لعميل معيّن؟', 'نعم. في **الرسائل** افتح المحادثة وأطفئ **المساعد في هذه المحادثة**. وأي رد يدوي منك يوقفه تلقائياً في تلك المحادثة.'],
@@ -7084,11 +7073,30 @@ const HelpContent = {
                         ],
                         en: [
                             { qa: [
-                                ['Does my computer have to stay on?', 'Not for keyword replies, DMs or scheduling: they all run on the server, even with your computer off. Only the Studio needs it: indexing and drawing slides need the worker on your computer.'],
                                 ['Can anything be posted without my approval?', 'No. A post goes out when you schedule it, and replies come from your own keyword replies and your assistant, following your instructions.'],
                                 ['Does it work with a personal Instagram account?', 'No: you need a professional (Business or Creator) account connected to a Facebook Page. See [[connect-meta#needs]].'],
                                 ['Can I stop the assistant for one customer?', 'Yes. In the **Inbox**, open the conversation and switch off **Assistant for this conversation**. A manual reply from you pauses it there too.'],
                                 ['Can I change the dashboard’s language?', 'Yes, with the button at the top of the page, or in **Settings** → **You**.'],
+                            ] },
+                        ],
+                    },
+                },
+                {
+                    id: 'ai',
+                    title: { ar: 'الذكاء الاصطناعي', en: 'AI' },
+                    body: {
+                        ar: [
+                            { qa: [
+                                ['أي ذكاء اصطناعي يستخدم؟', 'Gemini من Google أساساً، للرسائل والكاروسيل والفهرسة. وللرسائل والريلز والإنفوجرافيك خيارات أخرى بحسب مساحتك: [[ai-usage#where]].'],
+                                ['هل يمكن أن يخترع معلومات؟', 'يُكتب الكاروسيل من ملاحظات الدرس و**حقائق** المنتج فقط، ويعمل المساعد من تعليماتك وقاعدة المعرفة. ومع هذا، راجع دائماً قبل أن تنشر.'],
+                                ['هل يوجد حد للاستخدام؟', 'نعم، حدود Google على مفتاحك: [[ai-usage#quotas]].'],
+                            ] },
+                        ],
+                        en: [
+                            { qa: [
+                                ['Which AI does it use?', 'Mostly Google’s Gemini, for DMs, carousels and indexing. DM replies, the Monteur and infographics have other options, depending on your workspace: [[ai-usage#where]].'],
+                                ['Can it make things up?', 'Carousels are written only from the lesson notes and your product **Facts**, and the assistant from your instructions and knowledge base. Still, always review before you post.'],
+                                ['Is there a usage limit?', 'Yes, Google’s limits on your key: [[ai-usage#quotas]].'],
                             ] },
                         ],
                     },
@@ -7099,6 +7107,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { qa: [
+                                ['هل يجب أن أُبقي جهازي مفتوحاً؟', 'للردود التلقائية والرسائل والجدولة لا، كلها على الخادم وتعمل وجهازك مطفأ. الاستوديو فقط: الفهرسة والرسم يحتاجان إلى العامل على جهازك.'],
                                 ['هل تخرج فيديوهاتي من جهازي؟', 'لا. للفهرسة تُرسل نسخة صغيرة إلى Gemini وتُحذف بعدها، ويبقى الأصلي عندك: [[worker#security]].'],
                                 ['هل أستطيع استخدام الاستوديو بدون دروس؟', 'نعم، اكتب **من فكرة**. لكن رسم الشرائح يحتاج إلى العامل.'],
                                 ['هل يعمل العامل على ويندوز؟', 'حالياً على الماك فقط.'],
@@ -7109,6 +7118,7 @@ const HelpContent = {
                         ],
                         en: [
                             { qa: [
+                                ['Does my computer have to stay on?', 'Not for keyword replies, DMs or scheduling: they all run on the server, even with your computer off. Only the Studio needs it: indexing and drawing slides need the worker on your computer.'],
                                 ['Do my videos leave my computer?', 'No. For indexing, a small copy goes to Gemini and is deleted afterwards; the original stays with you. See [[worker#security]].'],
                                 ['Can I use the Studio without lessons?', 'Yes, write **From an idea**. Drawing the slides still needs the worker.'],
                                 ['Does the worker run on Windows?', 'For now, on a Mac only.'],
@@ -7137,26 +7147,6 @@ const HelpContent = {
                                 ['Does TikTok send DMs to people who comment?', 'No, which is why TikTok captions point people to the link in your bio: [[tiktok#bio]].'],
                                 ['How long does a TikTok connection last?', 'One year, then you reconnect from **Settings**.'],
                                 ['Can I post a photo carousel to TikTok?', 'Yes, 2 to 35 images: [[tiktok#photos]].'],
-                            ] },
-                        ],
-                    },
-                },
-                {
-                    id: 'ai',
-                    title: { ar: 'الذكاء الاصطناعي', en: 'AI' },
-                    body: {
-                        ar: [
-                            { qa: [
-                                ['أي ذكاء اصطناعي يستخدم؟', 'Gemini من Google أساساً، للرسائل والكاروسيل والفهرسة. وللرسائل والريلز والإنفوجرافيك خيارات أخرى بحسب مساحتك: [[ai-usage#where]].'],
-                                ['هل يمكن أن يخترع معلومات؟', 'يُكتب الكاروسيل من ملاحظات الدرس و**حقائق** المنتج فقط، ويعمل المساعد من تعليماتك وقاعدة المعرفة. ومع هذا، راجع دائماً قبل أن تنشر.'],
-                                ['هل يوجد حد للاستخدام؟', 'نعم، حدود Google على مفتاحك: [[ai-usage#quotas]].'],
-                            ] },
-                        ],
-                        en: [
-                            { qa: [
-                                ['Which AI does it use?', 'Mostly Google’s Gemini, for DMs, carousels and indexing. DM replies, the Monteur and infographics have other options, depending on your workspace: [[ai-usage#where]].'],
-                                ['Can it make things up?', 'Carousels are written only from the lesson notes and your product **Facts**, and the assistant from your instructions and knowledge base. Still, always review before you post.'],
-                                ['Is there a usage limit?', 'Yes, Google’s limits on your key: [[ai-usage#quotas]].'],
                             ] },
                         ],
                     },
