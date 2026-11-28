@@ -126,6 +126,7 @@ const SettingsPage = {
         Object.freeze({ id: 'storage', group: 'platform', who: 'admin', dom: 'settings-media', platform: true }),
         Object.freeze({ id: 'site', group: 'platform', who: 'admin', dom: 'settings-site', platform: true }),
         Object.freeze({ id: 'monitoring', group: 'platform', who: 'admin', dom: 'settings-monitoring', platform: true }),
+        Object.freeze({ id: 'dm-followup', group: 'platform', who: 'admin', module: 'dm_assistant', dom: 'settings-dm-followup', platform: true }),
         Object.freeze({ id: 'onboarding', group: 'platform', who: 'admin', dom: 'settings-onboarding', platform: true }),
     ]),
 
@@ -242,6 +243,8 @@ const SettingsPage = {
             site: null, siteError: null,
             notify: null, notifyError: null,
             monitoring: null, monitoringError: null,
+            // The DM assistant's follow-up delay (R1-A2): ONE value for the whole deployment (`app_settings`), moved here from the DM assistant page.
+            followup: null, followupError: null,
             youtube: null, youtubeError: null, youtubeApp: null, youtubeAppError: null,
             onboarding: null, onboardingError: null,
             // Explainers (v59): the platform admin's switch and the picture provider. A 404 here is a server that does not have the routes yet.
@@ -264,7 +267,7 @@ const SettingsPage = {
         };
         // A channel whose module is off for the workspace is not asked about: its card and its health row are not there (U3, I4).
         const on = (id) => this.moduleOn(id);
-        const [tk, wh, th, tt, ttApp, ms, st, yt, ytApp, cu, ob, mc, mcApp, mcModule, nt, tm, nc, wa, waModule, ad, ex, mev, mon, aa, ic] = await Promise.allSettled([
+        const [tk, wh, th, tt, ttApp, ms, st, yt, ytApp, cu, ob, mc, mcApp, mcModule, nt, tm, nc, wa, waModule, ad, ex, mev, mon, aa, ic, fu] = await Promise.allSettled([
             API.getTokenStatus(),
             ctx.isAdmin ? API.getWebhookToken() : Promise.resolve(null),
             API.getTenantHealth(),
@@ -300,6 +303,8 @@ const SettingsPage = {
             App.canAdminister() ? API.getAutoArchive() : Promise.resolve(null),
             // The invite card draws the Team's open invites (and makes the links): its module is fetched in the same breath.
             App.canAdminister() ? App.loadPageModule('invite_card') : Promise.resolve(null),
+            // The route is the DM assistant module's: asked only where the module is on, so a workspace without it is not sent a 404 for a card it hides.
+            App.isAdmin() && on('dm_assistant') ? API.getSalesFollowup() : Promise.resolve(null),
         ]);
         if (tk.status === 'fulfilled') ctx.tokenStatus = tk.value; else ctx.tokenError = tk.reason;
         if (wh.status === 'fulfilled') ctx.webhookToken = wh.value; else ctx.webhookError = wh.reason;
@@ -332,6 +337,7 @@ const SettingsPage = {
         if (mev.status === 'fulfilled') ctx.metaEvents = mev.value; else ctx.metaEventsError = mev.reason;
         if (mon.status === 'fulfilled') ctx.monitoring = mon.value; else ctx.monitoringError = mon.reason;
         if (aa.status === 'fulfilled') ctx.autoArchive = aa.value; else ctx.autoArchiveError = aa.reason;
+        if (fu.status === 'fulfilled') ctx.followup = fu.value; else ctx.followupError = fu.reason;
         return ctx;
     },
 
@@ -450,6 +456,7 @@ const SettingsPage = {
             case 'storage': return this.mediaStorageSection(ctx.media, ctx.mediaError, ctx.cleanup);
             case 'site': return this.siteSection(ctx.site, ctx.siteError);
             case 'monitoring': return this.monitoringSection(ctx.monitoring, ctx.monitoringError);
+            case 'dm-followup': return this.followupSection(ctx.followup, ctx.followupError);
             case 'onboarding': return this.onboardingSection(ctx.onboarding, ctx.onboardingError);
             default: return '';
         }
@@ -3320,6 +3327,112 @@ const SettingsPage = {
         }
     },
 
+    // ─── The DM assistant's follow-up delay (platform admin) ─────────────────────────────────────────────
+
+    /** The whole number of minutes in the field: from `min` to `max` (0 turns follow-ups off), or `null` for anything else (empty, a decimal, out of range). */
+    followupMinutes(text, limits) {
+        const raw = String(text === undefined || text === null ? '' : text).trim();
+        if (!/^\d{1,4}$/.test(raw)) return null;
+        const minutes = Number(raw);
+        const { min, max } = limits || { min: 0, max: 1320 };
+        return minutes >= min && minutes <= max ? minutes : null;
+    },
+
+    /** What the delay on screen needs said: a warning for a value the server would refuse, a note for 0 (off), nothing otherwise. Pure over its arguments. */
+    followupHint(minutes, max) {
+        if (minutes === null) return { tone: 'warning', text: t('ai.salesFollowupInvalid', { max }) };
+        if (minutes === 0) return { tone: 'muted', text: t('ai.salesFollowupOff') };
+        return null;
+    },
+
+    followupSection(followup, error) {
+        const heading = html`<h2 class="section-title">${t('settings.followup.title')}</h2>`;
+        if (error || !followup) {
+            if (!error) return '';
+            return html`
+                <section class="section">
+                    ${heading}
+                    <div class="settings-card surface">
+                        <div class="inline-error" role="alert">
+                            <i data-lucide="alert-circle" aria-hidden="true"></i>
+                            <div><strong dir="auto">${t('settings.followup.loadFailed')}</strong>${this.whyFailed(error)}</div>
+                        </div>
+                        ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
+                    </div>
+                </section>
+            `;
+        }
+        const min = Number.isInteger(followup.min) ? followup.min : 0;
+        const max = Number.isInteger(followup.max) ? followup.max : 1320;
+        return html`
+            <section class="section">
+                ${heading}
+                <div class="settings-card surface">
+                    <p class="form-hint mbe-2">${t('settings.followup.scope')}</p>
+                    <div id="followup-settings-error"></div>
+                    <form id="followup-settings-form" data-submit="settings:saveFollowup" data-input="settings:followupInput" data-min="${min}" data-max="${max}" novalidate>
+                        <div class="form-group">
+                            <label class="form-label" for="settings-followup-minutes">${t('ai.salesFollowup')}</label>
+                            <span class="field-desc" id="settings-followup-desc">${t('ai.salesFollowupDesc')}</span>
+                            <input class="field" id="settings-followup-minutes" name="minutes" type="number" inputmode="numeric" dir="ltr" lang="en"
+                                   min="${min}" max="${max}" step="1" autocomplete="off" value="${followup.minutes}"
+                                   aria-describedby="settings-followup-desc settings-followup-hint">
+                            <p class="form-hint hidden" id="settings-followup-hint" role="status" aria-live="polite"></p>
+                        </div>
+                        <div class="form-actions">
+                            ${UI.button({ variant: 'primary', size: 'sm', type: 'submit', icon: 'save', label: t('common.saveChanges'), id: 'followup-settings-submit' })}
+                        </div>
+                    </form>
+                </div>
+            </section>
+        `;
+    },
+
+    /** The hint under the field while it is typed in. Written as text. */
+    followupInput(form) {
+        const input = document.getElementById('settings-followup-minutes');
+        const hintEl = document.getElementById('settings-followup-hint');
+        if (!input || !hintEl) return;
+        const limits = this.followupLimits(form);
+        const hint = this.followupHint(this.followupMinutes(input.value, limits), limits.max);
+        hintEl.textContent = hint ? hint.text : '';
+        hintEl.classList.toggle('hidden', !hint);
+        hintEl.classList.toggle('text-warning', !!hint && hint.tone === 'warning');
+    },
+
+    followupLimits(form) {
+        const ds = (form && form.dataset) || {};
+        const min = Number.parseInt(ds.min, 10);
+        const max = Number.parseInt(ds.max, 10);
+        return { min: Number.isInteger(min) ? min : 0, max: Number.isInteger(max) ? max : 1320 };
+    },
+
+    async saveFollowup(form, event) {
+        event.preventDefault();
+        const input = document.getElementById('settings-followup-minutes');
+        const limits = this.followupLimits(form);
+        const minutes = this.followupMinutes(input ? input.value : '', limits);
+        const host = document.getElementById('followup-settings-error');
+        if (host) host.innerHTML = '';
+        // Checked here first so the answer is on the field; the server checks again and has the last word.
+        if (minutes === null) {
+            UI.toast(this.followupHint(null, limits.max).text, 'error');
+            return;
+        }
+        const restore = UI.formBusy(form, t('common.saving'));
+        if (!restore) return;
+        const focus = UI.captureFocus(document.getElementById('page-container'));
+        try {
+            await API.saveSalesFollowup({ minutes });
+            UI.toast(t('settings.followup.saved'), 'success');
+            await this.render();
+            UI.restoreFocus(focus);
+        } catch (err) {
+            restore();
+            UI.toast(UI.errorText(err).sentence, 'error');
+        }
+    },
+
     // ─── Handoff alerts and echo takeover (platform admin) ───────────────────────────────────────────────
 
     /** The field each input maps to, for marking the one a refusal names. */
@@ -5079,6 +5192,8 @@ UI.registerActions('settings', {
     saveAutoArchive: (el, e) => SettingsPage.saveAutoArchive(el, e),
     saveNotify: (el, e) => SettingsPage.saveNotify(el, e),
     saveMonitoring: (el, e) => SettingsPage.saveMonitoring(el, e),
+    saveFollowup: (el, e) => SettingsPage.saveFollowup(el, e),
+    followupInput: (el) => SettingsPage.followupInput(el && el.closest ? (el.closest('form') || el) : el),
     removeMonitoringPing: (el) => SettingsPage.removeMonitoringPing(el),
     saveAds: (el, e) => SettingsPage.saveAds(el, e),
     clearAdsToken: (el) => SettingsPage.clearAdsToken(el),

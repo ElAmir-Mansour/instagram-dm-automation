@@ -1653,6 +1653,7 @@ const UI = {
         // reads as "permission", which a closed window is not (R1-I1).
         [/outside (?:of )?(?:the )?allowed window|\b(?:2018278|2534022)\b/i, 'DM_WINDOW_CLOSED'],
         // Ads, Settings and the admin pages (R4-S7, ADS-6): the sentences the ads routes send, which Meta's or the server's English must not stand in for.
+        [/has gone out, so its pictures are locked/i, 'EXPLAINER_PICTURES_LOCKED'],
         [/no longer accepts the ads token/i, 'ADS_TOKEN_REFUSED'],
         [/paste a system-user token first/i, 'ADS_TOKEN_MISSING'],
         [/set the ad account, the ads token|connect the ad account first|set the ad account first/i, 'ADS_NOT_SET_UP'],

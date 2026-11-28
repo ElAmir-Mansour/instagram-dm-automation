@@ -54,7 +54,7 @@ function fakeEl(id: string, over: Partial<FakeEl> = {}): FakeEl {
     return el;
 }
 
-function load(lang: Lang, role: Role, api: Json = {}) {
+function load(lang: Lang, role: Role, api: Json = {}, admin = true) {
     const noop = (): void => {};
     const stub = {
         addEventListener: noop, removeEventListener: noop, querySelectorAll: () => [], querySelector: () => null, appendChild: noop, setAttribute: noop,
@@ -83,11 +83,11 @@ function load(lang: Lang, role: Role, api: Json = {}) {
             saveAiSettings: record('saveAiSettings', {}),
             testAiSettings: record('testAiSettings', { text: 'ok' }),
             saveSalesVariants: record('saveSalesVariants', {}),
-            saveSalesFollowup: record('saveSalesFollowup', {}),
+            setAiActive: record('setAiActive', { is_active: true }),
             ...api,
         },
         // What `App.canOperate()` answers: the session's role is anything but a viewer.
-        App: { currentTheme: () => 'auto', navigate: noop, isAdmin: () => false, canOperate: () => role !== 'viewer' },
+        App: { currentTheme: () => 'auto', navigate: noop, isAdmin: () => admin, canOperate: () => role !== 'viewer' },
         localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
         URLSearchParams,
     };
@@ -115,11 +115,11 @@ const isDisabled = (tag: string) => /\sdisabled(?=[\s>=])/.test(tag);
 const isReadOnly = (tag: string) => /\sreadonly(?=[\s>=])/.test(tag);
 
 /** The text boxes: read-only for a viewer, so the prompt can still be read, selected and copied. Everything else is disabled. */
-const TEXT_BOXES = ['system-prompt-text', 'knowledge-base-text', 'sales-test-senders', 'sales-followup-minutes', 'muse-daily-usd'];
+const TEXT_BOXES = ['system-prompt-text', 'knowledge-base-text', 'sales-test-senders', 'muse-daily-usd'];
 /** What a viewer must not be able to touch, by id: the audit of this screen's controls. */
 const GATED = [
     'ai-active-toggle', 'system-prompt-text', 'knowledge-base-text', 'engine-selector', 'gemini-fallback-toggle', 'sales-mode-selector',
-    'sales-test-senders', 'sales-followup-minutes', 'sales-variants-enabled', 'sales-variant-add', 'model-selector', 'temp-slider',
+    'sales-test-senders', 'sales-variants-enabled', 'sales-variant-add', 'model-selector', 'temp-slider',
     'save-settings-btn', 'sandbox-user-input', 'sandbox-btn',
     // Meta vision (beta), the owner's card: the three switches, who it answers, the picker's button and search, the cap, and its own Save.
     'muse-dm-media', 'muse-voice', 'muse-memory', 'muse-who', 'muse-picker-open', 'muse-picker-search', 'muse-daily-usd', 'muse-save-btn',
@@ -285,8 +285,8 @@ describe('AI settings — the write paths, audited against the server\'s guards'
         saveAiSettings: { path: '/settings/ai', guard: 'canOperate' },
         testAiSettings: { path: '/settings/ai/test', guard: 'canOperate' },
         saveSalesVariants: { path: '/settings/sales-variants', guard: 'canOperate' },
-        // A platform admin's route (`requirePlatformAdmin`), and a platform admin always acts as owner: the field is drawn for them alone.
-        saveSalesFollowup: { path: '/settings/sales-followup', guard: 'canAdminister' },
+        // The main switch on its own (R1-A1): it acts at once, so it has its own route, behind the same guard as the save it replaces.
+        setAiActive: { path: '/settings/ai/active', guard: 'canOperate' },
         // Meta vision's card (T038): the OWNER's, because it decides whether a customer's media is sent to Meta's models and sets his daily spend. The card draws
         // itself read-only for an operator as well as a viewer (`canEditMuse`), which the card's own tests pin.
         saveMuseSettings: { path: '/settings/ai/muse', guard: 'canAdminister' },
@@ -296,7 +296,7 @@ describe('AI settings — the write paths, audited against the server\'s guards'
     };
     const MOUNT = '/settings/ai/muse/library';
 
-    it('calls exactly the seven writes audited here: an eighth means deciding who may make it, and drawing it read-only for the rest', () => {
+    it('calls exactly the writes audited here: an eighth means deciding who may make it, and drawing it read-only for the rest', () => {
         const calls = callsOfThePage();
         assert.deepEqual(calls.filter((c) => c.method !== 'GET').map((c) => c.name).sort(), Object.keys(AUDITED).sort());
         for (const [name, want] of Object.entries(AUDITED)) {

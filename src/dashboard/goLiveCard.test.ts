@@ -72,21 +72,19 @@ const fulfilled = (value: unknown) => ({ status: 'fulfilled', value });
 describe('the go-live card', () => {
     it('draws the title with the name and the count, one row per item with ✓ or ○ and one button, and a Hide', () => {
         const { Page, hosts } = load();
-        Page.fillGoLive(fulfilled(ANSWER(['meta'])));
+        Page.fillGoLive(fulfilled(ANSWER(['profile', 'meta', 'test_comment'])));
         const html = hosts['golive']!.innerHTML;
-        assert.match(html, /Get The Knowledge Hub live · 1 of 7/);
+        assert.match(html, /Get The Knowledge Hub live · 3 of 7/);
         assert.equal((html.match(/<li class="golive-item/g) ?? []).length, 7);
         assert.match(html, /data-item="meta" data-done="true"/);
         assert.match(html, /data-item="team" data-done="false"/);
         assert.match(html, /<span class="golive-detail" dir="ltr">@acme<\/span>/);
         assert.match(html, /data-action="overview:hideGoLive"/);
-        // A done item has no button; an item still to do has the right one.
+        // A done item has no button; only the first item still to do has one (the next steps are in goLiveNext.test.ts).
         const meta = html.split('data-item="meta"')[1]!.split('</li>')[0]!;
         assert.doesNotMatch(meta, /<button/);
-        assert.match(html, /data-action="app:navigate" data-target="settings" data-query="s=team">Invite</);
         assert.match(html, /data-action="app:navigate" data-target="campaigns">Open keyword replies</);
-        assert.match(html, /data-action="app:navigate" data-target="ai_settings">Try it</);
-        assert.match(html, /href="#\/help\/go-live#test-comment"/, 'the test comment points at Help');
+        assert.equal((html.match(/data-action="app:navigate"/g) ?? []).length, 1, 'one button for the items');
         assert.equal(Page._goLiveShown, true);
     });
 
@@ -128,7 +126,7 @@ describe('the go-live card', () => {
         const { Page, hosts } = load();
         Page.fillGoLive(fulfilled(ANSWER(['profile', 'meta'], { live: true, liveAt: '2026-11-28T10:00:00.000Z' })));
         const html = hosts['golive']!.innerHTML;
-        assert.match(html, /<strong>You&#39;re live<\/strong>/);
+        assert.match(html, /<strong>Your workspace is live<\/strong>/);
         assert.doesNotMatch(html, /golive-items/);
     });
 

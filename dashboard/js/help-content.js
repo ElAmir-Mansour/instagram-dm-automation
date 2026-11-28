@@ -919,7 +919,7 @@ const HelpContent = {
                                 'سؤال في الآخر يفتح محادثة، مثل: «هل لديك سؤال؟ ردّ على هذه الرسالة».',
                                 'تريد تقسيمها؟ اكتب `[SPLIT]` بين الأجزاء فتصل رسائل بعضها وراء بعض. الجزء الأول هو الأهم، لأنه هو الذي يفتح المحادثة.',
                             ] },
-                            { tip: 'جرّب الرسالة على نفسك من حساب آخر قبل أن تنشر المنشور.' },
+                            { tip: 'قبل أن تنشر، اكتب تعليقًا في **جرّب تعليقًا** أعلى الصفحة (أو داخل نافذة التحرير) لترى أي ردّ تلقائي يصله وما الرسالة التي ستُرسَل. هذه تجربة على القاعدة فقط ولا تُرسَل بها رسالة. وللتأكد من وصول الرسالة فعلًا، علّق من حساب آخر، لأن تعليقاتك أنت لا تشغّل الردود التلقائية.' },
                         ],
                         en: [
                             { ul: [
@@ -929,7 +929,7 @@ const HelpContent = {
                                 'End with a question that starts a conversation, such as “Any questions? Just reply here.”',
                                 'Want it in parts? Put `[SPLIT]` between them and they arrive as separate messages, one after another. The first part matters most: it is the one that opens the conversation.',
                             ] },
-                            { tip: 'Send yourself the DM from a second account before the post goes live.' },
+                            { tip: 'Before you post, type a comment into **Try a comment** at the top of the page (or inside the editor) to see which keyword reply it gets and which message would go out. It tests the rule only and sends nothing. To see the message actually arrive, comment from a second account: your own comments never trigger keyword replies.' },
                         ],
                     },
                 },
@@ -996,7 +996,7 @@ const HelpContent = {
                     title: { ar: 'تشغيله لأول مرة', en: 'Switching it on' },
                     body: {
                         ar: [
-                            'افتح **مساعد الرسائل**، وفعّل **المساعد يردّ على الرسائل الخاصة**، واكتب **الشخصية والتعليمات**، ثم اضغط **احفظ التغييرات**. لا يردّ المساعد على أحد قبل أول حفظ، ولا ما دام المفتاح مطفأً. والمساحة التي ينشئها لك مسؤول المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
+                            'افتح **مساعد الرسائل**. مفتاح **المساعد يردّ على الرسائل الخاصة** في أعلى الصفحة يعمل في الحال: يُحفظ بمجرد أن تحرّكه، ويظهر لك زر تراجع عند إيقافه، والسطر تحته يقول من يجيب الآن وبأي نموذج. ثم اكتب **الشخصية والتعليمات** واضغط **احفظ التغييرات**: هذا وحده ما ينتظر الحفظ، ولا يحفظ المفتاحُ ما كتبته ولا يمحوه. لا يردّ المساعد على أحد ما دام المفتاح مطفأً، ولا قبل أن تحفظ أو تشغّله أول مرة. والمساحة التي ينشئها لك مسؤول المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
                             { dl: [
                                 ['**بضعة تفاصيل أولًا**', 'في مساحة جاءت من رابط دعوة ([[onboarding]]) تظهر هذه النافذة حال تشغيلك المساعد، وتسألك **متى يسلّمك المساعد المحادثة؟** و**ما يقوله عند التسليم**. اكتبهما واضغط **احفظ وتابع**. ولا تسألك عن شيء حفظته من قبل. وإن كنت مشغّلاً لا مالكاً يظهر لك تنبيه بأن مالك مساحة العمل وحده يستطيع أن يملأها.'],
                                 ['من يستطيع التغيير؟', 'المالك والمشغّل يغيّران ويجرّبان. ودور «مُطّلع» يقرأ الإعدادات فقط: الصناديق مقفلة والأزرار معطّلة.'],
@@ -1004,7 +1004,7 @@ const HelpContent = {
                             ] },
                         ],
                         en: [
-                            'Open **DM assistant**, switch on **The assistant answers DMs**, write **Voice and instructions**, and press **Save changes**. The assistant answers nobody before the first save, or while the switch is off. A workspace the platform administrator creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
+                            'Open **DM assistant**. The **The assistant answers DMs** switch at the top acts at once: it saves the moment you move it, you get an Undo when you turn it off, and the line under it says who answers now and with which model. Then write **Voice and instructions** and press **Save changes**: that is the only part that waits for Save, and the switch neither saves nor discards what you typed. The assistant answers nobody while the switch is off, or before you have saved or switched it on for the first time. A workspace the platform administrator creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
                             { dl: [
                                 ['**A few details first**', 'In a workspace that came from an invite link ([[onboarding]]) this window appears the first time you switch the assistant on. It asks **When should the assistant hand a chat to you?** and **What it says when it hands over**. Fill both in and press **Save and continue**. It never asks again about something you saved. If you are an Operator rather than the owner, you get a notice that only the workspace owner can fill it in.'],
                                 ['Who can change it', 'Owners and Operators can change the settings and run tests. A Viewer can read them: the boxes are locked and the buttons are off.'],
@@ -1042,19 +1042,19 @@ const HelpContent = {
                     title: { ar: 'محرّك الردّ والنموذج', en: 'The reply engine and the model' },
                     body: {
                         ar: [
-                            '**محرّك الردّ** يحدد من يكتب الردود:',
+                            'هذه الضوابط لمسؤول المنصة وحده، وتجدها مطوية تحت **المحرّك (متقدّم)**. أما غيره فيرى سطرًا واحدًا، «يجيب بـ»، يسمّي من يكتب الردود. و**محرّك الردّ** يحدد من يكتب الردود:',
                             { dl: [
-                                ['**Gemini (الحالي)**', 'الطريقة المعتادة، بنموذج Gemini الذي تختاره في **النموذج**. و**درجة الإبداع** من 0 (ثابت ومتوقع) إلى 1 (متنوّع).'],
-                                ['**مزوّدو الذكاء الاصطناعي**', 'يكتب الرد مزوّد أعدّه مسؤول المنصة في **التشغيل** ← **مزوّدو الذكاء الاصطناعي**، في مسار «الردّ على الرسائل الخاصة»، وحدوده وميزانيته من هناك. وعندها يخصّ **النموذج** و**درجة الإبداع** الرجوع إلى Gemini فقط.'],
+                                ['**Gemini (الأصلي)**', 'الطريقة المعتادة، بنموذج Gemini الذي تختاره في **النموذج**. و**درجة الإبداع** من 0 (ثابت ومتوقع) إلى 1 (متنوّع).'],
+                                ['**مزوّدو الذكاء الاصطناعي**', 'يكتب الرد مزوّد أعدّه مسؤول المنصة في **التشغيل** ← **مزوّدو الذكاء الاصطناعي**، في مسار «الردّ على الرسائل الخاصة»، وحدوده وميزانيته من هناك. وعندها يخصّ **النموذج** و**درجة الإبداع** الرجوع إلى Gemini فقط، وهما تحت **الاحتياطي (Gemini)**.'],
                             ] },
                             'إن اخترت المزوّدين يظهر **الرجوع إلى Gemini**، وهو مفعّل من الأصل: إن فشل المزوّد (لا يوجد مفتاح، أو انقطاع، أو انتهت المهلة، أو انتهت الميزانية) يجيب Gemini مرة واحدة بدله. وإن أوقفته، أو فشل Gemini أيضاً، يصل الشخص سطر واحد يقول إن رسالته أصبحت عند شخص يتابعها (سطر التسليم الذي كتبته في **ما يقوله عند التسليم**، أو سطر جاهز إن لم تكتب)، وتظهر المحادثة **بحاجة إليك** في **الرسائل**، ويبقى المساعد يعمل لرسالته القادمة.',
                             { note: 'حدود Gemini، وخصوصية الخطة المجانية، شرحها في [[ai-usage]].' },
                         ],
                         en: [
-                            'The **Reply engine** decides who writes the replies:',
+                            'These controls belong to the platform administrator, folded under **Engine (advanced)**. Everyone else sees one line, “Answers with: …”, naming what writes the replies. The **Reply engine** decides who writes the replies:',
                             { dl: [
-                                ['**Gemini (current)**', 'The usual way, with the Gemini model you choose in **Model**. **Temperature** runs from 0 (steady and predictable) to 1 (varied).'],
-                                ['**AI providers**', 'A provider the platform administrator set up in **Operations** → **AI providers**, on the “Direct-message replies” route, writes the reply, and its limits and budget come from there. **Model** and **Temperature** then apply to the fallback to Gemini only.'],
+                                ['**Gemini (original)**', 'The usual way, with the Gemini model you choose in **Model**. **Temperature** runs from 0 (steady and predictable) to 1 (varied).'],
+                                ['**AI providers**', 'A provider the platform administrator set up in **Operations** → **AI providers**, on the “Direct-message replies” route, writes the reply, and its limits and budget come from there. **Model** and **Temperature** then apply to the fallback to Gemini only, under **Fallback (Gemini)**.'],
                             ] },
                             'When you choose AI providers, **Fall back to Gemini** appears, switched on from the start: if the provider fails (no key, an outage, a timeout or a spent budget), Gemini answers once in its place. If you switch it off, or Gemini fails too, the person gets one line saying a person has their message (the hand-over line you wrote in **What it says when it hands over**, or a ready-made one if you did not), the conversation shows **Needs you** in the **Inbox**, and the assistant stays on for their next message.',
                             { note: 'Gemini’s limits, and the privacy of the free plan, are explained in [[ai-usage]].' },
@@ -1147,7 +1147,7 @@ const HelpContent = {
                                 'نافذة الرد في ميتا، وهي 24 ساعة من آخر رسالة منه، ما زالت مفتوحة: المساعد لا يرسل بعد مرور 23 ساعة.',
                                 'ولا تُرسل إلا واحدة لكل محادثة، مهما أرسل المساعد من روابط.',
                             ] },
-                            'المدة في **المتابعة بعد الرابط (بالدقائق)**: من 0 إلى 1320 دقيقة (22 ساعة)، والافتراضي 240، والصفر يوقف المتابعة. يظهر هذا الحقل لمسؤول المنصة وحده لأنه إعداد واحد لكل المساحات على المنصة، ويظهر عندما لا تكون **ردود المبيعات** متوقفة.',
+                            'المدة في **المتابعة بعد الرابط (بالدقائق)**: من 0 إلى 1320 دقيقة (22 ساعة)، والافتراضي 240، والصفر يوقف المتابعة. يجده مسؤول المنصة وحده في **الإعدادات** ← **المنصة** ← **متابعة الرسائل الخاصة**، لا في صفحة المساعد، لأنه إعداد واحد ينطبق على كل المساحات.',
                         ],
                         en: [
                             'After the sales assistant has sent a link, one short, pressure-free nudge goes out 4 hours later (the default). It is sent only if all of these still hold when it is due:',
@@ -1157,7 +1157,7 @@ const HelpContent = {
                                 'Meta’s reply window, 24 hours from their last message, is still open: the assistant never sends after 23 hours.',
                                 'And only one is ever sent per conversation, however many links the assistant sent.',
                             ] },
-                            'The delay is **Follow-up after the link (minutes)**: from 0 to 1,320 minutes (22 hours), 240 by default, and 0 turns follow-ups off. Only the platform administrator sees this field, because it is one setting for every workspace on the platform, and it shows while **Sales replies** is not off.',
+                            'The delay is **Follow-up after the link (minutes)**: from 0 to 1,320 minutes (22 hours), 240 by default, and 0 turns follow-ups off. Only the platform administrator finds it, in **Settings** → **Platform** → **DM follow-up**, not on the assistant page, because it is one setting that applies to every workspace.',
                         ],
                     },
                 },
@@ -1245,7 +1245,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { dl: [
-                                ['المساعد لا يردّ على أحد', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل، وأنك ضغطت **احفظ التغييرات** مرة واحدة على الأقل.', 'وتأكد أن المحادثة نفسها ليست موقوفة: **المساعد متوقف** في **الرسائل**. أي ردّ منك بيدك يوقفه فيها، وتسليم المحادثة لك يوقفه كذلك.', 'وتأكد من ربط إنستجرام وفيسبوك: [[connect-meta]]. وإن انتهت حصة Gemini: [[ai-usage#quotas]].']],
+                                ['المساعد لا يردّ على أحد', ['تأكد أن **المساعد يردّ على الرسائل الخاصة** مفعّل (السطر تحته يبدأ بـ«يعمل»)، وأنك حفظت أو شغّلته مرة واحدة على الأقل.', 'وتأكد أن المحادثة نفسها ليست موقوفة: **المساعد متوقف** في **الرسائل**. أي ردّ منك بيدك يوقفه فيها، وتسليم المحادثة لك يوقفه كذلك.', 'وتأكد من ربط إنستجرام وفيسبوك: [[connect-meta]]. وإن انتهت حصة Gemini: [[ai-usage#quotas]].']],
                                 ['استلم الشخص سطراً يقول إن رسالته عند شخص يتابعها', ['لم يستطع المساعد كتابة ردّ: فشل المزوّد ولم يكن هناك رجوع إلى Gemini، أو فشل Gemini أيضاً. تظهر المحادثة **بحاجة إليك** في **الرسائل**.', 'ردّ عليها بيدك. ويبقى المساعد يعمل لرسالته القادمة.']],
                                 ['مساعد المبيعات لا يردّ على حسابي التجريبي', 'تأكد أن **ردود المبيعات** على **تجريبية (المرسلون أدناه فقط)** أو **مفعّلة (للجميع)**، وأن المعرّف مكتوب في **مرسلو الاختبار** كما هو، أرقاماً فقط. ويجب أن يكون الحساب قد راسلك من قبل ليظهر له محادثة وترى معرّفه: [[dm-assistant#sales]].'],
                                 ['لا يذكر السعر', 'يجب أن يكون السعر مكتوباً في العرض مع تاريخ **السعر ساري حتى** لم يمضِ، وإلا يقول إن السعر الحالي في الصفحة: [[dm-assistant#sales]].'],
@@ -1256,7 +1256,7 @@ const HelpContent = {
                         ],
                         en: [
                             { dl: [
-                                ['The assistant is not answering anyone', ['Check that **The assistant answers DMs** is on and that you pressed **Save changes** at least once.', 'Check that the conversation itself is not paused: **Assistant paused** in the **Inbox**. A manual reply from you pauses it there, and so does handing the conversation to you.', 'Check that Instagram and Facebook are connected: [[connect-meta]]. And if your Gemini quota ran out: [[ai-usage#quotas]].']],
+                                ['The assistant is not answering anyone', ['Check that **The assistant answers DMs** is on (the line under it starts with “On”) and that you saved or switched it on at least once.', 'Check that the conversation itself is not paused: **Assistant paused** in the **Inbox**. A manual reply from you pauses it there, and so does handing the conversation to you.', 'Check that Instagram and Facebook are connected: [[connect-meta]]. And if your Gemini quota ran out: [[ai-usage#quotas]].']],
                                 ['The person got a line saying a person has their message', ['The assistant could not write a reply: the provider failed and there was no fall back to Gemini, or Gemini failed too. The conversation shows **Needs you** in the **Inbox**.', 'Answer it by hand. The assistant stays on for their next message.']],
                                 ['The sales assistant does not answer my test account', 'Check that **Sales replies** is on **Test (only the senders below)** or **On (everyone)**, and that the ID is in **Test senders** exactly as it is, numbers only. The account must have messaged you before, so a conversation exists and you can see its ID: [[dm-assistant#sales]].'],
                                 ['It never states the price', 'The price has to be written on the offer, with a date in **The price is valid until** that has not passed; otherwise it says the current price is on the page: [[dm-assistant#sales]].'],
@@ -1458,20 +1458,20 @@ const HelpContent = {
                             { ol: [
                                 'تأكّد أن إنستجرام وفيسبوك متصلان في الإعدادات ← القنوات.',
                                 'اطلب من شخص آخر أن يكتب أي كلمة تعليقًا على منشور حديث في حسابك. تعليقك أنت يصل أيضًا، لكنه لا يجرّب الردّ، لأن المساعد لا يردّ على تعليقات حسابك نفسه.',
-                                'انتظر بضع ثوانٍ ثم افتح صفحة اليوم من جديد.',
+                                'ابقَ في صفحة اليوم: تتحقق القائمة كل 15 ثانية لمدة تصل إلى 10 دقائق، ثم تعرض «وصل تعليقك التجريبي». إن توقفت عن التحقق فاضغط «تحقّق مرة أخرى».',
                                 'حين يصل التعليق يصير البند ✓ ويبقى كذلك، حتى بعد أن تُنظَّف سجلات التعليق القديمة.',
                             ] },
-                            { tip: 'إن لم يتغيّر البند بعد خمس دقائق فاطلب من مدير حسابك أن يفحص اشتراكات ميتا. هذا الفحص هو الدليل الوحيد على أن الأحداث تصل فعلًا إلى مساحتك.' },
+                            { tip: 'إن لم يتغيّر البند بعد عشر دقائق فاطلب من مدير حسابك أن يفحص اشتراكات ميتا. هذا الفحص هو الدليل الوحيد على أن الأحداث تصل فعلًا إلى مساحتك.' },
                         ],
                         en: [
                             'This test proves that Instagram comments reach your workspace. It tests receiving, not replying.',
                             { ol: [
                                 'Check that Instagram and Facebook show as connected in Settings → Channels.',
                                 'Ask someone else to write any word as a comment on a recent post of your account. Your own comment arrives too, but it does not test the reply, because the assistant does not answer comments from your own account.',
-                                'Wait a few seconds, then open Today again.',
+                                'Stay on Today: the checklist checks every 15 seconds for up to 10 minutes, then shows “Your test comment arrived”. If it stops checking, press Check again.',
                                 'When the comment arrives the item turns ✓ and stays that way, even after old comment records are cleaned up.',
                             ] },
-                            { tip: 'If the item has not changed after five minutes, ask your account manager to check Meta’s subscriptions. This check is the only proof that events really reach your workspace.' },
+                            { tip: 'If the item has not changed after ten minutes, ask your account manager to check Meta’s subscriptions. This check is the only proof that events really reach your workspace.' },
                         ],
                     },
                 },
@@ -1494,10 +1494,10 @@ const HelpContent = {
                     title: { ar: 'حين تصبح على الهواء', en: 'When you are live' },
                     body: {
                         ar: [
-                            'حين يتمّ كل بند مطلوب تتحوّل البطاقة إلى سطر واحد: «أنت الآن على الهواء». يبقى ثلاثة أيام ثم يختفي وحده.',
+                            'حين يتمّ كل بند مطلوب تتحوّل البطاقة إلى سطر واحد: «انطلقت مساحة عملك». يبقى ثلاثة أيام ثم يختفي وحده.',
                         ],
                         en: [
-                            'When every required item is done the card becomes one line, “You’re live”. It stays for three days and then goes away by itself.',
+                            'When every required item is done the card becomes one line, “Your workspace is live”. It stays for three days and then goes away by itself.',
                         ],
                     },
                 },
@@ -1830,7 +1830,7 @@ const HelpContent = {
                                 '**القادمة** تعرض منشورات الأيام الأربعة عشر القادمة. ما بعدها يبقى مخفيًا خلف زر «عرض … من المنشورات اللاحقة»، وكل ضغطة تعرض 30 منشورًا إضافيًا. الرقم بجانب العنوان يعدّ الكل، المعروض وغير المعروض.',
                                 '**تمّ نشرها** و**المؤرشفة** تعرض أول 30 منشورًا، ثم زر «عرض … أخرى».',
                             ] },
-                            'إن حذف النظام ملف منشور بعد نشره (تنظيف الوسائط)، تعرض البطاقة عبارة **الوسائط لم تعد محفوظة** بدل صورة معطوبة. المنشور نفسه ونصه باقيان. أما منشور ينتظر موعده وقد فُقدت وسائطه، فعدّل وسائطه قبل موعده.',
+                            'إن حذف النظام ملف منشور بعد نشره (تنظيف الوسائط)، تعرض البطاقة سطرًا واحدًا **لم تعد الوسائط محفوظة هنا** بدل صورة معطوبة، بلا رابط تنزيل، ويبقى نسخ الوصف متاحًا. المنشور نفسه ونصه باقيان. أما منشور ينتظر موعده وقد فُقدت وسائطه، فعدّل وسائطه قبل موعده.',
                         ],
                         en: [
                             'The screen does not draw every post at once, so it opens fast and loads no media you do not need:',
@@ -1839,7 +1839,7 @@ const HelpContent = {
                                 '**Upcoming** draws the next 14 days. The rest waits behind a “Show … later” button, and each press shows 30 more. The number beside the title counts all of them, drawn or not.',
                                 '**Done** and **Archived** draw the first 30, then a “Show … more” button.',
                             ] },
-                            'If the system deleted a post’s file after it went out (media cleanup), the card says **Media no longer stored** instead of showing a broken picture. The post and its caption stay. For a post still waiting for its time whose media is gone, replace the media before it is due.',
+                            'If the system deleted a post’s file after it went out (media cleanup), the card says one line, **Media no longer stored here**, instead of showing a broken picture, with no download link, and its caption can still be copied. The post and its caption stay. For a post still waiting for its time whose media is gone, replace the media before it is due.',
                         ],
                     },
                 },
@@ -5661,8 +5661,8 @@ const HelpContent = {
                             'الإنفوجرافيك هنا مقارنة متحركة بين شيئين أو ثلاثة، مثل «RAG vs CAG vs KAG». يأخذ كل شيء عموداً فيه: اسمه، ونوع المشكلة التي يناسبها، وملاحظة من سطر، وثلاث خطوات بالضبط، لكل خطوة رسم صغير متحرك. ويُرسم بهويتك أنت، ويخرج منه ثلاثة ملفات:',
                             { dl: [
                                 ['MP4', 'الفيديو الذي تنشره **جدولة** على إنستجرام وفيسبوك، وعلى يوتيوب إذا اخترته.'],
-                                ['GIF', 'لأي مكان يقبل GIF مثل لينكدإن وإكس. لا يُنشر عنك أبداً: حمّله بزر **GIF**.'],
-                                ['الغلاف', 'الصورة الثابتة التي مع الـ MP4: غلافه في إنستجرام وفيسبوك، وصورته المصغّرة في يوتيوب.'],
+                                ['GIF', 'لأي مكان يقبل GIF مثل لينكدإن وإكس. لا يُنشر عنك أبداً: حمّله بزر **GIF**. وفي القائمة تظهر البطاقة بغلافها الثابت، ولا يتحرك الـ GIF إلا إذا ضغطت «شغّل»، ويتوقف إذا ضغطت «أوقِف مؤقتًا».'],
+                                ['الغلاف', 'الصورة الثابتة التي مع الـ MP4: غلافه في إنستجرام وفيسبوك، وصورته المصغّرة في يوتيوب. بعد النشر يُحذف ملف MP4 والغلاف، ويبقى الـ GIF ما دام الإنفوجرافيك موجودًا، فتعرض البطاقة مربعًا بعنوانه بدل الغلاف وتخفي تنزيل MP4.'],
                             ] },
                             'تُكتب الصفحة ووصفها معاً من المحتوى نفسه، فيبقى الوصف مطابقاً للـ GIF دائماً.',
                             { note: 'الإنفوجرافيك للمالك والمشغّل. وإذا كان دورك «مُطّلع» فسترى رسالة تقول إنه لا يناسب دورك.' },
@@ -5671,8 +5671,8 @@ const HelpContent = {
                             'An infographic here is an animated comparison of two or three things, such as “RAG vs CAG vs KAG”. Every thing gets a column: its name, the kind of problem it suits, a one-line note and exactly three steps, each with a small animated diagram. It is drawn in your own brand and comes out as three files:',
                             { dl: [
                                 ['MP4', 'The video that **Schedule** posts to Instagram and Facebook, and to YouTube when you choose it.'],
-                                ['GIF', 'For anywhere that takes a GIF, such as LinkedIn and X. It is never posted for you: download it with **GIF**.'],
-                                ['Cover', 'The still image that goes with the MP4: its cover on Instagram and Facebook, and its thumbnail on YouTube.'],
+                                ['GIF', 'For anywhere that takes a GIF, such as LinkedIn and X. It is never posted for you: download it with **GIF**. In the list a card shows its still cover, and the GIF moves only when you press “Play” and stops when you press “Pause”.'],
+                                ['Cover', 'The still image that goes with the MP4: its cover on Instagram and Facebook, and its thumbnail on YouTube. After posting, the MP4 and the cover are removed and the GIF stays while the infographic does, so the card shows a tile with its title instead of the cover and hides the MP4 download.'],
                             ] },
                             'The page and its caption are written together from the same content, so the caption always describes the GIF.',
                             { note: 'Infographics are for owners and operators. With the Viewer role you see a message saying it does not fit your role.' },
@@ -6033,7 +6033,7 @@ const HelpContent = {
                                 'المشهد الذي اخترت له **الصورة نفسها كالمشهد السابق** يُنسخ ولا يُرسم.',
                                 '**اعتمد الصور:** هذه البوابة الثانية. يُفعَّل الزر حين يكون لكل مشهد صورة والتسجيل مطابقًا للنص، ويبدأ بعده التجهيز.',
                             ] },
-                            'تحقق من كل صورة: لا نص داخلها، ولا امرأة ولا فتاة، والشخصية المتكررة تُعرف بسهولة. وكل إعادة رسم تستهلك صورة من حصة اليوم، فأعد رسم القليل الخاطئ فقط. ويمكنك إعادة الرسم منذ ظهور الصور حتى نشر الفيديو، عدا أثناء تجهيز الفيديو.',
+                            'تحقق من كل صورة: لا نص داخلها، ولا امرأة ولا فتاة، والشخصية المتكررة تُعرف بسهولة. وكل إعادة رسم تستهلك صورة من حصة اليوم، فأعد رسم القليل الخاطئ فقط. ويمكنك إعادة الرسم منذ ظهور الصور حتى ينشر أول منشور من الشرح، عدا أثناء تجهيز الفيديو. وبعد النشر تُقفل الصور، فلا رسم ولا إعادة رسم ولا اختيار صورة سابقة.',
                             { tip: 'إن توقف الرسم عند «بانتظار حصة الغد»، فتقدمك محفوظ ويتابع وحده بعد تجدد الحصة. التفاصيل في [[explainers#allowance]].' },
                         ],
                         en: [
@@ -6044,7 +6044,7 @@ const HelpContent = {
                                 'A scene set to **Same picture as the previous scene** is copied, never drawn.',
                                 '**Approve the pictures:** the second gate. The button is on once every scene has a picture and the audio matches the text, and rendering starts after it.',
                             ] },
-                            'Check each picture: no text in it, no woman or girl, and the recurring character easy to recognise. Every redraw spends one picture of today’s allowance, so redraw only the few that are wrong. You can redraw from the moment the pictures exist until the video is posted, except while the video is rendering.',
+                            'Check each picture: no text in it, no woman or girl, and the recurring character easy to recognise. Every redraw spends one picture of today’s allowance, so redraw only the few that are wrong. You can redraw from the moment the pictures exist until the first post of the explainer goes out, except while the video is rendering. After that the pictures are locked: no drawing, no redrawing and no choosing an earlier picture.',
                             { tip: 'If drawing stops at “Waiting for tomorrow’s allowance”, your progress is kept and it carries on by itself once the allowance renews. Details in [[explainers#allowance]].' },
                         ],
                     },
@@ -6060,7 +6060,7 @@ const HelpContent = {
                                 'فيديو **أفقي 16:9**: الصورة بملء الإطار مع التسمية والنص المكتوب.',
                                 '**الغلاف**: صورة ثابتة للنشر.',
                             ] },
-                            'يقع كل قطع على بداية كلام مشهده. شغّل الفيديوين وراجعهما، و**نزّل** ما تحتاجه.',
+                            'يقع كل قطع على بداية كلام مشهده. شغّل الفيديوين وراجعهما، و**نزّل** ما تحتاجه. وتُحذف ملفات الصوت والفيديو عمدًا بعد 30 يومًا من موعد النشر، فتحفظ ما تريد قبل ذلك. وبعد الحذف تعرض الصفحة سطرًا واحدًا بدل المشغّلات وروابط التنزيل، وتبقى المنشورات قائمة على كل منصة.',
                             { dl: [
                                 ['الموسيقى', 'يُسمع المقطع تحت الصوت ويخفت حين يتكلم المعلّق، مع تدرّج في أول الفيديو وآخره. وإن كان ترخيصه يشترط الإسناد أُضيف سطر الإسناد إلى كل وصف.'],
                                 ['المؤثرات الصوتية فقط', 'صوت خافت عند كل قطع وكل تسمية، أخفض من الصوت، بلا موسيقى.'],
@@ -6075,7 +6075,7 @@ const HelpContent = {
                                 'A video, **Horizontal 16:9**: the picture full frame, with the label and the subtitles.',
                                 'The **Cover**: a still image for posting.',
                             ] },
-                            'Every cut lands on the first word of its scene. Play both videos, review them, and **Download** what you need.',
+                            'Every cut lands on the first word of its scene. Play both videos, review them, and **Download** what you need. The voice and video files are removed on purpose 30 days after the scheduled time, so save what you want before then. After that the page shows one line instead of the players and download links, and the posts stay live on each platform.',
                             { dl: [
                                 ['Music', 'The track plays under the voice and is lowered while the narrator speaks, with a fade at the start and the end. If its licence asks for credit, the credit line is added to every caption.'],
                                 ['Sound effects only', 'A soft sound on each cut and each label, quieter than the voice, and no music.'],

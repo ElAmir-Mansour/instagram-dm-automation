@@ -360,8 +360,30 @@ describe('AI settings — the hint about the "dm" route', () => {
         it(`is a quiet line when a route is saved (${lang})`, () => {
             const { AiSettingsPage, t } = load(lang);
             assert.deepEqual(plain(AiSettingsPage.routeHint(SAVED_ROUTE, true)), {
-                tone: 'muted', text: t('ai.engineSavedRoute', { provider: iso('Anthropic'), model: iso('claude-sonnet-5-5'), effort: iso('low') }),
+                tone: 'muted', text: t('ai.engineSavedRoute', { provider: iso('Anthropic'), model: iso('claude-sonnet-5-5'), effort: t('ai.effort.low') }),
             });
+        });
+
+        it(`says the effort in words (quick, balanced, thorough), never the raw parameter, and leaves out one that has no word (${lang})`, () => {
+            const { AiSettingsPage, t } = load(lang);
+            const saved = (effort: string) => view({ saved: { provider: 'anthropic', model: 'm', effort }, resolved: { provider: 'anthropic', model: 'm', effort, source: 'saved' } });
+            for (const [effort, key] of [['low', 'ai.effort.low'], ['medium', 'ai.effort.medium'], ['high', 'ai.effort.high']] as const) {
+                const text = AiSettingsPage.routeHint(saved(effort), true).text;
+                assert.ok(text.includes(t(key)), `${effort}: ${text}`);
+                assert.ok(!text.includes(effort), `${effort} is not printed raw: ${text}`);
+            }
+            for (const effort of ['xhigh', 'max']) {
+                const text = AiSettingsPage.routeHint(saved(effort), true).text;
+                assert.ok(!text.includes(effort) && !/·\s*$/.test(text), `${effort} is left out, with no dangling separator: ${text}`);
+            }
+        });
+
+        it(`names the original engine "original", not "current", and the route as what answers (${lang})`, () => {
+            const { t } = load(lang);
+            assert.equal(t('ai.engineGemini'), lang === 'ar' ? 'Gemini (الأصلي)' : 'Gemini (original)');
+            assert.ok(!t('ai.engineGemini').includes(lang === 'ar' ? 'الحالي' : 'current'));
+            assert.equal(t('ai.engineSavedRoute', { provider: 'P', model: 'M', effort: 'E' }), lang === 'ar' ? 'يجيب بـ P، M · E' : 'Answers with P, M · E');
+            assert.deepEqual(['low', 'medium', 'high'].map((e) => t(`ai.effort.${e}`)), lang === 'ar' ? ['ردود سريعة', 'ردود متوازنة', 'ردود متأنّية'] : ['quick replies', 'balanced replies', 'thorough replies']);
         });
     }
 
