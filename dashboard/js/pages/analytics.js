@@ -19,8 +19,11 @@
  * A1: the tiles, the platform split and the campaign table
  * answer for one window — 7 / 28 / 90 days or all time — picked in a
  * segmented control and remembered per browser (`analytics:range`). Each of
- * them names its window. The 30-day strip, "sent today" and the failure
- * reasons (A5, always 30 days) are fixed windows and say so in their titles.
+ * them names its window. The 30-day strip is the one fixed window and says so in its title; the failure reasons (A5) follow the
+ * range too (NUM-9), and "Needs you" (NUM-1) is the window's own actionable count.
+ *
+ * Honest numbers (RESULTS-L1): a rate shows the counts it rests on and holds back below `RATE_MIN_ATTEMPTS`; "People who got the DM" counts
+ * the people the DM reached, not everyone who commented (NUM-2b).
  */
 const AnalyticsPage = {
 
@@ -44,6 +47,8 @@ const AnalyticsPage = {
      */
     SUCCESS_RATE_DANGER_MAX: 70,
     SUCCESS_RATE_WARNING_MAX: 90,
+    /** NUM-6: under this many attempted DMs a rate is not reliable: it gets no colour band and says so (a decision for the owner to confirm). */
+    RATE_MIN_ATTEMPTS: 20,
 
     // ─── A1: the window ──────────────────────────────────────────────────────
     /** The windows on offer, as stored and as sent; 'all' sends no `days`. */
@@ -53,8 +58,6 @@ const AnalyticsPage = {
     /** The day strip's length when the window is "All": the strip is a recent shape, so it says "last 30 days" itself rather than borrowing a window it does not draw. */
     STRIP_ALL_DAYS: 30,
     RANGE_KEY: 'analytics:range',
-    /** The failure-reasons panel (A5) is always the last 30 days. */
-    FAILURE_DAYS: 30,
     /** null until the first render reads the remembered one. */
     range: null,
 
@@ -141,6 +144,31 @@ const AnalyticsPage = {
         return outcomes && typeof outcomes === 'object' ? Number(outcomes.by_design) || 0 : 0;
     },
 
+    /** What `/stats` says of the window's DMs: `{ delivered, actionable, attempted }`, or null when the answer carries no split. */
+    attemptsOf(stats) {
+        const o = stats && stats.outcomes;
+        if (!o || typeof o !== 'object' || !('delivered' in o || 'actionable' in o)) return null;
+        const delivered = Number(o.delivered) || 0;
+        const actionable = Number(o.actionable) || 0;
+        return { delivered, actionable, attempted: delivered + actionable };
+    },
+
+    /**
+     * The Log's address for this window (the Log builder's contract): `range` is this page's own value ('7', '28', '90'), left out for
+     * All. Before the Log reads it, it is ignored, which is harmless.
+     */
+    logQuery(range, base) {
+        const r = this.RANGES.includes(range) && range !== 'all' ? range : '';
+        return r ? `${base}&range=${encodeURIComponent(r)}` : base;
+    },
+
+    /** NUM-9: the failure panel's title, naming the window it covers ("Why DMs fail — last 90 days", or "all time"). */
+    failuresTitle(range) {
+        return range === 'all' || !this.RANGES.includes(range)
+            ? t('analytics.failures.titleAll')
+            : t('analytics.failures.title', { days: this.daysText(range) });
+    },
+
     /**
      * What one row (a day, a campaign) says about its DMs, as `{ delivered, byDesign, actionable, split }`. A row without the outcome
      * split is read as it always was (sent, failed), and says so in `split`: the old numbers, not a split made up from them.
@@ -155,9 +183,11 @@ const AnalyticsPage = {
     },
 
     /** text-success / text-warning / text-danger for a 0–100 rate, or '' if unknown. */
-    successRateClass(rate) {
+    successRateClass(rate, attempted) {
         const n = Number(rate);
         if (rate === null || rate === undefined || !Number.isFinite(n)) return '';
+        // NUM-6: a rate from too few attempts is shown plainly. `attempted` left out is the table's per-campaign rate, as it was.
+        if (attempted !== undefined && attempted < this.RATE_MIN_ATTEMPTS) return '';
         if (n <= this.SUCCESS_RATE_DANGER_MAX) return 'text-danger';
         if (n <= this.SUCCESS_RATE_WARNING_MAX) return 'text-warning';
         return 'text-success';
@@ -203,6 +233,8 @@ const AnalyticsPage = {
         const days = this.rangeDays(this.range);
         const gate = Motion.beginLoad(container, () => this.skeleton());
         this.destroy();
+        // A new window is a new table: every row closed again and no filter, the sort the reader chose kept.
+        this.campaignView = { ...this.campaignView, all: false, idle: false };
         const live = this.liveness();
 
         /**
@@ -222,7 +254,7 @@ const AnalyticsPage = {
             this._settle(API.getStats(days)),
             this._settle(API.getDailyStats(this.stripDays(this.range))),
             this._settle(API.getCampaignStats(days)),
-            this._settle(API.getFailureReasons(this.FAILURE_DAYS)),
+            this._settle(API.getFailureReasons(days)),
         ]);
         if (!live()) return;
         gate.done();
@@ -240,17 +272,15 @@ const AnalyticsPage = {
         }
 
         const stats = statsRes.value || {};
-        const daily = dailyRes.status === 'fulfilled' && Array.isArray(dailyRes.value) ? dailyRes.value : [];
-
-        // Today = today's row of the gap-filled daily series, not the rolling
-        // 24-hour `todayActivity` that also counted failures.
-        const todayRow = daily.length ? (daily[daily.length - 1] || {}) : null;
-        const todaySent = todayRow ? (Number(todayRow.sent) || 0) : (stats.todayActivity || 0);
-        // What needs the owner today, not every row written FAILED: a DM skipped on purpose is not a failure.
-        const todayFailed = todayRow ? this.outcomesOf(todayRow, { sent: 'sent', failed: 'failed' }).actionable : null;
         const rate = this.successRateOf(stats);
         const byDesign = this.byDesignOf(stats);
+        const attempts = this.attemptsOf(stats);
+        const attempted = attempts ? attempts.attempted : 0;
+        const enough = attempted >= this.RATE_MIN_ATTEMPTS;
         const total = stats.totalInteractions || 0;
+        const delivered = Number(stats.uniqueUsersDelivered);
+        const peopleKnown = stats.uniqueUsersDelivered !== undefined && stats.uniqueUsersDelivered !== null && Number.isFinite(delivered);
+        const needsYou = attempts ? attempts.actionable : null;
         const split = this.platformSplit(stats.instagramCount, stats.facebookCount);
 
         const windowLabel = this.windowText(this.range);
@@ -273,26 +303,38 @@ const AnalyticsPage = {
                         <span class="stat-label">${t('analytics.successRate')}</span>
                         <span class="stat-icon"><i data-lucide="trending-up" aria-hidden="true"></i></span>
                     </div>
-                    <p class="stat-value ${html.raw(this.successRateClass(rate))}" id="analytics-success-rate">${rate === null ? '—' : UI.formatPercent(rate)}</p>
+                    <p class="stat-value ${html.raw(this.successRateClass(rate, attempted))}" id="analytics-success-rate">${rate === null ? '—' : UI.formatPercent(rate)}</p>
                     <p class="stat-sub" data-window>${windowLabel}</p>
-                    <p class="stat-sub">${t('analytics.successRate.definition')}</p>
+                    <p class="stat-sub" id="analytics-rate-basis">${enough
+                        ? t('analytics.successRate.counts', { delivered: UI.formatNumber(attempts.delivered), attempted: UI.formatNumber(attempted) })
+                        : UI.rateText(attempts ? attempts.delivered : 0, attempted, { min: this.RATE_MIN_ATTEMPTS })}</p>
                     ${byDesign > 0 ? html`<p class="stat-sub" id="analytics-by-design">${t('analytics.successRate.byDesign', { n: UI.formatNumber(byDesign) })}</p>` : ''}
+                    <details class="stat-how">
+                        <summary>${t('analytics.successRate.how')}</summary>
+                        <p class="stat-sub">${t('analytics.successRate.definition')}</p>
+                    </details>
                 </div>
                 <div class="stat-card surface">
                     <div class="stat-header">
                         <span class="stat-label">${t('analytics.users')}</span>
                         <span class="stat-icon"><i data-lucide="users" aria-hidden="true"></i></span>
                     </div>
-                    <p class="stat-value">${UI.formatNumber(stats.uniqueUsersReached)}</p>
+                    <p class="stat-value" id="analytics-people">${peopleKnown ? UI.formatNumber(delivered) : '—'}</p>
+                    ${peopleKnown ? html`<p class="stat-sub" id="analytics-people-of">${t('analytics.users.of', { n: UI.formatNumber(stats.uniqueUsersReached) })}</p>` : ''}
                     <p class="stat-sub" data-window>${windowLabel}</p>
                 </div>
                 <div class="stat-card surface">
                     <div class="stat-header">
-                        <span class="stat-label">${t('analytics.today')}</span>
-                        <span class="stat-icon"><i data-lucide="calendar" aria-hidden="true"></i></span>
+                        <span class="stat-label">${t('analytics.needsYou')}</span>
+                        <span class="stat-icon"><i data-lucide="alert-circle" aria-hidden="true"></i></span>
                     </div>
-                    <p class="stat-value">${UI.formatNumber(todaySent)}</p>
-                    ${todayFailed !== null ? html`<p class="stat-sub">${t('analytics.todaySub', { failed: UI.formatNumber(todayFailed) })}</p>` : ''}
+                    <p class="stat-value${needsYou > 0 ? html.raw(' text-danger') : ''}" id="analytics-needs-you">${needsYou === null ? '—' : UI.formatNumber(needsYou)}</p>
+                    <p class="stat-sub" data-window>${windowLabel}</p>
+                    ${needsYou > 0 ? UI.button({
+                        variant: 'secondary', size: 'sm', label: t('analytics.needsYou.open'),
+                        action: 'app:navigate', data: { target: 'activity', query: this.logQuery(this.range, 'outcome=actionable') },
+                        id: 'analytics-needs-you-open',
+                    }) : ''}
                 </div>
             </div>
 
@@ -352,14 +394,13 @@ const AnalyticsPage = {
                 </div>
             </div>
 
-            <!-- A5: why DMs fail. Always the last 30 days, whatever the range
-                 above, and the title says so. -->
+            <!-- A5 / NUM-9: why DMs fail, for the range above, and the title says which. -->
             <div class="chart-card surface analytics-failures">
                 <div class="chart-card-header">
-                    <h2 class="chart-card-title">${t('analytics.failures.title', { days: this.daysText(this.FAILURE_DAYS) })}</h2>
+                    <h2 class="chart-card-title" id="analytics-failures-title">${this.failuresTitle(this.range)}</h2>
                     ${UI.button({
                         variant: 'secondary', size: 'sm', label: t('analytics.failures.open'),
-                        action: 'app:navigate', data: { target: 'activity', query: 'outcome=actionable' },
+                        action: 'app:navigate', data: { target: 'activity', query: this.logQuery(this.range, 'outcome=actionable') },
                         id: 'analytics-failures-open',
                     })}
                 </div>
@@ -579,53 +620,181 @@ const AnalyticsPage = {
         return delivered + actionable > 0 ? Math.round((delivered / (delivered + actionable)) * 100) : null;
     },
 
+    // ─── NUM-7: every keyword reply, sortable ────────────────────────────────
+    /** Rows shown before "Show all N". */
+    CAMPAIGN_ROWS: 10,
+    /** The sortable columns, in the table's order. */
+    CAMPAIGN_SORTS: Object.freeze(['triggers', 'delivered', 'actionable', 'success']),
+    /** What the table shows now: the sort (delivered first, as it always was), whether every row is open, and whether only the replies that never fired are listed. */
+    campaignView: { sort: 'delivered', dir: 'desc', all: false, idle: false },
+    campaignRows: [],
+
+    /** The two keywords the cell shows, how many more there are, and the full list for the tooltip and the screen reader. */
+    keywordParts(c) {
+        const all = String((c && c.trigger_keyword) || '').split(/[,،]/).map((k) => k.trim()).filter(Boolean);
+        const sep = I18N.lang === 'ar' ? '، ' : ', ';
+        return { shown: all.slice(0, 2).join(sep) || '—', more: Math.max(0, all.length - 2), full: all.join(sep) || '—' };
+    },
+
+    campaignSortValue(c, key) {
+        const out = this.campaignOutcomes(c);
+        if (key === 'triggers') return Number(c.total_triggers) || 0;
+        if (key === 'actionable') return out.actionable;
+        if (key === 'success') return this.campaignRate(c);
+        return out.delivered;
+    },
+
+    /** The rows the view lists, in order: filtered to the ones that never fired when asked, then sorted. A reply with no rate sorts last either way. */
+    campaignList(rows, view) {
+        const v = view || this.campaignView;
+        const key = this.CAMPAIGN_SORTS.includes(v.sort) ? v.sort : 'delivered';
+        const sign = v.dir === 'asc' ? 1 : -1;
+        const triggers = (c) => Number(c.total_triggers) || 0;
+        return [...rows]
+            .filter((c) => !v.idle || triggers(c) === 0)
+            .sort((a, b) => {
+                const x = this.campaignSortValue(a, key);
+                const y = this.campaignSortValue(b, key);
+                if (x === null || y === null) return x === y ? 0 : (x === null ? 1 : -1);
+                return ((x - y) * sign) || (triggers(b) - triggers(a)) || this.campaignOutcomes(b).delivered - this.campaignOutcomes(a).delivered;
+            });
+    },
+
+    /** One sortable header: a button with the direction's icon, and an accurate `aria-sort` on every sortable column ('none' where it is not the sort). */
+    sortHeader(key, labelKey, view) {
+        const active = view.sort === key;
+        const ariaSort = !active ? 'none' : view.dir === 'asc' ? 'ascending' : 'descending';
+        const icon = !active ? 'chevrons-up-down' : view.dir === 'asc' ? 'arrow-up' : 'arrow-down';
+        const column = t(labelKey);
+        return html`<th scope="col" class="cell-num" aria-sort="${ariaSort}">
+            <button type="button" class="th-sort${active ? html.raw(' is-active') : ''}" id="analytics-sort-${key}"
+                    data-action="analytics:sortCampaigns" data-sort="${key}">
+                <span>${column}</span><i data-lucide="${icon}" aria-hidden="true"></i>
+                <span class="sr-only">${t('analytics.campaigns.sortBy', { column })}</span>
+            </button>
+        </th>`;
+    },
+
+    /** The keyword as a link into the Log (or a plain chip for a row with no id), two keywords and "+N". */
+    keywordCell(c) {
+        const { shown, more, full } = this.keywordParts(c);
+        const extra = more > 0 ? html`<span class="analytics-kw-more"> +${UI.formatNumber(more)}</span>` : '';
+        const hasId = c.id !== null && c.id !== undefined && c.id !== '';
+        const query = hasId ? new URLSearchParams({ campaign: String(c.id) }).toString() : '';
+        return query ? html`
+            <button type="button" class="chip chip-accent chip-link" dir="auto"
+                    data-action="app:navigate" data-target="activity" data-query="${query}"
+                    title="${t('analytics.openInActivity', { keyword: full })}"
+                    aria-label="${t('analytics.openInActivity', { keyword: full })}">${shown}${extra}</button>
+        ` : html`<span class="chip chip-accent" dir="auto" title="${full}">${shown}${extra}</span>`;
+    },
+
+    editLink(c) {
+        const { full } = this.keywordParts(c);
+        return html`<a class="btn btn-ghost btn-sm" href="#/campaigns" aria-label="${t('analytics.campaigns.editLabel', { keyword: full })}">${t('analytics.campaigns.edit')}</a>`;
+    },
+
+    visibleCampaigns(rows, view) {
+        const v = view || this.campaignView;
+        const list = this.campaignList(rows, v);
+        return v.all ? list : list.slice(0, this.CAMPAIGN_ROWS);
+    },
+
     /**
-     * A3: "Top performing" is now sorted by what was actually delivered and says
-     * how well each did; it used to be the route's trigger order with no rate.
+     * A3: the table says how well each reply did, sorted by what was delivered unless the reader sorts it (NUM-7).
      * A4: a keyword opens the activity log filtered to that campaign.
      *
      * Delivered is green, "by design" is neutral (the product skipped it on purpose: nothing to do), and "needs you" is red only when
      * it is more than 0: a column of red zeros says "failed" about campaigns that failed at nothing.
      */
-    campaignsMarkup(rows) {
-        const list = [...rows].sort((a, b) => (this.campaignOutcomes(b).delivered - this.campaignOutcomes(a).delivered)
-            || ((Number(b.total_triggers) || 0) - (Number(a.total_triggers) || 0)));
+    campaignsMarkup(rows, view) {
+        const v = view || this.campaignView;
+        const list = this.visibleCampaigns(rows, v);
         return html`
-            <table class="data-table outcome-table">
+            <table class="data-table outcome-table" aria-label="${t('analytics.campaigns.tableLabel')}">
                 <thead>
                     <tr>
                         <th scope="col">${t('table.keyword')}</th>
-                        <th scope="col" class="cell-num">${t('analytics.matches')}</th>
-                        <th scope="col" class="cell-num" aria-sort="descending">${t('status.outcome.delivered')}</th>
+                        ${this.sortHeader('triggers', 'analytics.matches', v)}
+                        ${this.sortHeader('delivered', 'status.outcome.delivered', v)}
                         <th scope="col" class="cell-num">${t('status.outcome.by_design')}</th>
-                        <th scope="col" class="cell-num">${t('status.outcome.actionable')}</th>
-                        <th scope="col" class="cell-num">${t('analytics.successRate')}</th>
+                        ${this.sortHeader('actionable', 'status.outcome.actionable', v)}
+                        ${this.sortHeader('success', 'analytics.successRate', v)}
+                        <th scope="col"><span class="sr-only">${t('analytics.campaigns.actions')}</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     ${list.map((c) => {
                         const rate = this.campaignRate(c);
                         const out = this.campaignOutcomes(c);
-                        const keyword = c.trigger_keyword || '—';
-                        const query = c.id !== null && c.id !== undefined && c.id !== '' ? new URLSearchParams({ campaign: String(c.id) }).toString() : '';
                         return html`
                             <tr>
-                                <td>${query ? html`
-                                    <button type="button" class="chip chip-accent chip-link" dir="auto"
-                                            data-action="app:navigate" data-target="activity" data-query="${query}"
-                                            title="${t('analytics.openInActivity', { keyword })}"
-                                            aria-label="${t('analytics.openInActivity', { keyword })}">${keyword}</button>
-                                ` : html`<span class="chip chip-accent" dir="auto">${keyword}</span>`}</td>
+                                <td>${this.keywordCell(c)}</td>
                                 <td class="cell-num text-strong">${UI.formatNumber(c.total_triggers)}</td>
                                 <td class="cell-num text-success">${UI.formatNumber(out.delivered)}</td>
                                 <td class="cell-num text-muted">${UI.formatNumber(out.byDesign)}</td>
                                 <td class="cell-num${out.actionable > 0 ? html.raw(' text-danger') : ''}">${UI.formatNumber(out.actionable)}</td>
                                 <td class="cell-num ${html.raw(this.successRateClass(rate))}">${rate === null ? '—' : UI.formatPercent(rate)}</td>
+                                <td class="cell-num">${this.editLink(c)}</td>
                             </tr>
                         `;
                     })}
                 </tbody>
             </table>
+        `;
+    },
+
+    /** Below 768 px the same rows are cards, as in the Log (the stylesheet decides which is shown). */
+    campaignCardsMarkup(rows, view) {
+        const list = this.visibleCampaigns(rows, view);
+        const stat = (label, value, cls) => html`<div><dt class="text-meta">${label}</dt><dd class="${html.raw(cls || '')}">${value}</dd></div>`;
+        return html`
+            <ul class="log-cards campaign-cards" aria-label="${t('analytics.campaigns.tableLabel')}">
+                ${list.map((c) => {
+                    const rate = this.campaignRate(c);
+                    const out = this.campaignOutcomes(c);
+                    return html`
+                        <li class="log-card">
+                            <div class="log-card-head">
+                                ${this.keywordCell(c)}
+                                <strong class="${html.raw(this.successRateClass(rate))}">${rate === null ? '—' : UI.formatPercent(rate)}</strong>
+                            </div>
+                            <dl class="campaign-card-stats">
+                                ${stat(t('analytics.matches'), UI.formatNumber(c.total_triggers))}
+                                ${stat(t('status.outcome.delivered'), UI.formatNumber(out.delivered), 'text-success')}
+                                ${stat(t('status.outcome.by_design'), UI.formatNumber(out.byDesign), 'text-muted')}
+                                ${stat(t('status.outcome.actionable'), UI.formatNumber(out.actionable), out.actionable > 0 ? 'text-danger' : '')}
+                            </dl>
+                            <div>${this.editLink(c)}</div>
+                        </li>
+                    `;
+                })}
+            </ul>
+        `;
+    },
+
+    /** The chip above the table ("Didn't fire in this period (42)"), and "Show all 66" under it. */
+    campaignPanelMarkup(rows, view) {
+        const v = view || this.campaignView;
+        const idle = rows.filter((c) => !(Number(c.total_triggers) > 0)).length;
+        const total = this.campaignList(rows, v).length;
+        return html`
+            ${idle > 0 ? html`
+                <div class="analytics-campaign-filters">
+                    <button type="button" class="chip chip-link" id="analytics-campaigns-idle" data-action="analytics:toggleIdleCampaigns"
+                            aria-pressed="${v.idle ? 'true' : 'false'}">${t('analytics.campaigns.idle', { n: UI.formatNumber(idle) })}</button>
+                </div>
+            ` : ''}
+            ${total === 0 ? html`<p class="text-meta" id="analytics-campaigns-empty">${t('analytics.campaigns.noneIdle')}</p>` : html`
+                <div class="log-table">${this.campaignsMarkup(rows, v)}</div>
+                ${this.campaignCardsMarkup(rows, v)}
+            `}
+            ${!v.all && total > this.CAMPAIGN_ROWS ? html`
+                <p class="analytics-campaign-more">
+                    <button type="button" class="btn btn-secondary btn-sm" id="analytics-campaigns-showall"
+                            data-action="analytics:showAllCampaigns">${t('analytics.campaigns.showAll', { n: UI.formatNumber(total) })}</button>
+                </p>
+            ` : ''}
         `;
     },
 
@@ -644,11 +813,40 @@ const AnalyticsPage = {
             }, () => this.retryPanel('campaigns'));
             return;
         }
-        const rows = Array.isArray(campaignRes.value) ? campaignRes.value : [];
+        this.campaignRows = Array.isArray(campaignRes.value) ? campaignRes.value : [];
+        this.drawCampaigns();
+    },
+
+    /** Paints the table from the rows already read: a sort, a filter or "Show all" never asks the server again. */
+    drawCampaigns() {
+        const host = document.getElementById('analytics-campaigns');
+        if (!host) return;
+        const rows = this.campaignRows;
+        const focus = UI.captureFocus(host);
         host.innerHTML = esc(rows.length
-            ? this.campaignsMarkup(rows)
+            ? this.campaignPanelMarkup(rows)
             : Admin.emptyState('award', t('analytics.noCampaignDataTitle'), t('analytics.noCampaignData')));
         UI.icons(host);
+        UI.restoreFocus(focus);
+    },
+
+    sortCampaigns(el) {
+        const key = el && el.dataset ? String(el.dataset.sort || '') : '';
+        if (!this.CAMPAIGN_SORTS.includes(key)) return;
+        const v = this.campaignView;
+        // The same column flips; a new one starts with the biggest first.
+        this.campaignView = v.sort === key ? { ...v, dir: v.dir === 'desc' ? 'asc' : 'desc' } : { ...v, sort: key, dir: 'desc' };
+        this.drawCampaigns();
+    },
+
+    showAllCampaigns() {
+        this.campaignView = { ...this.campaignView, all: true };
+        this.drawCampaigns();
+    },
+
+    toggleIdleCampaigns() {
+        this.campaignView = { ...this.campaignView, idle: !this.campaignView.idle };
+        this.drawCampaigns();
     },
 
     // ─── A5: why DMs fail ────────────────────────────────────────────────────
@@ -710,10 +908,12 @@ const AnalyticsPage = {
     failuresMarkup(summary) {
         const data = summary && typeof summary === 'object' ? summary : {};
         const reasons = Array.isArray(data.reasons) ? data.reasons : [];
-        const days = this.daysText(Number(data.days) || this.FAILURE_DAYS);
+        const windowDays = Number(data.days) || 0;
         const total = Number(data.total) || 0;
         if (total === 0 || reasons.length === 0) {
-            return html`<p class="text-meta" id="analytics-failures-none">${t('analytics.failures.none', { days })}</p>`;
+            return html`<p class="text-meta" id="analytics-failures-none">${windowDays
+                ? t('analytics.failures.none', { days: this.daysText(windowDays) })
+                : t('analytics.failures.noneAll')}</p>`;
         }
         const groups = this.splitReasons(reasons);
         // The totals are the server's, over every failed DM of the window; the lists are only its top reasons.
@@ -773,7 +973,7 @@ const AnalyticsPage = {
         if (host) host.innerHTML = esc(html`<div class="chart-skel" aria-hidden="true"><span class="skel skel-block"></span></div>${Motion.busy()}`);
         let request;
         if (panel === 'strip') request = API.getDailyStats(this.stripDays(this.range));
-        else if (panel === 'failures') request = API.getFailureReasons(this.FAILURE_DAYS);
+        else if (panel === 'failures') request = API.getFailureReasons(this.rangeDays(this.range));
         else request = API.getCampaignStats(this.rangeDays(this.range));
         return this._settle(request).then((res) => {
             if (!live()) return;
@@ -786,4 +986,7 @@ const AnalyticsPage = {
 
 UI.registerActions('analytics', {
     setRange: (el) => AnalyticsPage.setRange(el),
+    sortCampaigns: (el) => AnalyticsPage.sortCampaigns(el),
+    showAllCampaigns: () => AnalyticsPage.showAllCampaigns(),
+    toggleIdleCampaigns: () => AnalyticsPage.toggleIdleCampaigns(),
 });

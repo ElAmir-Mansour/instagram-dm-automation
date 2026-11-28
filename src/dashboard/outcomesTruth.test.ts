@@ -399,12 +399,12 @@ describe('Analytics — one success definition (quickstart row 5)', () => {
         assert.ok(!/class="stat-value text-danger" id="analytics-success-rate"/.test(page), 'no rate is not a red rate');
     });
 
-    it('today’s sub-line counts what needs the owner, not every FAILED row', async () => {
+    it('the Needs you tile is the window’s actionable count from /stats, not every FAILED row and not a fixed day (NUM-1)', async () => {
         const h = load();
-        const rows = sevenDays();
-        rows[6] = day('2026-10-19', { sent: 9, delivered: 9, failed: 8, by_design: 6, actionable: 2 });
-        const page = await renderPage(h, { stats: { successRate: 82, outcomes: {} }, daily: rows });
-        assert.ok(text(page).includes(h.t('analytics.todaySub', { failed: '2' })), 'two need you; the legacy count was eight');
+        const page = await renderPage(h, { stats: { successRate: 82, outcomes: { delivered: 40, by_design: 6, actionable: 2, pending: 0, blocked: 0 }, uniqueUsersReached: 50, uniqueUsersDelivered: 40 } });
+        assert.match(page, /class="stat-value text-danger" id="analytics-needs-you">2</);
+        assert.ok(!page.includes('Sent today'), 'the fixed-day tile is gone');
+        assert.match(page, /id="analytics-needs-you-open"[^>]*data-target="activity" data-query="outcome=actionable"/, 'All time: no range in the link');
     });
 
     it('the 30-day line uses the same definition: delivered ÷ (delivered + needs you), with by-design as its own number', () => {
@@ -453,7 +453,7 @@ describe('Analytics — one success definition (quickstart row 5)', () => {
         }
         const h = load();
         const markup = String(h.A.campaignsMarkup([{ id: 'c1', trigger_keyword: 'x', total_triggers: 3, delivered: 1, by_design: 1, actionable: 1 }]));
-        assert.ok(markup.includes('<table class="data-table outcome-table">'));
+        assert.ok(markup.includes('class="data-table outcome-table"'));
     });
 
     it('reads a campaign row without the split as sent / failed, the old numbers', () => {

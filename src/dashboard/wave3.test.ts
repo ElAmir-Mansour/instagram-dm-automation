@@ -244,12 +244,12 @@ describe('Analytics — the window (A1)', () => {
         assert.deepEqual(plain(byMethod.getStats), [28], 'no remembered choice: 28 days, as Growth opens (DW-R2)');
         assert.deepEqual(plain(byMethod.getCampaignStats), [28]);
         assert.deepEqual(plain(byMethod.getDailyStats), [28], 'the strip draws the same window as the tiles');
-        assert.deepEqual(plain(byMethod.getFailureReasons), [30], 'the failures panel is always 30 days, and says so');
+        assert.deepEqual(plain(byMethod.getFailureReasons), [28], 'the failures panel follows the range (NUM-9)');
         const page = s.dom.get('page-container')!.innerHTML;
         assert.ok(page.includes('role="group" aria-label="Period"'));
         assert.match(page, /id="analytics-range-28"[^>]*aria-pressed="true"/);
         assert.match(page, /id="analytics-range-7"[^>]*aria-pressed="false"/);
-        assert.equal((page.match(/<p class="stat-sub" data-window>Last 28 days<\/p>/g) || []).length, 3, 'total, rate, people');
+        assert.equal((page.match(/<p class="stat-sub" data-window>Last 28 days<\/p>/g) || []).length, 4, 'total, rate, people, needs you');
         assert.equal((page.match(/class="text-meta analytics-window">Last 28 days</g) || []).length, 2, 'campaigns, platforms');
         assert.ok(!page.includes('analytics-split'), 'no sent-vs-failed card: the success-rate tile already says it');
         assert.ok(!page.includes('platform-totals'), 'no totals row repeating the platform legend');
@@ -343,7 +343,7 @@ describe('Analytics — why DMs fail (A5)', () => {
             await A.render();
             await settle();
             const page = s.dom.get('page-container')!.innerHTML;
-            assert.ok(page.includes(s.t('analytics.failures.title', { days: A.daysText(30) })));
+            assert.ok(page.includes(s.t('analytics.failures.titleAll')), 'All time says all time, never 30 or 365 days');
             assert.match(page, /data-action="app:navigate" data-target="activity" data-query="outcome=actionable"/);
 
             const panel = s.dom.get('analytics-failures')!.innerHTML;
@@ -375,7 +375,7 @@ describe('Analytics — why DMs fail (A5)', () => {
         s.calls.length = 0;
         s.api.getFailureReasons = () => Promise.resolve(summary);
         await A.retryPanel('failures');
-        assert.deepEqual(plain(s.calls.map((c) => [c.method, ...c.args])), [['getFailureReasons', 30]], 'that panel alone');
+        assert.deepEqual(plain(s.calls.map((c) => [c.method, ...c.args])), [['getFailureReasons', null]], 'that panel alone, for the chosen window (All: none)');
         assert.ok(s.dom.get('analytics-failures')!.innerHTML.includes('class="failure-reasons"'));
     });
 

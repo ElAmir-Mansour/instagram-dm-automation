@@ -325,7 +325,7 @@ function install(answer: Partial<Record<
 const healthRow = (over: Record<string, unknown> = {}) => ({
     id: TENANT, name: 'A', is_active: true, instagram_page_id: 'ig', facebook_page_id: null,
     token_status: 'valid', token_last_checked_at: null, token_error: null, token_expires_at: null, token_data_access_expires_at: null,
-    last_comment_at: new Date(iso(12)), last_inbound_dm_at: new Date(iso(180)), last_job_at: new Date(iso(3)),
+    last_comment_at: new Date(iso(12)), last_inbound_dm_at: new Date(iso(180)), last_job_at: new Date(iso(3)), last_comment_job_at: new Date(iso(40)), last_dm_job_at: new Date(iso(3)), last_ig_comment_job_at: new Date(iso(40)),
     dm_this_hour: 0, jobs_pending: 2, jobs_running: 0, jobs_failed: 1, jobs_oldest_pending_at: new Date(iso(7)),
     posts_pending: 0, posts_failed_7d: 0, ...over,
 });
@@ -343,7 +343,7 @@ describe('getAttention', () => {
         assert.deepEqual(out.items, []);
         assert.deepEqual(out.counts, { inbox: 0, studio: 0, scheduler: 0 });
         assert.deepEqual(out.heartbeat, {
-            lastCommentAt: iso(12), lastDmAt: iso(180), lastWebhookAt: iso(3),
+            lastCommentAt: iso(12), lastDmAt: iso(180), lastWebhookAt: iso(3), lastCommentJobAt: iso(40), lastDmJobAt: iso(3), lastInstagramCommentJobAt: iso(40), instagramConnected: true,
             queue: { pending: 2, oldestPendingAt: iso(7), failed: 1 },
             worker: { online: true, lastSeenAt: new Date(NOW - 30_000).toISOString() },
         });
@@ -423,7 +423,7 @@ describe('getAttention', () => {
         install({});
         const out = await getAttention(TENANT, { now: NOW });
         assert.deepEqual(out.heartbeat, {
-            lastCommentAt: null, lastDmAt: null, lastWebhookAt: null,
+            lastCommentAt: null, lastDmAt: null, lastWebhookAt: null, lastCommentJobAt: null, lastDmJobAt: null, lastInstagramCommentJobAt: null, instagramConnected: false,
             queue: { pending: 0, oldestPendingAt: null, failed: 0 }, worker: { online: false, lastSeenAt: null },
         });
         assert.deepEqual(out.items, []);
@@ -472,15 +472,32 @@ describe('buildAttention: the Studio', () => {
         assert.equal(out.counts.studio, 1, 'one problem, however many jobs wait');
     });
 
-    it('TikTok drafts and clips to review count one each, and link to where they are handled', () => {
-        const out = studioItems({ tiktokDrafts: { count: 4, oldestAt: iso(35 * 1440) }, reelReview: { count: 2, oldestAt: iso(90) } });
+    it('TikTok drafts are info with the real age and the row ids, and add nothing to counts.studio; clips to review count one each', () => {
+        const NOW = Date.parse('2026-11-28T12:00:00.000Z');
+        const at = (days: number) => new Date(NOW - days * 86_400_000).toISOString();
+        const out = buildAttention(facts({ studio: studioFacts({
+            tiktokDrafts: { count: 4, oldestAt: at(35), ids: ['a1', 'a2', 'a3', 'a4'] }, reelReview: { count: 2, oldestAt: iso(90) },
+        }) }), undefined, NOW);
         const tiktok = out.items.find((i) => i.type === 'tiktok_draft')!;
         const reels = out.items.find((i) => i.type === 'reel_review')!;
-        assert.deepEqual(tiktok.sentence, { key: 'attention.tiktok_draft', params: { n: 4, days: TIKTOK_DRAFT_DAYS } });
+        assert.deepEqual(tiktok.sentence, { key: 'attention.tiktok_draft', params: { n: 4, days: 35 } }, 'the age of the oldest, not the threshold');
+        assert.deepEqual(tiktok.detail, { ids: ['a1', 'a2', 'a3', 'a4'] });
         assert.equal(tiktok.severity, 'info');
         assert.deepEqual(reels.sentence, { key: 'attention.reel_review', params: { n: 2 } });
         assert.deepEqual(reels.action, { verb: 'attention.verb.review', href: '#/monteur' });
-        assert.equal(out.counts.studio, 6);
+        assert.equal(out.counts.studio, 2, 'only the clips: the drafts are info');
+    });
+
+    it('TikTok drafts alone leave counts.studio at 0, and a draft just past the threshold says the threshold', () => {
+        const NOW = Date.parse('2026-11-28T12:00:00.000Z');
+        const out = buildAttention(facts({ studio: studioFacts({ tiktokDrafts: { count: 1, oldestAt: new Date(NOW - 3.2 * 86_400_000).toISOString(), ids: ['x'] } }) }), undefined, NOW);
+        assert.equal(out.counts.studio, 0);
+        assert.equal(out.items[0]!.sentence.params.days, TIKTOK_DRAFT_DAYS);
+    });
+
+    it('without ids from the query, the draft item carries no detail', () => {
+        const out = studioItems({ tiktokDrafts: { count: 2, oldestAt: iso(5 * 1440) } });
+        assert.equal(out.items[0]!.detail, undefined);
     });
 
     it('puts the sign-in danger first, and counts every Studio thing into counts.studio only', () => {
@@ -532,14 +549,18 @@ describe('getAttention: the Studio facts', () => {
             health: () => [healthRow()],
             worker: () => [{ name: 'Mac', last_seen_at: new Date(NOW - 3 * 3600_000) }],
             studioJobs: () => [{ n: 2, oldest_at: new Date(iso(200)) }],
-            tiktok: () => [{ n: 4, oldest_at: new Date(iso(35 * 1440)) }],
+            tiktok: () => [{ n: 4, oldest_at: new Date(iso(35 * 1440)), ids: ['t1', 't2', 't3', 't4'] }],
             reels: () => [{ n: 1, oldest_at: new Date(iso(50)) }],
             setting: () => [{ value: iso(400), is_secret: false }],
             connections: () => [{ integration: 'meta', broken: false, at: null }],
         });
         const out = await getAttention(TENANT, { now: NOW });
         assert.deepEqual(types(out.items).sort(), ['mac_signed_out', 'reel_review', 'tiktok_draft', 'worker_offline']);
-        assert.equal(out.counts.studio, 1 + 1 + 4 + 1);
+        assert.equal(out.counts.studio, 1 + 1 + 1, 'signed out, offline, one clip: the four drafts are info');
+        const draft = out.items.find((i) => i.type === 'tiktok_draft')!;
+        assert.equal(draft.sentence.params.days, 35, 'the real age, from the injected clock');
+        assert.deepEqual(draft.detail, { ids: ['t1', 't2', 't3', 't4'] }, 'the rows Archive takes');
+        assert.match(TIKTOK_DRAFTS_ATTENTION_SQL, /ARRAY_AGG\(s\.id::text/);
         const tiktok = sent.find((s) => s.sql === flat(TIKTOK_DRAFTS_ATTENTION_SQL))!;
         assert.deepEqual(tiktok.params, [TENANT, TIKTOK_DRAFT_DAYS]);
         assert.deepEqual(graph, []);
@@ -914,7 +935,7 @@ describe('getAttention for a company workspace reads its modules document and bu
         });
         const out = await getAttention(TENANT, { now: NOW });
         assert.deepEqual(types(out.items).sort(), ['reel_review', 'tiktok_draft']);
-        assert.equal(out.counts.studio, 4);
+        assert.equal(out.counts.studio, 2, 'the two clips; the drafts are info');
     });
 });
 

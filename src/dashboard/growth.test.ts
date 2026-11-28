@@ -1446,7 +1446,112 @@ describe('Growth — every string in Arabic and English, and the page wired into
         assert.equal(at('data-page="activity"'), -1, 'no sidebar item of its own');
         assert.match(index, /var PAGES = \[[^\]]*'growth'/);
         const version = (app.match(/ASSET_VERSION: '([\d.]+)'/) || [])[1];
-        assert.equal(version, '13.28');
-        assert.deepEqual([...new Set([...index.matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]))], ['13.28']);
+        assert.equal(version, '13.32');
+        assert.deepEqual([...new Set([...index.matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]))], ['13.32']);
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────
+describe('GrowthPage — honest numbers (RESULTS-L1: GROWTH-L1, GROWTH-L2, GROWTH-L4)', () => {
+    const fbVideo = (metrics: Json): Json => ({
+        id: 'fb1', platform: 'facebook', media_type: 'VIDEO', published_at: new Date(NOW - DAY).toISOString(), metrics, engagement_rate: null,
+    });
+
+    it('a Facebook 0 beside real views is "—" with Facebook\'s own title, in the table and the phone card', () => {
+        for (const lang of ['en', 'ar'] as const) {
+            const s = loadGrowth(lang);
+            const post = fbVideo({ views: 7751, reach: 0, avg_watch_time_ms: 0, video_views: 0 });
+            const why = s.t('growth.notReported');
+            assert.equal(why, lang === 'en' ? "Facebook didn't report this" : 'لم يُبلغ فيسبوك عن هذا');
+            for (const key of ['reach', 'avg_watch']) {
+                assert.equal(s.Page.notReported(post, key), true, key);
+                assert.equal(s.Page.metric(post, key), null, `${key} sorts as not measured`);
+                const cell = String(s.Page.cellValue(post, key));
+                assert.ok(cell.includes(`title="${escaped(why)}"`) && cell.includes('—'), `${key}: ${cell}`);
+                assert.equal(cell.includes('>0<'), false);
+            }
+            assert.equal(s.Page.cellValue(post, 'views'), '7,751'.replace(',', lang === 'ar' ? s.Page.formatCount(7751)[1] : ','), 'views stay a number');
+            const card = String(s.Page.postCard(post, 0));
+            assert.equal(count(card, `title="${escaped(why)}"`), 2, 'reach and watch time on the card');
+        }
+    });
+
+    it('a true zero stays 0: no views, an Instagram post, or a metric that was measured', () => {
+        const s = loadGrowth('en');
+        assert.equal(s.Page.notReported(fbVideo({ views: 0, reach: 0 }), 'reach'), false, 'no views, so a 0 reach is believable');
+        assert.equal(s.Page.notReported({ ...fbVideo({ views: 90, reach: 0 }), platform: 'instagram' }, 'reach'), false, 'Instagram reports its zeros');
+        assert.equal(s.Page.notReported(fbVideo({ views: 90, reach: 40 }), 'reach'), false);
+        assert.equal(s.Page.cellValue(fbVideo({ views: 90, reach: 40 }), 'reach'), '40');
+        assert.equal(s.Page.notReported(fbVideo({ views: 90, reach: 0, likes: 0 }), 'likes'), false, 'only reach, watch time and video views');
+    });
+
+    it('the Reach card is the daily average, named so, with an honest tip; "Who sees you" says it is Instagram only', async () => {
+        for (const lang of ['en', 'ar'] as const) {
+            const s = loadGrowth(lang);
+            const overview = fullOverview();
+            overview.kpis.reach = 38257;
+            overview.kpis.reach_per_day = 1366;
+            overview.kpis.reach_days = 28;
+            overview.previous = { days: 28, reach: 30000 };
+            stubGrowth(s, { overview });
+            const page = await renderPage(s);
+            const card = page.slice(page.indexOf('id="growth-kpi-reach"'), page.indexOf('id="growth-kpi-views"'));
+            assert.ok(card.includes(s.t('growth.kpi.reach')), 'the label');
+            assert.equal(s.t('growth.kpi.reach'), lang === 'en' ? 'Reach per day (average)' : 'الوصول اليومي (متوسط)');
+            assert.ok(text(card).includes(s.Page.formatCount(1366)), 'the average is the value');
+            assert.equal(text(card).includes(s.Page.formatCount(38257)), false, 'the summed reach is not shown');
+            assert.ok(card.includes(s.t('growth.kpi.reach.tip')));
+            assert.equal(s.t('growth.kpi.reach.tip').includes(lang === 'en' ? 'counts once' : 'مرة واحدة'), false, 'the old promise is gone');
+            assert.ok(card.includes('id="growth-dir-reach"'), 'the comparison with the previous window stays');
+            assert.equal(s.t('growth.audience.note'), lang === 'en' ? 'Instagram only, added up by day.' : 'إنستجرام فقط، مجموع الأيام.');
+            assert.ok(page.includes('id="growth-audience-note"') && page.includes(escaped(s.t('growth.audience.note'))));
+        }
+    });
+
+    it('with no daily average from the server the Reach card is a dash, never the summed reach', async () => {
+        const s = loadGrowth('en');
+        const overview = fullOverview();
+        overview.kpis.reach = 38257;
+        stubGrowth(s, { overview });
+        const page = await renderPage(s);
+        const card = page.slice(page.indexOf('id="growth-kpi-reach"'), page.indexOf('id="growth-kpi-views"'));
+        assert.equal(text(card).includes('38,257'), false);
+        assert.ok(page.includes('growth-kpi is-missing" id="growth-kpi-reach"'), 'drawn as missing');
+    });
+
+    it('a "×" verdict needs 5 posts in each type compared; below that it says which type is short', () => {
+        for (const lang of ['en', 'ar'] as const) {
+            const s = loadGrowth(lang);
+            const rows = (a: number, b: number): Json => {
+                s.Page.overview = { by_type: [
+                    { type: 'REELS', posts: a, avg_views: 2000, avg_engagement: 0.02, platforms: ['instagram'] },
+                    { type: 'CAROUSEL_ALBUM', posts: b, avg_views: 40, avg_engagement: 0.1, platforms: ['instagram'] },
+                ] };
+                return s.Page.typeRows();
+            };
+            const short = String(s.Page.typeVerdict(rows(30, 2)));
+            assert.equal(short, s.t('growth.types.tooFew', { type: lang === 'en' ? 'carousel' : 'كاروسيل', n: s.Page.formatCount(2), min: s.Page.formatCount(5) }));
+            assert.equal(short.includes('×'), false);
+            assert.ok(short.includes(lang === 'en' ? '(2 of 5)' : '(2 من 5)'), short);
+            assert.ok(String(s.Page.typeVerdict(rows(30, 5))).includes('×'), 'five is enough');
+            assert.ok(String(s.Page.typeVerdict(rows(4, 30))).includes(lang === 'en' ? '(4 of 5)' : '(4 من 5)'), 'the short one is named, whichever end it is');
+        }
+    });
+
+    it('types that sit on one platform name it where the range mixes platforms, and not otherwise', () => {
+        const en = loadGrowth('en');
+        en.Page.overview = { by_type: [
+            { type: 'VIDEO', posts: 9, avg_views: 7000, platforms: ['facebook'] },
+            { type: 'REELS', posts: 9, avg_views: 300, platforms: ['instagram'] },
+            { type: 'IMAGE', posts: 9, avg_views: 100, platforms: ['facebook', 'instagram'] },
+        ] };
+        assert.deepEqual(plain(en.Page.typeRows()).map((r: Json) => r.label), ['Facebook video', 'Instagram reel', 'Image']);
+        assert.ok(String(en.Page.typeVerdict(en.Page.typeRows())).includes('Facebook video'));
+        const ar = loadGrowth('ar');
+        ar.Page.overview = en.Page.overview;
+        assert.deepEqual(plain(ar.Page.typeRows()).map((r: Json) => r.label), ['فيديو فيسبوك', 'ريل إنستجرام', 'صورة']);
+        const single = loadGrowth('en');
+        single.Page.overview = { by_type: [{ type: 'REELS', posts: 9, avg_views: 300, platforms: ['instagram'] }, { type: 'IMAGE', posts: 9, avg_views: 100, platforms: ['instagram'] }] };
+        assert.deepEqual(plain(single.Page.typeRows()).map((r: Json) => r.label), ['Reel', 'Image'], 'one platform: plain names');
     });
 });

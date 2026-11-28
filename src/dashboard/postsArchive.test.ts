@@ -675,3 +675,74 @@ describe('the new copy is in both languages and passes the voice rules', () => {
         }
     });
 });
+
+// ─── Each Needs-you card offers its real way out (SCHED-L1) ──────────────────────────────────────
+
+describe('a post replaced on purpose (SCHED-L1)', () => {
+    const replaced = (over: Json = {}) => post({ status: 'FAILED', error_log: 'Replaced: the reel is being remade', scheduled_time: at(-(2 * DAY)), ...over });
+
+    it('is Done, not Needs you, and is not in the Needs-you count', () => {
+        const r = load();
+        const groups = r.P.groupQueue([replaced(), post({ id: 'p2', status: 'FAILED', error_log: 'Error validating access token' })], Date.now());
+        assert.deepEqual(plain(groups.done.map((p: Json) => p.id)), ['p1']);
+        assert.deepEqual(plain(groups.attention.map((p: Json) => p.id)), ['p2']);
+        assert.equal(r.P.postCount(groups.attention), 1);
+    });
+
+    it('wears the neutral pill «Replaced on purpose», with Archive first and Delete, and no Publish now or Edit', () => {
+        const r = load();
+        const markup = card(r, replaced());
+        assert.match(markup, /data-status="post\.replaced"/);
+        assert.match(markup, /data-tone="neutral"/);
+        assert.ok(text(markup).includes('Replaced on purpose'));
+        assert.deepEqual(actions(markup).filter((a) => ['publishNow', 'showEditModal', 'archivePost', 'deletePost'].includes(a)), ['archivePost', 'deletePost']);
+        assert.doesNotMatch(markup, /post-card-error/, 'not drawn as an error');
+        assert.match(markup, /btn-primary[^>]*data-action="posts:archivePost"|data-action="posts:archivePost"[^>]*btn-primary|btn btn-primary[^>]*>[^<]*<i[^>]*><\/i>\s*Archive/);
+    });
+
+    it('says it in Arabic: «استُبدل عمدًا»', () => {
+        const r = load('ar');
+        assert.ok(text(card(r, replaced())).includes('استُبدل عمدًا'));
+    });
+
+    it('a failure that is not a replacement keeps Publish now, Edit and the red card', () => {
+        const r = load();
+        const markup = card(r, post({ status: 'FAILED', error_log: 'Error validating access token' }));
+        assert.ok(actions(markup).includes('publishNow') && actions(markup).includes('showEditModal'));
+        assert.match(markup, /post-card-error/);
+        assert.doesNotMatch(markup, /post\.replaced/);
+    });
+
+    it('Archive on it archives the row with an Undo', async () => {
+        const r = load();
+        show(r, [replaced()]);
+        await r.P.archivePost('p1');
+        assert.deepEqual(r.calls, [{ method: 'archive', id: 'p1' }]);
+        assert.equal(r.undos.length, 1);
+    });
+});
+
+describe('a TikTok draft left in the inbox (SCHED-L1)', () => {
+    const draft = (over: Json = {}) => post({ platform: 'tiktok', post_type: 'video', status: 'IN_INBOX', scheduled_time: at(-(35 * DAY)), ...over });
+
+    it('keeps its group, and says how long it has waited, with Archive before Delete log', () => {
+        const r = load();
+        assert.equal(r.P.queueGroupOf(draft(), Date.now()), 'attention');
+        const markup = card(r, draft());
+        assert.ok(text(markup).includes('Waiting in your TikTok inbox for 35 days. Post it from the TikTok app, or archive it here.'), text(markup));
+        const order = actions(markup).filter((a) => ['archivePost', 'deletePost'].includes(a));
+        assert.deepEqual(order, ['archivePost', 'deletePost']);
+    });
+
+    it('says it in Arabic with the real age', () => {
+        const r = load('ar');
+        assert.ok(text(card(r, draft())).includes('ينتظر في صندوق تيك توك منذ 35 يومًا. انشره من تطبيق تيك توك، أو أرشِفه من هنا.'));
+    });
+
+    it('a draft that has waited under the threshold keeps the usual instructions and no Archive', () => {
+        const r = load();
+        const markup = card(r, draft({ scheduled_time: at(-(1 * DAY)) }));
+        assert.ok(text(markup).includes('Open the TikTok notification'));
+        assert.ok(!actions(markup).includes('archivePost'));
+    });
+});

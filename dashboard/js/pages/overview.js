@@ -371,8 +371,9 @@ const OverviewPage = {
                 // …but something has to say the page ARRIVED, and it cannot be
                 // a region inside the container that the same write replaces.
                 // The briefing is the page's actual answer, so announce it.
-                Motion.announce(alerts.length
-                    ? t('overview.attentionCount', { count: alerts.length })
+                const needs = this.needCount(alerts);
+                Motion.announce(needs
+                    ? t('overview.attentionCount', { count: needs })
                     : t('overview.allClear'));
             }
         );
@@ -884,8 +885,14 @@ const OverviewPage = {
 
     // ─── The heartbeat ───────────────────────────────────────────────────────
 
-    /** Events from Meta count as "arriving" when the newest is under this old: a quiet day is normal, a quiet week is not. */
+    /** A channel counts as "arriving" when its newest delivery is under this old: a quiet day is normal, a quiet week is not. */
     EVENTS_FRESH_MS: 24 * 60 * 60 * 1000,
+    /**
+     * No comment delivery to a connected Instagram account for this long is a warning (R1-T6). A week, not the research's three days: the owner's
+     * Instagram got 2 comment events in the 8 days to 28 Nov (Facebook 1–8 a day), so three days warned almost always. A week is also how long
+     * finished jobs are kept (`DONE_JOB_RETENTION_DAYS`), so the warning reads "none in the last 7 days".
+     */
+    COMMENTS_SILENT_MS: 7 * 24 * 60 * 60 * 1000,
 
     /**
      * The one line that answers "is it working?" before "what is wrong?" (U2, DW-T2; research T-d): when the last comment and the last DM came in, whether
@@ -898,19 +905,43 @@ const OverviewPage = {
         const beat = summary && summary.heartbeat && typeof summary.heartbeat === 'object' ? summary.heartbeat : null;
         if (!beat) return [];
         const parts = [];
-        const comment = this.spanWords(beat.lastCommentAt);
-        parts.push({ key: 'comments', level: 'info', icon: 'message-circle',
-            text: comment ? t('overview.heartbeat.comment', { age: comment }) : t('overview.heartbeat.noComment') });
-        const dm = this.spanWords(beat.lastDmAt);
-        parts.push({ key: 'dms', level: 'info', icon: 'send-horizontal',
-            text: dm ? t('overview.heartbeat.dm', { age: dm }) : t('overview.heartbeat.noDm') });
-        const eventAt = beat.lastWebhookAt ? Date.parse(beat.lastWebhookAt) : NaN;
-        if (Number.isFinite(eventAt) && Date.now() - eventAt < this.EVENTS_FRESH_MS) {
-            parts.push({ key: 'events', level: 'ok', icon: 'activity', text: t('overview.heartbeat.eventsOk') });
-        } else {
-            const quiet = this.spanWords(beat.lastWebhookAt);
-            parts.push({ key: 'events', level: 'warn', icon: 'activity',
-                text: quiet ? t('overview.heartbeat.eventsQuiet', { age: quiet }) : t('overview.heartbeat.eventsNone') });
+        const now = Date.now();
+        const ageOf = (iso) => { const at = iso ? Date.parse(iso) : NaN; return Number.isFinite(at) ? now - at : null; };
+        // Two channels, each from its own delivery (R1-T6). `lastWebhookAt` is the newest of both, so DMs alone kept it green while the comment path was silent.
+        // The deliveries are `jobs` rows (matched or not) and finished ones are pruned weekly: null reads "none lately", never "never".
+        if (this.hasModule('keyword_replies')) {
+            const reply = this.spanWords(beat.lastCommentAt);
+            const last = reply ? t('overview.heartbeat.lastReply', { age: reply }) : t('overview.heartbeat.noReply');
+            const gap = ageOf(beat.lastCommentJobAt);
+            const arriving = gap !== null && gap < this.EVENTS_FRESH_MS;
+            // The warning names Instagram, so it reads Instagram's own deliveries: a busy Facebook Page kept the shared clock fresh while Instagram
+            // was silent (seen live on 28 Nov). An older server without the field falls back to the shared clock.
+            const igAt = beat.lastInstagramCommentJobAt !== undefined ? beat.lastInstagramCommentJobAt : beat.lastCommentJobAt;
+            const igGap = ageOf(igAt);
+            const silent = beat.instagramConnected !== false && (igGap === null || igGap >= this.COMMENTS_SILENT_MS);
+            parts.push({ key: 'comments', level: arriving ? 'ok' : (silent ? 'warn' : 'info'), icon: 'message-circle',
+                text: t(arriving ? 'overview.heartbeat.commentsOk' : 'overview.heartbeat.commentsQuiet', { last }),
+                href: this.hasModule('results') ? '#/activity' : '' });
+            if (silent) {
+                const admin = typeof App !== 'undefined' && typeof App.isAdmin === 'function' && App.isAdmin();
+                // The newest delivery is pruned after a week, so an empty answer says "none in the last 7 days", not "never".
+                const sentence = igGap === null
+                    ? t('overview.heartbeat.commentsSilentNone')
+                    : t('overview.heartbeat.commentsSilent', { age: this.spanWords(igAt) });
+                parts.push({ key: 'comments_silent', level: 'warn', icon: 'alert-triangle',
+                    text: `${sentence} — ${t(admin ? 'overview.heartbeat.silentAdmin' : 'overview.heartbeat.silentAsk')}`,
+                    href: admin ? '#/settings?s=platform&card=meta-events' : '' });
+            }
+        }
+        if (this.hasModule('inbox')) {
+            const dm = this.spanWords(beat.lastDmAt);
+            const last = dm ? t('overview.heartbeat.lastDm', { age: dm }) : t('overview.heartbeat.noDm');
+            const gap = ageOf(beat.lastDmJobAt);
+            const arriving = gap !== null && gap < this.EVENTS_FRESH_MS;
+            // A quiet day without DMs is normal, so it is neutral, never amber: only the comment path has a silence warning (R1-T15: colour only what needs action).
+            parts.push({ key: 'dms', level: arriving ? 'ok' : 'info', icon: 'send-horizontal',
+                text: t(arriving ? 'overview.heartbeat.messagesOk' : 'overview.heartbeat.messagesQuiet', { last }),
+                href: '#/inbox?filter=all' });
         }
         const worker = beat.worker && typeof beat.worker === 'object' ? beat.worker : null;
         if (worker && worker.lastSeenAt) {
@@ -926,7 +957,7 @@ const OverviewPage = {
         if (!parts.length) return '';
         return html`
             <ul class="heartbeat" aria-label="${t('overview.heartbeat.label')}">
-                ${parts.map((part) => html`<li class="heartbeat-item heartbeat-${html.raw(part.level)}" data-heartbeat="${part.key}"><i data-lucide="${part.icon}" aria-hidden="true"></i><span>${part.text}</span></li>`)}
+                ${parts.map((part) => html`<li class="heartbeat-item heartbeat-${html.raw(part.level)}" data-heartbeat="${part.key}"><i data-lucide="${part.icon}" aria-hidden="true"></i>${part.href ? html`<a class="heartbeat-link" href="${part.href}">${part.text}</a>` : html`<span>${part.text}</span>`}</li>`)}
             </ul>
         `;
     },
@@ -1244,7 +1275,7 @@ const OverviewPage = {
         const studioIcon = { mac_signed_out: 'key-round', worker_offline: 'laptop', tiktok_draft: 'music-2', reel_review: 'scissors' };
         const out = [];
         let threadsDone = false;
-        const params = (item) => Attention.studioParams(item, (n) => UI.formatNumber(n));
+        const params = (item) => Attention.studioParams(item, (n) => UI.formatNumber(n), (days) => t('overview.age.days', { count: days }));
 
         items.forEach((item) => {
             const verb = t(item.action.verb);
@@ -1275,6 +1306,18 @@ const OverviewPage = {
             if (item.type === 'post_failed' || item.type === 'post_failed_old') {
                 const old = item.type === 'post_failed_old';
                 const ids = this.detailIds(item.detail && item.detail.ids);
+                // Every reason is "replaced on purpose" (TODAY-L1): nothing to fix, so it is information, outside the count, with Archive as before.
+                const reasons = item.detail && Array.isArray(item.detail.reasons) ? item.detail.reasons : [];
+                if (!old && reasons.length > 0 && reasons.every((r) => r && r.reason === 'replaced')) {
+                    const replaced = {
+                        key: item.type, level: 'info', icon: 'archive',
+                        title: t('overview.alert.replacedPosts', { count }), body: t('overview.alert.replacedPostsBody'),
+                        action: verb, href: item.action.href,
+                    };
+                    if (canClear && ids.length) replaced.clear = { kind: 'archive', ids, count, icon: 'eye-off', button: t('overview.archiveBtn', { count }) };
+                    out.push(replaced);
+                    return;
+                }
                 const alert = {
                     key: item.type, level: old ? 'info' : 'danger', icon: old ? 'archive' : 'image-off',
                     title: old ? t('overview.alert.failedOld', { count, days: Number(item.sentence.params && item.sentence.params.days) || 14 }) : t('overview.alert.failedPosts', { count }),
@@ -1310,11 +1353,17 @@ const OverviewPage = {
             }
 
             // The Studio's four: the server's own sentence, and its `.body`.
-            out.push({
+            const studio = {
                 key: item.type, level: Attention.studioLevel(item), icon: studioIcon[item.type] || 'info',
                 title: t(item.sentence.key, params(item)), body: t(`${item.sentence.key}.body`),
                 action: verb, href: item.action.href,
-            });
+            };
+            // TikTok drafts nobody will post: Archive them from here, with Undo, like failed posts (TODAY-L2).
+            if (item.type === 'tiktok_draft') {
+                const ids = this.detailIds(item.detail && item.detail.ids);
+                if (canClear && ids.length) studio.clear = { kind: 'archive', ids, count: ids.length, icon: 'eye-off', button: t('overview.archiveBtn', { count: ids.length }) };
+            }
+            out.push(studio);
         });
         return out;
     },
@@ -1408,8 +1457,51 @@ const OverviewPage = {
             .map((x) => x.a);
     },
 
+    /** How many alerts need the owner: danger and warning only (R1-T15). Info cards are worth knowing, and are not counted. */
+    needCount(alerts) {
+        return (Array.isArray(alerts) ? alerts : []).filter((a) => a && a.level !== 'info').length;
+    },
+
+    /** One alert card. */
+    renderAlertCard(a) {
+        return html`
+            <div class="alert-card alert-${html.raw(a.level)}">
+                <span class="alert-icon"><i data-lucide="${a.icon}" aria-hidden="true"></i></span>
+                <div>
+                    <h3>${a.title}</h3>
+                    <p>${a.body}</p>
+                    ${a.reasons && a.reasons.length ? html`<ul class="alert-reasons">${a.reasons.map((line) => html`<li>${line}</li>`)}</ul>` : ''}
+                    ${a.clear ? html`
+                        <div class="alert-clear">
+                            ${a.clear.line ? html`<p class="alert-clear-line">${a.clear.line}</p>` : ''}
+                            ${UI.button({
+                                variant: 'secondary', size: 'sm', icon: a.clear.icon, label: a.clear.button,
+                                action: 'overview:clear', data: { key: a.key },
+                            })}
+                        </div>
+                    ` : ''}
+                    ${a.target ? html`<button type="button" class="alert-link" data-action="app:navigate" data-target="${a.target}"${a.query ? html` data-query="${a.query}"` : ''}>
+                        ${a.action}
+                        <i data-lucide="arrow-right" aria-hidden="true"></i>
+                    </button>` : a.href ? html`<a class="alert-link" href="${a.href}">
+                        ${a.action}
+                        <i data-lucide="arrow-right" aria-hidden="true"></i>
+                    </a>` : ''}
+                </div>
+            </div>
+        `;
+    },
+
+    /** A phone (860 px and below), where the "Also worth knowing" group starts folded. Unknown (no matchMedia) reads as not a phone. */
+    isPhone() {
+        try { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !!window.matchMedia('(max-width: 860px)').matches; } catch { return false; }
+    },
+
     renderBriefing(alerts, at, attentionRes) {
-        const count = alerts.length;
+        // The heading counts what needs the owner (danger and warning); the info cards are a quieter group below it (R1-T15).
+        const needs = alerts.filter((a) => a.level !== 'info');
+        const info = alerts.filter((a) => a.level === 'info');
+        const count = needs.length;
         return html`
             <section class="briefing" aria-labelledby="briefing-heading">
                 <div class="briefing-head">
@@ -1423,7 +1515,7 @@ const OverviewPage = {
                 </div>
                 ${this.renderHeartbeat(attentionRes)}
                 ${count === 0 ? html`
-                    <div class="alert-card alert-success">
+                    <div class="alert-card alert-success briefing-clear">
                         <span class="alert-icon"><i data-lucide="check-circle" aria-hidden="true"></i></span>
                         <div>
                             <h3>${t('overview.allClear')}</h3>
@@ -1432,34 +1524,17 @@ const OverviewPage = {
                     </div>
                 ` : html`
                     <div class="briefing-list">
-                        ${alerts.map((a) => html`
-                            <div class="alert-card alert-${html.raw(a.level)}">
-                                <span class="alert-icon"><i data-lucide="${a.icon}" aria-hidden="true"></i></span>
-                                <div>
-                                    <h3>${a.title}</h3>
-                                    <p>${a.body}</p>
-                                    ${a.reasons && a.reasons.length ? html`<ul class="alert-reasons">${a.reasons.map((line) => html`<li>${line}</li>`)}</ul>` : ''}
-                                    ${a.clear ? html`
-                                        <div class="alert-clear">
-                                            ${a.clear.line ? html`<p class="alert-clear-line">${a.clear.line}</p>` : ''}
-                                            ${UI.button({
-                                                variant: 'secondary', size: 'sm', icon: a.clear.icon, label: a.clear.button,
-                                                action: 'overview:clear', data: { key: a.key },
-                                            })}
-                                        </div>
-                                    ` : ''}
-                                    ${a.target ? html`<button type="button" class="alert-link" data-action="app:navigate" data-target="${a.target}"${a.query ? html` data-query="${a.query}"` : ''}>
-                                        ${a.action}
-                                        <i data-lucide="arrow-right" aria-hidden="true"></i>
-                                    </button>` : a.href ? html`<a class="alert-link" href="${a.href}">
-                                        ${a.action}
-                                        <i data-lucide="arrow-right" aria-hidden="true"></i>
-                                    </a>` : ''}
-                                </div>
-                            </div>
-                        `)}
+                        ${needs.map((a) => this.renderAlertCard(a))}
                     </div>
                 `}
+                ${info.length ? html`
+                    <details class="briefing-more"${this.isPhone() ? '' : html.raw(' open')}>
+                        <summary>${t('overview.alsoKnow')} <span class="briefing-more-count">${UI.formatNumber(info.length)}</span></summary>
+                        <div class="briefing-list">
+                            ${info.map((a) => this.renderAlertCard(a))}
+                        </div>
+                    </details>
+                ` : ''}
                 <p class="form-hint mbs-3 briefing-help">${UI.helpLink('getting-started', t('help.link.gettingStarted'))}</p>
             </section>
         `;

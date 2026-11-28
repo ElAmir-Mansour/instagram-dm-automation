@@ -231,7 +231,9 @@ describe('Overview — the briefing (O7 O8 O10 O11)', () => {
         assert.equal(alerts[1].title, s.t('overview.alert.tokenUnknown'), 'stable within a level');
         const at = new Date('2026-09-27T14:05:00');
         const markup = String(O.renderBriefing(alerts, at));
-        assert.ok(markup.includes(s.t('overview.attentionCount', { count: 4 })), 'the heading counts');
+        assert.ok(markup.includes(s.t('overview.attentionCount', { count: 3 })), 'the heading counts danger and warning only: the info card is not counted');
+        assert.ok(!markup.includes(s.t('overview.attentionCount', { count: 4 })));
+        assert.ok(markup.indexOf('class="briefing-more"') > markup.lastIndexOf('alert-warning'), 'the info card sits in the quieter group, after the counted ones');
         assert.ok(markup.includes(s.t('overview.asOf', { time: s.UI.formatTime(at) })), 'as of HH:MM');
         assert.ok(markup.includes('data-action="overview:refresh"'));
         assert.ok(markup.includes('href="#/inbox?filter=todo"'), 'the server’s own link, to the To do list');
@@ -667,7 +669,7 @@ describe('Growth — a direction on the KPIs, from the server’s previous windo
     function kpis(previous: Json, lang: 'ar' | 'en' = 'en') {
         const s = load(lang);
         const G = s.pages.Growth;
-        G.overview = { kpis: { views: 14009, reach: 5200, saves: 40, shares: 12, engagement_rate: 0.05 }, previous, trend: [] };
+        G.overview = { kpis: { views: 14009, reach: 5200, reach_per_day: 186, saves: 40, shares: 12, engagement_rate: 0.05 }, previous, trend: [] };
         G.status = G.normalizeStatus({ instagram: 'ok', facebook: 'ok', missing: [], lastSync: ago(3600 * 1000) });
         G.days = 28;
         return { s, card: (key: string) => String(G.kpiCard({ key, icon: 'eye' })) };

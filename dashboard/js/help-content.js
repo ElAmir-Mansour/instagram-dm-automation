@@ -161,20 +161,24 @@ const HelpContent = {
                     title: { ar: 'شاشة «اليوم»: ما هو بحاجة إليك', en: 'Today: what needs you' },
                     body: {
                         ar: [
-                            'تبدأ شاشة **اليوم** بسطر واحد يجيب عن سؤال «هل يعمل كل شيء؟»: آخر تعليق وصل، وآخر رسالة خاصة، وهل تصل الأحداث من ميتا، وهل عامل الماك متصل. بعده تأتي البطاقات، وكل بطاقة فعل واحد ورابط يفتح هذه العناصر بالذات.',
+                            'تبدأ شاشة **اليوم** بسطر واحد يجيب عن سؤال «هل يعمل كل شيء؟»: هل تصل التعليقات وآخر ردّ تلقائي، وهل تصل الرسائل وآخر رسالة خاصة (كلٌّ على سطر)، وهل عامل الماك متصل. وإن لم يصل أي تعليق من إنستجرام أسبوعًا كاملًا ظهر تحذير يدلّك على وجهة أحداث ميتا. بعده تأتي البطاقات، وكل بطاقة فعل واحد ورابط يفتح هذه العناصر بالذات.',
                             'القائمة كلها يبنيها الخادم، فهي الرقم نفسه الذي تراه على شارة «الرسائل». لا تحسب الشاشة شيئًا بنفسها.',
                             { dl: [
-                                ['منشورات فشل نشرها', 'تحت البطاقة سطر لكل سبب مع عدده وعمره (أو تاريخه بالسنة إن لم يحن موعده بعد): قاعدة تيك توك، أو منشور استبدلته عمدًا (لا شيء لإصلاحه، أرشِفه)، أو مشكلة في الوسائط. «أرشِف هذه» تضعها في «المؤرشفة» بضغطة واحدة ومعها «تراجع».'],
+                                ['منشورات فشل نشرها', 'تحت البطاقة سطر لكل سبب مع عدده وعمره (أو تاريخه بالسنة إن لم يحن موعده بعد): قاعدة تيك توك، أو مشكلة في الوسائط. «أرشِف هذه» تضعها في «المؤرشفة» بضغطة واحدة ومعها «تراجع». أما منشور استبدلته عمدًا فلا شيء فيه لإصلاحه: ليس أحمر ولا يدخل في العدّ، وهو موصوف أدناه.'],
+                                ['ما الذي يعدّه العنوان', 'العنوان، مثل «3 أشياء بحاجة إليك»، يعدّ البطاقات الحمراء والعنبرية فقط. أما الرمادية فتحت «للعلم» (مطويّة على الهاتف): منشور استُبدل عمدًا، ومسودات تيك توك التي لم تُنشر، وإخفاقات مضى عليها أكثر من 14 يومًا. ولكلٍّ منها زر «أرشِف» ومعه «تراجع».'],
+                                ['مسودات تيك توك', 'مقاطع بقيت في صندوق تيك توك أكثر من 3 أيام: «4 مسودات على تيك توك لم تُنشر · أقدمها منذ 35 يومًا». لا يُنشر على تيك توك إلا من تطبيقه، فانشرها هناك أو أرشِفها من هنا. ولا تدخل في عدّاد الاستوديو.'],
                                 ['فشل قديم', 'الفشل الذي مضى عليه أكثر من 14 يومًا يصبح سطرًا هادئًا بعدد فقط، لا بطاقة حمراء. يبقى محسوبًا في الجدولة حتى تؤرشفه.'],
                                 ['محادثات تنتظرك', 'تبدأ البطاقة بمهلة الردّ كما في «الرسائل»: «آخر رسالة منذ 22 ساعة · المتبقي للردّ: ساعتان». يُحسب الوقت من آخر رسالة كتبها العميل، لا من لحظة تحويل المحادثة إليك. وإن كانت نافذة ميتا (24 ساعة) قد أُغلقت فلا يستطيع ردٌّ من هنا أن يصل إليها: ردّ من تطبيق إنستجرام، ثم اضغط «تم التعامل» لتُخرجها من قائمتك، وتعود من تلقاء نفسها إن كتب صاحبها مجددًا.'],
                             ] },
                             { tip: 'لا تسأل الشاشة «هل أنت متأكد؟»: كل إجراء يمكن التراجع عنه من الإشعار الذي يظهر بعده، والمشاهد لا يرى هذه الأزرار أصلًا.' },
                         ],
                         en: [
-                            '**Today** opens with one line that answers “is it working?”: the last comment that came in, the last DM, whether events are arriving from Meta, and whether the Mac worker is online. The cards come after it, each with one verb and a link that opens exactly those items.',
+                            '**Today** opens with one line that answers “is it working?”: whether comments are arriving and the last keyword reply, whether messages are arriving and the last DM (each on its own line), and whether the Mac worker is online. If no comment has arrived from Instagram for a whole week, a warning points you to where Meta sends your events. The cards come after it, each with one verb and a link that opens exactly those items.',
                             'The whole list is built by the server, so it is the same number the **Inbox** badge shows. The screen counts nothing of its own.',
                             { dl: [
-                                ['Posts that failed', 'Under the card there is one line per reason with its count and age (or its date, with the year, for one whose time is still ahead): a TikTok rule, a post you replaced on purpose (nothing to fix: archive it), a media problem. **Archive these** puts them under Archived in one tap, with an **Undo**.'],
+                                ['Posts that failed', 'Under the card there is one line per reason with its count and age (or its date, with the year, for one whose time is still ahead): a TikTok rule, a media problem. **Archive these** puts them under Archived in one tap, with an **Undo**. A post you replaced on purpose has nothing to fix: it is not red and not counted, see below.'],
+                                ['What the heading counts', 'The heading, “3 things need you”, counts only the red and amber cards. The grey ones are under **Also worth knowing** (folded on a phone): a post replaced on purpose, TikTok drafts you have not posted, failures older than 14 days. Each has its own **Archive** button and an **Undo**.'],
+                                ['TikTok drafts', 'Videos sitting in your TikTok inbox for more than 3 days: “4 TikTok drafts never posted · the oldest is 35 days old”. TikTok posts only from its own app, so post them there, or archive them here. The Studio badge does not count them.'],
                                 ['Older failures', 'A failure more than 14 days old becomes one quiet line with a number, not a red card. It stays counted in the Scheduler until you archive it.'],
                                 ['Conversations waiting for you', 'The card leads with the reply window, as the **Inbox** does: “Last message 22 hours ago · 2 hours left to reply”. It counts from the customer’s last message, not from when the chat was handed to you. When Meta’s 24-hour window has closed, a reply from here can no longer reach them: reply from the Instagram app, then **Mark handled** takes them off your list, and they come back by themselves if the person writes again.'],
                             ] },
@@ -1883,7 +1887,7 @@ const HelpContent = {
                             'كل الأرقام في **الأداء** عن الفترة التي تختارها في الأعلى: آخر 7 أيام أو 28 أو 90.',
                             { dl: [
                                 ['المتابعون', 'كم حساب يتابعك الآن، والفرق عن بداية الفترة.'],
-                                ['الوصول', 'كم حساباً مختلفاً رأى منشوراتك. ومن رأى المنشور ثلاث مرات يُحسب مرة واحدة.'],
+                                ['الوصول اليومي (متوسط)', 'كم حساباً رأى منشوراتك يومياً في المتوسط، على إنستجرام وفيسبوك. لا يصح جمع الوصول عبر الأيام لأن الشخص نفسه يُحسب أكثر من مرة، لذلك تعرض البطاقة متوسطاً يومياً على الأيام التي قِيست.'],
                                 ['المشاهدات', 'كم مرة عُرض محتواك، وتُحسب كل المشاهدات المتكررة من الشخص نفسه.'],
                                 ['معدل التفاعل', 'التفاعلات (إعجاب وتعليق وحفظ ومشاركة) مقسومة على الوصول: من بين من رأوا المنشور، كم شخصاً تفاعل؟'],
                                 ['الحفظ', 'كم مرة حفظ الناس منشورك ليرجعوا إليه. من أقوى الإشارات على أن المحتوى مفيد.'],
@@ -1891,13 +1895,13 @@ const HelpContent = {
                                 ['متوسط المشاهدة', 'كم ثانية يشاهدون ريلزك في المتوسط. أول ثلاث ثوانٍ تقرر هل يكملون أم يمرّون.'],
                                 ['من يراك', 'الوصول مقسوم بين متابعيك وأشخاص جدد. إن كان أغلبه أشخاصاً جدداً، فإنستجرام يعرض محتواك خارج دائرتك، والمطلوب أن تجعلهم يكملون المشاهدة.'],
                             ] },
-                            { note: 'الشرطة «—» معناها أن الرقم لم يُقَس، لا أنه صفر. بجانبها مكتوب السبب: إذن مفقود، أو لم تتم مزامنة، أو إنستجرام لا يتيح هذا الرقم لحسابك.' },
+                            { note: 'الشرطة «—» معناها أن الرقم لم يُقَس، لا أنه صفر. بجانبها مكتوب السبب: إذن مفقود، أو لم تتم مزامنة، أو إنستجرام لا يتيح هذا الرقم لحسابك. وفي جدول المنشورات تعني الشرطة على منشور فيسبوك له مشاهدات أن فيسبوك لم يُبلغ عن هذا الرقم.' },
                         ],
                         en: [
                             'Every number under **Performance** covers the period you pick at the top: the last 7, 28 or 90 days.',
                             { dl: [
                                 ['Followers', 'How many accounts follow you now, and the change since the start of the period.'],
-                                ['Reach', 'How many different accounts saw your posts. Someone who saw a post three times counts once.'],
+                                ['Reach per day (average)', 'On average, how many accounts saw your posts each day, on Instagram and Facebook. Reach cannot be added across days without counting the same person again, so the card shows a daily average over the days that were measured.'],
                                 ['Views', 'How many times your content was shown, counting repeat views by the same person.'],
                                 ['Engagement rate', 'Interactions (likes, comments, saves, shares) divided by reach: of the people who saw a post, how many did something?'],
                                 ['Saves', 'How often people saved a post to come back to. One of the strongest signs that content is useful.'],
@@ -1905,7 +1909,7 @@ const HelpContent = {
                                 ['Avg. watch time', 'How many seconds people watch your reels, on average. The first three seconds decide whether they stay.'],
                                 ['Who sees you', 'Reach split between your followers and new people. When most of it is new people, Instagram is already showing you beyond your circle, and the job is to keep them watching.'],
                             ] },
-                            { note: 'A dash “—” means the number was not measured, not that it is zero. The reason is written beside it: a missing permission, no sync yet, or a number Instagram does not give for your account.' },
+                            { note: 'A dash “—” means the number was not measured, not that it is zero. The reason is written beside it: a missing permission, no sync yet, or a number Instagram does not give for your account. In the posts table, a dash on a Facebook post that has views means Facebook did not report that number.' },
                         ],
                     },
                 },

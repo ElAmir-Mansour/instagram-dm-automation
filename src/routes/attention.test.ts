@@ -103,7 +103,9 @@ describe('GET /attention: who it answers', () => {
         const { res } = await get({ userId: 'u-1', role: 'user', tenantId: TENANT }, {}, connectedTenant);
         assert.equal(res.statusCode, 200);
         assert.deepEqual(Object.keys(res.body).sort(), ['checkedAt', 'counts', 'heartbeat', 'items']);
-        assert.deepEqual(Object.keys(res.body.heartbeat).sort(), ['lastCommentAt', 'lastDmAt', 'lastWebhookAt', 'queue', 'worker']);
+        // R1-T6 added the two channel deliveries and a connected flag (a boolean, never an id): additive to the contract.
+        assert.deepEqual(Object.keys(res.body.heartbeat).sort(), ['instagramConnected', 'lastCommentAt', 'lastCommentJobAt', 'lastDmAt', 'lastDmJobAt', 'lastInstagramCommentJobAt', 'lastWebhookAt', 'queue', 'worker']);
+        assert.equal(typeof res.body.heartbeat.instagramConnected, 'boolean');
         assert.deepEqual(Object.keys(res.body.heartbeat.queue).sort(), ['failed', 'oldestPendingAt', 'pending']);
         assert.deepEqual(Object.keys(res.body.heartbeat.worker).sort(), ['lastSeenAt', 'online']);
         assert.deepEqual(res.body.items, []);

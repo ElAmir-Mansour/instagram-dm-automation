@@ -247,8 +247,13 @@ describe('GET /stats/failures (A5)', () => {
         assert.deepEqual(q!.params, [TENANT, 30]);
     });
 
-    it('defaults to 30 days and clamps what it is given', async () => {
-        assert.deepEqual((await call('get', '/stats/failures', { query: {} })).sent[0]!.params, [TENANT, 30]);
+    it('follows Numbers\' range (NUM-9): no days, or days=all, is all time with no window; a number is clamped to 365', async () => {
+        for (const query of [{}, { days: 'all' }]) {
+            const { res, sent } = await call('get', '/stats/failures', { query });
+            assert.deepEqual(sent[0]!.params, [TENANT]);
+            assert.equal(/make_interval/.test(sent[0]!.sql), false, 'all time has no window');
+            assert.equal(res.body.days, null);
+        }
         assert.deepEqual((await call('get', '/stats/failures', { query: { days: '99999' } })).sent[0]!.params, [TENANT, 365]);
     });
 
@@ -257,7 +262,7 @@ describe('GET /stats/failures (A5)', () => {
             { error_log: 'Private Reply Failed: Error validating access token (Code: 190)', count: 7, last_at: new Date('2026-09-26T08:00:00Z'), total: 12 },
             { error_log: 'Skipped: recipient already received an automated DM within 24 hours.', count: 5, last_at: new Date('2026-09-27T08:00:00Z'), total: 12 },
         ];
-        const { res } = await call('get', '/stats/failures', { query: {} }, () => ({ rows }));
+        const { res } = await call('get', '/stats/failures', { query: { days: '30' } }, () => ({ rows }));
         assert.deepEqual(res.body, {
             days: 30,
             total: 12,

@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isMissingSchema, isMissingTable, newestOf, SHORT_KEYWORD_MAX_LENGTH, STORAGE_TIER_BYTES, toIso } from './health.js';
+import { isMissingSchema, isMissingTable, newestOf, SHORT_KEYWORD_MAX_LENGTH, STORAGE_TIER_BYTES, TENANT_HEALTH_SQL, toIso, toTenantHealthRow } from './health.js';
 
 describe('toIso', () => {
     it('passes a Date through as ISO', () => {
@@ -104,5 +104,30 @@ describe('thresholds', () => {
 
     it('reports the Supabase free tier, which is what the percentage is against', () => {
         assert.equal(STORAGE_TIER_BYTES, 500 * 1024 * 1024);
+    });
+});
+
+describe('the per-kind delivery columns (R1-T6)', () => {
+    it('asks for the newest comment.process and dm.process job apart, from the same lateral that dates lastWebhookAt', () => {
+        assert.match(TENANT_HEALTH_SQL, /MAX\(j\.created_at\) FILTER \(WHERE j\.kind = 'comment\.process'\) AS last_comment_job_at/);
+        assert.match(TENANT_HEALTH_SQL, /MAX\(j\.created_at\) FILTER \(WHERE j\.kind = 'dm\.process'\)\s+AS last_dm_job_at/);
+        assert.match(TENANT_HEALTH_SQL, /q\.last_comment_job_at,\s+q\.last_dm_job_at,\s+q\.last_ig_comment_job_at,/);
+        // Instagram's own comment deliveries: a busy Facebook Page must not keep the three-day warning quiet.
+        assert.match(TENANT_HEALTH_SQL, /FILTER \(WHERE j\.kind = 'comment\.process' AND j\.tenant_key = c\.instagram_page_id\) AS last_ig_comment_job_at/);
+    });
+
+    it('maps them to ISO strings, and keeps a quiet comment path apart from a busy DM path', () => {
+        const dm = new Date('2026-11-28T08:00:00.000Z');
+        const row = toTenantHealthRow({
+            id: 't', name: 'A', is_active: true, instagram_page_id: 'ig', facebook_page_id: null, token_status: null, token_last_checked_at: null,
+            token_error: null, token_expires_at: null, token_data_access_expires_at: null, last_comment_at: null, last_inbound_dm_at: dm,
+            last_job_at: dm, last_comment_job_at: null, last_dm_job_at: dm, last_ig_comment_job_at: null, dm_this_hour: 0, jobs_pending: 0, jobs_running: 0, jobs_failed: 0,
+            jobs_oldest_pending_at: null, posts_pending: 0, posts_failed_7d: 0, posts_failed_open: 0,
+        } as never);
+        assert.equal(row.lastCommentJobAt, null);
+        assert.equal(row.lastInstagramCommentJobAt, null);
+        assert.equal(row.lastDmJobAt, dm.toISOString());
+        assert.equal(row.lastWebhookAt, dm.toISOString());
+        assert.equal(row.instagramConnected, true);
     });
 });

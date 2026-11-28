@@ -45,6 +45,7 @@
 }
 .heartbeat-item { display: inline-flex; align-items: center; gap: var(--space-1); min-inline-size: 0; }
 .heartbeat-item [data-lucide] { inline-size: var(--icon-sm); block-size: var(--icon-sm); flex: none; }
+.heartbeat-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .heartbeat-ok { color: var(--success-text); }
 .heartbeat-warn { color: var(--warning-text); }
 

@@ -223,13 +223,17 @@ export function mapFbPost(raw: any): MappedPost | null {
 /** Facebook post insights, renamed. `likes` is every reaction, summed: Facebook's counterpart of a like. */
 export function mapFbInsights(data: unknown): PostMetrics {
     const v = insightValues(data);
+    const views = num(v.post_media_view);
+    // A post with views cannot have a reach, a watch time or a video-view count of 0: Facebook did not
+    // report it. Stored as null (it overwrites an older 0 in the merge), so no reader counts it as a zero.
+    const reported = (n: number | undefined): number | null | undefined => (n === 0 && views !== undefined && views > 0 ? null : n);
     return compactMetrics<PostMetrics>({
-        views: num(v.post_media_view),
-        reach: num(v.post_total_media_view_unique),
+        views,
+        reach: reported(num(v.post_total_media_view_unique)),
         clicks: num(v.post_clicks),
         likes: sumValues(v.post_reactions_by_type_total),
-        video_views: num(v.post_video_views),
-        avg_watch_time_ms: num(v.post_video_avg_time_watched),
+        video_views: reported(num(v.post_video_views)),
+        avg_watch_time_ms: reported(num(v.post_video_avg_time_watched)),
     });
 }
 

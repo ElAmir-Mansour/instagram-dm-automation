@@ -167,9 +167,15 @@ describe('GET /api/meta/webhooks', () => {
         db.jobs.push({ kind: 'dm.process', tenant_key: '200000000000001', created_at: new Date('2026-10-30T10:00:00Z') });
         db.jobs.push({ kind: 'comment.process', tenant_key: '17841400000000002', created_at: new Date('2026-10-30T11:00:00Z') });
         const mine = await api('GET', '/webhooks');
-        assert.deepEqual(mine.json.lastEvents, { instagram: '2026-10-28T10:00:00.000Z', facebook: '2026-10-30T10:00:00.000Z', whatsapp: null });
+        assert.deepEqual(mine.json.lastEvents, {
+            instagram: '2026-10-28T10:00:00.000Z', facebook: '2026-10-30T10:00:00.000Z', whatsapp: null,
+            byKind: { instagram: { comment: '2026-10-28T10:00:00.000Z', message: null }, facebook: { comment: null, message: '2026-10-30T10:00:00.000Z' } },
+        });
         const theirs = await api('GET', '/webhooks', { session: { ...ADMIN_SESSION, tenantId: OTHER_TENANT } });
-        assert.deepEqual(theirs.json.lastEvents, { instagram: '2026-10-30T11:00:00.000Z', facebook: null, whatsapp: null });
+        assert.deepEqual(theirs.json.lastEvents, {
+            instagram: '2026-10-30T11:00:00.000Z', facebook: null, whatsapp: null,
+            byKind: { instagram: { comment: '2026-10-30T11:00:00.000Z', message: null }, facebook: { comment: null, message: null } },
+        });
     });
 
     it('still answers when the events of this workspace cannot be read: the card then goes without them', async () => {
