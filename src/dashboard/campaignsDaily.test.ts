@@ -142,7 +142,7 @@ describe('the other form of an Arabic keyword (DW-K3)', () => {
 
 describe('the "Also add" buttons (DW-K3)', () => {
     it('are drawn in the inspector with the form to add, in both languages', () => {
-        for (const [lang, label] of [['en', 'Also add:'], ['ar', 'أضف أيضاً:']] as const) {
+        for (const [lang, label] of [['en', 'Also add:'], ['ar', 'أضف أيضًا:']] as const) {
             const { page } = load(lang);
             const { verdict } = page.matchVerdict('كتاب', 'word');
             const markup = String(verdict);

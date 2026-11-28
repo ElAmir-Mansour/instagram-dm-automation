@@ -17,6 +17,7 @@
  *   connected                    Connected                «متصل»                              «مربوط»
  *   the reels page               Reels                    «الريلز»                            Monteur / «المونتير» (as a PAGE or TAB name)
  *   the log page                 Log                      «السجل»                             "Activity Log", «سجل النشاط»
+ *   the platform admin           platform admin           «مشرف المنصة»                       "platform administrator", "account manager"; «مسؤول المنصة», «مدير المنصة», «من يدير المنصة», «مدير الحساب» (R4-F18)
  *
  * WHAT IS SCANNED, and nothing else:
  *   - Both dashboard dictionaries (`dashboard/js/i18n.ar.js`, `i18n.en.js`): every VALUE, evaluated, as check-voice.mjs reads them.
@@ -103,6 +104,9 @@ export const RULES = [
     { id: 'scheduler-name', use: 'the page is "Scheduler" / «الجدولة»: "Posts Scheduler" is its old name', en: en('Posts[\\s\\u00a0]+Scheduler'), ar: NEVER },
     { id: 'results-name', use: 'the page is "Results" / «النتائج»: «التحليلات» is its old name', en: NEVER, ar: ar('تحليلات') },
     { id: 'log-name', use: 'one name for the page: "Log" / «السجل», not "Activity Log" / «سجل النشاط»', en: en('activity[\\s\\u00a0]+log'), ar: ar('سجل[\\s\\u00a0]+النشاط') },
+    // R4-F18: one name for the person who runs the platform. They have no other name in copy: the Meta "ad account manager" is «مدير الإعلانات», a Page's admin is «مدير الصفحة».
+    { id: 'platform-admin-ar', use: 'say «مشرف المنصة» for the person who runs the platform: «مسؤول المنصة», «مدير المنصة», «من يدير المنصة», «مدير الحساب» and «مسؤول مساحة عملك» are retired (R4-F18)', en: NEVER, ar: ar('مسؤول[\\s\\u00a0]+(?:المنصة|مساحة[\\s\\u00a0]+عملك)|مدير[\\s\\u00a0]+(?:المنصة|الحساب|حسابك|حسابي)|(?:من|ممن)[\\s\\u00a0]+يدير[\\s\\u00a0]+المنصة') },
+    { id: 'platform-admin-en', use: 'say "platform admin" (or "your platform admin" in workspace copy), not "platform administrator", "account manager" or "the person who runs your workspace" (R4-F18)', en: en('platform[\\s\\u00a0]+administrators?|account[\\s\\u00a0]+managers?|person[\\s\\u00a0]+who[\\s\\u00a0]+runs[\\s\\u00a0]+(?:your[\\s\\u00a0]+workspace|the[\\s\\u00a0]+platform)'), ar: NEVER },
 ];
 
 // ─── What is scanned ───────────────────────────────────────────────────────────────────────────────────────────────────

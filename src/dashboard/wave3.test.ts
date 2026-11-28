@@ -282,7 +282,7 @@ describe('Analytics — the window (A1)', () => {
         await settle();
         assert.deepEqual(plain(s.calls.find((c) => c.method === 'getStats')!.args), [28]);
         let page = s.dom.get('page-container')!.innerHTML;
-        assert.ok(page.includes('<p class="stat-sub" data-window>آخر 28 يوماً</p>'));
+        assert.ok(page.includes('<p class="stat-sub" data-window>آخر 28 يومًا</p>'));
         assert.match(page, /id="analytics-range-28"[^>]*aria-pressed="true"/);
 
         s.calls.length = 0;

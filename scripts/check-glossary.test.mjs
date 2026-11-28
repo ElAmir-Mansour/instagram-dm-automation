@@ -107,6 +107,15 @@ describe('what each rule catches', () => {
         ['needs-you', 'ar', 'المحادثات التي احتاجت إليك'],
         ['log-name', 'en', 'Open the Activity Log'],
         ['log-name', 'ar', 'افتح سجل النشاط'],
+        ['platform-admin-ar', 'ar', 'اطلب من مسؤول المنصة'],
+        ['platform-admin-ar', 'ar', 'وضعه مدير المنصة'],
+        ['platform-admin-ar', 'ar', 'اطلب ممن يدير المنصة تفعيلها'],
+        ['platform-admin-ar', 'ar', 'يربط مسؤول مساحة عملك حساباتك'],
+        ['platform-admin-ar', 'ar', 'يغيّره مدير الحساب'],
+        ['platform-admin-ar', 'ar', 'شارك إنفاقي مع مدير حسابي'],
+        ['platform-admin-en', 'en', 'Ask the platform administrator'],
+        ['platform-admin-en', 'en', 'Your account manager can see it'],
+        ['platform-admin-en', 'en', 'the person who runs your workspace connects them'],
     ];
     for (const [rule, lang, text] of cases) {
         it(`${rule} (${lang}): ${text}`, () => {
@@ -122,7 +131,7 @@ describe('what each rule catches', () => {
     });
 
     it('keeps the rule set small and every rule explained', () => {
-        assert.equal(RULES.length, 16);
+        assert.equal(RULES.length, 18);
         for (const r of RULES) assert.ok(r.use.length > 20, r.id);
     });
 });
@@ -132,6 +141,14 @@ describe('what each rule lets through', () => {
         for (const [lang, text] of [
             ['en', 'Workspaces'], ['en', 'Keyword reply'], ['en', 'The assistant answers'], ['en', 'Needs you'], ['en', 'Reels'], ['en', 'Open the log'],
             ['ar', 'مساحة العمل'], ['ar', 'الردود التلقائية'], ['ar', 'المساعد يجيب'], ['ar', 'بحاجة إليك'], ['ar', 'متصل'], ['ar', 'إنستجرام'], ['ar', 'الريلز'], ['ar', 'افتح السجل'],
+        ]) assert.deepEqual(violations(text, lang, 'x.y'), [], text);
+    });
+
+    it('the platform admin, and the other people the old words also name', () => {
+        for (const [lang, text] of [
+            ['en', 'Ask your platform admin'], ['ar', 'اطلب من مشرف المنصة'],
+            ['ar', 'افتح في مدير الإعلانات'], ['ar', 'يضغط مدير صفحتك على فيسبوك'], ['ar', 'احفظها في مدير كلمات المرور'],
+            ['ar', 'البطاقة التي يديرها المشرف'], ['en', 'Workspace administration is not available'],
         ]) assert.deepEqual(violations(text, lang, 'x.y'), [], text);
     });
 

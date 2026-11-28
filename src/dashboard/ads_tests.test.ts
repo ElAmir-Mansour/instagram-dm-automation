@@ -153,7 +153,7 @@ describe('Ads tests: the list', () => {
         const markup = r.host.innerHTML as string;
         assert.equal(/ads\.tests\./.test(markup), false, 'no raw key');
         assert.equal(markup.includes('<img src=x'), false, 'the name is escaped');
-        assert.ok(plain(markup).includes('لا فائز واضحاً'));
+        assert.ok(plain(markup).includes('لا فائز واضحًا'));
         r.Tests.openForm();
         await settle();
         const form = r.host.innerHTML as string;

@@ -163,11 +163,11 @@ describe('UI.errorText (T015)', () => {
     it('translates into Arabic when the Arabic dictionary has the key, and into English otherwise', () => {
         const { UI, strings } = load('ar');
         strings('en', { 'errors.TEST_BOTH': 'English sentence.' });
-        strings('ar', { 'errors.TEST_BOTH': 'جملة عربية.', 'errors.TEST_BOTH.next': 'جرّب لاحقاً.' });
+        strings('ar', { 'errors.TEST_BOTH': 'جملة عربية.', 'errors.TEST_BOTH.next': 'جرّب لاحقًا.' });
         strings('en', { 'errors.TEST_ONLY_EN': 'English only.' });
         const both = plain(UI.errorText({ message: 'raw', code: 'TEST_BOTH' }));
         assert.equal(both.sentence, 'جملة عربية.');
-        assert.equal(both.next, 'جرّب لاحقاً.');
+        assert.equal(both.next, 'جرّب لاحقًا.');
         assert.equal(plain(UI.errorText({ message: 'raw', code: 'TEST_ONLY_EN' })).sentence, 'English only.', 'the dictionary\'s own English fallback');
     });
 

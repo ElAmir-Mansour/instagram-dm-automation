@@ -689,7 +689,7 @@ describe('Growth — a direction on the KPIs, from the server’s previous windo
         assert.ok(text(shares).includes(s.t('growth.kpi.dirFlat', { days: '28 days' })));
         assert.equal(/growth-dir text-(success|danger)/.test(shares), false, 'no change, no colour');
         const ar = kpis({ days: 28, views: 12508 }, 'ar').card('views');
-        assert.ok(text(ar).includes('↑ 12% مقارنةً بـ28 يوماً قبلها'), 'Latin digits, in Arabic');
+        assert.ok(text(ar).includes('↑ 12% مقارنةً بـ28 يومًا قبلها'), 'Latin digits, in Arabic');
     });
 
     it('draws no arrow it cannot state: no previous, a null or zero baseline, engagement rate', () => {

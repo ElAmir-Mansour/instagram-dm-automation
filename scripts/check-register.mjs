@@ -20,6 +20,9 @@
  * Anything else that has to stay (a dialect word quoted on purpose) goes on ALLOWED, with a reason; an entry that matches nothing
  * FAILS, so the list only shrinks.
  *
+ * ONE TANWEEN FORM (CROSS-L2): in `dashboard/js/i18n.ar.js` and the Help, the fathatan sits on the letter before the alif, «شكرًا», «أولًا»
+ * (the glossary's form), never on the alif, «شكراً». `tanweenFindings` fails on any «اً»; `node scripts/fix-tanween.mjs` rewrites a file that has some.
+ *
  * Usage: `npm run check:register` (exits 1 and prints slug#section, the word and the sentence). The functions are exported for
  * check-register.test.mjs.
  */
@@ -28,6 +31,8 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 export const HELP_FILE = 'dashboard/js/help-content.js';
+/** The two copy files that hold one tanween form. */
+export const TANWEEN_FILES = ['dashboard/js/i18n.ar.js', HELP_FILE];
 
 /** Arabic with marks and tatweel dropped and alefs unified. Alef maqsura and teh marbuta stay as written. */
 export function plain(s) {
@@ -159,6 +164,17 @@ export function scanHelp(source, allowed = ALLOWED, file = HELP_FILE) {
     return { ...judge(findings, allowed), pieces };
 }
 
+/** Every «اً» (fathatan on the alif) in the copy files, as `{ file, line, text }`; `read(file)` gives a file's text. */
+export function tanweenFindings(read = (f) => readFileSync(f, 'utf8'), files = TANWEEN_FILES) {
+    const out = [];
+    for (const file of files) {
+        read(file).split('\n').forEach((text, i) => {
+            for (const m of text.matchAll(/[\u0621-\u063A\u0641-\u064A]\u0651?\u0627\u064B/g)) out.push({ file, line: i + 1, word: m[0], text });
+        });
+    }
+    return out;
+}
+
 function excerpt(text, word) {
     const t = text.replace(/\s+/g, ' ');
     const i = Math.max(0, t.indexOf(word) - 28);
@@ -166,6 +182,13 @@ function excerpt(text, word) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    const tanween = tanweenFindings();
+    if (tanween.length) {
+        console.error(`register: ${tanween.length} tanween written on the alif («اً») in the dashboard copy; the one form is «ـًا» («شكرًا», «أولًا», CROSS-L2)\n`);
+        for (const f of tanween.slice(0, 40)) console.error(`  ${f.file}:${f.line}  «${f.word}»`);
+        console.error('\nRun `node scripts/fix-tanween.mjs`: it rewrites them all and asserts none is left.');
+        process.exit(1);
+    }
     const { findings, stale, pieces } = scanHelp(readFileSync(HELP_FILE, 'utf8'));
     if (findings.length || stale.length) {
         if (findings.length) {
@@ -176,5 +199,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         for (const e of stale) console.error(`register: the ALLOWED entry for ${e.where} [${e.rule}] "${e.text}" matches nothing any more: delete it from scripts/check-register.mjs`);
         process.exit(1);
     }
-    console.log(`register ok: ${pieces.length} Arabic strings of the Help, ${MARKERS.length} dialect rules, ${ALLOWED.length} allowed uses, none broken`);
+    console.log(`register ok: ${pieces.length} Arabic strings of the Help, ${MARKERS.length} dialect rules, ${ALLOWED.length} allowed uses, one tanween form in ${TANWEEN_FILES.length} files, none broken`);
 }
