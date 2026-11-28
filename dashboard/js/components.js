@@ -1513,7 +1513,10 @@ const UI = {
         // still the sentence, as it always was.
         let status = '';
         if (!sentence && raw) {
-            const named = UI.failureCode(raw);
+            // "Failed to save the follow-up delay." already says what failed, in English: an English screen keeps the server's words, and
+            // only another language gets the generic sentence (an English toast must not get vaguer than it was).
+            const code0 = UI.failureCode(raw);
+            const named = code0 === 'SERVER_ACTION_FAILED' && I18N.lang === 'en' ? '' : code0;
             // A Meta error is told by its `(#100)` number; a bare "code 10000" is as likely Cloudflare's or Google's, so it is left as it is.
             const isMeta = /\(#-?\d+\)/.test(raw);
             const meta = named || !isMeta ? '' : UI.explainMetaError(raw);
