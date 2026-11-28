@@ -103,6 +103,8 @@ export interface Heartbeat {
      */
     lastCommentJobAt: string | null;
     lastDmJobAt: string | null;
+    /** The newest comment delivery to the Instagram account alone: the three-day warning's clock (a busy Facebook Page must not hide a silent Instagram). Additive. */
+    lastInstagramCommentJobAt: string | null;
     /** An Instagram account is connected: the three-day comment-silence warning only means something for one. */
     instagramConnected: boolean;
     queue: { pending: number; oldestPendingAt: string | null; failed: number };
@@ -803,6 +805,7 @@ async function loadHeartbeat(creatorId: string, now: number): Promise<Heartbeat>
         lastWebhookAt: health?.lastWebhookAt ?? null,
         lastCommentJobAt: health?.lastCommentJobAt ?? null,
         lastDmJobAt: health?.lastDmJobAt ?? null,
+        lastInstagramCommentJobAt: health?.lastInstagramCommentJobAt ?? null,
         instagramConnected: health?.instagramConnected ?? false,
         queue: {
             pending: health?.queue.pending ?? 0,
