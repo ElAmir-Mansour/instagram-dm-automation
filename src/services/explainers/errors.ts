@@ -38,6 +38,8 @@ export const EXPLAINER_ERROR_STATUS = {
     EXPLAINER_PICTURES_MISSING: 409,
     /** The video was rendered before the narration or the sound last changed, so it is not the script's: render again before scheduling. */
     EXPLAINER_RENDER_STALE: 409,
+    /** A post of the explainer is PUBLISHED, so its pictures can no longer be drawn, redrawn or chosen (scenes.ts `picturesEditable`). */
+    EXPLAINER_PICTURES_LOCKED: 409,
 } as const;
 
 export type ExplainerErrorCode = keyof typeof EXPLAINER_ERROR_STATUS;

@@ -1830,7 +1830,7 @@ const HelpContent = {
                                 '**القادمة** تعرض منشورات الأيام الأربعة عشر القادمة. ما بعدها يبقى مخفيًا خلف زر «عرض … من المنشورات اللاحقة»، وكل ضغطة تعرض 30 منشورًا إضافيًا. الرقم بجانب العنوان يعدّ الكل، المعروض وغير المعروض.',
                                 '**تمّ نشرها** و**المؤرشفة** تعرض أول 30 منشورًا، ثم زر «عرض … أخرى».',
                             ] },
-                            'إن حذف النظام ملف منشور بعد نشره (تنظيف الوسائط)، تعرض البطاقة عبارة **الوسائط لم تعد محفوظة** بدل صورة معطوبة. المنشور نفسه ونصه باقيان. أما منشور ينتظر موعده وقد فُقدت وسائطه، فعدّل وسائطه قبل موعده.',
+                            'إن حذف النظام ملف منشور بعد نشره (تنظيف الوسائط)، تعرض البطاقة سطرًا واحدًا **لم تعد الوسائط محفوظة هنا** بدل صورة معطوبة، بلا رابط تنزيل، ويبقى نسخ الوصف متاحًا. المنشور نفسه ونصه باقيان. أما منشور ينتظر موعده وقد فُقدت وسائطه، فعدّل وسائطه قبل موعده.',
                         ],
                         en: [
                             'The screen does not draw every post at once, so it opens fast and loads no media you do not need:',
@@ -1839,7 +1839,7 @@ const HelpContent = {
                                 '**Upcoming** draws the next 14 days. The rest waits behind a “Show … later” button, and each press shows 30 more. The number beside the title counts all of them, drawn or not.',
                                 '**Done** and **Archived** draw the first 30, then a “Show … more” button.',
                             ] },
-                            'If the system deleted a post’s file after it went out (media cleanup), the card says **Media no longer stored** instead of showing a broken picture. The post and its caption stay. For a post still waiting for its time whose media is gone, replace the media before it is due.',
+                            'If the system deleted a post’s file after it went out (media cleanup), the card says one line, **Media no longer stored here**, instead of showing a broken picture, with no download link, and its caption can still be copied. The post and its caption stay. For a post still waiting for its time whose media is gone, replace the media before it is due.',
                         ],
                     },
                 },
@@ -6033,7 +6033,7 @@ const HelpContent = {
                                 'المشهد الذي اخترت له **الصورة نفسها كالمشهد السابق** يُنسخ ولا يُرسم.',
                                 '**اعتمد الصور:** هذه البوابة الثانية. يُفعَّل الزر حين يكون لكل مشهد صورة والتسجيل مطابقًا للنص، ويبدأ بعده التجهيز.',
                             ] },
-                            'تحقق من كل صورة: لا نص داخلها، ولا امرأة ولا فتاة، والشخصية المتكررة تُعرف بسهولة. وكل إعادة رسم تستهلك صورة من حصة اليوم، فأعد رسم القليل الخاطئ فقط. ويمكنك إعادة الرسم منذ ظهور الصور حتى نشر الفيديو، عدا أثناء تجهيز الفيديو.',
+                            'تحقق من كل صورة: لا نص داخلها، ولا امرأة ولا فتاة، والشخصية المتكررة تُعرف بسهولة. وكل إعادة رسم تستهلك صورة من حصة اليوم، فأعد رسم القليل الخاطئ فقط. ويمكنك إعادة الرسم منذ ظهور الصور حتى ينشر أول منشور من الشرح، عدا أثناء تجهيز الفيديو. وبعد النشر تُقفل الصور، فلا رسم ولا إعادة رسم ولا اختيار صورة سابقة.',
                             { tip: 'إن توقف الرسم عند «بانتظار حصة الغد»، فتقدمك محفوظ ويتابع وحده بعد تجدد الحصة. التفاصيل في [[explainers#allowance]].' },
                         ],
                         en: [
@@ -6044,7 +6044,7 @@ const HelpContent = {
                                 'A scene set to **Same picture as the previous scene** is copied, never drawn.',
                                 '**Approve the pictures:** the second gate. The button is on once every scene has a picture and the audio matches the text, and rendering starts after it.',
                             ] },
-                            'Check each picture: no text in it, no woman or girl, and the recurring character easy to recognise. Every redraw spends one picture of today’s allowance, so redraw only the few that are wrong. You can redraw from the moment the pictures exist until the video is posted, except while the video is rendering.',
+                            'Check each picture: no text in it, no woman or girl, and the recurring character easy to recognise. Every redraw spends one picture of today’s allowance, so redraw only the few that are wrong. You can redraw from the moment the pictures exist until the first post of the explainer goes out, except while the video is rendering. After that the pictures are locked: no drawing, no redrawing and no choosing an earlier picture.',
                             { tip: 'If drawing stops at “Waiting for tomorrow’s allowance”, your progress is kept and it carries on by itself once the allowance renews. Details in [[explainers#allowance]].' },
                         ],
                     },
@@ -6060,7 +6060,7 @@ const HelpContent = {
                                 'فيديو **أفقي 16:9**: الصورة بملء الإطار مع التسمية والنص المكتوب.',
                                 '**الغلاف**: صورة ثابتة للنشر.',
                             ] },
-                            'يقع كل قطع على بداية كلام مشهده. شغّل الفيديوين وراجعهما، و**نزّل** ما تحتاجه.',
+                            'يقع كل قطع على بداية كلام مشهده. شغّل الفيديوين وراجعهما، و**نزّل** ما تحتاجه. وتُحذف ملفات الصوت والفيديو عمدًا بعد 30 يومًا من موعد النشر، فتحفظ ما تريد قبل ذلك. وبعد الحذف تعرض الصفحة سطرًا واحدًا بدل المشغّلات وروابط التنزيل، وتبقى المنشورات قائمة على كل منصة.',
                             { dl: [
                                 ['الموسيقى', 'يُسمع المقطع تحت الصوت ويخفت حين يتكلم المعلّق، مع تدرّج في أول الفيديو وآخره. وإن كان ترخيصه يشترط الإسناد أُضيف سطر الإسناد إلى كل وصف.'],
                                 ['المؤثرات الصوتية فقط', 'صوت خافت عند كل قطع وكل تسمية، أخفض من الصوت، بلا موسيقى.'],
@@ -6075,7 +6075,7 @@ const HelpContent = {
                                 'A video, **Horizontal 16:9**: the picture full frame, with the label and the subtitles.',
                                 'The **Cover**: a still image for posting.',
                             ] },
-                            'Every cut lands on the first word of its scene. Play both videos, review them, and **Download** what you need.',
+                            'Every cut lands on the first word of its scene. Play both videos, review them, and **Download** what you need. The voice and video files are removed on purpose 30 days after the scheduled time, so save what you want before then. After that the page shows one line instead of the players and download links, and the posts stay live on each platform.',
                             { dl: [
                                 ['Music', 'The track plays under the voice and is lowered while the narrator speaks, with a fade at the start and the end. If its licence asks for credit, the credit line is added to every caption.'],
                                 ['Sound effects only', 'A soft sound on each cut and each label, quieter than the voice, and no music.'],

@@ -384,6 +384,10 @@ export function installWorld(opts: { tenant?: string; owner?: string | null } = 
         }],
 
         // media_uploads
+        // which of a scheduled explainer's files still exist (`goneFilesOf`, through `annotateMissingMedia`): one query, no tenant
+        [/^SELECT id FROM media_uploads WHERE id = ANY\(\$1::uuid\[\]\)$/, (p) => ({
+            rows: (p[0] as string[]).filter((id) => world.uploads.has(id)).map((id) => ({ id })),
+        })],
         [/^SELECT id, mime_type, storage_path FROM media_uploads WHERE id = ANY\(\$1::uuid\[\]\) AND creator_id = \$2$/, (p) => ({
             rows: (p[0] as string[]).flatMap((id) => { const u = world.uploads.get(id); return u && u.creator_id === p[1] ? [{ id: u.id, mime_type: u.mime_type, storage_path: u.storage_path }] : []; }),
         })],
