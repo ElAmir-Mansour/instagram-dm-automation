@@ -188,6 +188,7 @@ interface InboxApi {
 interface AiApi {
     loadSettings(): Promise<void>;
     shell(): { toString(): string };
+    isPlatformAdmin: () => boolean;
 }
 
 interface FakeEl {
@@ -747,6 +748,8 @@ describe('AiSettingsPage — the model picker', () => {
     /** The option values of #model-selector, in the order the operator sees them. */
     function pickerOptions(): string[] {
         const { Ai } = load();
+        // The model picker is the platform admin's (R1-A2): drawn for them, folded under "Engine (advanced)".
+        Ai.isPlatformAdmin = () => true;
         const select = String(Ai.shell()).match(/<select[^>]*\bid="model-selector"[^>]*>([\s\S]*?)<\/select>/);
         assert.ok(select, 'the form must have a model picker');
         return [...select[1]!.matchAll(/<option\b[^>]*\bvalue="([^"]*)"/g)].map((m) => m[1]!);

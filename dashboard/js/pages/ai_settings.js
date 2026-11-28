@@ -53,6 +53,15 @@ const AiSettingsPage = {
         return typeof App === 'undefined' || typeof App.canOperate !== 'function' || App.canOperate();
     },
 
+    /**
+     * Is the signed-in person the platform admin? The engine, the model, the temperature and the fallback are theirs (R1-A2): anyone else gets one
+     * read-only line ("Answers with: ...") and none of those controls. Where the shell cannot answer (a test harness, a page before the session has
+     * loaded) the person is not an admin: the engine room is never drawn on a guess.
+     */
+    isPlatformAdmin() {
+        return typeof App !== 'undefined' && typeof App.isAdmin === 'function' && App.isAdmin();
+    },
+
     render() {
         const container = document.getElementById('page-container');
         if (!container) return;
@@ -73,7 +82,7 @@ const AiSettingsPage = {
     /**
      * False while something on this screen is unsaved: the router then asks before another page replaces it, and the shell's
      * `beforeunload` asks before a reload. The page's own idea of "unsaved" (`hasUnsavedChanges`), the one the note beside Save counts:
-     * the two texts, the switch, the model, the temperature, the engine, the sales choice, the follow-up delay and the A/B wordings.
+     * the two texts, the model, the temperature, the engine, the sales choice and the A/B wordings (not the main switch: it acts at once).
      */
     canLeave() {
         if (typeof IceBreakersCard !== 'undefined' && IceBreakersCard.state && !IceBreakersCard.suggested && IceBreakersCard.dirty()
@@ -107,6 +116,9 @@ const AiSettingsPage = {
         this._draft = null;
         this._saved = null;
         this._routeView = undefined;
+        this._answering = undefined;
+        this._stored = null;
+        this._active = true;
         this._variants = undefined;
         this._muse = undefined;
         this._musePicker = null;
@@ -124,11 +136,13 @@ const AiSettingsPage = {
     _routeView: undefined,
 
     /**
-     * The follow-up delay, from `GET /api/settings/sales-followup` (S9): `{ minutes, min, max, defaultMinutes }`. It is one value for the whole
-     * deployment with a platform admin's route of its own, so it is read, shown and saved by a platform admin only. `undefined`: not asked yet.
-     * `null`: not available (not a platform admin, or the call failed): the field then stays out of the way. Asked once per visit to this screen.
+     * What `GET /api/settings/ai` said about who answers (`answering`, resolved on the server) and the model and temperature it holds. `_answering`
+     * feeds the status line and the read-only "Answers with" line; `undefined`: not read (a server that predates it), and then neither line is drawn.
+     * `_stored` is the model and temperature as loaded, which a page that hides those controls (everyone but the platform admin) sends back unchanged
+     * on Save, so a Save from it never resets them.
      */
-    _followup: undefined,
+    _answering: undefined,
+    _stored: null,
 
     /**
      * The A/B wording experiment (DM plan S14), from `GET /api/settings/sales-variants`: `{ limits, enabled, rows, savedCanon }`. It is the TENANT's own and any role
@@ -153,8 +167,9 @@ const AiSettingsPage = {
         const toggle = document.getElementById('ai-active-toggle');
         const model = document.getElementById('model-selector');
         const slider = document.getElementById('temp-slider');
-        if (!toggle || !model || !slider) return null;
-        const settings = { is_active: !!toggle.checked, model: model.value, temperature: String(slider.value) };
+        // The model and the temperature are the platform admin's controls: for anyone else they are not on the page, and are what was loaded.
+        if (!toggle) return null;
+        const settings = { is_active: !!toggle.checked, model: model ? model.value : this._stored && this._stored.model, temperature: slider ? String(slider.value) : this._stored && String(this._stored.temperature) };
         // Present only when the form has them, so a screen that predates the picker is read as it always was.
         const engine = document.getElementById('engine-selector');
         if (engine) settings.engine = engine.value === 'providers' ? 'providers' : 'gemini';
@@ -180,19 +195,14 @@ const AiSettingsPage = {
     },
 
     hasUnsavedChanges() {
-        if (this.isDirty() || this.followupDirty() || this.variantsDirty()) return true;
+        if (this.isDirty() || this.variantsDirty()) return true;
         const now = this.currentSettings();
         const saved = this._saved && this._saved.settings;
         if (!now || !saved) return false;
-        return now.is_active !== saved.is_active || now.model !== saved.model || now.temperature !== saved.temperature
+        // The main switch is not part of "unsaved": it acts at once (`toggleActive`), so it is never waiting for Save.
+        return now.model !== saved.model || now.temperature !== saved.temperature
             || now.engine !== saved.engine || now.gemini_fallback !== saved.gemini_fallback
             || now.sales_mode !== saved.sales_mode || now.sales_test_senders !== saved.sales_test_senders;
-    },
-
-    /** The follow-up delay on screen differs from the one saved. False when the field is not there (not an admin, not loaded). */
-    followupDirty() {
-        const el = document.getElementById('sales-followup-minutes');
-        return !!(el && this._followup && String(el.value).trim() !== String(this._followup.minutes));
     },
 
     /** AI6: «تغييرات غير محفوظة» beside Save, while there are any. */
@@ -207,6 +217,7 @@ const AiSettingsPage = {
         const editable = this.canEdit();
         const off = editable ? '' : html.raw(' disabled');
         const lock = editable ? '' : html.raw(' readonly');
+        const admin = this.isPlatformAdmin();
         return html`
             <div class="ai-grid">
                 <section class="surface ai-panel">
@@ -222,21 +233,25 @@ const AiSettingsPage = {
                     <p class="form-hint mbe-3">${UI.helpLink('dm-assistant', t('help.link.dmAssistant'), { newTab: true })} · ${UI.helpLink('ai-usage', t('help.link.aiUsage'), { newTab: true })}</p>
                     ${editable ? '' : html`<p class="form-hint mbe-3" id="ai-readonly-note" role="note"><i data-lucide="eye" aria-hidden="true"></i> ${t('ai.readOnly')}</p>`}
                     <div id="ai-settings-error"></div>
+                    <!-- The main switch is OUTSIDE the form and acts at once (R1-A1): it saves on its own, through its own route, and neither saves
+                         nor discards what is typed in the form below. The line under it says who answers now, built from what the server resolved. -->
+                    <div class="toggle-block ai-main-switch" id="ai-main-switch">
+                        <div>
+                            <h4 aria-level="3">${t('ai.enableTitle')}</h4>
+                            <p id="ai-enable-desc">${t('ai.enableDesc')}</p>
+                            <p class="form-hint ai-status" id="ai-status" role="status" aria-live="polite" hidden></p>
+                        </div>
+                        <label class="switch" for="ai-active-toggle">
+                            <span class="sr-only">${t('ai.enableLabel')}</span>
+                            <input type="checkbox" id="ai-active-toggle" data-change="ai:toggleActive" aria-describedby="ai-enable-desc ai-status" checked${off}>
+                            <span class="switch-track"></span>
+                        </label>
+                    </div>
+
+                    <hr class="divider">
+
                     <form id="ai-settings-form" data-submit="ai:saveSettings"
                           data-input="ai:refreshDirty" data-change="ai:refreshDirty">
-                        <div class="toggle-block">
-                            <div>
-                                <h4 aria-level="3">${t('ai.enableTitle')}</h4>
-                                <p>${t('ai.enableDesc')}</p>
-                            </div>
-                            <label class="switch" for="ai-active-toggle">
-                                <span class="sr-only">${t('ai.enableLabel')}</span>
-                                <input type="checkbox" id="ai-active-toggle" checked${off}>
-                                <span class="switch-track"></span>
-                            </label>
-                        </div>
-
-                        <hr class="divider">
 
                         <div class="form-group">
                             <label class="form-label" for="system-prompt-text">
@@ -262,31 +277,6 @@ const AiSettingsPage = {
                                       placeholder="${t('ai.knowledgePlaceholder')}"${lock}></textarea>
                         </div>
 
-                        <!-- The reply engine: Gemini is the call the bot has always made; AI providers goes through the layer
-                             the operator configures in Operations (purpose "dm"). The model and temperature below are Gemini's. -->
-                        <div class="form-group">
-                            <label class="form-label" for="engine-selector">${t('ai.engine')}</label>
-                            <select class="select" id="engine-selector" data-change="ai:engineChanged"
-                                    aria-describedby="engine-desc engine-route-hint"${off}>
-                                <option value="gemini">${t('ai.engineGemini')}</option>
-                                <option value="providers">${t('ai.engineProviders')}</option>
-                            </select>
-                            <span class="field-desc" id="engine-desc">${t('ai.engineDesc')}</span>
-                            <p class="form-hint hidden" id="engine-route-hint" role="status" aria-live="polite"></p>
-                        </div>
-
-                        <div class="toggle-block hidden" id="fallback-block">
-                            <div>
-                                <h4 aria-level="3">${t('ai.fallbackTitle')}</h4>
-                                <p>${t('ai.fallbackDesc')}</p>
-                            </div>
-                            <label class="switch" for="gemini-fallback-toggle">
-                                <span class="sr-only">${t('ai.fallbackLabel')}</span>
-                                <input type="checkbox" id="gemini-fallback-toggle" data-change="ai:fallbackChanged" checked${off}>
-                                <span class="switch-track"></span>
-                            </label>
-                        </div>
-
                         <!-- The sales assistant (DM plan S6): Off is today's replies, Test answers only the listed senders, On everyone. It writes
                              through the same "dm" route as the engine above, whichever engine is picked. The IDs are numbers, so the box is LTR. -->
                         <div class="form-group">
@@ -307,16 +297,6 @@ const AiSettingsPage = {
                                       aria-describedby="sales-senders-desc sales-senders-hint"
                                       placeholder="${t('ai.salesSendersPlaceholder')}"${lock}></textarea>
                             <p class="form-hint hidden" id="sales-senders-hint" role="status" aria-live="polite"></p>
-                        </div>
-
-                        <!-- The one follow-up nudge, hours after a link (DM plan S9): a platform admin's setting for the whole deployment, so the
-                             block stays hidden until the screen has read it (it never does for anyone else) and the sales assistant is not Off. -->
-                        <div class="form-group hidden" id="sales-followup-block">
-                            <label class="form-label" for="sales-followup-minutes">${t('ai.salesFollowup')}</label>
-                            <span class="field-desc" id="sales-followup-desc">${t('ai.salesFollowupDesc')}</span>
-                            <input class="field" id="sales-followup-minutes" type="number" inputmode="numeric" dir="ltr" lang="en" min="0" max="1320" step="1"
-                                   autocomplete="off" data-input="ai:salesChanged" aria-describedby="sales-followup-desc sales-followup-hint"${lock}>
-                            <p class="form-hint hidden" id="sales-followup-hint" role="status" aria-live="polite"></p>
                         </div>
 
                         <!-- The A/B wording experiment (DM plan S14): up to three variants of how the sales assistant opens and offers the link. It is the
@@ -342,6 +322,39 @@ const AiSettingsPage = {
                             <p class="form-hint hidden" id="sales-variants-hint" role="status" aria-live="polite"></p>
                         </div>
 
+                        ${admin ? html`
+                        <!-- The engine room (R1-A2): the platform admin's, folded. Everyone else gets one read-only line instead, built from the
+                             server's resolved route (\`answering.label\`), and the controls are not on their page at all. -->
+                        <details class="ai-engine-fold" id="ai-engine-fold">
+                            <summary>${t('ai.engineAdvanced')}</summary>
+                        <!-- The reply engine: Gemini is the call the bot has always made; AI providers goes through the layer
+                             the operator configures in Operations (purpose "dm"). The model and temperature below are Gemini's. -->
+                        <div class="form-group">
+                            <label class="form-label" for="engine-selector">${t('ai.engine')}</label>
+                            <select class="select" id="engine-selector" data-change="ai:engineChanged"
+                                    aria-describedby="engine-desc engine-route-hint"${off}>
+                                <option value="gemini">${t('ai.engineGemini')}</option>
+                                <option value="providers">${t('ai.engineProviders')}</option>
+                            </select>
+                            <span class="field-desc" id="engine-desc">${t('ai.engineDesc')}</span>
+                            <p class="form-hint hidden" id="engine-route-hint" role="status" aria-live="polite"></p>
+                        </div>
+
+                        <div class="toggle-block hidden" id="fallback-block">
+                            <div>
+                                <h4 aria-level="3">${t('ai.fallbackTitle')}</h4>
+                                <p>${t('ai.fallbackDesc')}</p>
+                            </div>
+                            <label class="switch" for="gemini-fallback-toggle">
+                                <span class="sr-only">${t('ai.fallbackLabel')}</span>
+                                <input type="checkbox" id="gemini-fallback-toggle" data-change="ai:fallbackChanged" checked${off}>
+                                <span class="switch-track"></span>
+                            </label>
+                        </div>
+
+
+                            <div class="ai-gemini-group" id="ai-gemini-group">
+                                <h4 aria-level="3" id="ai-gemini-group-title">${t('ai.geminiGroup')}</h4>
                         <div class="form-grid">
                             <div class="form-group">
                                 <label class="form-label" for="model-selector">${t('ai.model')}</label>
@@ -377,6 +390,9 @@ const AiSettingsPage = {
                                 <span class="field-desc" id="temp-anchors">${t('ai.temperatureAnchors')}</span>
                             </div>
                         </div>
+                            </div>
+                        </details>
+                        ` : html`<p class="form-hint" id="ai-answers-with" role="note" hidden></p>`}
 
                         <div class="form-actions ai-save-row">
                             ${UI.button({
@@ -505,9 +521,10 @@ const AiSettingsPage = {
             const toggle = document.getElementById('ai-active-toggle');
             const prompt = document.getElementById('system-prompt-text');
             const knowledge = document.getElementById('knowledge-base-text');
+            // The model and the temperature are on the page for the platform admin only (R1-A2).
             const model = document.getElementById('model-selector');
             const slider = document.getElementById('temp-slider');
-            if (!toggle || !prompt || !knowledge || !model || !slider) return;
+            if (!toggle || !prompt || !knowledge) return;
 
             // The catch below disables Save so an empty form cannot be written
             // over a real prompt — and nothing ever turned it back on. A failed
@@ -519,16 +536,25 @@ const AiSettingsPage = {
             const saveBtn = document.getElementById('save-settings-btn');
             if (saveBtn) saveBtn.disabled = !this.canEdit();
 
-            toggle.checked = settings.is_active !== false;
+            // One value says whether the assistant is on: what the server resolved (a tenant with no agent row answers nobody, whatever the
+            // column default says), else the stored switch. The switch, the status line and Save's `is_active` all read it.
+            this._answering = settings.answering && typeof settings.answering === 'object' ? settings.answering : undefined;
+            this._active = this._answering && typeof this._answering.active === 'boolean' ? this._answering.active : settings.is_active !== false;
+            toggle.checked = this._active;
+            toggle.disabled = !this.canEdit();
+            this._stored = { model: settings.model, temperature };
+            this.paintStatus();
             prompt.value = settings.system_prompt || '';
             knowledge.value = settings.knowledge_base || '';
             // No fallback literal: the server sends the model the agent actually runs on (a
             // stored one it no longer supports comes back as the default), so the value is
             // always one of the options. The old `|| 'gemini-2.5-flash'` was a second copy of
             // the default, free to drift from the server's.
-            model.value = settings.model;
-            slider.value = temperature;
-            this.updateTemperature(temperature);
+            if (model) model.value = settings.model;
+            if (slider) {
+                slider.value = temperature;
+                this.updateTemperature(temperature);
+            }
 
             // Optional: a server that predates the engine (or a row from before v37) sends neither, which is Gemini with the
             // fallback on, the behaviour it always had.
@@ -542,7 +568,6 @@ const AiSettingsPage = {
             const senders = document.getElementById('sales-test-senders');
             if (senders) senders.value = Array.isArray(settings.sales_test_senders) ? settings.sales_test_senders.join('\n') : '';
             this._routeView = undefined;
-            this._followup = undefined;
             this._variants = undefined;
             this.syncEngine();
             this.syncSales();
@@ -586,6 +611,114 @@ const AiSettingsPage = {
             }
             const saveBtn = document.getElementById('save-settings-btn');
             if (saveBtn) saveBtn.disabled = true;
+            // The state of the switch is unknown: it is not offered, rather than acted on blind.
+            const failedToggle = document.getElementById('ai-active-toggle');
+            if (failedToggle) failedToggle.disabled = true;
+        }
+    },
+
+    // ─── The main switch, and who answers (R1-A1) ───────────────────────────────────────────────────
+
+    /** Whether the assistant is on, as the server last confirmed it. Save sends THIS, never the checkbox mid-flight. */
+    _active: true,
+
+    /** True while the switch's request is in flight: the checkbox is disabled and a second change waits. */
+    _switching: false,
+
+    /**
+     * The status line: every part from what the server resolved (`answering`), joined with " · ". A part the server did not resolve is left out and
+     * never guessed: no label, no "with ..." (no model named); no fallback fact, no fallback line. `null` when the server sent nothing (an older
+     * server), and then no line is drawn. Pure over its argument.
+     */
+    statusLine(answering) {
+        if (!answering || typeof answering !== 'object') return null;
+        const parts = [];
+        if (answering.configured === false) return `${t('ai.status.off')} · ${t('ai.status.notSetUp')}`;
+        if (answering.active !== true) return t('ai.status.off');
+        parts.push(t('ai.status.on'));
+        const named = (key, label) => (typeof label === 'string' && label ? t('ai.status.withLabel', { who: t(key), label: this.isolate(label) }) : t(key));
+        const mode = answering.salesMode;
+        if (mode === 'on') {
+            parts.push(named('ai.status.salesOn', answering.salesLabel));
+        } else if (mode === 'test') {
+            if (answering.testSenders === 0) {
+                parts.push(t('ai.status.salesTestNone'));
+            } else {
+                parts.push(named('ai.status.salesTest', answering.salesLabel));
+                if (typeof answering.label === 'string' && answering.label) parts.push(t('ai.status.others', { label: this.isolate(answering.label) }));
+            }
+        } else {
+            parts.push(named('ai.status.everyone', answering.label));
+        }
+        if (answering.routeFailed === true) parts.push(t('ai.status.noRoute'));
+        if (answering.usesLayer === true && answering.fallback === 'gemini') parts.push(t('ai.status.fallback'));
+        return parts.join(' · ');
+    },
+
+    /** "Answers with: {label}" for anyone who cannot see the engine room, or `null` when the server named no one. */
+    answersWithLine(answering) {
+        const label = answering && typeof answering.label === 'string' ? answering.label : '';
+        return label ? t('ai.answersWith', { label: this.isolate(label) }) : null;
+    },
+
+    /** Writes the status line and, where the engine room is not drawn, the read-only line. Written as text, so nothing in either is ever markup. */
+    paintStatus() {
+        const status = document.getElementById('ai-status');
+        if (status) {
+            const line = this.statusLine(this._answering);
+            status.textContent = line || '';
+            status.hidden = !line;
+        }
+        const answers = document.getElementById('ai-answers-with');
+        if (answers) {
+            const line = this.answersWithLine(this._answering);
+            answers.textContent = line || '';
+            answers.hidden = !line;
+        }
+    },
+
+    /**
+     * The main switch was moved: save it at once, on its own route (`POST /settings/ai/active`), which writes the switch and nothing else. It touches
+     * nothing in the form below: no `loadSettings`, no `_saved`, no draft, so what is typed there stays typed and unsaved. Turning it OFF says so, with
+     * Undo. Turning it ON can be refused by the agent gate (a profile that lacks what the assistant writes from): the reason is said and the switch
+     * goes back to off. Any other failure puts it back where it was.
+     */
+    async toggleActive() {
+        const toggle = document.getElementById('ai-active-toggle');
+        if (!toggle || !this.canEdit()) return;
+        if (this._switching) { toggle.checked = this._active; return; }
+        const want = !!toggle.checked;
+        if (want === this._active) return;
+        await this.setActive(want, { announceOff: true });
+    },
+
+    async setActive(want, options) {
+        // The request is sent whether or not the page is still on screen: Undo must work after the person has gone elsewhere. Only the drawing is
+        // guarded by the page's own sequence.
+        const seq = this._seq;
+        const here = () => seq === this._seq;
+        const toggle = () => (here() ? document.getElementById('ai-active-toggle') : null);
+        this._switching = true;
+        if (toggle()) toggle().disabled = true;
+        try {
+            const res = await API.setAiActive({ is_active: want });
+            this._active = res && typeof res.is_active === 'boolean' ? res.is_active : want;
+            if (res && res.answering && typeof res.answering === 'object') this._answering = res.answering;
+            else if (this._answering) this._answering = { ...this._answering, active: this._active, configured: true };
+            if (this._saved && this._saved.settings) this._saved.settings.is_active = this._active;
+            if (toggle()) toggle().checked = this._active;
+            if (here()) this.paintStatus();
+            if (!this._active && options && options.announceOff) {
+                UI.undoToast(t('ai.stopped'), { onUndo: () => this.setActive(true, {}) });
+            }
+        } catch (err) {
+            console.error('AI switch error:', err);
+            // Back to where it was: the server did not change it. The reason is the server's, in the person's language (the gate's refusal included).
+            if (toggle()) toggle().checked = this._active;
+            UI.toast(UI.errorText(err).sentence, 'error');
+        } finally {
+            this._switching = false;
+            if (toggle()) toggle().disabled = !this.canEdit();
         }
     },
 
@@ -655,17 +788,6 @@ const AiSettingsPage = {
             hintEl.textContent = hint ? hint.text : '';
             hintEl.classList.toggle('hidden', !hint);
             hintEl.classList.toggle('text-warning', !!hint);
-        }
-        // The follow-up delay: asked for once the sales assistant is on (Test or On), and shown only to the platform admin who may change it.
-        if (mode !== 'off') this.loadFollowup();
-        const followupBlock = document.getElementById('sales-followup-block');
-        if (followupBlock) followupBlock.classList.toggle('hidden', mode === 'off' || !this._followup);
-        const followupHint = document.getElementById('sales-followup-hint');
-        if (followupHint) {
-            const hint = this._followup ? this.followupHint(this.followupMinutes()) : null;
-            followupHint.textContent = hint ? hint.text : '';
-            followupHint.classList.toggle('hidden', !hint);
-            followupHint.classList.toggle('text-warning', !!hint && hint.tone === 'warning');
         }
         // The wording experiment: asked for once the sales assistant is on (Test or On), whoever is signed in, and shown once it has been read.
         if (mode !== 'off') this.loadVariants();
@@ -941,54 +1063,6 @@ const AiSettingsPage = {
     },
 
     /**
-     * The follow-up delay on screen: a whole number of minutes from `min` to `max` (0 turns follow-ups off), or `null` for anything else (empty,
-     * a decimal, out of range). The server checks again and refuses a bad one.
-     */
-    followupMinutes() {
-        const el = document.getElementById('sales-followup-minutes');
-        const text = String(el ? el.value : '').trim();
-        if (!/^\d{1,4}$/.test(text)) return null;
-        const minutes = Number(text);
-        const limits = this._followup || { min: 0, max: 1320 };
-        return minutes >= limits.min && minutes <= limits.max ? minutes : null;
-    },
-
-    /** What to tell the operator about the delay on screen: a warning for a value the server would refuse, a note for 0 (off). Pure over its argument. */
-    followupHint(minutes) {
-        const max = this._followup ? this._followup.max : 1320;
-        if (minutes === null) return { tone: 'warning', text: t('ai.salesFollowupInvalid', { max }) };
-        if (minutes === 0) return { tone: 'muted', text: t('ai.salesFollowupOff') };
-        return null;
-    },
-
-    /** Asks for the follow-up delay once per visit, and only of a platform admin (the endpoint is theirs; anyone else gets no field). Never an error. */
-    async loadFollowup() {
-        if (this._followup !== undefined) return;
-        this._followup = null;
-        if (!(typeof App !== 'undefined' && typeof App.isAdmin === 'function' && App.isAdmin())) return;
-        const seq = this._seq;
-        try {
-            const got = await API.getSalesFollowup();
-            if (got && Number.isInteger(got.minutes)) {
-                this._followup = {
-                    minutes: got.minutes,
-                    min: Number.isInteger(got.min) ? got.min : 0,
-                    max: Number.isInteger(got.max) ? got.max : 1320,
-                    defaultMinutes: Number.isInteger(got.defaultMinutes) ? got.defaultMinutes : 240,
-                };
-            }
-        } catch (err) {
-            this._followup = null;
-        }
-        // The operator left while it was in flight: those elements belong to another page now.
-        if (seq !== this._seq) return;
-        const input = document.getElementById('sales-followup-minutes');
-        if (input && this._followup) input.value = String(this._followup.minutes);
-        this.syncSales();
-        this.refreshDirty();
-    },
-
-    /**
      * What the "dm" route would do right now, from `GET /api/admin/ai` (`view`), as a short hint for the operator who picked AI
      * providers: a muted line when a route is saved, a warning when no provider can answer (no key) or no route is saved (the
      * first provider with a key then answers, whatever it is). Pure. `null` when `view` is not what it should be: a hint is
@@ -1002,10 +1076,13 @@ const AiSettingsPage = {
         if (resolved.error) return { tone: 'warning', text: t(fallbackOn ? 'ai.engineNoRouteOn' : 'ai.engineNoRouteOff') };
         const providers = Array.isArray(view.providers) ? view.providers : [];
         const found = providers.find((p) => p && p.id === resolved.provider);
+        // "quick / balanced / thorough" for the three efforts that have a word; any other (xhigh, max) leaves the part out rather than print a raw parameter.
+        const effortKey = { low: 'ai.effort.low', medium: 'ai.effort.medium', high: 'ai.effort.high' }[resolved.effort];
         const params = {
-            provider: this.isolate((found && found.label) || resolved.provider), model: this.isolate(resolved.model), effort: this.isolate(resolved.effort),
+            provider: this.isolate((found && found.label) || resolved.provider), model: this.isolate(resolved.model),
+            effort: effortKey ? t(effortKey) : '',
         };
-        if (resolved.source === 'saved') return { tone: 'muted', text: t('ai.engineSavedRoute', params) };
+        if (resolved.source === 'saved') return { tone: 'muted', text: t('ai.engineSavedRoute', params).replace(/ ·\s*$/, '') };
         return { tone: 'warning', text: t('ai.engineDefaultRoute', params) };
     },
 
@@ -1045,6 +1122,9 @@ const AiSettingsPage = {
         const providers = this.usesProviders();
         const block = document.getElementById('fallback-block');
         if (block) block.classList.toggle('hidden', !providers);
+        // Model and temperature are Gemini's: its own settings while Gemini writes the replies, the fallback's once the providers layer does.
+        const groupTitle = document.getElementById('ai-gemini-group-title');
+        if (groupTitle) groupTitle.textContent = t(providers ? 'ai.fallbackGroup' : 'ai.geminiGroup');
         if (providers) this.loadRouteStatus();
         else this.showRouteHint();
     },
@@ -2218,12 +2298,17 @@ const AiSettingsPage = {
         if (!restore) return; // already in flight
 
         const payload = {
-            is_active: document.getElementById('ai-active-toggle').checked,
+            // The last switch state the server confirmed (the switch saves itself): omitted, the route reads it as ON and asks the gate.
+            is_active: this._active,
             system_prompt: document.getElementById('system-prompt-text').value,
             knowledge_base: document.getElementById('knowledge-base-text').value,
-            model: document.getElementById('model-selector').value,
-            temperature: parseFloat(document.getElementById('temp-slider').value),
         };
+        // The model and the temperature are the platform admin's controls. Where they are not on the page, the body names neither, and the server keeps
+        // what it has stored (the engine and the fallback are left out the same way, below).
+        const modelEl = document.getElementById('model-selector');
+        const tempEl = document.getElementById('temp-slider');
+        if (modelEl) payload.model = modelEl.value;
+        if (tempEl) payload.temperature = parseFloat(tempEl.value);
         // The engine and the fallback switch, when the form has them. Sent every time, so what is on screen is what is saved.
         if (document.getElementById('engine-selector')) payload.engine = this.engineValue();
         if (document.getElementById('gemini-fallback-toggle')) payload.gemini_fallback = this.fallbackOn();
@@ -2239,20 +2324,6 @@ const AiSettingsPage = {
                 restore();
                 return;
             }
-        }
-
-        // The follow-up delay (S9), when this screen has it (a platform admin) and it changed: checked here, before anything is saved, so a typo
-        // does not leave the agent saved and the delay not. It has a route of its own and is saved right after the agent's settings.
-        let followup = null;
-        if (this.followupDirty()) {
-            const minutes = this.followupMinutes();
-            if (minutes === null) {
-                this.syncSales();
-                UI.toast(this.followupHint(null).text, 'error');
-                restore();
-                return;
-            }
-            followup = { minutes };
         }
 
         // The wording experiment (S14), when this screen has it and it changed: checked here for what can be told without the server, before anything
@@ -2271,7 +2342,7 @@ const AiSettingsPage = {
         }
 
         try {
-            await API.saveAiSettings(payload);
+            const saved = await API.saveAiSettings(payload);
             // The fields are now what the server holds, so nothing is unsaved
             // and neither the reload guard nor destroy() should claim otherwise.
             this._saved = {
@@ -2280,9 +2351,10 @@ const AiSettingsPage = {
                 settings: this.currentSettings(),
             };
             this._draft = null;
-            if (followup) {
-                await API.saveSalesFollowup(followup);
-                this._followup = { ...this._followup, minutes: followup.minutes };
+            // Who answers after this save (the engine and the sales mode may have changed): the server's resolved answer, or the line is kept.
+            if (saved && saved.answering && typeof saved.answering === 'object') {
+                this._answering = saved.answering;
+                this.paintStatus();
             }
             if (variants) {
                 this.adoptVariants(await API.saveSalesVariants(variants));
@@ -2417,9 +2489,10 @@ const AiSettingsPage = {
             knowledge_base: value('knowledge-base-text'),
             user_message: query,
         };
-        const model = value('model-selector');
+        // Without the controls (anyone but the platform admin) the test runs on what is stored, so it matches what the customers get.
+        const model = value('model-selector') || (this._stored && this._stored.model) || '';
         if (model) payload.model = model;
-        const temperature = parseFloat(value('temp-slider'));
+        const temperature = parseFloat(document.getElementById('temp-slider') ? value('temp-slider') : this._stored && this._stored.temperature);
         if (Number.isFinite(temperature)) payload.temperature = temperature;
         // The engine on screen too, so the test runs what is about to be saved.
         if (document.getElementById('engine-selector')) {
@@ -2489,6 +2562,7 @@ UI.registerActions('ai', {
     sendSandboxTest: (el, e) => AiSettingsPage.sendSandboxTest(el, e),
     updateTemperature: (el) => AiSettingsPage.updateTemperature(el.value),
     refreshDirty: () => AiSettingsPage.refreshDirty(),
+    toggleActive: () => AiSettingsPage.toggleActive(),
     engineChanged: () => AiSettingsPage.engineChanged(),
     fallbackChanged: () => AiSettingsPage.fallbackChanged(),
     salesChanged: () => AiSettingsPage.salesChanged(),

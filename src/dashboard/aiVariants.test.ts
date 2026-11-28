@@ -68,7 +68,7 @@ function load(lang: Lang, opts: { api?: Json } = {}) {
         navigator: { language: lang },
         CSS: { escape: (v: string) => String(v) },
         API: api,
-        App: { currentTheme: () => 'auto', navigate: noop, isAdmin: () => false },
+        App: { currentTheme: () => 'auto', navigate: noop, isAdmin: () => true },
         localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
         URLSearchParams,
     };
@@ -164,7 +164,8 @@ describe('AI settings: the wording experiment, in the form', () => {
             assert.match(shell, /<p class="form-hint hidden" id="sales-variants-hint" role="status" aria-live="polite"><\/p>/);
             for (const key of ['ai.variants', 'ai.variantsDesc', 'ai.variantsRun', 'ai.variantAdd', 'ai.variantsRetire']) assert.ok(shell.includes(t(key)), key);
             assert.equal(/ai\.variant/.test(text(shell)), false, 'no raw key reaches the screen');
-            assert.ok(shell.indexOf('id="sales-followup-block"') < shell.indexOf('id="sales-variants-block"'), 'under the sales settings, after the follow-up');
+            assert.ok(shell.indexOf('id="sales-test-senders"') < shell.indexOf('id="sales-variants-block"'), 'under the sales settings');
+            assert.equal(shell.includes('sales-followup'), false, 'the follow-up delay is not on this page any more: it is a Settings → Platform card');
             assert.ok(shell.indexOf('id="sales-variants-block"') < shell.indexOf('id="model-selector"'), 'and before the model');
         });
 
