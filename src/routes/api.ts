@@ -2083,7 +2083,8 @@ router.get('/stats', async (req, res) => {
             // The same window, sorted into what became of each DM (src/services/outcomes.ts): delivered, handled by design, needs
             // the owner, in flight, blocked by the person. One pass, classified in SQL with the patterns `failureReasons.ts` reads.
             pool.query(
-                `SELECT ${outcomeCountsSql()} FROM interactions i CROSS JOIN ${outcomeLateral()} WHERE ${owned}${inWindow}`,
+                `SELECT ${outcomeCountsSql()}, COUNT(DISTINCT i.sender_username) FILTER (WHERE o.outcome = 'delivered')::int AS people_delivered
+                   FROM interactions i CROSS JOIN ${outcomeLateral()} WHERE ${owned}${inWindow}`,
                 windowParams
             ),
         ]);
@@ -2109,7 +2110,10 @@ router.get('/stats', async (req, res) => {
             /** 'deployment' = every active creator here; 'memberships' = the ones you can see. */
             activeCreatorsScope: isPlatformAdmin ? 'deployment' : 'memberships',
             todayActivity: today.rows[0].count,
+            /** Every distinct commenter of the window, whether or not their DM was delivered (the "of N who commented" half). */
             uniqueUsersReached: uniqueUsers.rows[0].count,
+            /** The distinct senders whose DM was delivered (NUM-2b): what "people reached" claimed and did not count. */
+            uniqueUsersDelivered: Number(outcomeRows?.rows?.[0]?.people_delivered) || 0,
             instagramCount: instagram.rows[0].count,
             facebookCount: facebook.rows[0].count,
             /** The window the counts above answer for, in days; null = all time. */
@@ -2518,7 +2522,9 @@ router.get('/stats/campaigns', async (req, res) => {
 
 router.get('/stats/failures', async (req, res) => {
     try {
-        const days = clampDays(req.query.days, 30);
+        // NUM-9: the panel follows Numbers' range. No `days` (or `days=all`) is all time, like /stats; a number is clamped to 365.
+        const days = statsWindowDays(req.query.days);
+        const inWindow = days === null ? '' : '\n              AND i.timestamp > NOW() - make_interval(days => $2::int)';
         // `expected_total` is the part of `total` the pipeline chose (a send cap, a person who already had their reply, a public reply
         // sent instead): the same judgement `classifyOutcome` makes, in SQL, over every FAILED row and not only the texts returned.
         const result = await pool.query(`
@@ -2530,12 +2536,11 @@ router.get('/stats/failures', async (req, res) => {
                 (SUM(CASE WHEN ${expectedFailureSql('i.error_log')} THEN COUNT(*) ELSE 0 END) OVER ())::int AS expected_total
             FROM interactions i
             WHERE ${interactionsOwnedBy(1)}
-              AND i.status = 'FAILED'
-              AND i.timestamp > NOW() - make_interval(days => $2::int)
+              AND i.status = 'FAILED'${inWindow}
             GROUP BY i.error_log
             ORDER BY count DESC, last_at DESC
             LIMIT ${FAILURE_TEXT_GROUPS}
-        `, [getTenantId(req), days]);
+        `, days === null ? [getTenantId(req)] : [getTenantId(req), days]);
         res.json({ days, ...summariseFailures(result.rows) });
     } catch (err) {
         log('error', 'api.failure_reasons_failed', describeError(err));

@@ -887,8 +887,12 @@ const OverviewPage = {
 
     /** A channel counts as "arriving" when its newest delivery is under this old: a quiet day is normal, a quiet week is not. */
     EVENTS_FRESH_MS: 24 * 60 * 60 * 1000,
-    /** No comment delivery for a connected Instagram account for this long is a warning (R1-T6): three days, not a quiet day. */
-    COMMENTS_SILENT_MS: 3 * 24 * 60 * 60 * 1000,
+    /**
+     * No comment delivery to a connected Instagram account for this long is a warning (R1-T6). A week, not the research's three days: the owner's
+     * Instagram got 2 comment events in the 8 days to 28 Nov (Facebook 1–8 a day), so three days warned almost always. A week is also how long
+     * finished jobs are kept (`DONE_JOB_RETENTION_DAYS`), so the warning reads "none in the last 7 days".
+     */
+    COMMENTS_SILENT_MS: 7 * 24 * 60 * 60 * 1000,
 
     /**
      * The one line that answers "is it working?" before "what is wrong?" (U2, DW-T2; research T-d): when the last comment and the last DM came in, whether
@@ -910,16 +914,20 @@ const OverviewPage = {
             const last = reply ? t('overview.heartbeat.lastReply', { age: reply }) : t('overview.heartbeat.noReply');
             const gap = ageOf(beat.lastCommentJobAt);
             const arriving = gap !== null && gap < this.EVENTS_FRESH_MS;
-            const silent = beat.instagramConnected !== false && (gap === null || gap >= this.COMMENTS_SILENT_MS);
+            // The warning names Instagram, so it reads Instagram's own deliveries: a busy Facebook Page kept the shared clock fresh while Instagram
+            // was silent (seen live on 28 Nov). An older server without the field falls back to the shared clock.
+            const igAt = beat.lastInstagramCommentJobAt !== undefined ? beat.lastInstagramCommentJobAt : beat.lastCommentJobAt;
+            const igGap = ageOf(igAt);
+            const silent = beat.instagramConnected !== false && (igGap === null || igGap >= this.COMMENTS_SILENT_MS);
             parts.push({ key: 'comments', level: arriving ? 'ok' : (silent ? 'warn' : 'info'), icon: 'message-circle',
                 text: t(arriving ? 'overview.heartbeat.commentsOk' : 'overview.heartbeat.commentsQuiet', { last }),
                 href: this.hasModule('results') ? '#/activity' : '' });
             if (silent) {
                 const admin = typeof App !== 'undefined' && typeof App.isAdmin === 'function' && App.isAdmin();
                 // The newest delivery is pruned after a week, so an empty answer says "none in the last 7 days", not "never".
-                const sentence = gap === null
+                const sentence = igGap === null
                     ? t('overview.heartbeat.commentsSilentNone')
-                    : t('overview.heartbeat.commentsSilent', { age: this.spanWords(beat.lastCommentJobAt) });
+                    : t('overview.heartbeat.commentsSilent', { age: this.spanWords(igAt) });
                 parts.push({ key: 'comments_silent', level: 'warn', icon: 'alert-triangle',
                     text: `${sentence} — ${t(admin ? 'overview.heartbeat.silentAdmin' : 'overview.heartbeat.silentAsk')}`,
                     href: admin ? '#/settings?s=platform&card=meta-events' : '' });

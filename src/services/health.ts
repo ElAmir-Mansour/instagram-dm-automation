@@ -124,6 +124,11 @@ export interface TenantHealth {
      */
     lastCommentJobAt: string | null;
     lastDmJobAt: string | null;
+    /**
+     * The newest `comment.process` delivery addressed to the Instagram account alone. `lastCommentJobAt` counts Facebook too, and a busy Page hid a
+     * silent Instagram (2026-10-28, and again on 28 Nov in the live check): the three-day warning reads this one.
+     */
+    lastInstagramCommentJobAt: string | null;
     /** Whether an Instagram account is connected: a boolean only, so `/api/health/tenant` still hands back no id. */
     instagramConnected: boolean;
     dmThisHour: number;
@@ -164,6 +169,7 @@ interface HealthDbRow {
     last_job_at: Date | null;
     last_comment_job_at: Date | null;
     last_dm_job_at: Date | null;
+    last_ig_comment_job_at: Date | null;
     dm_this_hour: number;
     jobs_pending: number;
     jobs_running: number;
@@ -222,6 +228,7 @@ export const TENANT_HEALTH_SQL = `
         q.last_job_at,
         q.last_comment_job_at,
         q.last_dm_job_at,
+        q.last_ig_comment_job_at,
         q.jobs_pending,
         q.jobs_running,
         q.jobs_failed,
@@ -235,6 +242,7 @@ export const TENANT_HEALTH_SQL = `
             MAX(j.created_at)                                        AS last_job_at,
             MAX(j.created_at) FILTER (WHERE j.kind = 'comment.process') AS last_comment_job_at,
             MAX(j.created_at) FILTER (WHERE j.kind = 'dm.process')      AS last_dm_job_at,
+            MAX(j.created_at) FILTER (WHERE j.kind = 'comment.process' AND j.tenant_key = c.instagram_page_id) AS last_ig_comment_job_at,
             COUNT(*) FILTER (WHERE j.status = 'pending')::int        AS jobs_pending,
             COUNT(*) FILTER (WHERE j.status = 'running')::int        AS jobs_running,
             COUNT(*) FILTER (WHERE j.status = 'failed')::int         AS jobs_failed,
@@ -278,6 +286,7 @@ export function toTenantHealthRow(row: HealthDbRow): TenantHealthRow {
         lastInboundDmAt: toIso(row.last_inbound_dm_at),
         lastCommentJobAt: toIso(row.last_comment_job_at),
         lastDmJobAt: toIso(row.last_dm_job_at),
+        lastInstagramCommentJobAt: toIso(row.last_ig_comment_job_at),
         instagramConnected: Boolean(row.instagram_page_id),
         dmThisHour: row.dm_this_hour,
         dmCeiling: DEFAULT_HOURLY_LIMIT,

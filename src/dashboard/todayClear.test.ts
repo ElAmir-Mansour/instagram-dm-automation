@@ -40,7 +40,7 @@ const handoffItem = (over: Json = {}): Json => ({
 });
 const beat = (over: Json = {}): Json => ({
     lastCommentAt: ago(12 * DAY), lastDmAt: ago(4 * DAY), lastWebhookAt: ago(2 * HOUR),
-    lastCommentJobAt: ago(5 * HOUR), lastDmJobAt: ago(2 * HOUR), instagramConnected: true,
+    lastCommentJobAt: ago(5 * HOUR), lastDmJobAt: ago(2 * HOUR), lastInstagramCommentJobAt: ago(5 * HOUR), instagramConnected: true,
     queue: { pending: 0, oldestPendingAt: null, failed: 0 }, worker: { online: true, lastSeenAt: ago(20_000) }, ...over,
 });
 const summary = (items: Json[], over: Json = {}): Json => ({
@@ -112,7 +112,7 @@ describe('the heartbeat (DW-T2, R1-T6): is it working, comments and messages apa
 
     it('does not let busy messages keep the comment line green: the comment delivery is its own', () => {
         const { O } = rig();
-        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastWebhookAt: ago(HOUR), lastDmJobAt: ago(HOUR), lastCommentJobAt: ago(5 * DAY) }) }))));
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastWebhookAt: ago(HOUR), lastDmJobAt: ago(HOUR), lastCommentJobAt: ago(8 * DAY), lastInstagramCommentJobAt: ago(8 * DAY) }) }))));
         assert.equal(parts.find((p: Json) => p.key === 'comments').level, 'warn');
         assert.equal(parts.find((p: Json) => p.key === 'dms').level, 'ok');
     });
@@ -127,22 +127,34 @@ describe('the heartbeat (DW-T2, R1-T6): is it working, comments and messages apa
 
     it('after three days with no comment delivery for a connected Instagram account, warns and sends the platform admin to the events card', () => {
         const { O } = rig();
-        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(3 * DAY + HOUR) }) }))));
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(7 * DAY + HOUR), lastInstagramCommentJobAt: ago(7 * DAY + HOUR) }) }))));
         const warn = parts.find((p: Json) => p.key === 'comments_silent');
         assert.deepEqual(warn, {
             key: 'comments_silent', level: 'warn', icon: 'alert-triangle', href: '#/settings?s=platform&card=meta-events',
-            text: 'No comments have arrived from Instagram for 3 days — check where Meta sends your events',
+            text: 'No comments have arrived from Instagram for 7 days — check where Meta sends your events',
         });
-        // Two days is a quiet stretch, not a warning.
-        const two = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(2 * DAY) }) }))));
+        // Six days is a quiet stretch on a quiet Instagram, not a warning.
+        const two = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(6 * DAY), lastInstagramCommentJobAt: ago(6 * DAY) }) }))));
         assert.equal(two.some((p: Json) => p.key === 'comments_silent'), false);
         assert.equal(two.find((p: Json) => p.key === 'comments').level, 'info');
+    });
+
+    it('a busy Facebook Page does not hide a silent Instagram: comments are arriving, and the Instagram warning still shows', () => {
+        const { O } = rig();
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(10 * 60_000), lastInstagramCommentJobAt: ago(7 * DAY + HOUR) }) }))));
+        assert.equal(parts.find((p: Json) => p.key === 'comments').level, 'ok', 'Facebook comments arrive');
+        const warn = parts.find((p: Json) => p.key === 'comments_silent');
+        assert.ok(warn, 'the Instagram warning');
+        assert.match(warn.text, /^No comments have arrived from Instagram for 7 days/);
+        // And the other way round: Instagram fresh, nothing to warn about.
+        const fresh = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(4 * DAY), lastInstagramCommentJobAt: ago(HOUR) }) }))));
+        assert.equal(fresh.some((p: Json) => p.key === 'comments_silent'), false);
     });
 
     it('tells everyone else whom to ask, with no link, and words the empty answer as "in the last 7 days", never "never"', () => {
         const { h, O } = rig();
         h.run<Json>('App').isAdmin = () => false;
-        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: null }) }))));
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: null, lastInstagramCommentJobAt: null }) }))));
         const warn = parts.find((p: Json) => p.key === 'comments_silent');
         assert.equal(warn.text, 'No comments have arrived from Instagram in the last 7 days — ask your platform admin to check where Meta sends your events');
         assert.equal(warn.href, '');
@@ -150,7 +162,7 @@ describe('the heartbeat (DW-T2, R1-T6): is it working, comments and messages apa
 
     it('does not warn when no Instagram account is connected', () => {
         const { O } = rig();
-        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: null, instagramConnected: false }) }))));
+        const parts = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: null, lastInstagramCommentJobAt: null, instagramConnected: false }) }))));
         assert.equal(parts.some((p: Json) => p.key === 'comments_silent'), false);
     });
 
@@ -192,8 +204,8 @@ describe('the heartbeat (DW-T2, R1-T6): is it working, comments and messages apa
         assert.equal(two[0].text, 'التعليقات تصل · آخر ردّ تلقائي منذ يومين');
         assert.equal(two[1].text, 'الرسائل تصل · آخر رسالة خاصة منذ 12 يومًا');
         assert.match(two[2].text, /عامل الماك متصل/);
-        const silent = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(5 * DAY) }) }))));
-        assert.equal(silent.find((p: Json) => p.key === 'comments_silent').text, 'لم يصل أي تعليق من إنستجرام منذ 5 أيام — تحقّق من وجهة أحداث ميتا');
+        const silent = plain(O.heartbeatParts(ok(summary([], { heartbeat: beat({ lastCommentJobAt: ago(8 * DAY), lastInstagramCommentJobAt: ago(8 * DAY) }) }))));
+        assert.equal(silent.find((p: Json) => p.key === 'comments_silent').text, 'لم يصل أي تعليق من إنستجرام منذ 8 أيام — تحقّق من وجهة أحداث ميتا');
         assert.ok(h.t('overview.heartbeat.silentAsk').includes('مشرف المنصة'));
     });
 });

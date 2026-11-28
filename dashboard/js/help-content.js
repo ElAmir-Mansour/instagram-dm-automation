@@ -161,7 +161,7 @@ const HelpContent = {
                     title: { ar: 'شاشة «اليوم»: ما هو بحاجة إليك', en: 'Today: what needs you' },
                     body: {
                         ar: [
-                            'تبدأ شاشة **اليوم** بسطر واحد يجيب عن سؤال «هل يعمل كل شيء؟»: هل تصل التعليقات وآخر ردّ تلقائي، وهل تصل الرسائل وآخر رسالة خاصة (كلٌّ على سطر)، وهل عامل الماك متصل. وإن لم يصل أي تعليق من إنستجرام ثلاثة أيام ظهر تحذير يدلّك على وجهة أحداث ميتا. بعده تأتي البطاقات، وكل بطاقة فعل واحد ورابط يفتح هذه العناصر بالذات.',
+                            'تبدأ شاشة **اليوم** بسطر واحد يجيب عن سؤال «هل يعمل كل شيء؟»: هل تصل التعليقات وآخر ردّ تلقائي، وهل تصل الرسائل وآخر رسالة خاصة (كلٌّ على سطر)، وهل عامل الماك متصل. وإن لم يصل أي تعليق من إنستجرام أسبوعًا كاملًا ظهر تحذير يدلّك على وجهة أحداث ميتا. بعده تأتي البطاقات، وكل بطاقة فعل واحد ورابط يفتح هذه العناصر بالذات.',
                             'القائمة كلها يبنيها الخادم، فهي الرقم نفسه الذي تراه على شارة «الرسائل». لا تحسب الشاشة شيئًا بنفسها.',
                             { dl: [
                                 ['منشورات فشل نشرها', 'تحت البطاقة سطر لكل سبب مع عدده وعمره (أو تاريخه بالسنة إن لم يحن موعده بعد): قاعدة تيك توك، أو مشكلة في الوسائط. «أرشِف هذه» تضعها في «المؤرشفة» بضغطة واحدة ومعها «تراجع». أما منشور استبدلته عمدًا فلا شيء فيه لإصلاحه: ليس أحمر ولا يدخل في العدّ، وهو موصوف أدناه.'],
@@ -173,7 +173,7 @@ const HelpContent = {
                             { tip: 'لا تسأل الشاشة «هل أنت متأكد؟»: كل إجراء يمكن التراجع عنه من الإشعار الذي يظهر بعده، والمشاهد لا يرى هذه الأزرار أصلًا.' },
                         ],
                         en: [
-                            '**Today** opens with one line that answers “is it working?”: whether comments are arriving and the last keyword reply, whether messages are arriving and the last DM (each on its own line), and whether the Mac worker is online. If no comment has arrived from Instagram for three days, a warning points you to where Meta sends your events. The cards come after it, each with one verb and a link that opens exactly those items.',
+                            '**Today** opens with one line that answers “is it working?”: whether comments are arriving and the last keyword reply, whether messages are arriving and the last DM (each on its own line), and whether the Mac worker is online. If no comment has arrived from Instagram for a whole week, a warning points you to where Meta sends your events. The cards come after it, each with one verb and a link that opens exactly those items.',
                             'The whole list is built by the server, so it is the same number the **Inbox** badge shows. The screen counts nothing of its own.',
                             { dl: [
                                 ['Posts that failed', 'Under the card there is one line per reason with its count and age (or its date, with the year, for one whose time is still ahead): a TikTok rule, a media problem. **Archive these** puts them under Archived in one tap, with an **Undo**. A post you replaced on purpose has nothing to fix: it is not red and not counted, see below.'],
