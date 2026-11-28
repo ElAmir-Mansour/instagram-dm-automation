@@ -734,7 +734,7 @@ const AdsBuilder = {
         this.busyLabel('adsb-review-btn', false);
         if (st.rev !== rev) { this.syncCreate(); return; } // the form changed while Meta was being asked
         if (failure || !answer) {
-            this.showError(UI.failureLine(failure), failure && failure.body && failure.body.field);
+            this.showError(UI.errorText(failure).sentence, failure && failure.body && failure.body.field);
             this.syncCreate();
             return;
         }
@@ -869,10 +869,12 @@ const AdsBuilder = {
             return;
         }
         if (this.BUDGET_CODES.includes(code)) {
-            this.showBudgetError(UI.failureLine(err));
+            // The refusal carries no figures of its own, only the server's sentence, which has them: an English screen keeps it, another language
+            // gets the translated sentence (the Review step shows the figures).
+            this.showBudgetError(this.lang() === 'en' && err && err.message ? err.message : UI.errorText(err).sentence);
             return;
         }
-        this.showError(UI.failureLine(err), body.field);
+        this.showError(UI.errorText(err).sentence, body.field);
     },
 
     /** The dialog after the draft exists: it is PAUSED, and nothing is spent until Activate on the Ads screen. */

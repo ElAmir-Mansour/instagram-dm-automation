@@ -78,11 +78,11 @@ const MetaConnect = {
         return html`${parts.translated ? html`<span class="inline-error-hint" dir="auto">${parts.sentence}</span>` : ''}${UI.failureDetails(err)}`;
     },
 
-    /** The words for a failed request: the code's sentence when it is one we know, else the translated failure (never the server's raw text). */
+    /** The words for a failed request: the code's sentence when it is one we know, else the translated failure (the server's own words only when nothing names them). */
     errorText(err) {
         const code = err && err.body && err.body.code;
         if (code && this.knownReason(code)) return this.reasonText(code);
-        return UI.failureLine(err);
+        return UI.errorText(err, 'meta.reason.generic').sentence;
     },
 
     /** `warn=a,b` as the list of warnings this file has a sentence for. */
@@ -427,7 +427,7 @@ const MetaConnect = {
         if (this.EVENT_ERRORS.includes(code)) {
             return t(`meta.events.error.${code}`);
         }
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 
     /** A status pill: a glyph and a word, never colour alone. The tone is one of the badge tones `check:contrast` already measures. */
@@ -974,8 +974,8 @@ const MetaConnect = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            if (host) { host.innerHTML = esc(UI.errorStrip(UI.failureLine(err), UI.failureDetails(err), 'meta-app-error-strip')); UI.icons(host); }
-            else UI.toast(UI.failureLine(err), 'error');
+            if (host) { host.innerHTML = esc(UI.errorStrip(UI.errorText(err).sentence, UI.failureDetails(err), 'meta-app-error-strip')); UI.icons(host); }
+            else UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 };

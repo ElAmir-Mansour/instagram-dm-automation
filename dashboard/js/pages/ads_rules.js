@@ -84,7 +84,7 @@ const AdsRulesPage = {
                 this.paint();
             } else if (!quiet) {
                 this.view = 'failed';
-                UI.renderError(container, { title: t('ads.rules.loadFailed'), message: UI.failureLine(err), hint: t('admin.loadFailedHint') }, () => this.load());
+                UI.renderError(container, { title: t('ads.rules.loadFailed'), error: err, hint: t('admin.loadFailedHint') }, () => this.load());
             }
             return false;
         }
@@ -171,7 +171,7 @@ const AdsRulesPage = {
         if (body.code === 'INVALID' && ['name', 'scope', 'conditions', 'minData', 'actions', 'rule'].includes(field)) return t(`ads.rules.err.field.${field}`);
         if (body.code === 'NOT_FOUND') return t('ads.rules.err.notFound');
         if (err && (err.status === 403)) return t('ads.owner.body');
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 
     // ─── Markup ──────────────────────────────────────────────────────────────

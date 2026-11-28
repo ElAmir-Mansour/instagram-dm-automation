@@ -87,7 +87,7 @@ const AdsLeadsPage = {
                 this.paint();
             } else {
                 this.view = 'failed';
-                UI.renderError(container, { title: t('ads.leads.loadFailed'), message: UI.failureLine(err), hint: t('admin.loadFailedHint') }, () => this.load());
+                UI.renderError(container, { title: t('ads.leads.loadFailed'), error: err, hint: t('admin.loadFailedHint') }, () => this.load());
             }
             return false;
         }
@@ -166,7 +166,7 @@ const AdsLeadsPage = {
         const code = err && (err.code || (err.body && err.body.code));
         const known = ['LOCKED_LEGAL', 'RESTRICTED_QUESTION', 'NOT_CONNECTED', 'META_ERROR', 'ADS_DISABLED'];
         if (code && known.includes(code)) return t(`ads.leads.err.${code}`);
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 
     restrictedHint(label) {

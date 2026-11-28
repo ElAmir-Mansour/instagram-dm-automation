@@ -380,7 +380,7 @@ describe('Campaigns tab: changes go through the queue (T048)', () => {
         } finally { page.destroy(); }
     });
 
-    it('a change that failed says so, with the reason in plain words when this dashboard knows it', async () => {
+    it('a change that failed says so, with the reason (in this dashboard\'s words when it names it)', async () => {
         const { page, h, toasts } = await open({
             api: { getAdsOp: async (id: string) => ({ op: { id, kind: 'status', state: 'failed', result: { message: 'The ad account has no payment method.' } } }) },
         });
@@ -388,24 +388,7 @@ describe('Campaigns tab: changes go through the queue (T048)', () => {
             await page.resumeConfirmed('c2');
             await new Promise((resolve) => setTimeout(resolve, 60));
             await settle();
-            assert.ok(toasts.some(([m, type]) => type === 'error' && m.includes(h.t('failure.ADS_NO_PAYMENT')) && !m.includes('The ad account has no payment method.') && m.includes(h.t('ads.queue.kind.status'))), JSON.stringify(toasts));
-        } finally { page.destroy(); }
-    });
-
-    it('a change that failed for a reason this dashboard does not know says only that it failed (Meta\'s text is not a toast)', async () => {
-        const { page, h, toasts } = await open({
-            api: { getAdsOp: async (id: string) => ({ op: { id, kind: 'status', state: 'failed', result: { message: 'The thing broke: RAW-META-TEXT' } } }) },
-        });
-        try {
-            await page.resumeConfirmed('c2');
-            await new Promise((resolve) => setTimeout(resolve, 60));
-            await settle();
-            const failed = toasts.filter(([, type]) => type === 'error');
-            assert.ok(failed.length >= 1, JSON.stringify(toasts));
-            for (const [message] of failed) {
-                assert.equal(message, h.t('ads.camp.opFailed', { kind: h.t('ads.queue.kind.status') }));
-                assert.equal(message.includes('RAW-META-TEXT'), false);
-            }
+            assert.ok(toasts.some(([m, type]) => type === 'error' && m.includes(h.t('failure.ADS_NO_PAYMENT')) && m.includes(h.t('ads.queue.kind.status'))), JSON.stringify(toasts));
         } finally { page.destroy(); }
     });
 

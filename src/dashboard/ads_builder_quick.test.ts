@@ -469,15 +469,15 @@ describe('Review sends the spec the form describes and shows what the server fou
         assert.match(panel, /&lt;img src=x/);
     });
 
-    it('a failed Review says so in plain words (never the server\'s English) and leaves the form as it was', async () => {
+    it('a failed Review says why in the server\'s own words (nothing names it) and leaves the form as it was', async () => {
         const r = load();
         r.answers.validate = async () => { throw Object.assign(new Error('Meta is slow, try again'), { code: 'RATE_LIMITED' }); };
         open(r);
         field(r, 'daily', '7');
         r.act('review');
         await settle();
-        assert.ok(text(r.el('adsb-error').innerHTML).includes('Something went wrong'));
-        assert.ok(!text(r.el('adsb-error').innerHTML).includes('Meta is slow, try again'), 'the server\'s text is not the sentence');
+        assert.ok(text(r.el('adsb-error').innerHTML).includes('Meta is slow, try again'));
+        assert.ok(!text(r.el('adsb-error').innerHTML).includes('details below'), 'no "details below" where there are no Details');
         assert.equal(r.B.state.daily, '7');
         assert.equal(r.el('adsb-create').disabled, true);
     });
@@ -702,22 +702,33 @@ describe('Create', () => {
         await review(r);
         r.act('create');
         await settle();
-        assert.ok(text(r.el('adsb-daily-error').innerHTML).includes('This would take the month over your monthly cap.'));
+        assert.ok(text(r.el('adsb-daily-error').innerHTML).includes('This is over your monthly cap: 3 USD left.'), 'an English screen keeps the sentence with its figures');
         assert.equal(r.el('adsb-daily').attrs.get('aria-invalid'), 'true');
         assert.match(r.el('adsb-daily').attrs.get('aria-describedby') ?? '', /adsb-daily-error/);
         assert.match(r.modal(), /id="adsb-form"/, 'the success dialog is not shown: the form stays');
         assert.equal(r.B.state.busy, false, 'the owner can change the budget and go again');
     });
 
-    it('any other refusal is a plain sentence in the error strip, not the server\'s text', async () => {
+    it('in Arabic the money refusal on the budget field is the translated sentence', async () => {
+        const r = load('ar');
+        r.answers.create = async () => { throw Object.assign(new Error('This is over your monthly cap: 3 USD left.'), { code: 'OVER_MONTHLY_CAP', status: 409, body: { code: 'OVER_MONTHLY_CAP', field: 'amount' } }); };
+        open(r);
+        await review(r);
+        r.act('create');
+        await settle();
+        const said = text(r.el('adsb-daily-error').innerHTML);
+        assert.ok(said.includes(r.h.t('failure.ADS_OVER_MONTHLY_CAP')), said);
+        assert.equal(said.includes('monthly cap: 3 USD'), false);
+    });
+
+    it('any other refusal is the server\'s sentence in the error strip when nothing names it', async () => {
         const r = load();
         r.answers.create = async () => { throw Object.assign(new Error('Meta said no.'), { code: 'META_ERROR', status: 502, body: { code: 'META_ERROR' } }); };
         open(r);
         await review(r);
         r.act('create');
         await settle();
-        assert.ok(text(r.el('adsb-error').innerHTML).includes('Something went wrong'));
-        assert.ok(!text(r.el('adsb-error').innerHTML).includes('Meta said no.'));
+        assert.ok(text(r.el('adsb-error').innerHTML).includes('Meta said no.'));
         assert.match(String(r.el('adsb-error').innerHTML), /role="alert"/);
     });
 });

@@ -660,7 +660,7 @@ const OperationsPage = {
             btn.disabled = false;
             btn.innerHTML = original;
             UI.icons(btn);
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 };

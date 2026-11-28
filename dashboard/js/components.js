@@ -1670,7 +1670,6 @@ const UI = {
         [/\bconfirm (?:it|the start|the deletion)\b/i, 'ADS_NEEDS_CONFIRM'],
         [/ads are not available for this account/i, 'ADS_UNAVAILABLE'],
         [/^meta did not answer\.?$/i, 'META_NO_ANSWER'],
-        [/^failed to [a-z ]+\.$/i, 'SERVER_FAILED'],
         [/payload too large|exceeded the maximum allowed size|"statusCode"\s*:\s*"?413\b|\bHTTP\s*413\b/i, 'STORAGE_FILE_TOO_LARGE'],
         // Claude on the Mac signed out: whole sign-in messages, so a script ABOUT oauth that failed is not taken for one (writing.ts SIGN_IN_FAILURES).
         [/failed to authenticate|oauth (?:session|token) (?:has )?expired|\bnot logged in\b|please run \/login|invalid api key\s*[·\-–—]\s*please run|\bauthentication_error\b/i, 'MAC_SIGNED_OUT'],
@@ -1718,7 +1717,7 @@ const UI = {
         [/^whatsapp is not connected/i, 'WHATSAPP_NOT_CONNECTED'],
         [/^meta could not be reached|^meta did not confirm/i, 'META_UNREACHABLE'],
         [/download link expired/i, 'EXPORT_LINK_EXPIRED'],
-        [/^failed to (?:create|update|delete|save|toggle|publish|retry|refresh|fetch|read|check|send|handle|export|build|obtain|switch|change)\b/i, 'SERVER_ACTION_FAILED'],
+        [/^failed to (?:create|update|delete|save|toggle|publish|retry|refresh|fetch|read|check|send|handle|export|build|obtain|switch|change|load|remove|revoke|record|list|archive|duplicate|upload|connect|disconnect)\b/i, 'SERVER_ACTION_FAILED'],
     ]),
 
     /** Meta's own wording for an error nothing above names: `(#100) …`, `… (Code: -1)`. The common codes are `explainMetaError`'s, tried first. */

@@ -369,7 +369,7 @@ const TenantDetailPage = {
             UI.toast(t('tenantLegal.recorded'), 'success');
             await this.mountLegal();
         } catch (err) {
-            UI.formError(error, UI.failureLine(err), { dir: 'auto' });
+            UI.formError(error, UI.errorText(err).sentence, { dir: 'auto' });
         }
     },
 
@@ -800,7 +800,7 @@ const TenantDetailPage = {
             await App.refreshSession();
             await this.render();
         } catch (err) {
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -830,7 +830,7 @@ const TenantDetailPage = {
             await App.refreshSession();
             await this.render();
         } catch (err) {
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -846,7 +846,7 @@ const TenantDetailPage = {
             btn.disabled = false;
             btn.innerHTML = original;
             UI.icons(btn);
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 

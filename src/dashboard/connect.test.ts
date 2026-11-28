@@ -219,10 +219,10 @@ describe('the words for what the server says', () => {
         }
     });
 
-    it('reads a failed request as the sentence for its code, else in plain words (never what the server said)', () => {
+    it('reads a failed request as the sentence for its code, else what the server said', () => {
         assert.equal(M.errorText({ body: { code: 'PAGE_IN_USE' }, message: 'x' }), s.t('meta.reason.page_in_use'));
-        assert.equal(M.errorText({ body: { code: 'WHO_KNOWS' }, message: 'Nope.' }), `${s.t('failure.generic')} ${s.t('failure.generic.next')}`);
-        assert.equal(M.errorText(null), `${s.t('failure.generic')} ${s.t('failure.generic.next')}`);
+        assert.equal(M.errorText({ body: { code: 'WHO_KNOWS' }, message: 'Nope.' }), 'Nope.');
+        assert.equal(M.errorText(null), s.t('meta.reason.generic'));
     });
 
     it('reads a return from Meta from the address: connected (with only the warnings it knows), an error, or a pick it can trust', () => {

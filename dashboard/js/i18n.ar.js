@@ -232,8 +232,6 @@
     'failure.ADS_UNAVAILABLE.next': 'اطلب من مشرف المنصة تفعيلها.',
     'failure.META_NO_ANSWER': 'لم تُجب ميتا.',
     'failure.META_NO_ANSWER.next': 'أعد المحاولة بعد دقيقة.',
-    'failure.SERVER_FAILED': 'تعذّر على الخادم إتمام ذلك.',
-    'failure.SERVER_FAILED.next': 'أعد المحاولة بعد دقيقة، وإن تكرّر ذلك فافتح «التفاصيل».',
     'failure.generic': 'حدث خطأ ما، والتفاصيل في الأسفل.',
     'failure.generic.next': 'أعد المحاولة، وإن تكرّر الخطأ فافتح «التفاصيل» لمعرفة السبب.',
     'failure.MAC_SIGNED_OUT': 'Claude على جهاز الماك مسجَّل الخروج.',

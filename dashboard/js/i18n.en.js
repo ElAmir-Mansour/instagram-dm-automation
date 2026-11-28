@@ -202,8 +202,6 @@
     'failure.ADS_UNAVAILABLE.next': 'Ask the platform admin to switch them on.',
     'failure.META_NO_ANSWER': 'Meta did not answer.',
     'failure.META_NO_ANSWER.next': 'Try again in a minute.',
-    'failure.SERVER_FAILED': 'The server could not finish that.',
-    'failure.SERVER_FAILED.next': 'Try again in a minute. If it keeps happening, open Details.',
     'failure.generic': 'Something went wrong — details below.',
     'failure.generic.next': 'Try again. If it keeps happening, open Details to see why.',
     'failure.MAC_SIGNED_OUT': 'Claude on the Mac is signed out.',

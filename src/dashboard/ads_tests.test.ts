@@ -441,7 +441,7 @@ describe('Ads tests: a business portfolio is required', () => {
 });
 
 describe('Ads tests: every refusal has a sentence', () => {
-    it('words each code in both languages, and says a code it does not know in plain words (never the server\'s text)', async () => {
+    it('words each code in both languages, and shows the server\'s own text for a code it does not know', async () => {
         for (const lang of ['en', 'ar'] as const) {
             const r = rig({ lang });
             for (const code of r.Tests.CODES as string[]) {
@@ -453,7 +453,7 @@ describe('Ads tests: every refusal has a sentence', () => {
             const later = r.Tests.sentence(refusal('RATE_LIMITED', 429, { retryAt: '2026-11-01T10:00:00Z' }));
             assert.equal(later.includes('{time}'), false);
             assert.equal(r.Tests.sentence(refusal('RATE_LIMITED', 429)), r.h.t('ads.tests.err.RATE_LIMITED.soon'));
-            assert.equal(r.Tests.sentence(refusal('SOMETHING_NEW', 400)), r.h.t('failure.generic') + ' ' + r.h.t('failure.generic.next'));
+            assert.equal(r.Tests.sentence(refusal('SOMETHING_NEW', 400)), 'server says SOMETHING_NEW');
         }
     });
 

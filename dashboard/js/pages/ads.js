@@ -96,7 +96,7 @@ const AdsPage = {
                 this.paint(container);
             } else if (this.data) {
                 // A refresh that failed leaves what is on screen, and says why.
-                UI.toast(UI.failureLine(err), 'error');
+                UI.toast(UI.errorText(err).sentence, 'error');
             } else {
                 this.view = 'failed';
                 UI.renderError(container, {
@@ -148,7 +148,7 @@ const AdsPage = {
 
     /** A failure as one plain line (a toast, a panel's message): never the server's or Meta's raw text. */
     failure(err) {
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 
     /** The counts of the stored campaigns; zeros when the answer has none. */

@@ -1354,7 +1354,7 @@ const SettingsPage = {
     teamError(err) {
         const code = (err && (err.code || (err.body && err.body.code))) || '';
         if (['LAST_OWNER', 'MEMBER_IS_ADMIN', 'MEMBER_NOT_FOUND', 'ROLE_INVALID', 'NO_USER_ACCOUNT'].includes(code)) return t(`settings.team.err.${code}`);
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 
     /** One person: who, their role (a picker for anyone but the account manager), when they last came in, and what can be done. */
@@ -2044,7 +2044,7 @@ const SettingsPage = {
             window.location.href = url;
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2086,7 +2086,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2467,7 +2467,7 @@ const SettingsPage = {
             this.markSwitchSaved(box);
         } catch (err) {
             box.checked = !on;
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         } finally {
             box.disabled = false;
         }
@@ -2723,7 +2723,7 @@ const SettingsPage = {
             await this.render();
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2738,7 +2738,7 @@ const SettingsPage = {
             await this.render();
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2762,7 +2762,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2782,7 +2782,7 @@ const SettingsPage = {
             await this.render();
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -3126,7 +3126,7 @@ const SettingsPage = {
             restore();
             const field = err && err.body && err.body.field;
             const known = field && this.SITE_FIELDS[field];
-            this.showSiteError(field, known ? t(`settings.site.invalid.${field}`) : UI.failureLine(err));
+            this.showSiteError(field, known ? t(`settings.site.invalid.${field}`) : UI.errorText(err).sentence);
         }
     },
 
@@ -3316,7 +3316,7 @@ const SettingsPage = {
         } catch (err) {
             restore();
             const field = err && err.body && err.body.field;
-            this.showMonitoringError(field, field === 'pingUrl' ? t('settings.monitoring.invalid.pingUrl') : UI.failureLine(err));
+            this.showMonitoringError(field, field === 'pingUrl' ? t('settings.monitoring.invalid.pingUrl') : UI.errorText(err).sentence);
         }
     },
 
@@ -3597,7 +3597,7 @@ const SettingsPage = {
             restore();
             const field = err && err.body && err.body.field;
             const known = field && this.NOTIFY_FIELDS[field];
-            this.showNotifyError(field, known ? t(`settings.notify.invalid.${field}`) : UI.failureLine(err));
+            this.showNotifyError(field, known ? t(`settings.notify.invalid.${field}`) : UI.errorText(err).sentence);
         }
     },
 
@@ -4252,7 +4252,7 @@ const SettingsPage = {
                 return t(`settings.ads.err.overCeiling.${body.field}`, { limit: this.adsMoney(limit, currency) });
             }
         }
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 
     /**
@@ -4727,7 +4727,7 @@ const SettingsPage = {
             restore();
             const field = err && err.body && err.body.field;
             const known = field && this.ONBOARDING_FIELDS[field];
-            this.showOnboardingError(field, known ? t(`settings.onboarding.invalid.${field}`) : UI.failureLine(err));
+            this.showOnboardingError(field, known ? t(`settings.onboarding.invalid.${field}`) : UI.errorText(err).sentence);
         }
     },
 
@@ -4749,7 +4749,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -4786,7 +4786,7 @@ const SettingsPage = {
             window.location.href = url;
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -4845,7 +4845,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -4972,7 +4972,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -4994,7 +4994,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -5038,7 +5038,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             console.error(err);
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
             restore();
         }
     },

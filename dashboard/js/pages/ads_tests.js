@@ -133,7 +133,7 @@ const AdsTests = {
 
     /** A failure as one plain line (a toast, a panel's message): never the server's or Meta's raw text. */
     failure(err) {
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 
     findStudy(id) {

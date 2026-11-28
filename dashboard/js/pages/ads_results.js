@@ -125,12 +125,12 @@ const AdsResultsPage = {
                 this.view = err.status === 404 ? 'disabled' : 'forbidden';
                 this.paint(container);
             } else if (this.view === 'ready') {
-                UI.toast(UI.failureLine(err), 'error');
+                UI.toast(UI.errorText(err).sentence, 'error');
             } else {
                 this.view = 'failed';
                 UI.renderError(container, {
                     title: t('adsResults.loadFailed'),
-                    message: UI.failureLine(err),
+                    error: err,
                     hint: t('admin.loadFailedHint'),
                     before: this.tabsMarkup(),
                 }, () => this.load());
@@ -540,7 +540,7 @@ const AdsResultsPage = {
             } else if (err && err.status === 404) {
                 UI.toast(t('adsResults.refresh.unavailable'), 'info');
             } else {
-                UI.toast(UI.failureLine(err), 'error');
+                UI.toast(UI.errorText(err).sentence, 'error');
             }
         }
     },

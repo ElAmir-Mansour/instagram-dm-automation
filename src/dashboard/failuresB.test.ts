@@ -142,21 +142,31 @@ describe('the five Ads places show Meta\'s text through UI.failure (ADS-6)', () 
     }
 });
 
-describe('a toast on each page says a plain sentence, never the server\'s text (R4-S7, ADS-6)', () => {
-    it('Settings: the team\'s refusal, a failed save and the ads refusal', () => {
-        const { h, S } = loadSettings('ar');
-        for (const said of [S.teamError(META), S.adsError ? S.adsError(META) : '']) {
-            assert.equal(String(said).includes('RAW-ENGLISH-TEXT'), false);
+describe('a toast or strip without Details says a sentence that is true there (R4-S7, ADS-6)', () => {
+    const UNNAMED = Object.assign(new Error('Provider refused this key: quota exhausted'), { status: 400 });
+
+    it('Settings: a Meta error is said in the language, an unnamed reason is kept, and nothing says "details below"', () => {
+        const ar = loadSettings('ar');
+        assert.equal(ar.S.teamError(META), ar.h.t('failure.META_GENERIC'));
+        const en = loadSettings('en');
+        assert.equal(en.S.teamError(UNNAMED), 'Provider refused this key: quota exhausted', 'the reason nothing names is kept');
+        for (const said of [ar.S.teamError(META), en.S.teamError(UNNAMED), ar.S.teamError(UNNAMED)]) {
+            assert.doesNotMatch(said, /details below|تفاصيل.{0,3}في الأسفل|open Details|افتح «التفاصيل»/);
         }
-        assert.equal(S.teamError(META), h.UI.failureLine(META));
     });
 
-    it('Users: describeUserError says the failure, not the message', () => {
+    it('Users: describeUserError keeps an unnamed reason and translates a named one', () => {
         const h = loadDashboard({ lang: 'ar', files: ['dashboard/js/pages/admin_common.js', 'dashboard/js/pages/users.js'], globals: { API: stubbed({}), App: { session: null } } });
         const U: Json = h.run('UsersPage');
-        const said = U.describeUserError(META, 'users.createFailed');
-        assert.equal(said.includes('RAW-ENGLISH-TEXT'), false);
-        assert.equal(said, h.UI.failureLine(META));
+        assert.equal(U.describeUserError(UNNAMED, 'users.createFailed'), 'Provider refused this key: quota exhausted');
+        assert.equal(U.describeUserError(META, 'users.createFailed'), h.t('failure.META_GENERIC'));
+    });
+
+    it('a failed AI save says the page\'s own sentence when the error has no words, and keeps a reason otherwise', () => {
+        const h = loadDashboard({ lang: 'en', files: ['dashboard/js/pages/ai_providers.js'], globals: { API: stubbed({}), App: { session: null } } });
+        const V: Json = h.run('AiProvidersView');
+        assert.equal(V.failedText(UNNAMED, 'ops.ai.saveFailed'), 'Provider refused this key: quota exhausted');
+        assert.equal(V.failedText(new Error(''), 'ops.ai.saveFailed'), h.t('ops.ai.saveFailed'));
     });
 });
 
@@ -182,7 +192,7 @@ describe('the new failure patterns (R4-S7, ADS-6)', () => {
         ['Activating spends money: confirm it.', 'ADS_NEEDS_CONFIRM'],
         ['Ads are not available for this account.', 'ADS_UNAVAILABLE'],
         ['Meta did not answer.', 'META_NO_ANSWER'],
-        ['Failed to save the profile.', 'SERVER_FAILED'],
+        ['Failed to load the audiences.', 'SERVER_ACTION_FAILED'],
     ];
     for (const lang of ['ar', 'en'] as const) {
         it(`each is named, and has a sentence and a next step in ${lang}`, () => {

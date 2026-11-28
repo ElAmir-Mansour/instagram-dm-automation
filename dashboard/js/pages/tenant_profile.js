@@ -1039,7 +1039,7 @@ ${offer[key].join('\n')}</textarea>`;
             this.showProblems(form, body.problems);
             return;
         }
-        const message = UI.failureLine(err);
+        const message = UI.errorText(err).sentence;
         this.showProblems(form, [message]);
         UI.toast(message, 'error');
     },
@@ -1068,7 +1068,7 @@ ${offer[key].join('\n')}</textarea>`;
             UI.toast(pending.length ? t('tenantProfile.reloadedKept') : t('tenantProfile.reloaded'));
         } catch (err) {
             if (!this.live(seq)) return;
-            UI.toast(UI.failureLine(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 

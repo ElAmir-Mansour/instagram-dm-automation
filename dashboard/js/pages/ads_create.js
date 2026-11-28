@@ -315,7 +315,7 @@ const AdsCreatePage = {
             })}`;
         }
         if (this.view === 'failed') {
-            return html`${tabs}${header}${UI.emptyState({ icon: 'alert-circle', title: t('ads.loadFailed'), body: UI.failureLine(this.failure) })}`;
+            return html`${tabs}${header}${UI.emptyState({ icon: 'alert-circle', title: t('ads.loadFailed'), body: UI.errorText(this.failure).sentence })}`;
         }
         const st = this.state;
         return html`
@@ -660,7 +660,7 @@ const AdsCreatePage = {
         } catch (err) {
             if (this.state !== st || st[slot] !== entry) return;
             entry.status = 'failed';
-            st.errors[slot] = UI.failureLine(err);
+            st.errors[slot] = UI.errorText(err).sentence;
             this.repaintStep();
             return;
         }
@@ -698,7 +698,7 @@ const AdsCreatePage = {
                 m.status = m.kind === 'video' ? 'processing' : 'ready';
             } catch (err) {
                 m.status = 'failed';
-                st.errors[slot] = UI.failureLine(err);
+                st.errors[slot] = UI.errorText(err).sentence;
             }
         }
         // A cover finished on its own, after its video: the video can go to Meta now.
@@ -1562,7 +1562,7 @@ const AdsCreatePage = {
         const code = err && (err.code || (err.body && err.body.code));
         if (code === 'RATE_LIMITED' && err.body && err.body.retryAt) return t('adsCreate.err.rateLimited', { time: UI.formatTime(err.body.retryAt) });
         if (code === 'VIDEO_PROCESSING') return t('adsCreate.err.videoProcessing');
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 };
 

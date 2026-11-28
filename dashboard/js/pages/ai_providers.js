@@ -260,7 +260,7 @@ const AiProvidersView = {
 
     /** What a toast says when a save failed: the reason in plain words when this dashboard knows it, else the save's own sentence. Never the provider's text. */
     failedText(err, key) {
-        return UI.failureParts(err).translated ? UI.failureLine(err) : `${t(key)} ${t('failure.generic.next')}`;
+        return UI.errorText(err, key).sentence;
     },
 
     /** A Test or Check answer as the card says it: green or red, with the error's code and the provider's own words. */

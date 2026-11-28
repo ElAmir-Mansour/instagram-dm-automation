@@ -91,7 +91,7 @@ const AdsProposalsPage = {
                 this.paint();
             } else {
                 this.view = 'failed';
-                UI.renderError(container, { title: t('ads.proposals.loadFailed'), message: UI.failureLine(err), hint: t('admin.loadFailedHint') }, () => this.load());
+                UI.renderError(container, { title: t('ads.proposals.loadFailed'), error: err, hint: t('admin.loadFailedHint') }, () => this.load());
             }
             return false;
         }
@@ -230,10 +230,9 @@ const AdsProposalsPage = {
         if (code && known.includes(code)) {
             const words = t(`ads.proposals.err.${code}`);
             if (code !== 'META_ERROR' && code !== 'INVALID') return words;
-            const known = UI.failureParts(err);
-            return known.translated ? `${words} ${known.sentence}` : words;
+            return `${words} ${(err && err.message) ? UI.errorText(err).sentence : ''}`.trim();
         }
-        return UI.failureLine(err);
+        return UI.errorText(err).sentence;
     },
 
     // ─── Markup ──────────────────────────────────────────────────────────────
