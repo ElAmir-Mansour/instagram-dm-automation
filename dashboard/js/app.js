@@ -196,7 +196,7 @@ const App = {
     },
 
     /** Must match the `?v=` the rest of the assets are served with. */
-    ASSET_VERSION: '13.41',
+    ASSET_VERSION: '13.34',
 
     _modules: Object.create(null),
 
@@ -410,7 +410,7 @@ const App = {
             } catch (err) {
                 errorEl.textContent = err && err.status === 401
                     ? (email ? t('login.invalidAccount') : t('login.invalidPassword'))
-                    : (err && err.message) || t('login.failed');
+                    : UI.errorText(err, 'login.failed').sentence;
                 errorEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
@@ -1939,7 +1939,7 @@ const App = {
                 select.disabled = false;
                 select.value = previousId == null ? '' : String(previousId);
             }
-            UI.toast((err && err.message) || t('tenants.switchFailed'), 'error');
+            UI.toast(UI.errorText(err, 'tenants.switchFailed').sentence, 'error');
         }
     },
 
@@ -2426,7 +2426,7 @@ const App = {
             console.error('Page render failed:', err);
             UI.renderError(
                 container,
-                { title: t('error.render'), message: (err && err.message) || String(err) },
+                { title: t('error.render'), error: err || new Error(t('error.unexpected')) },
                 () => this.show(page)
             );
         };
@@ -2565,7 +2565,7 @@ const App = {
             // would describe the wrong failure.
             if (err && err.status === 401) return;
             const wrong = err && (err.status === 400 || err.status === 403 || err.status === 422);
-            UI.toast(wrong ? t('password.wrongCurrent') : ((err && err.message) || t('password.failed')), 'error');
+            UI.toast(wrong ? t('password.wrongCurrent') : UI.errorText(err, 'password.failed').sentence, 'error');
         }
     },
 };
@@ -2607,7 +2607,7 @@ UI.registerActions('app', {
     handlePasswordChange(el, e) {
         const result = App.handlePasswordChange(el, e);
         if (result && typeof result.catch === 'function') {
-            result.catch((err) => UI.toast((err && err.message) || t('password.failed'), 'error'));
+            result.catch((err) => UI.toast(UI.errorText(err, 'password.failed').sentence, 'error'));
         }
     },
     /** The header affordance: two languages, so it is a toggle. */

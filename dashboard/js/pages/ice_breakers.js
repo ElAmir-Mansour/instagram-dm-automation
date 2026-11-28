@@ -154,7 +154,7 @@ const IceBreakersCard = {
         const max = problem.field === 'menu' ? l.menu : problem.field === 'iceBreakers' ? l.ice : /\.title$/.test(problem.field) ? l.title : l.question;
         const key = `iceb.err.${problem.code}`;
         const text = t(key, { max });
-        return text === key ? String(problem.message || t('error.unexpected')) : text;
+        return text === key ? UI.errorText({ message: String(problem.message || '') }).sentence : text;
     },
 
     /** Where a refusal about row `i` of what was sent is on the page: the editor row it came from, and its field. */
@@ -175,8 +175,9 @@ const IceBreakersCard = {
         }
         const known = ['NOTHING_TO_PUBLISH', 'META_NOT_CONNECTED', 'INSTAGRAM_NOT_CONNECTED'];
         if (known.includes(body.code)) return { message: t(`iceb.err.${body.code}`), hint: '', field: null };
-        if (body.code === 'META_ERROR') return { message: t('iceb.err.META_ERROR', { message: String(err.message || '') }), hint: t('iceb.err.META_ERROR_HINT'), field: null };
-        return { message: (err && err.message) || t('error.unexpected'), hint: '', field: null };
+        if (body.code === 'META_ERROR') return { message: UI.explainMetaError(String((err && err.message) || '')) || t('failure.META_GENERIC'), hint: t('iceb.err.META_ERROR_HINT'), field: null };
+        const said = UI.errorText(err);
+        return { message: said.sentence, hint: said.next, field: null };
     },
 
     // ─── Markup ───────────────────────────────────────────────────────────────────────────

@@ -336,7 +336,7 @@ describe('AI — the sandbox and the unsaved note (AI1 AI3 AI5 AI6)', () => {
             // deployment having no creator account at all (resolveTenant), and the server's own sentence is the true one to show.
             const noCreator = 'No creator account is configured yet. Add one before using the dashboard.';
             assert.equal(AiSettingsPage.sandboxErrorText({ status: 409, message: noCreator }), noCreator);
-            assert.equal(AiSettingsPage.sandboxErrorText({ status: 502, message: 'The AI providers engine failed (no_key): no key.' }), 'The AI providers engine failed (no_key): no key.');
+            assert.equal(AiSettingsPage.sandboxErrorText({ status: 502, message: 'The AI providers engine failed (no_key): no key.' }), t('failure.AI_ENGINE_FAILED'));
             assert.equal(AiSettingsPage.sandboxErrorText({ status: 500, message: 'Gemini timed out' }), 'Gemini timed out');
             assert.equal(AiSettingsPage.sandboxErrorText({ status: 500 }), t('ai.errorReply'));
             assert.equal(AiSettingsPage.sandboxErrorText(null), t('ai.errorReply'));

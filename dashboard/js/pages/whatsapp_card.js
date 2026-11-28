@@ -306,7 +306,8 @@ const WhatsAppCard = {
             const message = limit ? t(`wa.err.${code}`, { max: this.limits()[limit] }) : t(`wa.err.${code}`);
             return { code, message, hint, field: field || null };
         }
-        return { code: '', message: (err && err.message) || t('common.error'), hint: '', field: null };
+        const said = UI.errorText(err);
+        return { code: '', message: said.sentence, hint: said.next, field: null };
     },
 
     /** The entry points' limits now: the server's, once `GET /ice-breakers` has answered, else the ones written above. */
@@ -330,9 +331,9 @@ const WhatsAppCard = {
     },
 
     /** A refusal as an error strip with room around it, or nothing at all: the live region that holds it takes no space while it is empty. `above` adds room on top. */
-    errorBlock(err, id, above) {
-        if (!err) return '';
-        return html`<div class="mbe-3 ${above ? html.raw('mbs-4') : ''}">${UI.errorStrip(err.message, this.hintMarkup(err.hint), id)}</div>`;
+    errorBlock(refusal, id, above) {
+        if (!refusal) return '';
+        return html`<div class="mbe-3 ${above ? html.raw('mbs-4') : ''}">${UI.errorStrip(refusal.message, this.hintMarkup(refusal.hint), id)}</div>`;
     },
 
     /** "$0.04": an amount in US dollars, in Latin digits. A value that is not a number is a dash. */

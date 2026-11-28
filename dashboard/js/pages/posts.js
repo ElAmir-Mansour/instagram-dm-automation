@@ -429,7 +429,7 @@ const PostsPage = {
             if (!this.isLive(seq)) return false;
             if (scheduled.status !== 'fulfilled') {
                 const reason = scheduled.reason;
-                if (manual) UI.toast(t('posts.refreshFailed', { message: (reason && reason.message) || t('error.unexpected') }), 'error');
+                if (manual) UI.toast(t('posts.refreshFailed', { message: UI.errorText(reason || new Error(t('error.unexpected'))).sentence }), 'error');
                 return false;
             }
             this.posts = Array.isArray(scheduled.value) ? scheduled.value : [];
@@ -589,7 +589,7 @@ const PostsPage = {
         // so the Retry button gets a real listener instead of an inline onclick.
         const options = JSON.stringify({
             title,
-            message: (error && error.message) || t('error.unexpected'),
+            message: UI.errorText(error || new Error(t('error.unexpected'))).sentence,
             hint: error && error.status ? `HTTP ${error.status}` : '',
         });
         return html`<div data-error-host data-error-options="${options}"></div>`;
@@ -4028,7 +4028,7 @@ const PostsPage = {
         // A refusal that says when to try again (`RATE_LIMITED`: Meta is limiting calls) says the time, in the interface language.
         const at = err && err.code === 'RATE_LIMITED' && err.body && err.body.retryAt ? UI.formatTime(err.body.retryAt) : '';
         if (at) return t('ads.err.rateLimited', { time: `⁦${at}⁩` });
-        return (err && err.message) || t('error.unexpected');
+        return UI.errorText(err || new Error(t('error.unexpected'))).sentence;
     },
 
     /** Activate STARTS SPENDING MONEY: never without the question, which says how much, for how long, and from which account. */
@@ -4609,7 +4609,7 @@ const PostsPage = {
      */
     errorLine(err, hover) {
         const fromBody = err && err.body && (err.body.error || err.body.error_log);
-        if (!err || !(fromBody || err.code)) return (err && err.message) || t('error.unexpected');
+        if (!err || !(fromBody || err.code)) return UI.errorText(err || new Error(t('error.unexpected'))).sentence;
         const parts = UI.failureParts({ code: err.code, params: err.params, status: err.status, message: fromBody || err.message || '' });
         if (hover && !parts.translated && parts.details) return `${parts.sentence} ${parts.details}`;
         return parts.next ? `${parts.sentence} ${parts.next}` : parts.sentence;
@@ -4766,7 +4766,7 @@ const PostsPage = {
             UI.closeModal();
         } catch (err) {
             restore();
-            this.showFormError(err.message, null, t('posts.saveFailedHint'));
+            this.showFormError(UI.errorText(err).sentence, null, t('posts.saveFailedHint'));
         }
     },
 
@@ -4888,7 +4888,7 @@ const PostsPage = {
                 this.posts.splice(index, 0, removed);
                 this.renderLayout();
             },
-            onError: (err) => UI.toast((err && err.message) || t('posts.deleteFailed'), 'error'),
+            onError: (err) => UI.toast(UI.errorText(err, 'posts.deleteFailed').sentence, 'error'),
         });
     },
 
@@ -5102,7 +5102,7 @@ const PostsPage = {
                 this.refreshCoverPreview();
                 UI.toast(t('posts.uploadDone'));
             } catch (err) {
-                UI.toast(t('posts.uploadFailed', { message: err.message }), 'error');
+                UI.toast(t('posts.uploadFailed', { message: UI.errorText(err).sentence }), 'error');
                 done();
                 input.value = '';
             }
