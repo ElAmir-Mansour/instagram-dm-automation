@@ -278,9 +278,9 @@ describe('R4-F6: the workspace line in the sidebar', () => {
 describe('CROSS-L2: Today prints a keyword list the way its language joins it', () => {
     it('Arabic joins with «، », English with ", ", whichever comma was typed', () => {
         const ar = load({ lang: 'ar' });
-        assert.equal(ar.Page.keywordList('تم, سعر،كورس ,  '), 'تم، سعر، كورس');
+        assert.equal(ar.Page.keywordList('تم, سعر،موعد ,  '), 'تم، سعر، موعد');
         const en = load();
-        assert.equal(en.Page.keywordList('price,سعر، course'), 'price, سعر, course');
+        assert.equal(en.Page.keywordList('price,سعر، link'), 'price, سعر, link');
         assert.equal(en.Page.keywordList(null), '');
     });
 
