@@ -50,7 +50,10 @@ const incident = (over: Json = {}): Json => ({
         { object: 'page', kind: 'missing_field', fromHost: 'msg-response-auto.vercel.app', callbackUrl: callback, fields: ['feed', 'messages', 'messaging_postbacks', 'messaging_referrals'], addedFields: ['messaging_referrals'], version: 'v25.0' },
         { object: 'user', kind: 'elsewhere', fromHost: 'staging.as-systems.tech', callbackUrl: callback, fields: [], addedFields: [], version: 'v26.0' },
     ],
-    lastEvents: { instagram: HOURS_AGO(52), facebook: HOURS_AGO(1), whatsapp: null },
+    lastEvents: {
+        instagram: HOURS_AGO(52), facebook: HOURS_AGO(1), whatsapp: null,
+        byKind: { instagram: { comment: HOURS_AGO(52), message: HOURS_AGO(60) }, facebook: { comment: HOURS_AGO(30), message: HOURS_AGO(1) } },
+    },
     ...over,
 });
 
@@ -114,6 +117,24 @@ const plain = <T>(value: unknown): T => JSON.parse(JSON.stringify(value)) as T;
 // ─── The card's rows ────────────────────────────────────────────────────────────────────
 
 describe('the card: one row per Meta object, saying where it goes', () => {
+    it('shows the last comment and the last message apart on the Instagram and Page rows, and WhatsApp keeps its single line (R1-T6)', () => {
+        const { MC, t } = load('en');
+        const rows: Json[] = MC.eventRows(incident());
+        const line = (obj: string) => rowOf(rows, obj).lines.map((l: Json) => words(l.text)).find((x: string) => /Last (comment|event)/.test(x));
+        assert.equal(line('instagram'), 'Last comment 2d ago · last message 2d ago');
+        assert.equal(line('page'), 'Last comment 1d ago · last message 1h ago');
+        assert.equal(rowOf(rows, 'whatsapp_business_account').lines.map((l: Json) => words(l.text)).includes(words(t('meta.events.lastEventNone'))), true);
+        const quiet: Json[] = MC.eventRows(incident({ lastEvents: { instagram: HOURS_AGO(1), facebook: null, whatsapp: null, byKind: { instagram: { comment: null, message: HOURS_AGO(1) }, facebook: { comment: null, message: null } } } }));
+        assert.equal(words(rowOf(quiet, 'instagram').lines.map((l: Json) => l.text).find((x: string) => /Last comment/.test(words(x)))), 'Last comment none yet · last message 1h ago');
+    });
+
+    it('speaks the same two figures in Arabic', () => {
+        const { MC } = load('ar');
+        const rows: Json[] = MC.eventRows(incident());
+        const text = words(rowOf(rows, 'page').lines.map((l: Json) => l.text).find((x: string) => /^آخر تعليق|آخر تعليق/.test(words(x))));
+        assert.match(text, /^آخر تعليق .+ · آخر رسالة /);
+    });
+
     for (const lang of ['en', 'ar'] as const) {
         it(`reads the 2026-10-30 state: instagram is red and names the other website, page is fine with a warning, WhatsApp is fine, user is a mild warning (${lang})`, () => {
             const { MC, t } = load(lang);
@@ -152,8 +173,11 @@ describe('the card: one row per Meta object, saying where it goes', () => {
         const { MC, UI } = load('en');
         const rows: Json[] = MC.eventRows(incident());
         const last = (o: string) => rowOf(rows, o).lines.map((l: Json) => words(l.text)).find((l: string) => /event/i.test(l) && /workspace/i.test(l));
-        assert.equal(last('instagram'), `Last event for this workspace: ${UI.relativeAge(HOURS_AGO(52)).text}`);
-        assert.ok(last('page')!.startsWith('Last event for this workspace:'));
+        // Instagram and the Page now read per kind (R1-T6); a server that sends no `byKind` keeps the single line.
+        const old: Json[] = MC.eventRows(incident({ lastEvents: { instagram: HOURS_AGO(52), facebook: HOURS_AGO(1), whatsapp: null } }));
+        const lastOld = (o: string) => rowOf(old, o).lines.map((l: Json) => words(l.text)).find((l: string) => /event/i.test(l) && /workspace/i.test(l));
+        assert.equal(lastOld('instagram'), `Last event for this workspace: ${UI.relativeAge(HOURS_AGO(52)).text}`);
+        assert.ok(lastOld('page')!.startsWith('Last event for this workspace:'));
         assert.equal(last('whatsapp_business_account'), 'No event has reached this workspace yet.');
         assert.equal(rowOf(rows, 'user').lines.some((l: Json) => /workspace/.test(words(l.text))), false, 'a kind nobody has a name for has no "last event"');
     });

@@ -665,7 +665,7 @@ describe('Growth — a direction on the KPIs, from the server’s previous windo
     function kpis(previous: Json, lang: 'ar' | 'en' = 'en') {
         const s = load(lang);
         const G = s.pages.Growth;
-        G.overview = { kpis: { views: 14009, reach: 5200, saves: 40, shares: 12, engagement_rate: 0.05 }, previous, trend: [] };
+        G.overview = { kpis: { views: 14009, reach: 5200, reach_per_day: 186, saves: 40, shares: 12, engagement_rate: 0.05 }, previous, trend: [] };
         G.status = G.normalizeStatus({ instagram: 'ok', facebook: 'ok', missing: [], lastSync: ago(3600 * 1000) });
         G.days = 28;
         return { s, card: (key: string) => String(G.kpiCard({ key, icon: 'eye' })) };
