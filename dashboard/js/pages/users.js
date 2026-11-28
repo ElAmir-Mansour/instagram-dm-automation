@@ -301,7 +301,7 @@ const UsersPage = {
         if (/last[_\s-]?admin/i.test(code) || /last administrator/i.test(code)) {
             return t('users.lastAdmin');
         }
-        return (err && err.message) || t(fallbackKey || 'common.error');
+        return UI.errorText(err).sentence;
     },
 
     // ─── Role & active state ─────────────────────────────────────────────────
@@ -486,7 +486,7 @@ const UsersPage = {
             await this.render();
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('users.createFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -545,7 +545,7 @@ const UsersPage = {
             await this.render();
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('users.grantFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -636,7 +636,7 @@ const UsersPage = {
             UI.toast(t('users.passwordSet'));
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('users.passwordSetFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -673,7 +673,7 @@ const UsersPage = {
             UI.toast(t('users.revoked'));
         } catch (err) {
             restore();
-            UI.toast((err && err.message) || t('users.revokeFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
         await this.render();
     },

@@ -64,7 +64,10 @@ describe('the clean-up card', () => {
 
     it('a failed read is a card that says so, with Retry; nothing to show is no card', () => {
         const { S } = load();
-        assert.match(text(S.cleanupSection(null, new Error('down'))), /Could not read the clean-up setting: down/);
+        const failed = String(S.cleanupSection(null, new Error('down')));
+        assert.match(text(failed), /Could not read the clean-up setting\. Retry; if it keeps happening, open Details\./);
+        assert.match(failed, /<details[\s\S]*down[\s\S]*<\/details>/, 'the raw text is behind Details');
+        assert.equal(text(failed.replace(/<details[\s\S]*<\/details>/, '')).includes('down'), false, 'and nowhere else');
         assert.equal(String(S.cleanupSection(null, null)), '');
     });
 

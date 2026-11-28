@@ -83,7 +83,7 @@ const AdsAudiencesPage = {
                 this.paint();
             } else if (!quiet) {
                 this.view = 'failed';
-                UI.renderError(container, { title: t('ads.aud.loadFailed'), message: (err && err.message) || t('error.unexpected'), hint: t('admin.loadFailedHint') }, () => this.load());
+                UI.renderError(container, { title: t('ads.aud.loadFailed'), error: err, hint: t('admin.loadFailedHint') }, () => this.load());
             }
             return false;
         }
@@ -155,7 +155,7 @@ const AdsAudiencesPage = {
         if (reason === 'no_instagram' || reason === 'no_page' || reason === 'no_rows' || reason === 'country_not_covered' || reason === 'too_large') return t(`ads.aud.err.${reason}`);
         const known = ['LOCKED_LEGAL', 'ADS_NOT_CONFIGURED', 'TERMS_NOT_ACCEPTED', 'SEED_TOO_SMALL', 'AUDIENCE_NOT_USABLE', 'NOT_FOUND', 'ADS_DISABLED', 'META_ERROR', 'RATE_LIMITED'];
         if (code && known.includes(code)) return t(`ads.aud.err.${code}`);
-        return (err && err.message) || t('error.unexpected');
+        return UI.errorText(err).sentence;
     },
 
     // ─── Markup ──────────────────────────────────────────────────────────────

@@ -308,7 +308,7 @@ const TenantDetailPage = {
             const answer = await API.getAdminLegalSignoffs(this.tenantId);
             this.legal = answer && Array.isArray(answer.signoffs) ? answer.signoffs : [];
         } catch (err) {
-            host.innerHTML = esc(html`<p class="form-error">${(err && err.message) || t('error.unexpected')}</p>`);
+            host.innerHTML = esc(html`<div class="form-error">${UI.failure(err)}</div>`);
             return;
         }
         this.paintLegal();
@@ -369,7 +369,7 @@ const TenantDetailPage = {
             UI.toast(t('tenantLegal.recorded'), 'success');
             await this.mountLegal();
         } catch (err) {
-            UI.formError(error, (err && err.message) || t('error.unexpected'), { dir: 'auto' });
+            UI.formError(error, UI.errorText(err).sentence, { dir: 'auto' });
         }
     },
 
@@ -800,7 +800,7 @@ const TenantDetailPage = {
             await App.refreshSession();
             await this.render();
         } catch (err) {
-            UI.toast((err && err.message) || t('tenants.renameFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -830,7 +830,7 @@ const TenantDetailPage = {
             await App.refreshSession();
             await this.render();
         } catch (err) {
-            UI.toast((err && err.message) || t('tenants.updateFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -846,7 +846,7 @@ const TenantDetailPage = {
             btn.disabled = false;
             btn.innerHTML = original;
             UI.icons(btn);
-            UI.toast((err && err.message) || t('ops.recheckFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 

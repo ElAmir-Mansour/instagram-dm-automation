@@ -315,7 +315,7 @@ const AdsCreatePage = {
             })}`;
         }
         if (this.view === 'failed') {
-            return html`${tabs}${header}${UI.emptyState({ icon: 'alert-circle', title: t('ads.loadFailed'), body: (this.failure && this.failure.message) || t('error.unexpected') })}`;
+            return html`${tabs}${header}${UI.emptyState({ icon: 'alert-circle', title: t('ads.loadFailed'), body: UI.errorText(this.failure).sentence })}`;
         }
         const st = this.state;
         return html`
@@ -660,7 +660,7 @@ const AdsCreatePage = {
         } catch (err) {
             if (this.state !== st || st[slot] !== entry) return;
             entry.status = 'failed';
-            st.errors[slot] = (err && err.message) || t('adsCreate.upload.failed');
+            st.errors[slot] = UI.errorText(err).sentence;
             this.repaintStep();
             return;
         }
@@ -698,7 +698,7 @@ const AdsCreatePage = {
                 m.status = m.kind === 'video' ? 'processing' : 'ready';
             } catch (err) {
                 m.status = 'failed';
-                st.errors[slot] = (err && err.message) || t('adsCreate.upload.failed');
+                st.errors[slot] = UI.errorText(err).sentence;
             }
         }
         // A cover finished on its own, after its video: the video can go to Meta now.
@@ -1110,7 +1110,7 @@ const AdsCreatePage = {
         const r = st.review;
         if (r.failure) {
             const unavailable = r.failure.status === 404;
-            return html`<p class="text-danger" data-adsc="review-failed" dir="auto">${unavailable ? t('adsCreate.review.unavailable') : (r.failure.message || t('error.unexpected'))}</p>
+            return html`<div class="text-danger" data-adsc="review-failed" dir="auto">${unavailable ? t('adsCreate.review.unavailable') : UI.failure(r.failure)}</div>
                 ${this.previewsMarkup(st, [])}`;
         }
         const a = r.answer;
@@ -1126,7 +1126,7 @@ const AdsCreatePage = {
             if (a.meta.minimumBudget !== null && a.meta.minimumBudget !== undefined) lines.push(html`<p data-adsc="minimum">${t('adsBuilder.review.minimum', { min: this.money(a.meta.minimumBudget) })}</p>`);
             lines.push(a.meta.ok
                 ? html`<p data-adsc="meta-ok" class="text-success">${t('adsBuilder.review.metaOk')}</p>`
-                : html`<p data-adsc="meta-error" class="text-danger" dir="auto">${t('adsBuilder.review.metaError', { error: a.meta.error || t('adsBuilder.review.metaNoReason') })}</p>`);
+                : html`<div data-adsc="meta-error" class="text-danger" dir="auto"><p>${t('adsBuilder.review.metaError')}</p>${a.meta.error ? UI.failure(a.meta.error) : html`<p>${t('adsBuilder.review.metaNoReason')}</p>`}</div>`);
         }
         lines.push(a.estimate
             ? html`<p data-adsc="estimate">${t('adsCreate.review.estimate', { lower: UI.formatNumber(a.estimate.lower), upper: UI.formatNumber(a.estimate.upper) })}</p>`
@@ -1562,7 +1562,7 @@ const AdsCreatePage = {
         const code = err && (err.code || (err.body && err.body.code));
         if (code === 'RATE_LIMITED' && err.body && err.body.retryAt) return t('adsCreate.err.rateLimited', { time: UI.formatTime(err.body.retryAt) });
         if (code === 'VIDEO_PROCESSING') return t('adsCreate.err.videoProcessing');
-        return (err && err.message) || t('error.unexpected');
+        return UI.errorText(err).sentence;
     },
 };
 

@@ -380,7 +380,7 @@ describe('Campaigns tab: changes go through the queue (T048)', () => {
         } finally { page.destroy(); }
     });
 
-    it('a change that failed says so, with the server\'s reason', async () => {
+    it('a change that failed says so, with the reason (in this dashboard\'s words when it names it)', async () => {
         const { page, h, toasts } = await open({
             api: { getAdsOp: async (id: string) => ({ op: { id, kind: 'status', state: 'failed', result: { message: 'The ad account has no payment method.' } } }) },
         });
@@ -388,7 +388,7 @@ describe('Campaigns tab: changes go through the queue (T048)', () => {
             await page.resumeConfirmed('c2');
             await new Promise((resolve) => setTimeout(resolve, 60));
             await settle();
-            assert.ok(toasts.some(([m, type]) => type === 'error' && m.includes('The ad account has no payment method.') && m.includes(h.t('ads.queue.kind.status'))), JSON.stringify(toasts));
+            assert.ok(toasts.some(([m, type]) => type === 'error' && m.includes(h.t('failure.ADS_NO_PAYMENT')) && m.includes(h.t('ads.queue.kind.status'))), JSON.stringify(toasts));
         } finally { page.destroy(); }
     });
 

@@ -20,17 +20,7 @@ import { describe, it } from 'node:test';
 const ROOT = join(import.meta.dirname, '..', '..', 'dashboard', 'js');
 
 const PART_B = 'part B (ux/w2-failures-b)';
-const NOT_YET: Record<string, string> = {
-    'pages/ads_results.js': PART_B,
-    'pages/ai_providers.js': PART_B,
-    'pages/meta_connect.js': PART_B,
-    'pages/operations.js': PART_B,
-    'pages/settings.js': PART_B,
-    'pages/tenant_detail.js': PART_B,
-    'pages/tenant_profile.js': PART_B,
-    'pages/tenants.js': PART_B,
-    'pages/users.js': PART_B,
-};
+const NOT_YET: Record<string, string> = {};
 
 const CALLS = /(?:\bUI\s*\.\s*toast|\berrorStrip|\bcardError|\bformError)\s*\(/g;
 /** `err.message`, `e.message`, `error.message`, `ex.message` (not `this.error.message` or `refusal.message`), or `x && x.message`. */

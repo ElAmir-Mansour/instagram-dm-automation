@@ -72,11 +72,17 @@ const MetaConnect = {
         return t(known ? `meta.reason.${known}` : 'meta.reason.generic');
     },
 
-    /** The words for a failed request: the code's sentence when it is one we know, else what the server said. */
+    /** Why a card could not load, after its own sentence: the reason we can say, and Meta's or the server's text only behind Details. */
+    whyFailed(err) {
+        const parts = UI.failureParts(err);
+        return html`${parts.translated ? html`<span class="inline-error-hint" dir="auto">${parts.sentence}</span>` : ''}${UI.failureDetails(err)}`;
+    },
+
+    /** The words for a failed request: the code's sentence when it is one we know, else the translated failure (the server's own words only when nothing names them). */
     errorText(err) {
         const code = err && err.body && err.body.code;
         if (code && this.knownReason(code)) return this.reasonText(code);
-        return (err && err.message) || t('meta.reason.generic');
+        return UI.errorText(err, 'meta.reason.generic').sentence;
     },
 
     /** `warn=a,b` as the list of warnings this file has a sentence for. */
@@ -292,7 +298,7 @@ const MetaConnect = {
     /** The operator's two fields: the switch, and the configuration id, with what to register in Meta's dashboard. Platform admins only. */
     appBlock(app, error) {
         if (error) {
-            return html`<p class="form-hint text-warning" dir="auto">${t('meta.app.loadFailed', { message: error.message || '' })}</p>`;
+            return html`<p class="form-hint text-warning" dir="auto">${t('meta.app.loadFailed')}</p>${this.whyFailed(error)}`;
         }
         if (!app) return '';
         const row = (label, value) => html`
@@ -368,7 +374,7 @@ const MetaConnect = {
             body = html`
                 <div class="inline-error" role="alert">
                     <i data-lucide="alert-circle" aria-hidden="true"></i>
-                    <div><strong dir="auto">${t('meta.loadFailed', { message: (ctx.metaError && ctx.metaError.message) || '' })}</strong></div>
+                    <div><strong dir="auto">${t('meta.loadFailed')}</strong>${this.whyFailed(ctx.metaError)}</div>
                 </div>
                 ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
             `;
@@ -419,10 +425,9 @@ const MetaConnect = {
     eventsErrorText(err) {
         const code = String((err && err.body && err.body.code) || '').toLowerCase();
         if (this.EVENT_ERRORS.includes(code)) {
-            const detail = code === 'graph_failed' && err.message ? ` ${this.ltrText(err.message)}` : '';
-            return `${t(`meta.events.error.${code}`)}${detail}`;
+            return t(`meta.events.error.${code}`);
         }
-        return (err && err.message) || t('error.unexpected');
+        return UI.errorText(err).sentence;
     },
 
     /** A status pill: a glyph and a word, never colour alone. The tone is one of the badge tones `check:contrast` already measures. */
@@ -527,7 +532,7 @@ const MetaConnect = {
             return html`
                 <div class="inline-error" role="alert">
                     <i data-lucide="alert-circle" aria-hidden="true"></i>
-                    <div><strong dir="auto">${t('meta.events.loadFailed', { message: this.eventsErrorText(error) })}</strong></div>
+                    <div><strong dir="auto">${t('meta.events.loadFailed')}</strong><span class="inline-error-hint" dir="auto">${this.eventsErrorText(error)}</span>${UI.failureDetails(error)}</div>
                 </div>
                 ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'metaconnect:recheck', id: 'meta-events-recheck' })}
             `;
@@ -969,8 +974,8 @@ const MetaConnect = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            if (host) { host.innerHTML = esc(UI.errorStrip((err && err.message) || t('error.unexpected'), '', 'meta-app-error-strip')); UI.icons(host); }
-            else UI.toast((err && err.message) || t('error.unexpected'), 'error');
+            if (host) { host.innerHTML = esc(UI.errorStrip(UI.errorText(err).sentence, UI.failureDetails(err), 'meta-app-error-strip')); UI.icons(host); }
+            else UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 };

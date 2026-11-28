@@ -105,7 +105,7 @@ const AdsTests = {
                 this.view = err.status === 404 ? 'disabled' : 'forbidden';
             } else {
                 this.view = 'failed';
-                this._loadError = this.failure(err);
+                this._loadError = err;
             }
             this.paint();
             return false;
@@ -131,9 +131,9 @@ const AdsTests = {
         } catch (err) { /* keep what was known */ }
     },
 
-    /** The server's own sentence, or the generic one. */
+    /** A failure as one plain line (a toast, a panel's message): never the server's or Meta's raw text. */
     failure(err) {
-        return (err && err.message) || t('error.unexpected');
+        return UI.errorText(err).sentence;
     },
 
     findStudy(id) {
@@ -275,7 +275,7 @@ const AdsTests = {
             return html`
                 <div id="ads-tests" class="ads-tests">
                     ${intro}
-                    ${UI.errorStrip(t('ads.tests.loadFailed'), this._loadError || '', 'ads-tests-load-error')}
+                    ${UI.errorStrip(t('ads.tests.loadFailed'), this._loadError ? UI.failure(this._loadError) : '', 'ads-tests-load-error')}
                     <div class="ads-actions">${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('ads.refresh'), action: 'adstests:reload', focusKey: 'ads-tests-reload' })}</div>
                 </div>
             `;
@@ -328,7 +328,7 @@ const AdsTests = {
                 <ul class="ads-test-arms" aria-label="${t('ads.tests.col.arms')}">${cells.map((c) => this.armRow(c, result))}</ul>
                 ${this.resultNote(s, result)}
                 ${state === 'creating' ? html`<p class="form-hint ads-test-creating"><i data-lucide="loader" aria-hidden="true"></i> ${t('ads.tests.creating')}</p>` : ''}
-                ${state === 'failed' ? UI.errorStrip(s.error || t('ads.tests.failed'), '', `ads-test-${id}-error`) : ''}
+                ${state === 'failed' ? UI.errorStrip(t('ads.tests.failed'), s.error ? UI.failure(s.error) : '', `ads-test-${id}-error`) : ''}
                 ${s.proposalId ? html`<p class="ads-test-proposal"><i data-lucide="inbox" aria-hidden="true"></i> ${t('ads.tests.proposal')} <a class="ads-post-link" href="#/ads/proposals">${t('ads.tests.proposal.open')}</a></p>` : ''}
                 ${this.actionsRow(s, owner)}
             </article>
@@ -472,7 +472,7 @@ const AdsTests = {
         const f = this._form;
         if (!c || c.state === 'loading') return html`<p class="form-hint" role="status">${t('common.loading')}</p>`;
         if (c.state === 'failed') {
-            return html`${UI.errorStrip(t('ads.tests.cands.failed'), c.error || '', 'ads-tests-cands-error')}
+            return html`${UI.errorStrip(t('ads.tests.cands.failed'), c.error ? UI.failure(c.error) : '', 'ads-tests-cands-error')}
                 <div class="ads-actions">${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('ads.refresh'), action: 'adstests:reloadCandidates', focusKey: 'ads-tests-cands-retry' })}</div>`;
         }
         if (c.state === 'empty' || c.items.length === 0) {
@@ -552,7 +552,7 @@ const AdsTests = {
             if (seq !== this._candSeq || !this._form) return;
             this._cands = err && err.status === 404
                 ? { level, state: 'empty', items: [], error: '' }
-                : { level, state: 'failed', items: [], error: this.failure(err) };
+                : { level, state: 'failed', items: [], error: err };
             this.paintCandidates();
             return;
         }

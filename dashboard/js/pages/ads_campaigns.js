@@ -154,7 +154,7 @@ const AdsCampaignsPage = {
                 this.view = 'unconfigured';
                 this.paint(container);
             } else if (this.view === 'ready') {
-                UI.toast(this.failure(err), 'error');
+                UI.toast(UI.errorText(err).sentence, 'error');
             } else {
                 this.view = 'failed';
                 UI.renderError(container, {
@@ -178,9 +178,9 @@ const AdsCampaignsPage = {
         return true;
     },
 
-    /** The server's own sentence, or the generic one. */
+    /** A failure as one plain line (a toast, a panel's message): never the server's or Meta's raw text. */
     failure(err) {
-        return (err && err.message) || t('error.unexpected');
+        return UI.errorText(err).sentence;
     },
 
     /** Deleted objects are history, not part of the account any more: Meta's own Ads Manager hides them by default, and so does this. */
@@ -637,8 +637,9 @@ const AdsCampaignsPage = {
             UI.toast(t('ads.camp.opDone', { kind }), 'success');
             Motion.announce(t('ads.camp.opDone', { kind }));
         } else {
+            // The reason in this dashboard's words when it names it, else Meta's own (a toast has no Details, and the reason is what the reader needs).
             const why = this.reasonOf(op);
-            const text = why ? t('ads.camp.opFailedWhy', { kind, reason: why }) : t('ads.camp.opFailed', { kind });
+            const text = why ? t('ads.camp.opFailedWhy', { kind, reason: UI.errorText(why).sentence }) : t('ads.camp.opFailed', { kind });
             UI.toast(text, 'error');
             Motion.announce(text);
         }
@@ -736,7 +737,7 @@ const AdsCampaignsPage = {
             this.applyWrite(id, answer);
         } catch (err) {
             restore();
-            UI.toast(this.failure(err), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -1022,7 +1023,7 @@ const AdsCampaignsPage = {
                 const retryAt = err.body && err.body.retryAt ? err.body.retryAt : '';
                 UI.toast(retryAt ? t('ads.camp.refreshLimited', { time: this.timeText(retryAt) }) : t('ads.camp.refreshLimitedLater'), 'info');
             } else {
-                UI.toast(this.failure(err), 'error');
+                UI.toast(UI.errorText(err).sentence, 'error');
             }
         }
     },

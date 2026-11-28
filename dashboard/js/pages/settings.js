@@ -997,15 +997,24 @@ const SettingsPage = {
 
     // ─── Advanced (platform admin): the access token, the webhook, the page ids ─────────────────────────
 
-    /** A card that could not load: its title, why, and Retry. The same shape every card has always had. */
-    cardError(id, title, message) {
+    /**
+     * Why a card could not load, for a sentence that already names the card ("The team could not be loaded."): the reason when this
+     * dashboard can say it, and the server's or Meta's own text only behind Details. Never the raw text as a line (R4-S7).
+     */
+    whyFailed(err) {
+        const parts = UI.failureParts(err);
+        return html`${parts.translated ? html`<span class="inline-error-hint" dir="auto">${parts.sentence}</span>` : ''}${UI.failureDetails(err)}`;
+    },
+
+    /** A card that could not load: its title, why, and Retry. The same shape every card has always had. `message` is the card's own sentence, `err` the failure behind it. */
+    cardError(id, title, message, err) {
         return html`
             <section class="section" id="${id}">
                 <h2 class="section-title">${title}</h2>
                 <div class="settings-card surface">
                     <div class="inline-error" role="alert">
                         <i data-lucide="alert-circle" aria-hidden="true"></i>
-                        <div><strong dir="auto">${message}</strong></div>
+                        <div><strong dir="auto">${message}</strong>${this.whyFailed(err)}</div>
                     </div>
                     ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
                 </div>
@@ -1016,7 +1025,7 @@ const SettingsPage = {
     accessTokenSection(ctx) {
         const { tokenStatus } = ctx;
         if (ctx.tokenError || !tokenStatus) {
-            return this.cardError('settings-token-card', t('settings.accessToken'), t('settings.token.loadFailed', { message: (ctx.tokenError && ctx.tokenError.message) || '' }));
+            return this.cardError('settings-token-card', t('settings.accessToken'), t('settings.token.loadFailed'), ctx.tokenError);
         }
         // Four states, not two (SE-01, OV-08): what Meta said (`valid`, `invalid`), a tenant that never connected, and a check
         // that could not run. Everything but `invalid` used to be drawn as the red "Invalid / expired".
@@ -1138,7 +1147,7 @@ const SettingsPage = {
                         <div class="inline-error" role="alert">
                             <i data-lucide="alert-circle" aria-hidden="true"></i>
                             <div>
-                                <strong dir="auto">${t('settings.webhookUnknown', { message: (webhookError && webhookError.message) || '' })}</strong>
+                                <strong dir="auto">${t('settings.webhookUnknown')}</strong>${this.whyFailed(webhookError)}
                                 <span class="inline-error-hint">${t('settings.webhookUnknownHint')}</span>
                             </div>
                         </div>
@@ -1345,7 +1354,7 @@ const SettingsPage = {
     teamError(err) {
         const code = (err && (err.code || (err.body && err.body.code))) || '';
         if (['LAST_OWNER', 'MEMBER_IS_ADMIN', 'MEMBER_NOT_FOUND', 'ROLE_INVALID', 'NO_USER_ACCOUNT'].includes(code)) return t(`settings.team.err.${code}`);
-        return (err && err.message) || t('settings.team.err.generic');
+        return UI.errorText(err).sentence;
     },
 
     /** One person: who, their role (a picker for anyone but the account manager), when they last came in, and what can be done. */
@@ -1387,7 +1396,7 @@ const SettingsPage = {
                     <div class="settings-card surface">
                         <div class="inline-error" role="alert">
                             <i data-lucide="alert-circle" aria-hidden="true"></i>
-                            <div><strong dir="auto">${t('settings.team.loadFailed', { message: this.teamError(error) })}</strong></div>
+                            <div><strong dir="auto">${t('settings.team.loadFailed')}</strong>${this.whyFailed(error)}</div>
                         </div>
                         ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
                     </div>
@@ -1753,7 +1762,7 @@ const SettingsPage = {
                 <div class="settings-card surface">
                     <div class="inline-error" role="alert">
                         <i data-lucide="alert-circle" aria-hidden="true"></i>
-                        <div><strong dir="auto">${t('meta.loadFailed', { message: (error && error.message) || '' })}</strong></div>
+                        <div><strong dir="auto">${t('meta.loadFailed')}</strong>${this.whyFailed(error)}</div>
                     </div>
                     ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
                 </div>
@@ -1819,7 +1828,7 @@ const SettingsPage = {
             body = html`
                 <div class="inline-error" role="alert">
                     <i data-lucide="alert-circle" aria-hidden="true"></i>
-                    <div><strong dir="auto">${t('settings.youtube.loadFailed', { message: youtubeError.message })}</strong></div>
+                    <div><strong dir="auto">${t('settings.youtube.loadFailed')}</strong>${this.whyFailed(youtubeError)}</div>
                 </div>
                 ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
             `;
@@ -1839,7 +1848,7 @@ const SettingsPage = {
                     </div>
                 </div>
                 ${needsReconnect && c.lastError ? html`
-                    <p class="form-hint text-warning mbe-3" dir="auto">${t('settings.youtube.lastError', { message: c.lastError })}</p>
+                    <div class="form-hint text-warning mbe-3"><span>${t('settings.youtube.lastError')}</span> ${UI.failure(c.lastError)}</div>
                 ` : ''}
                 ${connected && !c.canUpload ? html`<p class="form-hint text-warning mbe-3">${t('settings.youtube.cannotUpload')}</p>` : ''}
                 <p class="token-info mbe-2">${youtube.publicUploads ? t('settings.youtube.privacyPublic') : t('settings.youtube.privacyPrivate')}</p>
@@ -1893,14 +1902,13 @@ const SettingsPage = {
         // The error card is drawn HERE, not by the module: a module that could not be fetched is the very case it is for.
         if (error || !data || typeof WhatsAppCard === 'undefined') {
             const known = error && typeof WhatsAppCard !== 'undefined' ? WhatsAppCard.describe(error).message : '';
-            const message = known || (error && error.message) || t('wa.moduleFailed');
             return html`
                 <section class="section" id="wa-card">
                     <h2 class="section-title">${t('wa.title')}</h2>
                     <div class="settings-card surface">
                         <div class="inline-error" role="alert">
                             <i data-lucide="alert-circle" aria-hidden="true"></i>
-                            <div><strong dir="auto">${t('wa.loadFailed', { message })}</strong></div>
+                            <div><strong dir="auto">${t('wa.loadFailed')}</strong>${known ? html`<span class="inline-error-hint" dir="auto">${known}</span>` : this.whyFailed(error || { message: t('wa.moduleFailed') })}</div>
                         </div>
                         ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
                     </div>
@@ -1927,7 +1935,7 @@ const SettingsPage = {
     /** The Google OAuth client — one for the whole deployment, so platform admins only. */
     youtubeAppBlock(app, error, configured) {
         if (error) {
-            return html`<p class="form-hint text-warning" dir="auto">${t('settings.youtube.app.loadFailed', { message: error.message })}</p>`;
+            return html`<p class="form-hint text-warning" dir="auto">${t('settings.youtube.app.loadFailed')}</p>${this.whyFailed(error)}`;
         }
         if (!app) return '';
         const secretHint = app.clientSecret.source === 'env'
@@ -2036,7 +2044,7 @@ const SettingsPage = {
             window.location.href = url;
         } catch (err) {
             restore();
-            UI.toast(err.message || t('settings.youtube.return.generic'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2078,7 +2086,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2126,7 +2134,7 @@ const SettingsPage = {
             body = html`
                 <div class="inline-error" role="alert">
                     <i data-lucide="alert-circle" aria-hidden="true"></i>
-                    <div><strong dir="auto">${t('settings.tiktok.loadFailed', { message: tiktokError.message })}</strong></div>
+                    <div><strong dir="auto">${t('settings.tiktok.loadFailed')}</strong>${this.whyFailed(tiktokError)}</div>
                 </div>
                 ${UI.button({
                     variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render',
@@ -2148,7 +2156,7 @@ const SettingsPage = {
                     </div>
                 </div>
                 ${needsReconnect && c.lastError ? html`
-                    <p class="form-hint text-warning mbe-3" dir="auto">${t('settings.tiktok.lastError', { message: c.lastError })}</p>
+                    <div class="form-hint text-warning mbe-3"><span>${t('settings.tiktok.lastError')}</span> ${UI.failure(c.lastError)}</div>
                 ` : ''}
                 <p class="token-info mbe-2">${t('settings.tiktok.modeLine', { mode: this.tiktokModeLabel(c) })}</p>
                 ${needsDirectScope ? html`
@@ -2245,7 +2253,7 @@ const SettingsPage = {
      */
     tiktokAppBlock(app, error, configured, accountConnected) {
         if (error) {
-            return html`<p class="form-hint text-warning" dir="auto">${t('settings.tiktok.app.loadFailed', { message: error.message })}</p>`;
+            return html`<p class="form-hint text-warning" dir="auto">${t('settings.tiktok.app.loadFailed')}</p>${this.whyFailed(error)}`;
         }
         if (!app) return '';
         const reg = app.register;
@@ -2387,7 +2395,7 @@ const SettingsPage = {
             body = html`
                 <div class="inline-error" role="alert">
                     <i data-lucide="alert-circle" aria-hidden="true"></i>
-                    <div><strong dir="auto">${t('settings.media.loadFailed', { message: error.message })}</strong></div>
+                    <div><strong dir="auto">${t('settings.media.loadFailed')}</strong>${this.whyFailed(error)}</div>
                 </div>
                 ${UI.button({
                     variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render',
@@ -2459,7 +2467,7 @@ const SettingsPage = {
             this.markSwitchSaved(box);
         } catch (err) {
             box.checked = !on;
-            UI.toast(err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         } finally {
             box.disabled = false;
         }
@@ -2590,7 +2598,7 @@ const SettingsPage = {
     mediaR2Usage(r2) {
         const summary = r2.summary;
         if (!summary) {
-            return html`<p class="form-hint text-warning mbe-4" dir="auto">${t('settings.media.r2.usageFailed', { message: r2.summaryError || '' })}</p>`;
+            return html`<div class="form-hint text-warning mbe-4"><span>${t('settings.media.r2.usageFailed')}</span> ${UI.failure(r2.summaryError || '')}</div>`;
         }
         return html`
             <h4 class="form-label">${t('settings.media.r2.usageTitle', { month: summary.month })}</h4>
@@ -2692,7 +2700,7 @@ const SettingsPage = {
                 <h4 class="form-label">${t('settings.media.r2.copyTitle')}</h4>
                 <p class="form-hint mbe-2" dir="auto">${t('settings.media.r2.copyHint')}</p>
                 ${copy ? html`<p class="token-info" dir="auto">${t('settings.media.r2.copyProgress', { done: UI.formatNumber(copy.inR2), total: UI.formatNumber(copy.total) })}${copy.active ? ' ' + t('settings.media.r2.copyRunning') : (copy.doneAt ? ' ' + t('settings.media.r2.copyDone') : '')}${copy.skipped > 0 ? ' ' + t('settings.media.r2.copySkipped', { n: UI.formatNumber(copy.skipped) }) : ''}</p>` : ''}
-                ${copy && copy.lastError ? html`<p class="form-hint text-warning" dir="auto">${t('settings.media.r2.copyError', { message: copy.lastError })}</p>` : ''}
+                ${copy && copy.lastError ? html`<div class="form-hint text-warning"><span>${t('settings.media.r2.copyError')}</span> ${UI.failure(copy.lastError)}</div>` : ''}
                 ${canCopy ? UI.button({ variant: 'secondary', size: 'sm', icon: 'copy', label: t('settings.media.r2.copyButton'), action: 'settings:copyToR2', id: 'r2-copy-start', disabled: !!(copy && copy.active) }) : html`<p class="form-hint">${t('settings.media.r2.copyNeedsSupabase')}</p>`}
             </div>
         `;
@@ -2715,7 +2723,7 @@ const SettingsPage = {
             await this.render();
         } catch (err) {
             restore();
-            UI.toast(UI.errorLine ? UI.errorLine(err) : err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2730,7 +2738,7 @@ const SettingsPage = {
             await this.render();
         } catch (err) {
             restore();
-            UI.toast(UI.errorLine ? UI.errorLine(err) : err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2754,7 +2762,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2774,7 +2782,7 @@ const SettingsPage = {
             await this.render();
         } catch (err) {
             restore();
-            UI.toast(err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -2856,7 +2864,7 @@ const SettingsPage = {
                 ` : ''}
             </dl>
             ${u && u.database.files > 0 ? html`<p class="form-hint mbe-4">${t('settings.media.inDatabaseHint')}</p>` : ''}
-            ${ms.usageError ? html`<p class="form-hint text-warning mbe-4" dir="auto">${t('settings.media.usageFailed', { message: ms.usageError })}</p>` : ''}
+            ${ms.usageError ? html`<div class="form-hint text-warning mbe-4"><span>${t('settings.media.usageFailed')}</span> ${UI.failure(ms.usageError)}</div>` : ''}
         `;
     },
 
@@ -2950,7 +2958,7 @@ const SettingsPage = {
             if (host) { host.innerHTML = esc(this.handshakeResult(result)); UI.icons(host); }
         } catch (err) {
             if (host) {
-                host.innerHTML = esc(UI.errorStrip(t('settings.webhookTest.requestFailed'), (err && err.message) || '', 'settings-webhook-test-strip'));
+                host.innerHTML = esc(UI.errorStrip(t('settings.webhookTest.requestFailed'), err ? UI.failure(err) : '', 'settings-webhook-test-strip'));
                 UI.icons(host);
             }
         } finally {
@@ -3008,7 +3016,7 @@ const SettingsPage = {
                     <div class="settings-card surface">
                         <div class="inline-error" role="alert">
                             <i data-lucide="alert-circle" aria-hidden="true"></i>
-                            <div><strong dir="auto">${t('settings.site.loadFailed', { message: error.message })}</strong></div>
+                            <div><strong dir="auto">${t('settings.site.loadFailed')}</strong>${this.whyFailed(error)}</div>
                         </div>
                         ${UI.button({
                             variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render',
@@ -3118,7 +3126,7 @@ const SettingsPage = {
             restore();
             const field = err && err.body && err.body.field;
             const known = field && this.SITE_FIELDS[field];
-            this.showSiteError(field, known ? t(`settings.site.invalid.${field}`) : ((err && err.message) || t('error.unexpected')));
+            this.showSiteError(field, known ? t(`settings.site.invalid.${field}`) : UI.errorText(err).sentence);
         }
     },
 
@@ -3133,7 +3141,7 @@ const SettingsPage = {
                     <div class="settings-card surface">
                         <div class="inline-error" role="alert">
                             <i data-lucide="alert-circle" aria-hidden="true"></i>
-                            <div><strong dir="auto">${t('settings.cleanup.loadFailed', { message: error.message })}</strong></div>
+                            <div><strong dir="auto">${t('settings.cleanup.loadFailed')}</strong>${this.whyFailed(error)}</div>
                         </div>
                         ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
                     </div>
@@ -3217,7 +3225,7 @@ const SettingsPage = {
                     <div class="settings-card surface">
                         <div class="inline-error" role="alert">
                             <i data-lucide="alert-circle" aria-hidden="true"></i>
-                            <div><strong dir="auto">${t('settings.monitoring.loadFailed', { message: error.message })}</strong></div>
+                            <div><strong dir="auto">${t('settings.monitoring.loadFailed')}</strong>${this.whyFailed(error)}</div>
                         </div>
                         ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
                     </div>
@@ -3308,7 +3316,7 @@ const SettingsPage = {
         } catch (err) {
             restore();
             const field = err && err.body && err.body.field;
-            this.showMonitoringError(field, field === 'pingUrl' ? t('settings.monitoring.invalid.pingUrl') : ((err && err.message) || t('error.unexpected')));
+            this.showMonitoringError(field, field === 'pingUrl' ? t('settings.monitoring.invalid.pingUrl') : UI.errorText(err).sentence);
         }
     },
 
@@ -3455,7 +3463,7 @@ const SettingsPage = {
                     <div class="settings-card surface">
                         <div class="inline-error" role="alert">
                             <i data-lucide="alert-circle" aria-hidden="true"></i>
-                            <div><strong dir="auto">${t('settings.notify.loadFailed', { message: error.message })}</strong></div>
+                            <div><strong dir="auto">${t('settings.notify.loadFailed')}</strong>${this.whyFailed(error)}</div>
                         </div>
                         ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
                     </div>
@@ -3589,7 +3597,7 @@ const SettingsPage = {
             restore();
             const field = err && err.body && err.body.field;
             const known = field && this.NOTIFY_FIELDS[field];
-            this.showNotifyError(field, known ? t(`settings.notify.invalid.${field}`) : ((err && err.message) || t('error.unexpected')));
+            this.showNotifyError(field, known ? t(`settings.notify.invalid.${field}`) : UI.errorText(err).sentence);
         }
     },
 
@@ -3639,7 +3647,7 @@ const SettingsPage = {
             if (host) { host.innerHTML = esc(this.notifyTestResult(result)); UI.icons(host); }
         } catch (err) {
             if (host) {
-                host.innerHTML = esc(UI.errorStrip(t('settings.notify.test.requestFailed'), (err && err.message) || '', 'notify-test-strip'));
+                host.innerHTML = esc(UI.errorStrip(t('settings.notify.test.requestFailed'), err ? UI.failure(err) : '', 'notify-test-strip'));
                 UI.icons(host);
             }
         } finally {
@@ -3674,7 +3682,7 @@ const SettingsPage = {
             if (host) { host.innerHTML = esc(this.notifyEmailTestResult(result)); UI.icons(host); }
         } catch (err) {
             if (host) {
-                host.innerHTML = esc(UI.errorStrip(t('settings.notify.email.test.requestFailed'), (err && err.message) || '', 'notify-email-test-strip'));
+                host.innerHTML = esc(UI.errorStrip(t('settings.notify.email.test.requestFailed'), err ? UI.failure(err) : '', 'notify-email-test-strip'));
                 UI.icons(host);
             }
         } finally {
@@ -4149,7 +4157,7 @@ const SettingsPage = {
 
     adsSection(ads, error, list, connectable) {
         if (error || !ads) {
-            return this.cardError('settings-ads-card', t('boost.settings.title'), t('boost.settings.loadFailed', { message: (error && error.message) || t('error.unexpected') }));
+            return this.cardError('settings-ads-card', t('boost.settings.title'), t('boost.settings.loadFailed'), error);
         }
         this._adsView = { ads, list, connectable };
         const currency = ads.account && ads.account.currency ? ads.account.currency : '';
@@ -4244,7 +4252,7 @@ const SettingsPage = {
                 return t(`settings.ads.err.overCeiling.${body.field}`, { limit: this.adsMoney(limit, currency) });
             }
         }
-        return (err && err.message) || t('error.unexpected');
+        return UI.errorText(err).sentence;
     },
 
     /**
@@ -4526,7 +4534,7 @@ const SettingsPage = {
                     <div class="settings-card surface">
                         <div class="inline-error" role="alert">
                             <i data-lucide="alert-circle" aria-hidden="true"></i>
-                            <div><strong dir="auto">${t('settings.onboarding.loadFailed', { message: (error && error.message) || '' })}</strong></div>
+                            <div><strong dir="auto">${t('settings.onboarding.loadFailed')}</strong>${this.whyFailed(error)}</div>
                         </div>
                         ${UI.button({ variant: 'secondary', size: 'sm', icon: 'rotate-cw', label: t('common.retry'), action: 'settings:render' })}
                     </div>
@@ -4719,7 +4727,7 @@ const SettingsPage = {
             restore();
             const field = err && err.body && err.body.field;
             const known = field && this.ONBOARDING_FIELDS[field];
-            this.showOnboardingError(field, known ? t(`settings.onboarding.invalid.${field}`) : ((err && err.message) || t('error.unexpected')));
+            this.showOnboardingError(field, known ? t(`settings.onboarding.invalid.${field}`) : UI.errorText(err).sentence);
         }
     },
 
@@ -4741,7 +4749,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -4778,7 +4786,7 @@ const SettingsPage = {
             window.location.href = url;
         } catch (err) {
             restore();
-            UI.toast(err.message || t('settings.tiktok.return.generic'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -4837,7 +4845,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -4964,7 +4972,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(err.message || t('settings.webhookSaveFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -4986,7 +4994,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
-            UI.toast(err.message, 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -5030,7 +5038,7 @@ const SettingsPage = {
             UI.restoreFocus(focus);
         } catch (err) {
             console.error(err);
-            UI.toast(err.message || t('settings.extendFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
             restore();
         }
     },

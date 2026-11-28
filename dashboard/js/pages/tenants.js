@@ -70,7 +70,7 @@ const TenantsPage = {
                 });
                 return;
             }
-            UI.renderError(container, { title: t('tenants.loadFailed'), message: err.message }, () => this.render());
+            UI.renderError(container, { title: t('tenants.loadFailed'), error: err }, () => this.render());
             return;
         }
         gate.done();
@@ -591,7 +591,7 @@ const TenantsPage = {
             UI.toast(t('tenants.createdNoInvite'), 'error');
         } catch (err) {
             restore();
-            UI.toast(err.message || t('tenants.createFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 
@@ -665,7 +665,7 @@ const TenantsPage = {
         return Motion.optimistic({
             send: () => API.updateAdminTenant(id, { name }),
             revert: () => { row.name = previous; this.patchRow(id); },
-            onError: (err) => UI.toast((err && err.message) || t('tenants.renameFailed'), 'error'),
+            onError: (err) => UI.toast(UI.errorText(err).sentence, 'error'),
         }).then(async (result) => {
             if (result !== null) await App.refreshSession();
             return result;
@@ -717,7 +717,7 @@ const TenantsPage = {
         return Motion.optimistic({
             send: () => API.updateAdminTenant(id, { is_active: value }),
             revert: () => paint(isActive),
-            onError: (err) => UI.toast((err && err.message) || t('tenants.updateFailed'), 'error'),
+            onError: (err) => UI.toast(UI.errorText(err).sentence, 'error'),
         }).then(async (result) => {
             if (result !== null) await App.refreshSession();
             return result;
@@ -748,7 +748,7 @@ const TenantsPage = {
             await this.render();
         } catch (err) {
             btn.disabled = false;
-            UI.toast((err && err.message) || t('ops.recheckFailed'), 'error');
+            UI.toast(UI.errorText(err).sentence, 'error');
         }
     },
 };
@@ -756,7 +756,7 @@ const TenantsPage = {
 /** Async handlers report their own failures; the dispatcher only catches sync throws. */
 const reportTenantFailure = (promise) => {
     if (promise && typeof promise.catch === 'function') {
-        promise.catch((err) => UI.toast((err && err.message) || t('common.error'), 'error'));
+        promise.catch((err) => UI.toast(UI.errorText(err).sentence, 'error'));
     }
 };
 
