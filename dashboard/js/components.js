@@ -619,6 +619,22 @@ const UI = {
     },
 
     /**
+     * RESULTS-L1: a rate that shows what it rests on, and holds back when that is too little. "84% · 58 of 69", or "Too few yet for a
+     * reliable rate" when `whole` is under `min` (default 1, so a base of 0 is never a rate). `part` out of `whole` is rounded to a
+     * whole percent; the numbers go through `formatNumber`, the sign through `formatPercent`, so Arabic digits and the % stay whole.
+     */
+    rateText(part, whole, { min = 1 } = {}) {
+        const total = Number(whole);
+        const have = Number(part);
+        if (!Number.isFinite(total) || !Number.isFinite(have) || total <= 0 || total < min) return t('rate.tooFew');
+        return t('rate.text', {
+            rate: UI.formatPercent(Math.round((have / total) * 100)),
+            part: UI.formatNumber(have),
+            whole: UI.formatNumber(total),
+        });
+    },
+
+    /**
      * Arabic normalisation, mirroring src/utils/arabic.ts exactly. Used by the
      * campaign keyword inspector so the dashboard's verdict about what a
      * keyword will match is the same verdict the webhook reaches.

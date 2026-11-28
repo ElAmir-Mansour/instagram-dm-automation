@@ -257,6 +257,25 @@ describe('GET /stats/daily — assistant replies, the outcome split, and the ten
 });
 
 // ─── T040: /stats/campaigns ───────────────────────────────────────────────────────────────────
+describe('GET /stats — people who got the DM (NUM-2b)', () => {
+    it('counts the distinct senders whose DM was delivered, beside every distinct commenter', async () => {
+        const answer: Answer = (sql) => (/FILTER \(WHERE o\.outcome = 'delivered'\)/.test(sql)
+            ? { rows: [{ ...split(30, 4, 22), people_delivered: 30 }] }
+            : /COUNT\(DISTINCT i\.sender_username\)::int as count/.test(sql) ? { rows: [{ count: 52 }] } : { rows: [{ count: 0 }] });
+        const { res, sent } = await call('/stats', {}, answer);
+        assert.equal(res.body.uniqueUsersReached, 52, 'everyone who commented');
+        assert.equal(res.body.uniqueUsersDelivered, 30, 'the ones whose DM went out');
+        const q = sent.find((x) => /people_delivered/.test(x.sql))!;
+        assert.match(q.sql, /COUNT\(DISTINCT i\.sender_username\) FILTER \(WHERE o\.outcome = 'delivered'\)::int AS people_delivered/);
+        assert.ok(!('people_delivered' in res.body.outcomes), 'the outcome split stays the five outcomes');
+    });
+
+    it('is 0 when the database says nothing, never undefined', async () => {
+        const { res } = await call('/stats', {}, statsAnswer(split(0, 0, 0)));
+        assert.equal(res.body.uniqueUsersDelivered, 0);
+    });
+});
+
 describe('GET /stats/campaigns — the outcome split, and limit=all', () => {
     it('lists five by default, as a leaderboard', async () => {
         const { sent } = await call('/stats/campaigns', { query: {} });
@@ -291,6 +310,19 @@ describe('GET /stats/campaigns — the outcome split, and limit=all', () => {
         assert.deepEqual(res.body, rows);
     });
 
+    it('limit=all with a window still lists the replies that never fired in it (the window is in the JOIN, not a WHERE)', async () => {
+        const rows = [
+            { id: 'c1', trigger_keyword: 'a', total_triggers: 3, sent_count: 3, failed_count: 0, ...split(3, 0, 0) },
+            { id: 'c2', trigger_keyword: 'b', total_triggers: 0, sent_count: 0, failed_count: 0, ...split(0, 0, 0) },
+        ];
+        const { res, sent } = await call('/stats/campaigns', { query: { days: '7', limit: 'all' } }, () => ({ rows }));
+        assert.ok(!/LIMIT/.test(sent[0]!.sql));
+        assert.ok(!/WHERE c\.creator_id = \$1 AND i\./.test(sent[0]!.sql), 'no WHERE on the interaction side');
+        assert.match(sent[0]!.sql, /LEFT JOIN interactions i ON i\.campaign_id = c\.id AND i\.timestamp > NOW\(\)/);
+        assert.equal(res.body.length, 2);
+        assert.equal(res.body[1].total_triggers, 0);
+    });
+
     it('keeps the window in the JOIN, so a campaign with nothing in it still shows at zero, and counts by outcome after it', async () => {
         const { sent } = await call('/stats/campaigns', { query: { days: '7' } });
         assert.match(sent[0]!.sql, /LEFT JOIN interactions i ON i\.campaign_id = c\.id AND i\.timestamp > NOW\(\) - make_interval\(days => \$2::int\) LEFT JOIN LATERAL \(SELECT CASE i\.status /);
@@ -306,6 +338,24 @@ describe('GET /stats/failures — expected against actionable', () => {
         const { sent } = await call('/stats/failures', { query: {} });
         assert.match(sent[0]!.sql, /\(SUM\(CASE WHEN CASE WHEN i\.error_log ~\* \$re\$.*END THEN COUNT\(\*\) ELSE 0 END\) OVER \(\)\)::int AS expected_total/);
         assert.ok(sent[0]!.sql.includes('Replied publicly with the link instead'));
+    });
+
+    it('follows the window: a number of days is bound, clamped to 365', async () => {
+        const week = await call('/stats/failures', { query: { days: '90' } });
+        assert.match(week.sent[0]!.sql, /AND i\.timestamp > NOW\(\) - make_interval\(days => \$2::int\)/);
+        assert.deepEqual(week.sent[0]!.params, [TENANT, 90]);
+        assert.equal(week.res.body.days, 90);
+        const big = await call('/stats/failures', { query: { days: '99999' } });
+        assert.deepEqual(big.sent[0]!.params, [TENANT, 365]);
+    });
+
+    it('has a no-window branch: days=all, or no days, is all time and says days: null (NUM-9)', async () => {
+        for (const query of [{ days: 'all' }, {}]) {
+            const { res, sent } = await call('/stats/failures', { query }, () => ({ rows: [] }));
+            assert.ok(!/make_interval|i\.timestamp >/.test(sent[0]!.sql), JSON.stringify(query));
+            assert.deepEqual(sent[0]!.params, [TENANT]);
+            assert.equal(res.body.days, null);
+        }
     });
 
     it('answers expected_total and actionable_total over every FAILED row, even beyond the reasons it lists', async () => {

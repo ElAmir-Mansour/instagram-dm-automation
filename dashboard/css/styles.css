@@ -6168,3 +6168,13 @@ ul.log-cards { list-style: none; }
 @media (max-width: 480px) {
     .ads-test-actions .btn { flex: 1 1 auto; }
 }
+
+/* ─── Numbers: honest tiles and the keyword-reply table (NUM-1, NUM-6, NUM-7) ───────────────────────────────────────────── */
+.stat-how { margin-block-start: var(--space-2); }
+.stat-how > summary { cursor: pointer; font-size: var(--fs-100); color: var(--text-muted); }
+.analytics-campaign-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-3); }
+.analytics-campaign-filters .chip[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-text); }
+.analytics-campaign-more { margin-block-start: var(--space-3); }
+.analytics-kw-more { color: var(--text-muted); }
+.campaign-card-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.campaign-card-stats dd { margin: 0; font-weight: var(--fw-medium); }

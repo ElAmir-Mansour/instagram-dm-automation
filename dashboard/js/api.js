@@ -394,9 +394,10 @@ const API = {
     getStats: (days) => API.request(days ? `/stats?days=${encodeURIComponent(days)}` : '/stats'),
     getHourlyStats: (days = 7) => API.request(`/stats/hourly?days=${days}`),
     getDailyStats: (days = 30) => API.request(`/stats/daily?days=${days}`),
-    getCampaignStats: (days) => API.request(days ? `/stats/campaigns?days=${encodeURIComponent(days)}` : '/stats/campaigns'),
-    /** A5: the FAILED interactions of the last `days`, grouped by reason (top 6). */
-    getFailureReasons: (days = 30) => API.request(`/stats/failures?days=${encodeURIComponent(days)}`),
+    // NUM-7: every keyword reply, including the ones that never fired in the window (the route lists them at zero), not the top five.
+    getCampaignStats: (days) => API.request(days ? `/stats/campaigns?limit=all&days=${encodeURIComponent(days)}` : '/stats/campaigns?limit=all'),
+    /** A5 / NUM-9: the FAILED interactions of the last `days` (or all time when left out), grouped by reason. */
+    getFailureReasons: (days) => API.request(days ? `/stats/failures?days=${encodeURIComponent(days)}` : '/stats/failures?days=all'),
 
     // Campaigns
     getCampaigns: () => API.request('/campaigns'),

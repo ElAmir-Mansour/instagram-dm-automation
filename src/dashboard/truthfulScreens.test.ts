@@ -174,7 +174,7 @@ describe('the Log speaks the outcome vocabulary (DW-R1)', () => {
 
     it('the Results page\'s "why DMs fail" button opens the same filter', async () => {
         const src = readFileSync('dashboard/js/pages/analytics.js', 'utf8');
-        assert.ok(src.includes("query: 'outcome=actionable'"));
+        assert.ok(src.includes("query: this.logQuery(this.range, 'outcome=actionable')"));
         assert.equal(src.includes("query: 'status=FAILED'"), false);
     });
 });
@@ -203,7 +203,7 @@ describe('Results: one window on the screen (DW-R2)', () => {
         A.range = null;
         await A.render();
         await settle();
-        assert.deepEqual(plain(calls.sort()), [['campaigns', 28], ['daily', 28], ['failures', 30], ['stats', 28]]);
+        assert.deepEqual(plain(calls.sort()), [['campaigns', 28], ['daily', 28], ['failures', 28], ['stats', 28]]);
         assert.equal(A.DEFAULT_RANGE, '28');
     });
 });
