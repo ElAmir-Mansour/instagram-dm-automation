@@ -265,7 +265,7 @@ const ActivityPage = {
         } catch (err) {
             if (!live()) return;
             gate.done();
-            UI.renderError(container, { title: t('activity.errorTitle'), message: err.message, before: UI.resultsTabs('log') }, () => this.loadData());
+            UI.renderError(container, { title: t('activity.errorTitle'), error: err, before: UI.resultsTabs('log') }, () => this.loadData());
             return;
         }
         if (!live()) return;
@@ -532,7 +532,7 @@ const ActivityPage = {
             if (since) params.since = since;
             await API.exportInteractions(params);
         } catch (err) {
-            UI.toast(err.message || t('activity.exportFailed'), 'error');
+            UI.toast(UI.errorText(err, 'activity.exportFailed').sentence, 'error');
         } finally {
             restore();
         }

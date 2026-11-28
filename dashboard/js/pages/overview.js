@@ -308,7 +308,7 @@ const OverviewPage = {
             UI.renderError(container, {
                 icon: 'wifi-off',
                 title: t('error.pageTitle'),
-                message: err.message,
+                error: err,
                 hint: err.isNetworkError ? t('error.network') : '',
             }, () => this.render());
         });
@@ -436,7 +436,7 @@ const OverviewPage = {
             const err = recentRes.reason || new Error(t('error.unexpected'));
             UI.renderError(host, {
                 title: t('overview.recentErrorTitle'),
-                message: err.message,
+                error: err,
                 hint: err.isNetworkError ? t('error.network') : '',
             }, () => this.reloadRecent());
             return;
@@ -1632,7 +1632,7 @@ const OverviewPage = {
         const prevViews = this.measured(vo.previous && vo.previous.views);
         // A views read that failed on its own says why under "—"; when the whole region failed it has already said so above.
         let viewsSub = viewsFailed
-            ? (failed ? '' : t('overview.growth.unavailable', { reason: (viewsRes && viewsRes.reason && viewsRes.reason.message) || t('error.unexpected') }))
+            ? (failed ? '' : t('overview.growth.unavailable', { reason: UI.errorText((viewsRes && viewsRes.reason) || new Error(t('error.unexpected'))).sentence }))
             : noData;
         if (views !== null) {
             if (prevViews === null) {
@@ -1677,7 +1677,7 @@ const OverviewPage = {
             <section class="growth-strip" aria-labelledby="overview-growth-title">
                 <div class="briefing-head"><h2 id="overview-growth-title">${t('overview.growth.title')}</h2></div>
                 ${failed ? html`<p class="growth-unavailable" role="status">${t('overview.growth.unavailable', {
-                    reason: (growthRes && growthRes.reason && growthRes.reason.message) || t('error.unexpected'),
+                    reason: UI.errorText((growthRes && growthRes.reason) || new Error(t('error.unexpected'))).sentence,
                 })}</p>` : ''}
                 <div class="stats-grid">
                     ${this.growthTile('overview-views', 'eye', t('overview.growth.views'), views === null ? '—' : UI.formatNumber(views), [viewsSub])}

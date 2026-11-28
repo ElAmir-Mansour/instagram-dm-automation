@@ -152,7 +152,7 @@ const BrandPage = {
             UI.icons(container);
             return;
         }
-        UI.renderError(container, { title: t('brand.loadFailed'), message: (err && err.message) || t('error.unexpected') }, () => this.render());
+        UI.renderError(container, { title: t('brand.loadFailed'), error: err || new Error(t('error.unexpected')) }, () => this.render());
     },
 
     // ─── Reading the profile (pure helpers, tested directly) ─────────────────
@@ -538,7 +538,7 @@ const BrandPage = {
                 if (t(key) !== key) return t(key);
             }
         }
-        return (err && err.message) || t('error.unexpected');
+        return UI.errorText(err).sentence;
     },
 
     // ─── The draft ───────────────────────────────────────────────────────────

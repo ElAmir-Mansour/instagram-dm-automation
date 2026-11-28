@@ -560,7 +560,8 @@ describe('Archive: no question, the request first, an Undo that reverses it', ()
         assert.equal(r.toasts.length, 1);
         assert.equal(r.toasts[0]!.arg, 'error');
         assert.ok(r.toasts[0]!.message.startsWith('The post could not be archived.'), r.toasts[0]!.message);
-        assert.ok(r.toasts[0]!.message.includes('Scheduled post not found.'));
+        assert.ok(r.toasts[0]!.message.includes('That item no longer exists.'), r.toasts[0]!.message);
+        assert.ok(!r.toasts[0]!.message.includes('Scheduled post not found.'), 'the server\'s English is not shown');
     });
 
     it('a double click is one request', async () => {

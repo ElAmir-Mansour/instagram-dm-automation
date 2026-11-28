@@ -476,7 +476,7 @@ describe('Inbox: Mark handled takes a thread out of To do and every count at onc
         assert.equal(r.refreshes.length, 0, 'nothing changed on the server, so nothing is asked');
         assert.equal(r.undos.length, 0);
         assert.equal(r.toasts.length, 1);
-        assert.equal(r.toasts[0]!.message, 'Conversation not found.');
+        assert.equal(r.toasts[0]!.message, 'That item no longer exists. It may have been deleted.');
         assert.equal(r.toasts[0]!.arg, 'error');
         assert.equal(r.Inbox.pendingHandled.size, 0, 'and the hold is released');
     });

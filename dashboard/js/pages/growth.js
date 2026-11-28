@@ -556,7 +556,7 @@ const GrowthPage = {
     errorHost(error, title, retry) {
         const options = JSON.stringify({
             title,
-            message: (error && error.message) || t('error.unexpected'),
+            message: UI.errorText(error || new Error(t('error.unexpected'))).sentence,
             hint: error && error.isNetworkError ? t('error.network') : error && error.status ? `HTTP ${error.status}` : '',
         });
         return html`<div data-error-host data-error-retry="${retry}" data-error-options="${options}"></div>`;
@@ -2330,7 +2330,7 @@ const GrowthPage = {
             if (tenant !== this._tenantEpoch) return;
             this.coachState = 'error';
             this.coachError = err;
-            Motion.announce((err && err.message) || t('error.unexpected'));
+            Motion.announce(UI.errorText(err).sentence);
         } finally {
             if (tenant === this._tenantEpoch) {
                 this.stopCoachTicker();
@@ -2478,7 +2478,7 @@ const GrowthPage = {
             <p class="growth-coach-lede">${t('growth.coach.lede')}</p>
             ${lockedNote}
             ${state === 'error' ? UI.errorStrip(
-                t('growth.coach.failed', { message: (this.coachError && this.coachError.message) || t('error.unexpected') }),
+                t('growth.coach.failed', { message: UI.errorText(this.coachError || new Error(t('error.unexpected'))).sentence }),
                 t('growth.coach.failedHint'), 'growth-coach-error'
             ) : ''}
             <div class="row row--wrap gap-3 growth-coach-cta">
@@ -2586,7 +2586,7 @@ const GrowthPage = {
                 if (tenant !== this._tenantEpoch) return false;
                 this.settings = prev;
                 this.paintSeoRegion(region);
-                UI.toast(t('growth.settings.saveFailed', { message: (err && err.message) || t('error.unexpected') }), 'error');
+                UI.toast(t('growth.settings.saveFailed', { message: UI.errorText(err).sentence }), 'error');
                 return false;
             }
         };
@@ -2796,7 +2796,7 @@ const GrowthPage = {
             return html`<p class="growth-suggest-busy" role="status"><span class="spinner spinner-sm" aria-hidden="true"></span> ${t('growth.suggest.loading', { topic: sg.topic })}</p>`;
         }
         if (sg.status === 'error') {
-            return UI.errorStrip(t('growth.suggest.failed', { message: (sg.error && sg.error.message) || t('error.unexpected') }), '', 'growth-suggest-error');
+            return UI.errorStrip(t('growth.suggest.failed', { message: UI.errorText(sg.error || new Error(t('error.unexpected'))).sentence }), '', 'growth-suggest-error');
         }
         const list = this.currentSettings().keywords;
         return html`
@@ -3344,7 +3344,7 @@ const GrowthPage = {
             if (tenant !== this._tenantEpoch) return;
             this.syncNote = err && err.status === 429
                 ? { kind: 'cooldown', message: this.cooldownText() }
-                : { kind: 'error', message: t('growth.sync.failed', { message: (err && err.message) || t('error.unexpected') }) };
+                : { kind: 'error', message: t('growth.sync.failed', { message: UI.errorText(err).sentence }) };
             Motion.announce(this.syncNote.message);
         } finally {
             if (tenant === this._tenantEpoch) {

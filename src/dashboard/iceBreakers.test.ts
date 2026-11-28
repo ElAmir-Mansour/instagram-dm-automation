@@ -364,7 +364,7 @@ describe('the ice breakers card: Publish and Remove', () => {
         assert.equal(s.Card.busy, null);
     });
 
-    it('a refusal from Instagram is shown in Instagram\'s own words, escaped, and leaves the state as it was', async () => {
+    it('a refusal from Instagram is said as a sentence of ours (Instagram\'s English is not shown), and leaves the state as it was', async () => {
         const s = load();
         s.Card.section(synced());
         s.host('iceb-card');
@@ -374,7 +374,8 @@ describe('the ice breakers card: Publish and Remove', () => {
 
         assert.equal(s.Card.busy, null);
         const markup = markupOf(s);
-        assert.ok(markup.includes('No permission &lt;img src=x onerror=alert(1)&gt;'), 'quoted, escaped');
+        assert.ok(markup.includes('Meta refused this request.'), 'our sentence');
+        assert.ok(!markup.includes('No permission'), 'Instagram\'s English is not the sentence');
         assert.ok(!/<img\b/i.test(markup));
         assert.deepEqual(plain(s.Card.state.published), PUBLISHED);
     });
@@ -588,7 +589,8 @@ describe('the ice breakers card: everything typed, reported or refused is escape
         s.Card.error = meta;
         let markup = markupOf(s);
         noExecutableMarkup(markup, 'meta error');
-        assert.ok(markup.includes('(#100) &quot;&gt;&lt;img src=x onerror=alert(1)&gt;'));
+        assert.ok(markup.includes('Meta refused this request.'), 'our sentence, not Instagram\'s English');
+        assert.ok(!markup.includes('(#100)'));
 
         const unknown = s.Card.describe({ message: 'x', body: { code: 'ICE_BREAKERS_INVALID', problems: [{ field: 'iceBreakers[0].question', code: 'SOMETHING_NEW', message: HOSTILE_SCRIPT }] } }, null);
         s.Card.error = unknown;
