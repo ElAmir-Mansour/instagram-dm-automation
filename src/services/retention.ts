@@ -35,6 +35,7 @@ import { isMissingTable } from './health.js';
 import { removeQueuedMediaObjects } from './storage.js';
 import { pruneOnboardingData, type OnboardingPruneResult } from './onboardingRetention.js';
 import { sweepAllowance } from './explainers/pictures/allowance.js';
+import { drainDeletions as drainKbDeletions } from './knowledge/storage.js';
 
 /** Floor on the configurable window. Below this, debugging a live webhook issue is hopeless. */
 export const MIN_RETENTION_DAYS = 7;
@@ -666,6 +667,8 @@ export interface RetentionSweepResult {
     privateMediaDeleted: number;
     /** Rows of the image provider's daily allowance older than 90 days (illustrated explainers, v59). Once per sweep. */
     allowanceRowsDeleted: number;
+    /** Knowledge base files removed from private storage because their documents were deleted (v62). Once per sweep. */
+    kbObjectsRemoved: number;
 }
 
 /** Injected only so the loop's termination rules can be exercised without a database. */
@@ -685,6 +688,11 @@ export interface RetentionSweepDeps {
      * the same reason. It may throw: a database without v59 has no `image_allowance`, and the sweep must still reach the publishes.
      */
     pruneAllowance?: () => Promise<number>;
+    /**
+     * Removes the knowledge base files its deletion queue holds (`knowledge/storage.ts drainDeletions`, the 24-hour promise of /privacy) and says how many went. Optional for
+     * the same reason. It never throws: with no storage configured the keys wait, and a database without v62 has no queue.
+     */
+    drainKbObjects?: () => Promise<{ removed: number }>;
 }
 
 export const DEFAULT_RETENTION_DEPS: RetentionSweepDeps = {
@@ -697,6 +705,8 @@ export const DEFAULT_RETENTION_DEPS: RetentionSweepDeps = {
     prunePrivateMedia: pruneOrphanedPrivateMedia,
     // The image provider's allowance rows past 90 days (illustrated explainers, T054): the allowance module's own DELETE, on the pool.
     pruneAllowance: () => sweepAllowance(pool),
+    // The knowledge base's deletion queue (v62): a deleted document's file, removed from private storage within the day.
+    drainKbObjects: () => drainKbDeletions(),
 };
 
 /**
@@ -713,7 +723,7 @@ export async function runRetentionSweep(deps: RetentionSweepDeps = DEFAULT_RETEN
     const result: RetentionSweepResult = {
         rawPayloadsCleared: 0, jobsDeleted: 0, mediaDeleted: 0, mediaObjectsRemoved: 0, passes: 0, moreRemaining: false,
         onboarding: { eventsDeleted: 0, invitesDeleted: 0, draftSourcesCleared: 0, moreRemaining: false },
-        linkClicksDeleted: 0, privateMediaDeleted: 0, allowanceRowsDeleted: 0,
+        linkClicksDeleted: 0, privateMediaDeleted: 0, allowanceRowsDeleted: 0, kbObjectsRemoved: 0,
     };
 
     await sweepPasses(deps, result);
@@ -748,6 +758,15 @@ export async function runRetentionSweep(deps: RetentionSweepDeps = DEFAULT_RETEN
             result.allowanceRowsDeleted = await deps.pruneAllowance();
         } catch (err) {
             if (!isMissingTable(err, 'image_allowance')) log('error', 'retention.allowance_sweep_failed', { message: (err as Error)?.message });
+        }
+    }
+
+    // The knowledge base's deleted files (v62), once, a batch at a time until the queue is empty or a pass removes nothing. `drainDeletions` logs and returns on every failure.
+    if (deps.drainKbObjects) {
+        for (let pass = 0; pass < MAX_SWEEP_PASSES; pass++) {
+            const out = await deps.drainKbObjects();
+            result.kbObjectsRemoved += out.removed;
+            if (out.removed === 0) break;
         }
     }
     return result;

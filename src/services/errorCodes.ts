@@ -165,7 +165,7 @@ export const ERROR_CODES = {
     // ─── Modules, team and notices (U3, src/services/modules.ts, team.ts, telegramLink.ts) ───────────────
     MODULE_OFF: { status: [404], meaning: 'A route of a module this workspace does not have (`tenant.modules.<tenant>`), or a screen that asks for one: hidden and refused, never deleted.', params: ['module'] },
     MODULE_UNKNOWN: { status: [400], meaning: 'The platform admin named a module that does not exist.', params: ['module'] },
-    MODULE_NOT_AVAILABLE: { status: [400], meaning: 'The platform admin switched on a module that cannot be switched on yet (the knowledge base).', params: ['module'] },
+    MODULE_NOT_AVAILABLE: { status: [400], meaning: 'The platform admin switched on a module that cannot be switched on yet (no module is in that state today).', params: ['module'] },
     MODULE_NEEDS: { status: [400], meaning: 'A module was switched on without the module it requires.', params: ['module', 'needs'] },
     OWNER_ALL_MODULES: { status: [409], meaning: 'Narrowing the platform owner\'s own workspace: it has every module and cannot be changed.' },
     CEILING_REQUIRED: { status: [409], meaning: 'Switching Ads on for a client workspace that has no ceiling (max daily budget and monthly cap) yet.' },
@@ -178,6 +178,17 @@ export const ERROR_CODES = {
     TELEGRAM_UNREACHABLE: { status: [502], meaning: 'Telegram did not answer while a link was being made or checked.' },
     TELEGRAM_LINK_EXPIRED: { status: [410], meaning: 'The one-time Telegram link was used or is older than 10 minutes.' },
     ROUTING_INVALID: { status: [400], meaning: 'Who is told about a customer names somebody who is not a member of this workspace.' },
+    // ─── The knowledge base (K1) ────────────────────────────────────────────────────────────────────────
+    KB_FILE_TYPE: { status: [400], meaning: 'A knowledge base upload whose type is not one the documents tab reads (K1: text and Markdown files, and pasted text).' },
+    KB_FILE_TOO_LARGE: { status: [400, 413], meaning: 'A knowledge base file over the platform\'s upload cap.', params: ['maxMb'] },
+    KB_TEXT_EMPTY: { status: [400], meaning: 'Pasted text with nothing in it, or a title with no letters.' },
+    KB_DUPLICATE: { status: [409], meaning: 'The same content is already a document of this workspace.' },
+    KB_STORAGE_UNAVAILABLE: { status: [503], meaning: 'Private storage for documents is not set up, or its free allowance for the month is used up.' },
+    KB_BUDGET_FULL: { status: [409], meaning: 'The knowledge base has used the database space it is allowed: new documents are refused.' },
+    KB_NOT_UPLOADED: { status: [409], meaning: 'A document was confirmed but its file never arrived in storage.' },
+    KB_NOT_READY: { status: [409], meaning: 'An action that needs a document that is read and ready, on one that is not.' },
+    KB_PII_UNCONFIRMED: { status: [409], meaning: 'Making a document public while the personal data found in it has not been confirmed by the owner.' },
+    KB_DOCUMENT_NOT_FOUND: { status: [404], meaning: 'A document that does not exist in this workspace (or is another workspace\'s).' },
 } as const satisfies Record<string, ErrorCodeSpec>;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

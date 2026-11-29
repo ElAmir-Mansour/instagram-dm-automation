@@ -848,6 +848,31 @@ const API = {
     setAdminExplainersEnabled: (data) => API.request('/admin/explainers/enabled', { method: 'PUT', body: JSON.stringify(data) }),
     /** Draws one 256 px test picture (it counts against the allowance) -> `{ ok, ms, error? }`. */
     testAdminExplainersProvider: () => API.request('/admin/explainers/provider/test', { method: 'POST' }),
+    // ─── Knowledge base (docs/specs/008-knowledge-base, K1) ─────────────────
+    // Behind the `knowledge` module (404 MODULE_OFF without it). A viewer reads and searches, an operator adds and deletes, the owner decides who sees a document.
+    /** `{ documents, totals: { documents, ready, passages, bytes }, limits: { upload_cap_mb } }`. A document carries counts of personal data by kind, never a value, and no storage key. */
+    getKbDocuments: () => API.request('/knowledge/documents'),
+    /** `{ filename, mime, size }` → 201 `{ document, upload: { url, method: 'PUT', headers, expiresAt } }`: the browser PUTs the file to `upload.url` itself (never through this app: Vercel takes 4.5 MB). */
+    signKbUpload: (data) => API.request('/knowledge/uploads/sign', { method: 'POST', body: JSON.stringify(data) }),
+    /** The PUT finished: queue the document for reading. `{ document }`. 409 KB_NOT_UPLOADED while the file is not in storage. */
+    confirmKbUpload: (id) => API.request(`/knowledge/documents/${encodeURIComponent(id)}/uploaded`, { method: 'POST' }),
+    /** `{ title, text }` → 201 `{ document }`. 409 KB_DUPLICATE for the same text twice. */
+    pasteKbText: (data) => API.request('/knowledge/documents/text', { method: 'POST', body: JSON.stringify(data) }),
+    /** The passages leave search at once; the file is removed from storage within a day. */
+    deleteKbDocument: (id) => API.request(`/knowledge/documents/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    /** The owner's: `'staff'` or `'public'`. Public needs the document ready and its personal data confirmed (409 KB_PII_UNCONFIRMED). */
+    setKbVisibility: (id, visibility) => API.request(`/knowledge/documents/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ visibility }) }),
+    /** The owner's review: `{ pii: 'confirm' }` and/or `{ chunks: [ids] | 'all' }` (mark flagged passages as checked). */
+    reviewKbDocument: (id, body) => API.request(`/knowledge/documents/${encodeURIComponent(id)}/review`, { method: 'POST', body: JSON.stringify(body || {}) }),
+    /** The passages of one document that are flagged and not yet checked: `{ passages }`. */
+    getKbPassages: (id) => API.request(`/knowledge/documents/${encodeURIComponent(id)}/passages?filter=flagged`),
+    /** One passage, whole: `{ passage }`. */
+    getKbPassage: (id) => API.request(`/knowledge/passages/${encodeURIComponent(id)}`),
+    /** A link to the original that works 5 minutes: `{ url, expires_in_seconds }`. Audited. */
+    getKbLink: (id) => API.request(`/knowledge/documents/${encodeURIComponent(id)}/link`, { method: 'POST' }),
+    /** Words only: `{ hits, words }`. `words` 0 means the question had no content word. POST, so the question is in the body and never in a URL or a request log. */
+    searchKb: (q) => API.request('/knowledge/search', { method: 'POST', body: JSON.stringify({ q }) }),
+
     // ─── Growth & SEO hub (GROWTH.md §3) ────────────────────────────────────
     // Session + canOperate, tenant-scoped. Anything the API could not measure comes back
     // null, never 0, and the page shows it as missing rather than as a number.

@@ -16,7 +16,7 @@
  * failure of exactly the sort this whole change exists to remove. The compiler can catch it
  * instead.
  */
-export const JOB_KINDS = ['comment.process', 'dm.process', 'dm.followup', 'wa.event', 'ads.draft', 'ads.lead', 'muse.reel_index', 'post.first_comment'] as const;
+export const JOB_KINDS = ['comment.process', 'dm.process', 'dm.followup', 'wa.event', 'ads.draft', 'ads.lead', 'muse.reel_index', 'post.first_comment', 'kb.ingest'] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
 export function isJobKind(value: unknown): value is JobKind {
@@ -28,7 +28,7 @@ export function isJobKind(value: unknown): value is JobKind {
  * runs it one job after another, so one of these claimed beside a DM or a comment would make that person wait for it. `drainJobs` runs these LAST in a batch, so what
  * a person is waiting for goes first, and the drain's budget (which ends the batch and hands the rest back unrun) falls on the slow job and not on the quick one.
  */
-export const BACKGROUND_JOB_KINDS: ReadonlySet<JobKind> = new Set<JobKind>(['muse.reel_index']);
+export const BACKGROUND_JOB_KINDS: ReadonlySet<JobKind> = new Set<JobKind>(['muse.reel_index', 'kb.ingest']);
 
 /** A `dm.process` job from `entry.messaging` (Instagram, Messenger). */
 export interface MessagingDmPayload {
@@ -114,7 +114,21 @@ export interface FirstCommentPayload {
     attempt: number;
 }
 
+/**
+ * A `kb.ingest` job (docs/specs/008-knowledge-base, K1): read one knowledge base document's original from private storage, cut it into passages, scan it, and make it the live
+ * version. Ids and numbers only: the text is in storage and is never in this row. `round` is 0 for the first run (K2's page windows count up); the dedupe key names the
+ * document, its version and the round, so a later run is never swallowed by an earlier key.
+ */
+export interface KbIngestPayload {
+    creatorId: string;
+    docId: string;
+    version: number;
+    round: number;
+}
+
 export interface JobPayloads {
+    /** One knowledge base document to read and index. See `KbIngestPayload`. */
+    'kb.ingest': KbIngestPayload;
     /** The first comment under a post that is now live, one job per platform (src/services/firstComment.ts). Ids only; the text and the token are read again when it runs. */
     'post.first_comment': FirstCommentPayload;
     /** One of the owner's own reels for the video memory. See `ReelIndexPayload`. */

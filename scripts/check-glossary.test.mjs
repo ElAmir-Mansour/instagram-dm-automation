@@ -131,7 +131,7 @@ describe('what each rule catches', () => {
     });
 
     it('keeps the rule set small and every rule explained', () => {
-        assert.equal(RULES.length, 18);
+        assert.equal(RULES.length, 20, '18 and the two knowledge base rules (K1)');
         for (const r of RULES) assert.ok(r.use.length > 20, r.id);
     });
 });
@@ -284,5 +284,22 @@ describe('the allow-list and the mutations', () => {
         }
         // a plain "cancel" that IS the way out is not destructive
         assert.deepEqual(cancelClashes([{ file: 'x', line: 1, where: 'common.cancel', lang: 'ar', text: 'ألغِ' }, { file: 'x', line: 2, where: 'foo.cancel', lang: 'ar', text: 'ألغِ' }]), []);
+    });
+});
+
+describe('the knowledge base words (K1)', () => {
+    it('catches a second name for the page and for who may see a document, in both languages', () => {
+        assert.ok(ids('Open the knowledge library', 'en').includes('knowledge-name'));
+        assert.ok(ids('مكتبة المعرفة', 'ar').includes('knowledge-name'));
+        assert.ok(ids('قاعدة المعلومات', 'ar').includes('knowledge-name'));
+        assert.ok(ids('Internal only', 'en').includes('document-audience'));
+        assert.ok(ids('للفريق فقط', 'ar').includes('document-audience'));
+    });
+
+    it('lets the right words through: Knowledge base, Staff only, Public, «قاعدة المعرفة», «للموظفين فقط», «عام»', () => {
+        assert.deepEqual(ids('Knowledge base', 'en').filter((id) => id === 'knowledge-name' || id === 'document-audience'), []);
+        assert.deepEqual(ids('Staff only', 'en').filter((id) => id === 'document-audience'), []);
+        assert.deepEqual(ids('قاعدة المعرفة', 'ar').filter((id) => id === 'knowledge-name'), []);
+        assert.deepEqual(ids('للموظفين فقط', 'ar').filter((id) => id === 'document-audience'), []);
     });
 });

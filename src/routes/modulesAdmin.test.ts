@@ -175,15 +175,23 @@ describe('POST /api/admin/tenants, by name, with modules', () => {
         nothingCreated();
     });
 
-    it('refuses the knowledge base (400 MODULE_NOT_AVAILABLE) and an unknown module (400 MODULE_UNKNOWN), creating nothing', async () => {
+    it('switches the knowledge base on for a new workspace that is given it (K1)', async () => {
         const knowledge = await call('POST', '/tenants', { name: 'Nour', modules: { on: ['inbox', 'knowledge'] } });
-        assert.equal(knowledge.status, 400);
-        assert.equal(knowledge.body.code, 'MODULE_NOT_AVAILABLE');
-        assert.deepEqual(knowledge.body.params, { module: 'knowledge' });
-        nothingCreated();
+        assert.equal(knowledge.status, 201);
+        assert.deepEqual(doc(NEW).on, ['inbox', 'knowledge']);
+        assert.ok(knowledge.body.modules.on.includes('knowledge'));
+    });
+
+    it('refuses an unknown module (400 MODULE_UNKNOWN), creating nothing', async () => {
         const unknown = await call('POST', '/tenants', { name: 'Nour', modules: { on: ['inbox', 'teleporter'] } });
         assert.equal(unknown.body.code, 'MODULE_UNKNOWN');
         nothingCreated();
+    });
+
+    it('a new workspace on the company preset does not have the knowledge base', async () => {
+        const reply = await call('POST', '/tenants', { name: 'Nour', modules: { preset: 'company' } });
+        assert.equal(reply.status, 201);
+        assert.equal(doc(NEW).on.includes('knowledge'), false);
     });
 
     it('refuses Ads without a ceiling (409 CEILING_REQUIRED), and Explainers for a new workspace (409 EXPLAINERS_OWNER_ONLY), creating nothing', async () => {
@@ -351,7 +359,6 @@ describe('PUT /api/admin/tenants/:id/modules', () => {
     it('refuses what the planner refuses, with the code and params, and writes and audits nothing', async () => {
         const cases: Array<[unknown, number, string, Record<string, string>]> = [
             [{ on: ['muse'] }, 400, 'MODULE_NEEDS', { module: 'muse', needs: 'dm_assistant' }],
-            [{ on: ['knowledge'] }, 400, 'MODULE_NOT_AVAILABLE', { module: 'knowledge' }],
             [{ on: ['teleporter'] }, 400, 'MODULE_UNKNOWN', { module: 'teleporter' }],
             [{ on: ['ads'] }, 409, 'CEILING_REQUIRED', { module: 'ads' }],
             [{ on: ['studio', 'explainers'] }, 409, 'EXPLAINERS_OWNER_ONLY', { module: 'explainers' }],
@@ -365,6 +372,13 @@ describe('PUT /api/admin/tenants/:id/modules', () => {
         assert.deepEqual(Object.keys(settings).filter((k) => k !== 'app.public_base_url'), []);
         assert.deepEqual(audits, []);
         assert.equal(db.statements.filter((s) => s.sql === 'BEGIN').length, 0);
+    });
+
+    it('switches the knowledge base on for an existing workspace without touching the rest, and a legacy workspace without it keeps its eleven', async () => {
+        const reply = await call('PUT', `/tenants/${EXISTING}/modules`, { on: [...COMPANY_5, 'knowledge'] });
+        assert.equal(reply.status, 200);
+        assert.deepEqual(reply.body.on, [...COMPANY_5, 'knowledge']);
+        assert.deepEqual(doc(EXISTING).on, [...COMPANY_5, 'knowledge']);
     });
 
     it('takes a ceiling already stored: Ads can be switched on again without sending one', async () => {

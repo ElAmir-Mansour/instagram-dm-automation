@@ -1125,7 +1125,7 @@ describe('GET /api/auth/me: modules and workspace (U3)', () => {
         settings.set(`explainers.enabled.${TENANT_A}`, 'true');
         const { status, body } = await me({ userId: ADMIN_USER, role: 'user', tenantId: TENANT_A });
         assert.equal(status, 200);
-        assert.deepEqual(body.modules, MODULE_IDS.filter((id) => id !== 'knowledge'));
+        assert.deepEqual(body.modules, [...MODULE_IDS], 'every module, the opt-in knowledge base included');
         assert.deepEqual(body.workspace, { owner: true, metaConnect: 'operator', timezone: 'UTC' });
         // Nothing else moved.
         assert.deepEqual(Object.keys(body).sort(), ['modules', 'onboarding', 'role', 'tenantId', 'tenantRole', 'tenants', 'userId', 'workspace']);
@@ -1136,7 +1136,8 @@ describe('GET /api/auth/me: modules and workspace (U3)', () => {
     it('stays all-on for the owner whatever a document written by hand says', async () => {
         settings.set(`tenant.modules.${TENANT_A}`, COMPANY_DOC);
         const { body } = await me({ userId: ADMIN_USER, role: 'user', tenantId: TENANT_A });
-        assert.equal(body.modules.length, 11, 'ads and explainers follow their own (off) switches, as they always did');
+        assert.equal(body.modules.length, 12, 'ads and explainers follow their own (off) switches, as they always did; the opt-in knowledge base is his');
+        assert.ok(body.modules.includes('knowledge'));
         assert.equal(body.workspace.owner, true);
     });
 

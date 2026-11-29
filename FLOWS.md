@@ -4646,16 +4646,16 @@ has is one small document, and the server, `/auth/me` and the dashboard's shell 
 
 1. **Choosing.** The platform admin picks the modules when making a workspace (`POST /api/admin/tenants` takes `modules` and `owner_email`, `src/routes/admin.ts`) or later on its page
    (`PUT /api/admin/tenants/:id/modules`; `GET` reads fresh). `planModules` (`src/services/modules.ts`) is pure: it expands a preset, refuses an unknown module
-   (400 `MODULE_UNKNOWN`), the knowledge base (400 `MODULE_NOT_AVAILABLE`), a module without its requirement (400 `MODULE_NEEDS`, the module and what it needs), Explainers for anyone
+   (400 `MODULE_UNKNOWN`), a module that is not available (400 `MODULE_NOT_AVAILABLE`: none is in that state since K1, §18), a module without its requirement (400 `MODULE_NEEDS`, the module and what it needs), Explainers for anyone
    but the owner (409 `EXPLAINERS_OWNER_ONLY`), Ads with no ceiling (409 `CEILING_REQUIRED`), and the platform owner's own workspace outright (409 `OWNER_ALL_MODULES`). It runs BEFORE the
    creation transaction opens, so a refusal creates nothing; a bad `owner_email` is 400 `BAD_EMAIL` at the same point. The first creator ever made is the owner and takes no modules.
 2. **Storing.** `saveModules` writes in ONE transaction (`withTransaction`, or the creation's own): `tenant.modules.<t>` (`{ v: 1, on, preset, metaConnect }`), then for Ads the ceiling
    (`ads.ceiling.<t>`, when given) and the switch (`ads.enabled.<t>`, removed when Ads is off). It never writes `explainers`: that stays the owner-only switch on Settings → Platform
    (`setExplainersEnabled`). `ads` and `explainers` are therefore **views** of the switches they always were, never of the document. The cache entry is dropped. One audit row:
    `tenant.modules_changed` (before and after, the Connect mode before and after, the preset); creating audits the same facts on `tenant.create`.
-3. **Reading.** `readModules(t)` starts from the document, or from every module that predates this (**no document is everything on, and so is a document that cannot be read**, which logs
-   `modules.doc_unreadable`), adds `ads` / `explainers` from their switches, forces everything on for the platform owner's workspace whatever a document says, and drops any module
-   whose requirement is off until nothing changes. An id it does not know is dropped and logged (`modules.doc_unknown_id`); a document never grants `ads`, `explainers` or the knowledge base.
+3. **Reading.** `readModules(t)` starts from the document, or from every module that predates this (**no document is everything on, EXCEPT the opt-in knowledge base** (`optIn` in `MODULES`, §18), and so is a document that
+   cannot be read, which logs `modules.doc_unreadable`), adds `ads` / `explainers` from their switches, forces everything on, the knowledge base included, for the platform owner's workspace whatever a document says, and drops any module
+   whose requirement is off until nothing changes. An id it does not know is dropped and logged (`modules.doc_unknown_id`); a document never grants `ads` or `explainers` (their own switches do); it can grant `knowledge`.
    Answers are cached per instance for `MODULES_CACHE_MS` (30 s): **another warm instance answers the old way for up to 30 s after a change**. The cheap read (`readDocModules`,
    one statement for a workspace with no document) is what the gate, the attention summary, the profile's next actions and Muse use.
 4. **The gate.** `requireModule(id)` is mounted once per row of `MODULE_API_PREFIXES`, directly below `resolveTenant` in `src/routes/api.ts`, so the workspace is the session's own. An
@@ -4675,6 +4675,66 @@ has is one small document, and the server, `/auth/me` and the dashboard's shell 
 6. **Connect with Facebook** is the platform switch AND the workspace's `metaConnect: 'self'` ([§8.6](#86--the-operators-settings)); the wizard's W4 `connect` flag is the same pair (`readWizardFlags(creatorId)`).
 7. **Making a link.** `issueInvite` (`src/services/inviteIssue.ts`, moved out of `admin.ts` unchanged) is what the admin's invite routes, creating a workspace by name, and (PR C) the owner's Team
    routes use; `opts.actor` (`'admin'` by default, `'tenant'`) is only the actor of the funnel's `invite_created` event, and a reset link writes none.
+
+## 18. Knowledge base: a file → private storage → passages → searched (K1)
+
+K1 of docs/specs/008-knowledge-base (2026-11-29; the spec is a local note, not in the repo). A company workspace keeps its own documents: a `.txt` or `.md` file, or pasted text. The original goes to
+**private storage**, its text is cut into passages in Postgres, and staff search the passages **by words**. Nothing answers yet (K4), nothing reads a vector (K3), the DM assistant does not read it
+(K6), and PDF, Word, PowerPoint, CSV and subtitle files come with K2. The module is **opt-in** and **dark**: see 18.0.
+
+### 18.0 — Who has it, and who may do what
+
+1. **The module.** `knowledge` is an ordinary module in `src/services/modules.ts` with `optIn: true`: a workspace with **no modules document does NOT have it** (every legacy workspace stays as it was), no preset
+   holds it, a document that lists it grants it (the platform admin ticks it on the New workspace dialog or the tenant's Modules card), and **the platform owner's workspace has it** (rule 2 of §17). Every route of
+   `src/routes/knowledge.ts` sits behind `requireModule('knowledge')` (`MODULE_API_PREFIXES`): a workspace without it gets 404 `MODULE_OFF`, and nothing is deleted when it is switched off.
+2. **Roles** (`requireTenantRole`, named on every route): a **viewer** lists, reads a document, opens a passage, searches, and asks for the link to an original; an **operator** signs an upload, confirms it,
+   pastes text and deletes; the **owner** makes a document public or staff-only and reviews what the scans found. A document id that is another workspace's, or nobody's, or not a uuid, is 404
+   `KB_DOCUMENT_NOT_FOUND`: it never confirms that an id exists elsewhere. The workspace is `getTenantId(req)` in every route and in every statement (`knowledge/isolation.test.ts` scans all of `src/`).
+3. **The tables** are v62 (`kb_documents`, `kb_chunks`, `kb_object_deletions`, and the `kb_ar` text-search configuration). Every row carries `creator_id` (cascading); RLS is on, but the app connects as a role that
+   bypasses it, so the `creator_id` in each statement is the wall.
+
+### 18.1 — Upload → ready
+
+1. **Sign.** `POST /api/knowledge/uploads/sign { filename, mime, size, title? }` (`signDocumentUpload`). Checked BEFORE anything is stored: the type (`kbFileType`: `.txt` / `.md` / `.markdown`, a type that
+   contradicts the extension is refused, 400 `KB_FILE_TYPE`), the size against the cap (`kb.platform` `upload_cap_mb`, 25 MB unless saved; 400 `KB_FILE_TOO_LARGE`), a title, and the database budget
+   (`kbTablesBytes` against `budget_mb`, 250 MB; 409 `KB_BUDGET_FULL`). Then the storage key is made (`kb/<workspace>/<document>/v1`, no file name in it), a **15-minute signed PUT** is signed (one R2 Class A, and the
+   declared size must fit R2's free storage: `assertR2Room`; 503 `KB_STORAGE_UNAVAILABLE` when it does not or storage is not set up), and the `kb_documents` row is written as `uploading` with the declared size,
+   so an upload on its way counts against the free storage. Audit `kb.document_upload`.
+2. **PUT.** The browser sends the file straight to private storage with the signed URL (`KnowledgePage.put`, XHR for progress). It never passes through this app (Vercel takes 4.5 MB). Where the bytes live is ONE function
+   (`kbStorageConfig`, `src/services/knowledge/storage.ts`): today a `kb/` prefix in the media R2 bucket, through the same `R2StorageClient` and free-tier guard; a bucket of its own is a change to that function.
+3. **Confirm.** `POST /api/knowledge/documents/:id/uploaded` (`confirmUpload`) HEADs the object (the signed PUT does not bind the size): nothing there is 409 `KB_NOT_UPLOADED`; over the cap, the object is
+   queued for removal and the row is `failed` (`too_large`); otherwise the real size is stored, the row moves `uploading` → `queued` (only an `uploading` row moves, so a second confirm is harmless) and `kb.ingest` is enqueued
+   with ids only, dedupe key `kb:ingest:<doc>:v<version>:r<round>`. The drain starts after the response (`waitUntil`, `drainInline`); the Heroku worker and the daily cron are the backstops. `kb.ingest` is a
+   **background** kind: a drain runs it after what a person is waiting for.
+   **Pasted text** (`POST /documents/text`, `pasteText`) takes the same road: the text is stored as an object (never in `jobs.payload`, never in a log), its SHA-256 is taken at once so the same text twice is 409
+   `KB_DUPLICATE`, then `kb.ingest`.
+4. **Read.** `runIngest` (`src/services/knowledge/ingest.ts`): `queued` → `reading`; the file is downloaded and hashed; **the same bytes as another document of the workspace** → `failed` `duplicate`, the file queued for removal
+   (FR-009); **not text** (a NUL byte, bytes that are not UTF-8, nothing at all) → `failed` `not_text` / `encoding` / `empty`; **over the database budget** → `failed` `budget_full`, the file kept. `normalizeText` (NFKC, no
+   control, direction or zero-width characters, `\n` line ends), `chunkText` (headings give the path; tables and question-and-answer pairs stay whole; a long paragraph is cut at sentence ends with ~10% overlap; ~400
+   tokens), `scanInstructions` per passage, `scanPii` over the document.
+5. **Scans.** **Personal data** (emails, phones, Egyptian and Saudi national ids, cards by Luhn, IBANs by mod 97) is **counted by kind, and keyed** (`personKey`, an HMAC, in `pii_keys`, for the erasure flow): the value is
+   never stored, logged or audited. A passage that **looks like an instruction** (Arabic and English patterns, chat-template markers) or **holds a link or an address** gets `flags.flagged`. A document with personal data
+   cannot be made public until the owner confirms it (409 `KB_PII_UNCONFIRMED`), and a flagged passage is not `public_ok` until the owner marks it checked. `refreshAudience` is the ONE writer of `kb_chunks.public_ok`
+   (public AND personal data confirmed AND not expired AND not flagged-or-cleared), in the transaction of any change that moves one of those.
+6. **Land.** ONE transaction: the older version's passages are deleted, the new ones are written `live`, the document becomes `ready` with its counts, hash, language and `live_version`, and `refreshAudience` runs: answers
+   never mix versions. A document deleted meanwhile (FK 23503) ends the job quietly; a unique-hash race (23505) is `duplicate`.
+7. **Failures.** An outcome a retry cannot change is written on the document (`status = failed`, `status_reason` a short key the dashboard translates) and the job ends. A failure that may pass (storage or the database
+   down) **throws** so the runner retries, and on the **last attempt** it is written as `failed` (`storage_unreachable` / `unexpected`): a document is never left at `reading` for ever.
+8. **Search.** `POST /api/knowledge/search { q }` (`searchDocuments`; a POST so the question is never in a URL or a request log): the question is folded (`foldForSearch`: alef and hamza forms, tashkeel, tatweel, alef maksura, Arabic-Indic and Persian digits, Latin case; **teh marbuta
+   is NOT folded** because Postgres's Arabic stemmer reads «الدورة» but not «الدوره»), stopwords are dropped (`queryTerms`), the words are joined with `or` into `websearch_to_tsquery('kb_ar', …)`, and ONE statement ranks
+   the workspace's `live` passages with `ts_rank_cd` (top 10). A question with no content word is answered with nothing and **no query**. Staff see both audiences; the audience is a literal in this route, and K6's
+   customer-facing caller will pass the literal `'public'`. The log line holds the number of words, results and milliseconds, **never the question**.
+9. **Open the original.** `POST /documents/:id/link` (`originalLink`) signs a GET that lives **5 minutes** and answers as plain text; audit `kb.file_link`. There is no public path to a knowledge file:
+   it has no `media_uploads` row, `/api/uploads/:id` cannot find it, and the media store refuses any row whose key starts `kb/` (`media.kb_key_refused`).
+10. **Delete.** `DELETE /documents/:id` (`deleteDocument`): ONE transaction deletes the row (its passages cascade, so no search can use it after the commit) and queues the key in `kb_object_deletions`; one attempt to
+    remove the object follows at once; the **daily retention sweep** drains what is left (`drainDeletions`, `kbObjectsRemoved` in the sweep's result), which is the "within a day" of `/privacy`. Audit `kb.document_deleted` (a count).
+    With storage not configured the keys wait (`kb.objects_waiting`). **Removing a workspace deletes its rows (cascade) but NOT its files**: nothing in code sweeps `kb/<workspace>/` yet (K1 does not
+    build it; it belongs to the offboarding work), so removing a workspace includes removing that prefix from the bucket by hand, as `/privacy` and `/data-deletion` promise.
+
+### 18.2 — What the dashboard does (`#/knowledge`, `dashboard/js/pages/knowledge.js`)
+
+The list re-reads every 5 s while a document is `uploading`, `queued`, `reading` or `indexing` (never for an `uploading` one older than 20 minutes, since its signed PUT lives 15, nor a waiting one older than two days), only while the tab is visible and the page is open. Each person sees only the
+buttons that work for their role, and a viewer sees one line saying why. "Make public" on a document with unconfirmed personal data opens the review instead of asking the server for a refusal.
 
 ## Where each flow can silently do nothing
 
@@ -4880,5 +4940,17 @@ production sets no `LOG_LEVEL`, so a row whose only evidence is marked *(debug)*
 | 17 | a post for TikTok or YouTube from a workspace without that module — `refuseOffPlatforms` | *(none: 404 `MODULE_OFF`)* | no |
 | 17 | a switch-off on another warm instance, up to 30 s after the change — the 30 s cache (`MODULES_CACHE_MS`) | *(none)* | the module still answers there until its entry expires |
 | 17 | the platform owner's workspace is asked to narrow — `saveModules` | *(none: 409 `OWNER_ALL_MODULES`)* | no |
+| 18 | **the module is off** (every workspace except the platform owner's until ticked): any `/api/knowledge` route — `requireModule('knowledge')` | *(none: 404 `MODULE_OFF { module: 'knowledge' }`)* | no |
+| 18 | a file of a type K1 does not read, over the cap, or empty — `signDocumentUpload` | *(none: 400 `KB_FILE_TYPE` / `KB_FILE_TOO_LARGE` / `KB_TEXT_EMPTY`)* | no: refused before anything is stored |
+| 18 | storage not set up, or R2's free storage or counter refuses — `signUpload`, `putFile` | `kb.storage_sign_failed` / `kb.storage_put_failed` (`reason`: `limit`, `counter`, `unreachable`) | no (a paste leaves no row either) |
+| 18 | **the PUT never happened or never finished** — `confirmUpload` | *(none: 409 `KB_NOT_UPLOADED`)* | the row stays `uploading`; the list shows it, and it never polls after two days |
+| 18 | a file that grew past the cap between signing and confirming — `confirmUpload` | *(none: 400 `KB_FILE_TOO_LARGE`)* | the row is `failed` (`too_large`), its object queued for removal |
+| 18 | `kb.ingest` for a document that is gone, stale or no longer waiting — `runIngest` | `kb.ingest_skipped` (`reason`: `document_gone`, `stale_version`, `not_waiting`, `moved_on`) | no |
+| 18 | **a document that is not text, not UTF-8, empty, a duplicate, missing from storage, or over the database budget** — `runIngest` | `kb.ingest_failed` (`reason`) | yes: `failed` with `status_reason`; a duplicate's and a too-large file's objects are queued for removal |
+| 18 | storage or the database down while reading, attempts left — `runIngest` | `job.retrying` | no: the document stays `reading` and the runner retries; the LAST attempt writes `failed` (`kb.ingest_gave_up`) |
+| 18 | a document deleted while its passages were being written — `runIngest` | `kb.ingest_skipped` (`document_gone`) | no (the delete already queued the file) |
+| 18 | **the deletion queue cannot be drained**: storage not configured, or R2 refuses — `drainDeletions` | `kb.objects_waiting` (`storage_unconfigured` / `remove_failed`) | yes: the key stays in `kb_object_deletions`, and the next sweep tries again |
+| 18 | a question with no content word, or no passage with the words — `searchDocuments` | `kb.search` (`words`, `results`, `ms`: never the question) | no |
+| 18 | a row of `media_uploads` that names a `kb/` key — `locate` in `src/services/storage.ts` | `media.kb_key_refused` (`error`) | no: the upload route answers 404 |
 
 `RUNBOOK.md` works these backwards from the symptom.

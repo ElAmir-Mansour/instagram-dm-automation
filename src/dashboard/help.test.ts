@@ -167,7 +167,7 @@ function load(lang: 'ar' | 'en' = 'ar', hash = '#/help', extra: string[] = []): 
 const textOf = (markup: string): string => markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 const REQUIRED = [
-    'getting-started', 'onboarding', 'team', 'connect-meta', 'campaigns', 'dm-assistant', 'inbox', 'go-live', 'notifications', 'scheduling', 'growth', 'seo', 'tiktok', 'youtube', 'whatsapp', 'ads',
+    'getting-started', 'onboarding', 'team', 'connect-meta', 'campaigns', 'dm-assistant', 'inbox', 'knowledge', 'go-live', 'notifications', 'scheduling', 'growth', 'seo', 'tiktok', 'youtube', 'whatsapp', 'ads',
     'studio', 'worker', 'library', 'create', 'studio-schedule', 'studio-settings', 'monteur', 'infographics', 'explainers', 'brand', 'media-storage', 'ai-usage', 'troubleshooting', 'faq', 'workspaces',
 ];
 
@@ -1070,7 +1070,7 @@ describe('Help Center — sections follow the workspace\'s modules and the reade
                 for (const key of Object.keys(section)) assert.ok(['id', 'title', 'body', 'module', 'audience'].includes(key), `${a.slug}#${section.id}: unknown field ${key}`);
             }
         }
-        assert.equal(tagged, 19);
+        assert.equal(tagged, 27, '19 before the knowledge base, whose article tags its eight sections');
     });
 
     it('the notice is in both languages', () => {

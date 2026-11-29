@@ -274,7 +274,21 @@ export function setR2Guard(next: R2Guard | null): R2Guard | null {
 /** Bytes in R2 as the rows record them: every `r2:` row, including one signed but not yet confirmed. */
 export async function r2StoredBytes(): Promise<number> {
     const row = await queryOne<{ bytes: string | number | null }>("SELECT COALESCE(SUM(size_bytes), 0) AS bytes FROM media_uploads WHERE storage_path LIKE 'r2:%'");
-    return Number(row?.bytes ?? 0) || 0;
+    return (Number(row?.bytes ?? 0) || 0) + (await kbStoredBytes());
+}
+
+/**
+ * The knowledge base's files in the same bucket (`kb/` keys, `kb_documents.bytes`, declared when signed, so an upload on its way counts). R2's 10 GB is per account, so these
+ * count against the same limit as media. A deployment whose database has not got migration v62 yet has no such table: that is 0, not a refusal to upload media.
+ */
+async function kbStoredBytes(): Promise<number> {
+    try {
+        const row = await queryOne<{ bytes: string | number | null }>('SELECT COALESCE(SUM(bytes), 0) AS bytes FROM kb_documents WHERE storage_key IS NOT NULL');
+        return Number(row?.bytes ?? 0) || 0;
+    } catch (err) {
+        if ((err as { code?: string } | null)?.code === '42P01') return 0;
+        throw err;
+    }
 }
 
 /**

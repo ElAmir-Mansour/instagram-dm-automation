@@ -334,6 +334,11 @@ export const APP_SETTING_KEYS = {
     opsDrainHeartbeat: 'ops.drain_heartbeat',
     /** When the dead-man ping was last attempted (its `updated_at`), so one ping goes out per 5 minutes across every instance. Not a secret. */
     opsPingLast: 'ops.ping_last',
+    /**
+     * The knowledge base's platform limits (K1, `src/services/knowledge/settings.ts`), as JSON: `{ upload_cap_mb, budget_mb }`. The size of one file and the share of the
+     * database the knowledge tables may use. Not a secret. Unset or unreadable means the defaults (25 MB, 250 MB). The Settings card that edits it comes with K3.
+     */
+    kbPlatform: 'kb.platform',
 } as const;
 
 export type AppSettingKey = (typeof APP_SETTING_KEYS)[keyof typeof APP_SETTING_KEYS];

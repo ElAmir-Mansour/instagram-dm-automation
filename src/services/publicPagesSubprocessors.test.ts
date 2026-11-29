@@ -196,7 +196,7 @@ describe('/privacy — the AI providers are named as sub-processors, in both lan
             const h2 = [...doc.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
             assert.deepEqual([...toc.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]), h2, lang);
         }
-        assert.ok(privacy.ar.includes('آخر تحديث: 27 نوفمبر 2026') && privacy.en.includes('Last updated: 27 November 2026'));
+        assert.ok(privacy.ar.includes('آخر تحديث: 29 نوفمبر 2026') && privacy.en.includes('Last updated: 29 November 2026'));
     });
 });
 
@@ -246,7 +246,7 @@ describe('/data-deletion — the same providers are named among what deletion ca
     });
 
     it('carries the same date in both languages', () => {
-        assert.ok(deletion.ar.includes('آخر تحديث: 30 أكتوبر 2026') && deletion.en.includes('Last updated: 30 October 2026'));
+        assert.ok(deletion.ar.includes('آخر تحديث: 29 نوفمبر 2026') && deletion.en.includes('Last updated: 29 November 2026'));
     });
 });
 
@@ -726,7 +726,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
         });
 
         it('carries the new date in both languages, and the contents list is untouched (no new h2)', () => {
-            assert.ok(terms.ar.includes('<time datetime="2026-10-30" dir="ltr">2026-10-30</time>') && terms.en.includes('<time datetime="2026-10-30">2026-10-30</time>'));
+            assert.ok(terms.ar.includes('<time datetime="2026-11-29" dir="ltr">2026-11-29</time>') && terms.en.includes('<time datetime="2026-11-29">2026-11-29</time>'));
             for (const lang of ['ar', 'en'] as const) {
                 const doc = terms[lang];
                 const toc = /<nav class="toc"[\s\S]*?<\/nav>/.exec(doc)![0];

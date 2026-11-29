@@ -290,7 +290,7 @@ export interface ObjectStorageClient {
     getBucket(): Promise<BucketInfo | null>;
     ensureBucket(options?: { public?: boolean }): Promise<{ created: boolean; public: boolean }>;
     upload(path: string, data: Buffer, contentType: string, options?: { upsert?: boolean }): Promise<void>;
-    createSignedUploadUrl(path: string, contentType: string): Promise<SignedUpload>;
+    createSignedUploadUrl(path: string, contentType: string, options?: { expiresSeconds?: number }): Promise<SignedUpload>;
     headObject(path: string): Promise<{ size: number | null; contentType: string | null } | null>;
     download(path: string): Promise<Buffer | null>;
     openStream(path: string, range?: { start: number; end: number }): Promise<ObjectStream | null>;

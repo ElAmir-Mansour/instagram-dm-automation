@@ -149,6 +149,22 @@ describe('runRetentionSweep', () => {
         assert.equal(result.jobsDeleted, JOB_PRUNE_BATCH_SIZE + 4);
     });
 
+    it('drains the knowledge base\'s deleted files once the media is done, batch after batch until a pass removes nothing (v62: the 24-hour promise)', async () => {
+        const order: string[] = [];
+        let left = [1000, 1000, 40, 0];
+        const result = await runRetentionSweep({
+            ...scripted([0], [0]),
+            removeObjects: async () => { order.push('objects'); return { removed: 0, failed: 0, skipped: false as const }; },
+            drainKbObjects: async () => { order.push('kb'); return { removed: left.shift() ?? 0 }; },
+        });
+        assert.deepEqual(order, ['objects', 'kb', 'kb', 'kb', 'kb']);
+        assert.equal(result.kbObjectsRemoved, 2040);
+    });
+
+    it('reports zero, and calls nothing, when a test passes dependencies without the knowledge drain', async () => {
+        assert.equal((await runRetentionSweep(scripted([0], [0]))).kbObjectsRemoved, 0);
+    });
+
     it('keeps going for a full media batch too', async () => {
         // Same convergence rule as the other two sweeps. Without it, reclaiming a large
         // media backlog would take one batch per day - and media is the sweep most likely

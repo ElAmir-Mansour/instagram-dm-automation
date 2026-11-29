@@ -31,6 +31,9 @@ export class FakeDb {
     queue = new Map<string, { attempts: number; last_error: string | null }>();
     statements: string[] = [];
     audits: Array<{ action: string; detail: any }> = [];
+    /** The knowledge base's files in the bucket (`kb_documents.bytes`), and whether the database has no such table yet (migration v62 not applied). */
+    kbBytes = 0;
+    kbMissing = false;
     /** A statement matching this throws: a database that is down. */
     failOn: RegExp | null = null;
     private original = pool.query;
@@ -117,6 +120,11 @@ export class FakeDb {
         }
         if (/^DELETE FROM app_settings WHERE key = \$1$/.test(flat)) {
             return { rows: [], rowCount: this.settings.delete(String(params[0])) ? 1 : 0 };
+        }
+        // The knowledge base's files count too (r2Usage.ts `kbStoredBytes`): none here.
+        if (/^SELECT COALESCE\(SUM\(bytes\), 0\) AS bytes FROM kb_documents WHERE storage_key IS NOT NULL$/.test(flat)) {
+            if (this.kbMissing) throw Object.assign(new Error('relation "kb_documents" does not exist'), { code: '42P01' });
+            return { rows: [{ bytes: String(this.kbBytes) }], rowCount: 1 };
         }
         if (/^SELECT COALESCE\(SUM\(size_bytes\), 0\) AS bytes FROM media_uploads WHERE storage_path LIKE 'r2:%'$/.test(flat)) {
             const total = [...this.media.values()].filter((m) => m.storage_path?.startsWith('r2:')).reduce((n, m) => n + Number(m.size_bytes ?? 0), 0);
