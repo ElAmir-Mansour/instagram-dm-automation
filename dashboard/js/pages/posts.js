@@ -3698,7 +3698,6 @@ const PostsPage = {
         return form && !(form.dataset && form.dataset.id) ? form : null;
     },
 
-    /** The block changed (or its slot arrived): the field, the button and the "expected" note agree. Not while Publish now is on. */
     /** Typing in the time field is choosing it: the radio follows at once, the button names what is typed, the note is debounced. */
     composerAtInput(el) {
         const form = el && el.closest ? el.closest('form') : this.composerForm();
@@ -3708,6 +3707,7 @@ const PostsPage = {
         debouncedScheduleNote();
     },
 
+    /** The block changed (or its slot arrived): the field, the button and the "expected" note agree. Not while Publish now is on. */
     composerSync() {
         const form = this.composerForm();
         if (!form) return;
