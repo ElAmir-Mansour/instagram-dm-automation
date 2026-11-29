@@ -24,7 +24,7 @@ describe('foldForSearch', () => {
     });
 
     it('lowercases Latin text and is empty for anything that is not text', () => {
-        assert.equal(foldForSearch('Course PRICE'), 'course price');
+        assert.equal(foldForSearch('Workshop PRICE'), 'workshop price');
         assert.equal(foldForSearch(undefined), '');
         assert.equal(foldForSearch(42), '');
         assert.equal(foldForSearch(''), '');
@@ -46,7 +46,7 @@ describe('queryTerms', () => {
     });
 
     it('keeps the content words of an English question', () => {
-        assert.deepEqual(queryTerms('What are the prices of the course?'), ['prices', 'course']);
+        assert.deepEqual(queryTerms('What are the prices of the workshop?'), ['prices', 'workshop']);
     });
 
     it('keeps each word once, in the order asked, and numbers as words', () => {

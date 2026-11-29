@@ -543,7 +543,7 @@
     'errors.KB_STORAGE_UNAVAILABLE.next': 'Try again in a few minutes. If it stays, tell your platform admin.',
     'errors.KB_BUDGET_FULL': 'The knowledge base’s storage is full.',
     'errors.KB_BUDGET_FULL.next': 'Delete documents you do not need, or ask your platform admin for more room.',
-    'errors.KB_NOT_UPLOADED': 'The file did not arrive.',
+    'errors.KB_NOT_UPLOADED': 'The file did not arrive in storage.',
     'errors.KB_NOT_UPLOADED.next': 'Choose the file again.',
     'errors.KB_NOT_READY': 'The document is not ready yet.',
     'errors.KB_NOT_READY.next': 'Wait until it says Ready, then try again.',

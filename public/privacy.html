@@ -243,6 +243,25 @@
   If any of these changes, change both languages here and the stamp. The R2 block above says R2 receives "only the uploaded files": that is the
   media bucket; backups are the second, private bucket named here.
 
+  THE KNOWLEDGE BASE — K1, ADDED 2026-11-29 (docs/specs/008-knowledge-base, src/services/knowledge/, FLOWS.md section 18). Section 1's "When a company adds documents
+  to its knowledge base" (#knowledge-ar / #knowledge-en), section 4's documents item, section 5's Cloudflare R2 entry and section 6's paragraph claim, in both languages:
+    · a document is a .txt or .md file or pasted text, added by the workspace's own staff, in a workspace the platform admin has switched the knowledge base on for
+      (the `knowledge` module, opt-in; no other workspace has the screen or the routes: src/services/modules.ts, MODULE_API_PREFIXES);
+    · THE TEXT GOES TO NO PROVIDER IN THIS VERSION: it is read, cut into passages and searched by our own server and database (Supabase). No model, no embedding and no
+      third party receives it (src/services/knowledge/ingest.ts, search via store.ts `searchWords`). K3 (embeddings), K4 (answers) and K6 (the DM assistant) each change this
+      page FIRST, before the code that sends text anywhere;
+    · the ORIGINAL FILE is a private object under the `kb/` prefix of the same Cloudflare R2 bucket as the media (src/services/knowledge/storage.ts `kbStorageConfig`: one
+      function; a bucket of its own is a later change to it). It is NOT served by /api/uploads/<id> or any public address: it has no media row, and the media store refuses any
+      row that names a `kb/` key (src/services/storage.ts `locate`; src/routes/knowledgeNeverServed.test.ts). Signed-in staff open it through a signed link that lives 5 minutes
+      (KB_LINK_TTL_S, `originalLink`), audited as kb.file_link. THIS IS THE ONE EXCEPTION to the R2 block's "every byte reaches a reader through /api/uploads/<id>" above;
+    · the scans count personal data by kind and keep a KEYED hash of each value for erasure (`personKey`, HMAC), never the value; nothing logs a title, a file name, text or a value;
+    · a document starts staff-only; "public" only makes it eligible for answers meant for customers in a later version, and nothing in this version sends it to anyone;
+    · delete: the row and its passages are removed in one transaction (out of search at once); the file is removed from R2 at once when R2 answers, and by the daily sweep
+      otherwise (kb_object_deletions, src/services/retention.ts), so within 24 hours; a workspace removed from the platform removes its documents and passages (ON DELETE CASCADE); ITS FILES ARE NOT SWEPT BY CODE YET (the prefix sweep is HARD-8's offboarding):
+      until then removing a workspace includes removing `kb/<workspace id>/` from the bucket BY HAND, and the page promises exactly that;
+    · the files count toward R2's free tier like media (src/services/r2Usage.ts `kbStoredBytes`).
+  If any of these changes, change both languages here and the stamp.
+
   META'S AI MODELS (MUSE) AND BASETEN — ADDED 2026-10-30, AHEAD OF THE CODE ON
   PURPOSE. Every block above describes code that is on main. This one does not:
   the code it describes arrives in the hackathon PRs (hackathon/p0-meta-provider:
@@ -507,7 +526,7 @@
          preconnect to a host nothing requests is a wasted DNS lookup and TLS handshake. The one downloaded font is
          the headings' and the wordmark's: Alexandria 600, self-hosted from /brand (the @font-face block in the shared
          chrome at the end of this <style>; DESIGN.md section 3). Only the landing preloads it. -->
-    <link rel="stylesheet" href="/dashboard/css/tokens.css?v=13.50">
+    <link rel="stylesheet" href="/dashboard/css/tokens.css?v=13.51">
 
     <style>
         /* ─── Page ─────────────────────────────────────────────────────────── */
@@ -1345,7 +1364,7 @@
             <!-- ══════════════════════════ ARABIC ══════════════════════════ -->
             <article class="doc" data-doc-lang="ar" lang="ar" dir="rtl">
                 <h1>سياسة خصوصية <bdi lang="en" dir="ltr">AutoReply Pro</bdi></h1>
-                <p class="stamp">آخر تحديث: 27 نوفمبر 2026</p>
+                <p class="stamp">آخر تحديث: 29 نوفمبر 2026</p>
                 <p class="applies">تنطبق سياسة الخصوصية هذه على تطبيق <strong><bdi lang="en" dir="ltr">AutoReply Pro</bdi></strong>
                     («أوتوريبلاي برو»، «التطبيق»)، المتاح على <bdi lang="en" dir="ltr">https://msg-response-auto.vercel.app</bdi>،
                     وعلى تكامله مع إنستجرام وفيسبوك وتيك توك ويوتيوب.</p>
@@ -1810,6 +1829,42 @@
                     </li>
                 </ul>
 
+                <h3 id="knowledge-ar">عندما تضيف شركة مستندات إلى قاعدة المعرفة</h3>
+                <p>
+                    هذا الجزء يخصّ المستندات التي يضيفها موظفو مساحة العمل أنفسهم إلى قاعدة المعرفة: ملف نصي أو ملف
+                    <bdi lang="en" dir="ltr">Markdown</bdi>، أو نص يلصقونه. وهو متوقف ما لم يفعّل مشرف المنصة قاعدة المعرفة لمساحة العمل.
+                    <strong>ولا يُرسَل نصّ المستندات في هذا الإصدار إلى أي نموذج ذكاء اصطناعي ولا إلى أي جهة خارجية:
+                    يقرؤه خادمنا ويبحث فيه في قاعدة بياناتنا.</strong>
+                </p>
+                <ul>
+                    <li>
+                        <strong>الملف الأصلي:</strong> يُحفَظ في مجلد خاص من التخزين على
+                        <bdi lang="en" dir="ltr">Cloudflare R2</bdi> هو نفسه الذي تُحفَظ فيه الوسائط المرفوعة. لا يُعرض على أي عنوان عام:
+                        يفتحه الموظف بعد دخوله برابط يُصنَع له ويتوقف عن العمل بعد 5 دقائق، ولا يدخل اسم الملف في مكان حفظه.
+                    </li>
+                    <li>
+                        <strong>النص:</strong> يُقرأ ويُقسَّم إلى مقاطع قصيرة تُحفَظ في قاعدة بياناتنا (<bdi lang="en" dir="ltr">Supabase</bdi>)
+                        حتى يُحذف المستند، ويجري البحث فيها هناك.
+                    </li>
+                    <li>
+                        <strong>الفحص:</strong> يُفحَص كل مستند بحثًا عن البيانات الشخصية (عناوين البريد وأرقام الهاتف والأرقام القومية
+                        وأرقام البطاقات وأرقام الحسابات). نحتفظ بعدد ما وُجد من كل نوع، وببصمة مشفّرة بمفتاح لكل قيمة ليُعثر على بيانات شخص
+                        عند طلب حذفها دون أن يقرأ أحد المستندات، <strong>ولا نحتفظ بالقيمة نفسها</strong>. وتُعلَّم المقاطع التي تشبه
+                        تعليمات أو فيها رابط أو عنوان بريد.
+                    </li>
+                    <li>
+                        <strong>من يراه:</strong> يبدأ كل مستند للموظفين فقط. وقد يجعله مالك مساحة العمل «عامًا»، وهذا لا يجعله
+                        مؤهلًا إلا لإجابات موجّهة إلى العملاء في إصدار لاحق: لا يُرسَل شيء منه إلى عميل في هذا الإصدار.
+                    </li>
+                    <li>
+                        <strong>الحذف:</strong> يخرج نصّ المستند من البحث بمجرد حذفه، ويُزال ملفه من التخزين خلال 24 ساعة.
+                    </li>
+                </ul>
+                <p>
+                    والشركة هي التي تقرّر ما تضيفه، وهي المسؤولة عن أن يكون لها الحق في ذلك (انظر
+                    <a href="/terms#responsibilities-ar">الشروط</a>).
+                </p>
+
                 <h2 id="purposes-ar">2. لماذا نستخدم هذه البيانات</h2>
                 <ul>
                     <li>معرفة ما إذا كان التعليق يُطابِق كلمة مفتاحية لحملة قائمة.</li>
@@ -1932,6 +1987,10 @@
                         أردتَ حذفها، فالطريق هو <a href="/data-deletion">صفحة حذف البيانات</a>.
                     </li>
                     <li>
+                        <strong>مستندات قاعدة المعرفة ومقاطعها:</strong> تبقى حتى يحذفها موظفو مساحة العمل، وحذف المستند يزيل نصّه من البحث في
+                        الحال ويزيل ملفه الأصلي من التخزين الخاص خلال 24 ساعة. وحذف مساحة العمل يحذف مستنداتها ومقاطعها من قاعدة البيانات، ونزيل ملفاتها الأصلية من التخزين معه.
+                    </li>
+                    <li>
                         <strong>ما فهمه نموذج ذكاء اصطناعي ممّا أرسلتَه من وسائط</strong> — الوصف القصير، أو نصّ الرسالة
                         الصوتية: يُخزَّن مع رسالتك، فيبقى ما دام نصّ الرسالة أعلاه باقيًا. أمّا الملف نفسه فلا يُحفَظ.
                     </li>
@@ -2040,7 +2099,8 @@
                     <li>
                         <strong><bdi lang="en" dir="ltr">Cloudflare R2</bdi></strong> — مكان بديل اختياري لتخزين الوسائط المرفوعة نفسها بدلًا من
                         <bdi lang="en" dir="ltr">Supabase Storage</bdi>، يختاره صاحب المنصة من الإعدادات: حاوية خاصة لا تُعرض ملفاتها إلا عبر عنوان
-                        التطبيق نفسه، ولا يُرسل إليها غير الملفات المرفوعة. وتحتفظ <bdi lang="en" dir="ltr">Cloudflare R2</bdi> أيضًا، في حاوية خاصة
+                        التطبيق نفسه، ولا يُرسل إليها غير الملفات المرفوعة. وتحفظ فيها أيضًا، في مجلد خاص منها لا يُعرض على أي عنوان عام،
+                        ملفات المستندات التي يضيفها موظفو الشركات إلى قاعدة المعرفة (القسم 1). وتحتفظ <bdi lang="en" dir="ltr">Cloudflare R2</bdi> أيضًا، في حاوية خاصة
                         ثانية، بالنسخ الاحتياطية الليلية المشفّرة للقاعدة (القسم 4)؛ لا تملك مفتاح فكّها.
                         <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">سياسة خصوصية <bdi lang="en" dir="ltr">Cloudflare</bdi></a>.
                     </li>
@@ -2138,6 +2198,11 @@
                     الإعلانات من الإعدادات أو بفصل ميتا. وتبقى الإعلانات وسجلّاتها لدى ميتا خاضعة لسياستها.
                 </p>
                 <p>
+                    ويستطيع موظفو مساحة العمل حذف أي مستند من قاعدة المعرفة في أي وقت: يخرج نصّه من البحث في الحال، ويُزال ملفه الأصلي من
+                    التخزين خلال 24 ساعة. ولطلب حذف ما ورد في مستند عن شخص معيّن (عنوان بريد أو رقم هاتف أو رقم قومي)، انظر
+                    <a href="/data-deletion#knowledge">صفحة حذف البيانات</a>.
+                </p>
+                <p>
                     ولكي لا تُعرض عليك إعلانات نشاطٍ عبر قائمة عملاء أو جمهور، انظر
                     <a href="#audiences-ar">كيف تطلب ألا تُستهدف</a> في القسم 1.
                 </p>
@@ -2205,7 +2270,7 @@
             <!-- ══════════════════════════ ENGLISH ══════════════════════════ -->
             <article class="doc" data-doc-lang="en" lang="en" dir="ltr">
                 <h1>AutoReply Pro Privacy Policy</h1>
-                <p class="stamp">Last updated: 27 November 2026</p>
+                <p class="stamp">Last updated: 29 November 2026</p>
                 <p class="applies">This Privacy Policy applies to <strong>AutoReply Pro</strong> (the “App”), available at
                     https://msg-response-auto.vercel.app, and to its integrations with Instagram, Facebook, TikTok and YouTube.</p>
 
@@ -2701,6 +2766,45 @@
                     </li>
                 </ul>
 
+                <h3 id="knowledge-en">When a company adds documents to its knowledge base</h3>
+                <p>
+                    This part is about the documents a workspace's own staff add to its knowledge base: a text or
+                    Markdown file, or text they paste. It is off unless the platform admin has switched the knowledge base on
+                    for the workspace. <strong>In this version the text of the documents is sent to no AI model and to no outside
+                    party: our own server reads it and searches it in our own database.</strong>
+                </p>
+                <ul>
+                    <li>
+                        <strong>The original file:</strong> kept in a private folder of the storage on Cloudflare R2 that also
+                        holds uploaded media. It is not shown at any public address: staff open it after signing in, through a link
+                        made for them that stops working after 5 minutes, and the file's name is not part of where it is kept.
+                    </li>
+                    <li>
+                        <strong>The text:</strong> read and cut into short passages that are kept in our database (Supabase)
+                        until the document is deleted, and searched there.
+                    </li>
+                    <li>
+                        <strong>The scan:</strong> each document is scanned for personal data (email addresses, phone numbers, national
+                        ids, card numbers, account numbers). We keep how many of each kind were found, and a keyed fingerprint of each
+                        value so a person's data can be found when they ask for it to be deleted, without anyone reading the documents.
+                        <strong>We do not keep the value itself.</strong> Passages that look like instructions, or hold a link or an email
+                        address, are marked.
+                    </li>
+                    <li>
+                        <strong>Who sees it:</strong> every document starts as staff only. The workspace owner may make it "public", which
+                        only makes it eligible for answers meant for customers in a later version: nothing from it is sent to a customer in
+                        this version.
+                    </li>
+                    <li>
+                        <strong>Deleting:</strong> a document's text leaves search as soon as it is deleted, and its file is removed
+                        from storage within 24 hours.
+                    </li>
+                </ul>
+                <p>
+                    The company decides what it adds, and is responsible for having the right to (see the
+                    <a href="/terms#responsibilities-en">terms</a>).
+                </p>
+
                 <h2 id="purposes-en">2. Why we use it</h2>
                 <ul>
                     <li>To decide whether a comment matches a keyword on an active campaign.</li>
@@ -2833,6 +2937,11 @@
                         <a href="/data-deletion">data deletion page</a>.
                     </li>
                     <li>
+                        <strong>Knowledge base documents and their passages:</strong> kept until the workspace's staff delete them. Deleting a
+                        document removes its text from search at once and its original file from private storage within 24 hours. Deleting a
+                        workspace deletes its documents and passages from the database, and we remove its original files from storage with it.
+                    </li>
+                    <li>
                         <strong>What an AI model understood of the media you sent</strong> — the short description, or the
                         transcript of a voice note: kept with your message, so for as long as the message text above. The
                         file itself is not kept.
@@ -2951,7 +3060,8 @@
                     <li>
                         <strong>Cloudflare R2</strong> — an optional second place for those same uploaded media, instead of Supabase Storage,
                         chosen by the platform owner in Settings: a private bucket whose files are shown only through this app's own address,
-                        and which receives nothing but the uploaded files themselves. R2 also holds, in a second private bucket, the
+                        and which receives nothing but the uploaded files themselves. It also keeps, in a private folder of its own that is shown at no public
+                        address, the document files that companies' staff add to the knowledge base (section 1). R2 also holds, in a second private bucket, the
                         encrypted nightly backups of the database (section 4); it does not have the key that opens them.
                         <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.
                     </li>
@@ -3053,6 +3163,11 @@
                     An account owner can pause or delete a boost at any time from the Posts screen, and
                     remove the ads token in Settings or by disconnecting Meta. The ads and their records
                     at Meta remain subject to Meta's own policy.
+                </p>
+                <p>
+                    A workspace's staff can delete any knowledge base document at any time: its text leaves search at once, and its original file is
+                    removed from storage within 24 hours. To ask for what a document says about a particular person (an email address, a phone number, a
+                    national id) to be removed, see the <a href="/data-deletion#knowledge">data deletion page</a>.
                 </p>
                 <p>
                     To stop being shown a business's ads through a customer list or an audience, see

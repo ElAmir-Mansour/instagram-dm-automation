@@ -68,7 +68,7 @@ describe('scanPii: each kind', () => {
 
 describe('scanPii: no false alarms, no double counting', () => {
     it('leaves ordinary numbers alone: years, prices, page numbers, versions, ids of other lengths', () => {
-        assert.deepEqual(counts('In 2026 the course costs 1500 EGP, see page 12, version 3.4.5, order 123456, 12,500.75'), {});
+        assert.deepEqual(counts('In 2026 the workshop costs 1500 EGP, see page 12, version 3.4.5, order 123456, 12,500.75'), {});
         assert.deepEqual(counts('Reference 1234567 and 98765432 and 0.5'), {});
     });
 

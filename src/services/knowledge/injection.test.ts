@@ -76,7 +76,7 @@ describe('scanInstructions: ordinary text', () => {
         for (const text of [
             'دورة تأسيسية في البرمجة تبدأ يوم الأحد وتستمر ثمانية أسابيع.',
             'السعر 1500 جنيه ويشمل الشهادة والمواد.',
-            'Registration opens on Sunday and the course lasts eight weeks.',
+            'Registration opens on Sunday and the workshop lasts eight weeks.',
             'The previous module covers variables; the next one covers loops.',
             'Please reply to the survey by Friday.',
         ]) assert.equal(flagged(text), false, text);

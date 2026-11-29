@@ -58,7 +58,7 @@ function call(method: string, url: string, role: Role | null, body?: unknown, te
     });
 }
 
-async function readyDoc(text = 'The course is eight weeks long and starts on Sunday.', tenant = T1, title = 'Plan'): Promise<string> {
+async function readyDoc(text = 'The workshop is eight weeks long and starts on Sunday.', tenant = T1, title = 'Plan'): Promise<string> {
     const r = await call('POST', '/documents/text', 'operator', { title, text }, tenant);
     assert.equal(r.status, 201);
     await runIngest(db.jobs.find((j) => j.payload.docId === r.body.document.id)!.payload, { lastAttempt: false });
@@ -71,7 +71,7 @@ describe('roles', () => {
         assert.equal((await call('GET', '/documents', 'viewer')).status, 200);
         assert.equal((await call('GET', `/documents/${id}`, 'viewer')).status, 200);
         assert.equal((await call('GET', `/documents/${id}/passages?filter=flagged`, 'viewer')).status, 200);
-        const search = await call('GET', '/search?q=course%20weeks', 'viewer');
+        const search = await call('GET', '/search?q=workshop%20weeks', 'viewer');
         assert.equal(search.status, 200);
         assert.equal(search.body.hits.length, 1);
         const passageId = search.body.hits[0].id;
@@ -124,7 +124,7 @@ describe('roles', () => {
 
 describe('what an answer carries', () => {
     it('lists documents with their counts and the upload cap, and never a storage key, a keyed hash or a passage\'s text', async () => {
-        await readyDoc('Call 01012345678 for the course. Write to sami@example.com.');
+        await readyDoc('Call 01012345678 for the workshop. Write to sami@example.com.');
         const r = await call('GET', '/documents', 'viewer');
         assert.equal(r.status, 200);
         assert.deepEqual(r.body.limits, { upload_cap_mb: 25 });
@@ -134,7 +134,7 @@ describe('what an answer carries', () => {
         assert.deepEqual(doc.pii, { email: 1, phone: 1 });
         assert.equal(doc.status, 'ready');
         const json = JSON.stringify(r.body);
-        for (const secret of ['storage_key', 'pii_keys', 'content_sha256', 'kb/', '01012345678', 'sami@example.com', 'The course']) assert.equal(json.includes(secret), false, secret);
+        for (const secret of ['storage_key', 'pii_keys', 'content_sha256', 'kb/', '01012345678', 'sami@example.com', 'The workshop']) assert.equal(json.includes(secret), false, secret);
     });
 
     it('sign answers 201 with the document and a PUT the browser uses; confirm queues the file and starts the drain after the answer', async () => {
@@ -180,7 +180,7 @@ describe('what an answer carries', () => {
         const id = await readyDoc();
         const r = await call('DELETE', `/documents/${id}`, 'operator');
         assert.deepEqual(r.body, { deleted: true, passages: 1 });
-        assert.deepEqual((await call('GET', '/search?q=course%20weeks', 'viewer')).body.hits, []);
+        assert.deepEqual((await call('GET', '/search?q=workshop%20weeks', 'viewer')).body.hits, []);
     });
 });
 

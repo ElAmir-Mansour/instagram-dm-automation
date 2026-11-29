@@ -573,7 +573,7 @@
     'errors.KB_STORAGE_UNAVAILABLE.next': 'أعد المحاولة بعد دقائق. وإن استمر فأخبر مشرف المنصة.',
     'errors.KB_BUDGET_FULL': 'امتلأت المساحة المخصّصة لقاعدة المعرفة.',
     'errors.KB_BUDGET_FULL.next': 'احذف مستندات لا تحتاجها، أو اطلب من مشرف المنصة مساحة أكبر.',
-    'errors.KB_NOT_UPLOADED': 'لم يصل الملف.',
+    'errors.KB_NOT_UPLOADED': 'لم يصل الملف إلى التخزين.',
     'errors.KB_NOT_UPLOADED.next': 'اختر الملف من جديد.',
     'errors.KB_NOT_READY': 'المستند ليس جاهزًا بعد.',
     'errors.KB_NOT_READY.next': 'انتظر حتى تظهر عبارة «جاهز» ثم أعد المحاولة.',

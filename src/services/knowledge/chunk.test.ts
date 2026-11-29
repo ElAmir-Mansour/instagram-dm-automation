@@ -7,7 +7,7 @@ import { CHUNK_HARD_CHARS, chunkText, HEADING_SEPARATOR } from './chunk.js';
 import { foldForSearch } from './fold.js';
 import { estimateTokens } from './normalize.js';
 
-const sentence = (i: number) => `This is sentence number ${i} about the registration schedule of the course and nothing else.`;
+const sentence = (i: number) => `This is sentence number ${i} about the registration schedule of the workshop and nothing else.`;
 const longParagraph = (n: number) => Array.from({ length: n }, (_, i) => sentence(i)).join(' ');
 
 describe('chunkText: headings', () => {

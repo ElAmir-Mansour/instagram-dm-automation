@@ -233,14 +233,15 @@ export async function readDocModules(creatorId: string): Promise<ModuleId[]> {
     const full = cache.get(creatorId);
     if (full && Date.now() - full.at < MODULES_CACHE_MS) return full.view.on.filter((id) => DEF.get(id)!.store === 'doc');
     const doc = await readDoc(creatorId);
-    // The owner's workspace has every available module, opt-in ones included, whatever it stores (rule 2); anyone else with no document has the legacy set.
-    if (await isOwner(creatorId)) return resolveRequires(DOC_MODULES);
-    return resolveRequires(doc ? doc.on : LEGACY_MODULES);
+    // A workspace with no document: the legacy set, ONE statement (the owner is not asked: the opt-in modules are read through `isModuleOn`, which asks the full view).
+    if (!doc) return resolveRequires(LEGACY_MODULES);
+    return resolveRequires((await isOwner(creatorId)) ? DOC_MODULES : doc.on);
 }
 
 export async function isModuleOn(creatorId: string, id: ModuleId): Promise<boolean> {
-    // `ads` and `explainers` are their switches, which the document does not hold.
-    if (DEF.get(id)!.store !== 'doc') return (await readModules(creatorId)).on.includes(id);
+    // `ads` and `explainers` are their switches, which the document does not hold. An OPT-IN module (the knowledge base) is the one doc module whose answer depends on who the
+    // workspace is (the platform owner's has it with no document), so it asks the full view; every other module keeps the one cheap statement.
+    if (DEF.get(id)!.store !== 'doc' || DEF.get(id)!.optIn) return (await readModules(creatorId)).on.includes(id);
     return (await readDocModules(creatorId)).includes(id);
 }
 
