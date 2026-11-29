@@ -1216,6 +1216,65 @@ describe('Explainers: publish and the LinkedIn kit', () => {
         assert.deepEqual(plain(w.P.rows.map((r: Json) => r.id)), ['p1'], 'only this explainer’s posts, by the ids the schedule names');
     });
 
+    it('names the next free time and the button names it (R2-EX-2), in English and Arabic', async () => {
+        const SLOT = '2026-12-04T16:00:00.000Z'; // Thu 4 Dec 2026, 19:00 in Kuwait
+        for (const lang of ['en', 'ar'] as const) {
+            const w = world({ lang, api: { getInfographicNextSlot: async () => ({ next_slot: SLOT, timezone: 'Asia/Kuwait' }) } });
+            open(w, { status: 'ready' }, 'publish');
+            const before = String(w.P.scheduleFormMarkup());
+            assert.ok(before.includes(w.t('schedule.choice.slot')), 'plain until the read lands');
+            assert.ok(before.includes(`id="ex-schedule-submit-label">${w.t('schedule.choice.submit')}<`));
+            // The form on screen: radios (the slot's is worth 'next' on the wire), the label, the summary.
+            const checked = { v: 'next' };
+            const radio = (value: string): Json => ({ value, disabled: false, get checked() { return checked.v === value; }, set checked(on: boolean) { if (on) checked.v = value; } });
+            const radios: Json = { next: radio('next'), now: radio('now'), at: radio('at') };
+            const text: Json = { slot: { textContent: '' }, hint: { textContent: '' }, label: { textContent: '' }, summary: { innerHTML: '' } };
+            const form: Json = {
+                elements: { at: { value: '', disabled: true } },
+                querySelector(sel: string) {
+                    if (sel === 'input[name="when"]:checked') return radios[checked.v];
+                    const m = /^input\[name="when"\]\[value="(\w+)"\]$/.exec(sel);
+                    if (m) return radios[m[1]!] ?? null;
+                    if (sel === '#ex-when-slot') return text.slot;
+                    if (sel === '#ex-when-at-hint') return text.hint;
+                    if (sel === '#ex-schedule-submit-label') return text.label;
+                    if (sel === '#ex-schedule-summary') return text.summary;
+                    return null;
+                },
+            };
+            w.h.dom.set('ex-schedule-form', form);
+            await w.P.loadSlot();
+            const when = `${w.h.UI.zoneTime(SLOT, { zone: 'Asia/Kuwait' })} (${w.h.UI.zoneCity('Asia/Kuwait')})`;
+            assert.match(when, /19:00/);
+            assert.equal(text.slot.textContent, w.t('schedule.choice.slotAt', { when }));
+            assert.equal(text.label.textContent, w.t('schedule.choice.submitAt', { when }));
+            assert.match(text.label.textContent, lang === 'en' ? /^Schedule for .*19:00 \(Kuwait\)$/ : /^جدولة لموعد .*19:00 \(الكويت\)$/);
+            assert.ok(String(text.summary.innerHTML).includes(escapedText(w.t('schedule.choice.sumAt', { when }))));
+            assert.equal(w.P.zone(), 'Asia/Kuwait', 'the zone the answer carried');
+            // Read once: a repaint within the minute, or a poll, asks nothing again.
+            await w.P.loadSlot();
+            assert.equal(called(w, 'getInfographicNextSlot').length, 1);
+            // The markup after the read says it too, so a repaint keeps it.
+            assert.ok(String(w.P.scheduleFormMarkup()).includes(escapedText(w.t('schedule.choice.slotAt', { when }))));
+        }
+    });
+
+    it('a next-free-time read that fails or finds nothing leaves Schedule working (the server still picks)', async () => {
+        const failing = world({ api: { getInfographicNextSlot: async () => { throw new Error('boom'); } } });
+        open(failing, { status: 'ready' }, 'publish');
+        await failing.P.loadSlot();
+        assert.equal(failing.P.slot.status, 'error');
+        const markup = String(failing.P.scheduleFormMarkup());
+        assert.match(markup, /name="when" value="next"[^>]*checked/, 'still the choice: Schedule sends { when: "next" } as it always did');
+        const none = world({ api: { getInfographicNextSlot: async () => ({ next_slot: null, timezone: 'Asia/Kuwait' }) } });
+        open(none, { status: 'ready' }, 'publish');
+        await none.P.loadSlot();
+        const noneMarkup = String(none.P.scheduleFormMarkup());
+        assert.ok(noneMarkup.includes(none.t('schedule.choice.slotNone')));
+        assert.match(noneMarkup, /name="when" value="next"[^>]*disabled/);
+        assert.match(noneMarkup, /name="when" value="at"[^>]*checked/, 'the time field is the choice');
+    });
+
     it('shows each post’s status and link once scheduled, and a YouTube link when it is published', () => {
         const w = world();
         open(w, { status: 'scheduled', render: { vertical_url: '/v', horizontal_url: '/h', cover_url: '/c', duration: 82, sound_mode: 'sfx', version: 3, job_id: 'j' }, schedule: { scheduled_time: '2026-10-26T15:00:00Z', group_id: 'g', row_ids: ['p1', 'p2', 'p3'] } }, 'publish');

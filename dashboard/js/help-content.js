@@ -1752,7 +1752,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { ul: [
-                                'اختر **موعد النشر** بتوقيت مساحة العمل (المذكور بجانب الحقل)، واضغط **جدوِل**.',
+                                'اختر **موعد النشر** بتوقيت مساحة العمل (المذكور بجانب الحقل)، واضغط زر الجدولة، وهو يذكر الموعد: «جدولة لموعد …». وإن كانت مساحتك تضم الاستوديو فتفتح النافذة على **أقرب موعد متاح**، أو اختر **في وقت أختاره…**.',
                                 'أو فعّل **انشر الآن بدل الجدولة** فيُنشر الآن.',
                                 'يفحص المُجدوِل المنشورات المستحقة كل دقيقة، فيُنشر المنشور خلال دقائق من موعده، وتحت كل منشور ترى متى يُتوقع نشره.',
                                 'ولو توقف الفحص المتكرر لأي سبب، يعود المُجدوِل إلى تشغيل واحد في اليوم الساعة 00:00 بتوقيت UTC (3 فجرًا بتوقيت الرياض)، وعندها يُحسب اليوم لا الدقيقة.',
@@ -1761,7 +1761,7 @@ const HelpContent = {
                         ],
                         en: [
                             { ul: [
-                                'Pick the **Publish time**, in your workspace’s time zone (named beside the field), and press **Schedule**.',
+                                'Pick the **Publish time**, in your workspace’s time zone (named beside the field), and press the schedule button, which names the time: “Schedule for …”. If your workspace has Studio, the window opens on the **Next free time**; or choose **At a time…**.',
                                 'Or tick **Publish now instead of scheduling** and it goes out now.',
                                 'The scheduler checks for due posts every minute, so a post goes out within minutes of its time, and each card tells you when it expects to publish.',
                                 'If that frequent check ever stops, the scheduler falls back to one run a day at 00:00 UTC (3am in Riyadh), and then the date is what counts, not the minute.',
@@ -5792,9 +5792,9 @@ const HelpContent = {
                         ar: [
                             'على إنفوجرافيك **جاهز** اضغط **جدولة**. يخبرك حوار **جدولة الإنفوجرافيك** أين يذهب الـ MP4 مع وصفه: المنصات التي علّمت عليها في **تنشر الجدولة ملف MP4 على** من هويتك. وتحت **متى** اختر:',
                             { dl: [
-                                ['أقرب موعد نشر متاح', 'أول وقت متاح من **أوقات النشر** التي حددتها في صفحة الريلز (الريلز والإنفوجرافيك يتشاركانها) بتوقيت مساحتك. والحوار يسمّي لك الوقت والمدينة.'],
+                                ['أقرب موعد متاح', 'أول وقت متاح من **أوقات النشر** التي حددتها في صفحة الريلز (الريلز والإنفوجرافيك يتشاركانها) بتوقيت مساحتك. والحوار يسمّي لك الوقت والمدينة، ويحمل الزر الوقت نفسه: «جدولة لموعد …».'],
                                 ['الآن', 'يجدوله لهذه اللحظة.'],
-                                ['في وقت أختاره', 'يوم ووقت يُقرآن بتوقيت مساحتك.'],
+                                ['في وقت أختاره…', 'يوم ووقت يُقرآن بتوقيت مساحتك.'],
                             ] },
                             'وهذا ما يُنشر:',
                             { ul: [
@@ -5808,9 +5808,9 @@ const HelpContent = {
                         en: [
                             'On a **Ready** infographic press **Schedule**. The dialog, **Schedule the infographic**, says where the MP4 and its caption go: the platforms ticked under **Schedule posts the MP4 to** in your brand settings. Under **When**, choose:',
                             { dl: [
-                                ['The next free posting time', 'The first free time among the **Post at** times you set in the Monteur (reels and infographics share them), in your workspace’s time zone. The dialog names the time and the city.'],
+                                ['Next free time', 'The first free time among the **Post at** times you set in the Monteur (reels and infographics share them), in your workspace’s time zone. The dialog names the time and the city, and the button carries the same time: “Schedule for …”.'],
                                 ['Now', 'Schedules it for this moment.'],
-                                ['At a time I choose', 'A day and a time, read in your workspace’s time zone.'],
+                                ['At a time…', 'A day and a time, read in your workspace’s time zone.'],
                             ] },
                             'What is posted:',
                             { ul: [

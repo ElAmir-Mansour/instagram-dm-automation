@@ -630,98 +630,56 @@ const InfographicsPage = {
 
     /** "Sun, 28 Sep, 19:00 (Riyadh)": a time in the tenant's zone with the city it is in. '' when it is not a time. */
     zoneLabel(value) {
-        const zone = this.zone();
-        const time = UI.zoneTime(value, { zone });
-        return time ? t('time.zoned', { time, city: UI.zoneCity(zone) }) : '';
+        return UI.scheduleChoice.when(value, this.zone());
     },
 
-    /** The slot option's words: the real time and city once known; the plain label while looking or if it could not be read. */
-    slotText() {
-        const slot = this.slot;
-        if (slot && slot.status === 'ready' && slot.next) return t('infographics.schedule.slotAt', { when: this.zoneLabel(slot.next) });
-        if (slot && slot.status === 'none') return t('infographics.schedule.slotNone');
-        return t('infographics.schedule.slot');
+    /** What the block is filled with: this page's slot, its zone, the radios it offers, its handlers, and where the MP4 goes. */
+    scheduleOpts() {
+        // TikTok in the list is for explainers: an infographic is never sent there.
+        const platforms = ((this.brand && this.brand.platforms) || []).filter((p) => p !== 'tiktok');
+        return {
+            prefix: 'ig',
+            zone: this.zone(),
+            slot: this.slot,
+            choices: { slot: true, now: true, at: true },
+            handlers: { change: 'infographics:whenChanged', input: 'infographics:atInput', claim: 'infographics:pickAt' },
+            summary: [{ icon: 'share-2', text: t('infographics.schedule.where', { platforms: platforms.map((p) => t(`infographics.platform.${p}`)).join(' · ') || '—' }) }],
+        };
     },
 
     scheduleMarkup(item) {
-        // TikTok in the list is for explainers: an infographic is never sent there.
-        const platforms = ((this.brand && this.brand.platforms) || []).filter((p) => p !== 'tiktok');
-        const none = !!(this.slot && this.slot.status === 'none');
-        const zone = this.zone();
+        const o = this.scheduleOpts();
         return html`
             ${Admin.modalHeader(t('infographics.schedule.title'))}
             <form id="ig-schedule" data-submit="infographics:schedule" data-id="${item.id}" novalidate>
                 <p class="modal-body-text" dir="auto">${item.headline}</p>
-                <p class="form-hint">${t('infographics.schedule.where', { platforms: platforms.map((p) => t(`infographics.platform.${p}`)).join(' · ') || '—' })}</p>
-                <fieldset class="ig-when-choice">
-                    <legend class="form-label">${t('infographics.schedule.when')}</legend>
-                    <label class="ig-radio"><input type="radio" name="when" value="slot" data-change="infographics:whenChanged"${none ? html.raw(' disabled') : html.raw(' checked')}> <span id="ig-when-slot">${this.slotText()}</span></label>
-                    <label class="ig-radio"><input type="radio" name="when" value="now" data-change="infographics:whenChanged"> ${t('infographics.schedule.now')}</label>
-                    <label class="ig-radio"><input type="radio" name="when" value="at" data-change="infographics:whenChanged"${none ? html.raw(' checked') : ''}> ${t('infographics.schedule.at')}</label>
-                    <span class="ig-at-wrap">
-                        <input class="field" type="datetime-local" name="at" id="ig-when-at" data-input="infographics:atInput"${none ? '' : html.raw(' disabled')} aria-label="${t('infographics.schedule.at')}" aria-describedby="ig-when-at-hint">
-                        <span class="ig-at-claim" id="ig-when-at-claim" data-action="infographics:pickAt" aria-hidden="true"${none ? html.raw(' hidden') : ''}></span>
-                    </span>
-                    <span class="form-hint" id="ig-when-at-hint">${t('infographics.schedule.zoneHint', { city: UI.zoneCity(zone), zone })}</span>
-                </fieldset>
+                ${UI.scheduleChoice.markup(o)}
+                ${UI.scheduleChoice.summaryHost(o, null)}
                 <p class="form-hint">${t('infographics.schedule.gifHint')}</p>
                 <div id="ig-schedule-error"></div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" data-action="ui:closeModal">${t('common.cancel')}</button>
-                    <button type="submit" class="btn btn-primary" id="ig-schedule-submit"><i data-lucide="calendar-check" aria-hidden="true"></i> <span id="ig-schedule-submit-label">${t('infographics.action.schedule')}</span></button>
+                    <button type="submit" class="btn btn-primary" id="ig-schedule-submit"><i data-lucide="calendar-check" aria-hidden="true"></i> <span id="ig-schedule-submit-label">${t('schedule.choice.submit')}</span></button>
                 </div>
             </form>
         `;
     },
 
-    /** Which option is chosen: 'slot', 'now' or 'at'. */
-    whenChoice(form) {
-        const checked = form && form.querySelector('input[name="when"]:checked');
-        return (checked && checked.value) || 'slot';
-    },
-
-    /** The typed time as an instant, read as wall time in the TENANT's zone (not the browser's); null when it is not one. */
-    atInstant(form) {
-        const field = form && form.elements && form.elements.at;
-        return field ? UI.zoneInput(field.value, this.zone()) : null;
-    },
-
-    /** What the submit button says it will do, for the choice as it stands. The plain "Schedule" only when there is no time to name. */
-    submitLabel(form) {
-        const choice = this.whenChoice(form);
-        if (choice === 'now') return t('infographics.schedule.submitNow');
-        const iso = choice === 'at' ? this.atInstant(form) : (this.slot && this.slot.status === 'ready' ? this.slot.next : null);
-        const when = iso ? this.zoneLabel(iso) : '';
-        return when ? t('infographics.schedule.submitAt', { when }) : t('infographics.action.schedule');
-    },
-
     /** Make the dialog agree with the choice: the field is live only for "at", its claim layer covers it otherwise, the button names the time. */
     syncSchedule(form) {
-        if (!form) return;
-        const at = form.elements && form.elements.at;
-        const claim = form.querySelector('#ig-when-at-claim');
-        const on = this.whenChoice(form) === 'at';
-        if (at) at.disabled = !on;
-        if (claim) claim.hidden = on;
-        const label = form.querySelector('#ig-schedule-submit-label');
-        if (label) label.textContent = this.submitLabel(form);
+        UI.scheduleChoice.sync(form, this.scheduleOpts());
     },
 
     /** Choose "at a time I choose", open the field on the slot's time when it is empty (so the button names a real time at once), and sync. */
     chooseAt(form) {
-        if (!form) return;
-        const radio = form.querySelector('input[name="when"][value="at"]');
-        if (radio) radio.checked = true;
-        const at = form.elements && form.elements.at;
-        if (at && !at.value && this.slot && this.slot.next) at.value = UI.zoneInputValue(this.slot.next, this.zone());
-        this.syncSchedule(form);
+        UI.scheduleChoice.chooseAt(form, this.scheduleOpts());
     },
 
     /** Focus landed on something in the dialog: when it is the time field, that is the choice. */
     atFocus(target) {
         if (!target || target.name !== 'at') return;
         const form = target.closest && target.closest('form');
-        if (form && this.whenChoice(form) !== 'at') this.chooseAt(form);
+        if (form && UI.scheduleChoice.choice(form, this.scheduleOpts()) !== 'at') this.chooseAt(form);
     },
 
     /** The dialog that is open for `id`, or null: the preview may land after it was closed, or after another was opened. */
@@ -747,18 +705,7 @@ const InfographicsPage = {
         this.slot = slot;
         const form = this.openScheduleForm(id);
         if (!form) return;
-        const text = form.querySelector('#ig-when-slot');
-        if (text) text.textContent = this.slotText();
-        const hint = form.querySelector('#ig-when-at-hint');
-        if (hint) hint.textContent = t('infographics.schedule.zoneHint', { city: UI.zoneCity(this.zone()), zone: this.zone() });
-        if (slot.status === 'none') {
-            // Nothing for "next free slot" to mean: the choice moves to a time of his own, and the slot option says why it is off.
-            const radio = form.querySelector('input[name="when"][value="slot"]');
-            if (radio) radio.disabled = true;
-            this.chooseAt(form);
-        } else {
-            this.syncSchedule(form);
-        }
+        UI.scheduleChoice.applySlot(form, this.scheduleOpts());
     },
 
     // ─── Brand ───────────────────────────────────────────────────────────────
@@ -1032,7 +979,7 @@ UI.registerActions('infographics', {
     whenChanged(el) {
         const P = InfographicsPage;
         const form = el.closest('form');
-        if (form && P.whenChoice(form) === 'at') P.chooseAt(form);
+        if (form && UI.scheduleChoice.choice(form, P.scheduleOpts()) === 'at') P.chooseAt(form);
         else P.syncSchedule(form);
     },
 
@@ -1065,7 +1012,7 @@ UI.registerActions('infographics', {
         if (when === 'now') body.now = true;
         if (when === 'at') {
             // Read in the tenant's zone, as the Monteur's override is: not in the zone of the browser this happens to be open in.
-            const at = P.atInstant(form);
+            const at = UI.scheduleChoice.atInstant(form, P.scheduleOpts());
             if (!at) {
                 P.showError('ig-schedule-error', new Error(t('infographics.schedule.atMissing')));
                 return;

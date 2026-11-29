@@ -231,8 +231,8 @@ describe('Schedule dialog: the time field, and what it takes to use it (T053)', 
         w.open();
         const markup = w.shown[0]!;
         assert.match(markup, /<input[^>]*type="datetime-local"[^>]*name="at"[^>]*disabled/, 'disabled until "at" is the choice');
-        assert.match(markup, /class="ig-at-claim"[^>]*data-action="infographics:pickAt"/, 'the layer that takes the press');
-        assert.doesNotMatch(markup, /class="ig-at-claim"[^>]*\shidden/, 'the layer is up');
+        assert.match(markup, /class="sched-at-claim"[^>]*data-action="infographics:pickAt"/, 'the layer that takes the press');
+        assert.doesNotMatch(markup, /class="sched-at-claim"[^>]*\shidden/, 'the layer is up');
         assert.match(markup, /name="when" value="slot"[^>]*checked/);
         assert.doesNotMatch(markup, /name="when" value="at"[^>]*checked/);
         assert.match(markup, /id="ig-when-at-hint">[^<]*time \(/, 'In {city} time ({zone})');
@@ -246,8 +246,8 @@ describe('Schedule dialog: the time field, and what it takes to use it (T053)', 
         await settle();
         const where = inDubai(w, NEXT_SLOT);
         assert.match(where, /19:00/);
-        assert.equal(w.labels.slot.textContent, w.h.t('infographics.schedule.slotAt', { when: where }));
-        assert.equal(w.labels.submit.textContent, w.h.t('infographics.schedule.submitAt', { when: where }), '"Schedule for Tue, 20 Oct, 19:00 (Dubai)"');
+        assert.equal(w.labels.slot.textContent, w.h.t('schedule.choice.slotAt', { when: where }));
+        assert.equal(w.labels.submit.textContent, w.h.t('schedule.choice.submitAt', { when: where }), '"Schedule for Tue, 20 Oct, 19:00 (Dubai)"');
         assert.match(w.labels.submit.textContent, /^Schedule for .*19:00 \(Dubai\)$/);
         assert.equal(w.P.zone(), 'Asia/Dubai', 'the zone the answer carried is the one in force');
     });
@@ -269,7 +269,7 @@ describe('Schedule dialog: the time field, and what it takes to use it (T053)', 
         act(w, 'whenChanged', w.radios.now);
         assert.equal(w.at.disabled, true);
         assert.equal(w.claim.hidden, false);
-        assert.equal(w.labels.submit.textContent, w.h.t('infographics.schedule.submitNow'));
+        assert.equal(w.labels.submit.textContent, w.h.t('schedule.choice.submitNow'));
         assert.equal(w.radios.slot.checked, false, 'the group has one choice');
     });
 
@@ -283,7 +283,7 @@ describe('Schedule dialog: the time field, and what it takes to use it (T053)', 
         assert.equal(w.at.disabled, false);
         assert.equal(w.claim.hidden, true);
         assert.equal(w.at.value, '2026-10-20T19:00', 'Dubai wall time, not New York’s 11:00');
-        assert.equal(w.labels.submit.textContent, w.h.t('infographics.schedule.submitAt', { when: inDubai(w, NEXT_SLOT) }));
+        assert.equal(w.labels.submit.textContent, w.h.t('schedule.choice.submitAt', { when: inDubai(w, NEXT_SLOT) }));
     });
 
     it('TYPING in the field chooses "at" (and the button follows what is typed, read in the tenant zone)', async () => {
@@ -363,7 +363,7 @@ describe('Schedule dialog: the time field, and what it takes to use it (T053)', 
         w.open();
         assert.match(w.shown[0]!, /name="at"/);
         await settle();
-        assert.equal(w.labels.slot.textContent, w.h.t('infographics.schedule.slotNone'));
+        assert.equal(w.labels.slot.textContent, w.h.t('schedule.choice.slotNone'));
         assert.equal(w.radios.slot.disabled, true);
         assert.equal(w.radios.at.checked, true);
         assert.equal(w.at.disabled, false);
@@ -374,7 +374,7 @@ describe('Schedule dialog: the time field, and what it takes to use it (T053)', 
         const w = dialog('en', new Error('boom'));
         w.open();
         await settle();
-        assert.equal(w.labels.slot.textContent, w.h.t('infographics.schedule.slot'));
+        assert.equal(w.labels.slot.textContent, w.h.t('schedule.choice.slot'));
         assert.equal(w.labels.submit.textContent, w.h.t('infographics.action.schedule'));
         assert.equal(w.radios.slot.disabled, false);
         await act(w, 'schedule', w.form, { preventDefault() {} });

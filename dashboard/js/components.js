@@ -2098,6 +2098,185 @@ const UI = {
     },
 
     /**
+     * The scheduling block (R2-X-1): the choices a page offers for WHEN a post goes out, the time named on the button, and a short
+     * "What will happen". A page fills it with its own facts and keeps its own server calls: nothing here decides where the next free
+     * time comes from or what to send. Markup in, one sync helper to keep it true as the choice moves.
+     *
+     * `o` (the page builds it afresh on every call, so it always holds the current state):
+     *   prefix       ids are `<prefix>-when-slot`, `-when-at`, `-when-at-hint`, `-when-at-claim`, `-schedule-submit-label`, `-schedule-summary`
+     *   zone         the zone every time is said and read in (the workspace's, or the one the slot answer carried)
+     *   slot         { status: 'loading' | 'ready' | 'none' | 'error', next: ISO | null }; the page's own read of its next free time
+     *   choices      { slot, now, at } booleans: which radios the page offers (`now` only where the page already allows it)
+     *   slotValue    the radio value of the slot choice on the wire ('slot', or 'next' for Explainers); `name` the radio name ('when')
+     *   atName       the time field's name ('at'); `mirror` keeps that field enabled and carrying the slot's time (the composer reads it
+     *                from FormData), instead of dormant under a claim layer
+     *   handlers     { change, input, claim }: the page's registered actions for the radios, the field and the claim layer
+     *   summary      extra lines [{ icon, text }] after the time line
+     *   holdWhileLoading + submitId   disable that button while the slot is still being read and is the choice
+     */
+    scheduleChoice: {
+        /** "Thu 4 Dec, 19:00 (Riyadh)": day, date, time and city, in `zone`. '' when `value` is not a time. */
+        when(value, zone) {
+            const z = UI.zone(zone);
+            const time = UI.zoneTime(value, { zone: z });
+            return time ? t('time.zoned', { time, city: UI.zoneCity(z) }) : '';
+        },
+
+        /** The slot radio's words: the real time and city once known; the plain label while looking or if it could not be read. */
+        slotText(slot, zone) {
+            if (slot && slot.status === 'ready' && slot.next) return t('schedule.choice.slotAt', { when: UI.scheduleChoice.when(slot.next, zone) });
+            if (slot && slot.status === 'none') return t('schedule.choice.slotNone');
+            return t('schedule.choice.slot');
+        },
+
+        markup(o) {
+            const p = o.prefix;
+            const zone = UI.zone(o.zone);
+            const choices = o.choices || { slot: true, now: false, at: true };
+            const slotValue = o.slotValue || 'slot';
+            const name = o.name || 'when';
+            const atName = o.atName || 'at';
+            const slot = o.slot || { status: 'loading', next: null };
+            const mirror = o.mirror === true;
+            // A slot that cannot be read cannot be chosen where the page must send a time itself (the composer).
+            const none = slot.status === 'none' || (mirror && slot.status === 'error');
+            const handlers = o.handlers || {};
+            const selected = choices.slot && !none ? 'slot' : 'at';
+            const change = handlers.change ? html.raw(` data-change="${handlers.change}"`) : '';
+            const radio = (value, checked, disabled, body) => html`
+                <label class="sched-radio"><input type="radio" name="${name}" value="${value}"${change}${checked ? html.raw(' checked') : ''}${disabled ? html.raw(' disabled') : ''}> ${body}</label>`;
+            const dormant = !mirror && selected !== 'at';
+            const atId = o.atId || `${p}-when-at`;
+            return html`
+                <fieldset class="sched-choice">
+                    <legend class="form-label">${o.legend || t('schedule.choice.when')}</legend>
+                    ${choices.slot ? radio(slotValue, selected === 'slot', none, html`<span id="${p}-when-slot">${UI.scheduleChoice.slotText(slot, zone)}</span>`) : ''}
+                    ${choices.now ? radio('now', false, false, t('schedule.choice.now')) : ''}
+                    ${choices.at ? html`
+                        ${radio('at', selected === 'at', false, t('schedule.choice.at'))}
+                        <span class="sched-at-wrap">
+                            <input class="field" type="datetime-local" name="${atName}"${o.atValue ? html` value="${o.atValue}"` : ''}${o.atMin ? html` min="${o.atMin}"` : ''}${o.atRequired ? html.raw(' required') : ''}${handlers.input ? html.raw(` data-input="${handlers.input}"`) : ''}${o.atGuard ? html.raw(' data-guard-dirty') : ''}${dormant ? html.raw(' disabled') : ''} id="${atId}" aria-label="${t('schedule.choice.atLabel')}" aria-describedby="${p}-when-at-hint">
+                            ${mirror || !handlers.claim ? '' : html`<span class="sched-at-claim" id="${p}-when-at-claim" data-action="${handlers.claim}" aria-hidden="true"${selected === 'at' ? html.raw(' hidden') : ''}></span>`}
+                        </span>` : ''}
+                    <span class="form-hint" id="${p}-when-at-hint">${t('schedule.choice.zoneHint', { city: UI.zoneCity(zone), zone })}</span>
+                </fieldset>
+            `;
+        },
+
+        /** Which choice stands: 'slot', 'now' or 'at' (the slot's own radio value is mapped back). */
+        choice(form, o) {
+            const checked = form && form.querySelector ? form.querySelector('input[name="' + ((o && o.name) || 'when') + '"]:checked') : null;
+            const value = checked && checked.value;
+            if (value === 'now' || value === 'at') return value;
+            if (value) return 'slot';
+            return o && o.choices && o.choices.slot === false ? 'at' : 'slot';
+        },
+
+        /** The typed time as an instant, read as wall time in the workspace's zone (never the browser's); null when it is not one. */
+        atInstant(form, o) {
+            const field = form && form.elements ? form.elements[(o && o.atName) || 'at'] : null;
+            return field ? UI.zoneInput(field.value, o && o.zone) : null;
+        },
+
+        /** The instant the choice stands for: the slot's, the typed time, or null for "now" and for a time that cannot be read. */
+        instant(form, o) {
+            const choice = UI.scheduleChoice.choice(form, o);
+            if (choice === 'now') return null;
+            if (choice === 'at') return UI.scheduleChoice.atInstant(form, o);
+            return o && o.slot && o.slot.status === 'ready' ? o.slot.next || null : null;
+        },
+
+        /** What the submit button says it will do, for the choice as it stands. The plain "Schedule" only when there is no time to name. */
+        submitLabel(form, o) {
+            const choice = UI.scheduleChoice.choice(form, o);
+            if (choice === 'now') return t('schedule.choice.submitNow');
+            const when = UI.scheduleChoice.when(UI.scheduleChoice.instant(form, o), o && o.zone);
+            return when ? t('schedule.choice.submitAt', { when }) : t('schedule.choice.submit');
+        },
+
+        /** "What will happen": the time line first, then the page's own lines. */
+        summaryLines(form, o) {
+            const choice = UI.scheduleChoice.choice(form, o);
+            let text;
+            if (choice === 'now') text = t('schedule.choice.sumNow');
+            else {
+                const when = UI.scheduleChoice.when(UI.scheduleChoice.instant(form, o), o && o.zone);
+                // The next free time while it is being read, or could not be: said as what it is, not as a missing time.
+                text = when ? t('schedule.choice.sumAt', { when }) : (choice === 'slot' ? t('schedule.choice.sumSlot') : t('schedule.choice.sumNoTime'));
+            }
+            return [{ icon: 'calendar-check', text }, ...((o && o.summary) || [])];
+        },
+
+        summaryMarkup(lines) {
+            return html`
+                <p class="studio-summary-title">${t('schedule.choice.sumTitle')}</p>
+                <ul class="studio-summary-list">
+                    ${lines.map((line) => html`<li><i data-lucide="${line.icon}" aria-hidden="true"></i><span dir="auto">${line.text}</span></li>`)}
+                </ul>
+            `;
+        },
+
+        /** The block's own box for the summary: a page puts it where it likes. */
+        summaryHost(o, form) {
+            return html`<div class="studio-summary" id="${o.prefix}-schedule-summary" aria-live="polite">${UI.scheduleChoice.summaryMarkup(UI.scheduleChoice.summaryLines(form, o))}</div>`;
+        },
+
+        /** Make the block agree with the choice: the field is live only for "at" (dormant mode), the button names the time, the summary follows. */
+        sync(form, o) {
+            if (!form) return;
+            const p = o.prefix;
+            const choice = UI.scheduleChoice.choice(form, o);
+            const at = form.elements ? form.elements[o.atName || 'at'] : null;
+            if (!o.mirror) {
+                const claim = form.querySelector('#' + p + '-when-at-claim');
+                if (at) at.disabled = choice !== 'at';
+                if (claim) claim.hidden = choice === 'at';
+            } else if (choice === 'slot' && at && o.slot && o.slot.status === 'ready' && o.slot.next) {
+                at.value = UI.zoneInputValue(o.slot.next, o.zone);
+            }
+            const label = form.querySelector('#' + p + '-schedule-submit-label');
+            if (label) label.textContent = UI.scheduleChoice.submitLabel(form, o);
+            const host = form.querySelector('#' + p + '-schedule-summary');
+            if (host) {
+                host.innerHTML = esc(UI.scheduleChoice.summaryMarkup(UI.scheduleChoice.summaryLines(form, o)));
+                UI.icons(host);
+            }
+            if (o.holdWhileLoading && o.submitId) {
+                const button = form.querySelector('#' + o.submitId);
+                if (button) button.disabled = choice === 'slot' && !!o.slot && o.slot.status === 'loading';
+            }
+        },
+
+        /** Choose "at a time", open the field on the slot's time when it is empty (so the button names a real time at once), and sync. */
+        chooseAt(form, o) {
+            if (!form) return;
+            const radio = form.querySelector('input[name="' + (o.name || 'when') + '"][value="at"]');
+            if (radio) radio.checked = true;
+            const at = form.elements ? form.elements[o.atName || 'at'] : null;
+            if (at && !at.value && o.slot && o.slot.next) at.value = UI.zoneInputValue(o.slot.next, o.zone);
+            UI.scheduleChoice.sync(form, o);
+        },
+
+        /** The slot answer has landed: say it on the radio and in the hint. With no free time the choice moves to a time of the person's own. */
+        applySlot(form, o) {
+            if (!form) return;
+            const p = o.prefix;
+            const text = form.querySelector('#' + p + '-when-slot');
+            if (text) text.textContent = UI.scheduleChoice.slotText(o.slot, o.zone);
+            const hint = form.querySelector('#' + p + '-when-at-hint');
+            const zone = UI.zone(o.zone);
+            if (hint) hint.textContent = t('schedule.choice.zoneHint', { city: UI.zoneCity(zone), zone });
+            if (o.slot && (o.slot.status === 'none' || (o.mirror && o.slot.status === 'error'))) {
+                const radio = form.querySelector('input[name="' + (o.name || 'when') + '"][value="' + (o.slotValue || 'slot') + '"]');
+                if (radio) radio.disabled = true;
+                UI.scheduleChoice.chooseAt(form, o);
+            } else {
+                UI.scheduleChoice.sync(form, o);
+            }
+        },
+    },
+
+    /**
      * The next time the Vercel cron actually runs: 00:00 UTC, daily. Anything
      * scheduled before that instant publishes then, not at the minute the
      * operator picked. The scheduler UI shows this instead of pretending.
