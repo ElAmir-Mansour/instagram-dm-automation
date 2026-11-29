@@ -57,6 +57,7 @@ import {
     APP_SETTING_KEYS, DEFAULT_MEDIA_DIRECT, DEFAULT_R2_BUCKET, getMediaConfigs, getMediaStorageConfig, getPublicBaseUrl, getSetting, getSettings, maskValue, type MediaDirectMode, type MediaStorageConfig, type R2Config,
 } from './appSettings.js';
 import { readCopyStatus, type R2CopyStatus } from './r2Copy.js';
+import { isKbKey } from './knowledge/types.js';
 import { R2StorageClient, r2CorsPolicy } from './r2Storage.js';
 import type { MediaClient } from '../utils/mediaClient.js';
 import { assertR2Room, R2LimitError, readR2Summary, type R2UsageSummary } from './r2Usage.js';
@@ -211,6 +212,17 @@ function mayRead(row: { is_private?: boolean | null; creator_id?: string | null 
  * statement this file always ran answers instead (no row is private yet).
  */
 async function locate(id: string, prefer: 'storage' | 'database'): Promise<LocatedRow | null> {
+    const row = await locateRow(id, prefer);
+    // The knowledge base's private files (`kb/` keys, docs/specs/008-knowledge-base) are never media: no route that serves an upload, a post's media or a signed link reaches
+    // one, even through a row somebody planted. Their only way out is the signed link of `knowledge/storage.ts signDownload`.
+    if (row && isKbKey(row.storage_path)) {
+        log('error', 'media.kb_key_refused', { media_id: id });
+        return null;
+    }
+    return row;
+}
+
+async function locateRow(id: string, prefer: 'storage' | 'database'): Promise<LocatedRow | null> {
     try {
         return await queryOne<LocatedRow>(
             prefer === 'storage'

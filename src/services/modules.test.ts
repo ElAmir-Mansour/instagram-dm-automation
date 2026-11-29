@@ -27,6 +27,9 @@ const OTHER = '33333333-3333-4333-8333-333333333333';
 const ADMIN_USER = '44444444-4444-4444-8444-444444444444';
 
 const ALL_13: ModuleId[] = ['inbox', 'keyword_replies', 'dm_assistant', 'scheduler', 'results', 'growth', 'studio', 'explainers', 'ads', 'tiktok', 'youtube', 'whatsapp', 'muse'];
+/** Every module, the opt-in knowledge base included: what the platform owner's workspace has when his switches are on. */
+const ALL_14: ModuleId[] = [...ALL_13, 'knowledge'];
+/** What a workspace with no document has: everything but Ads, Explainers and the opt-in knowledge base. */
 const DOC_11: ModuleId[] = ALL_13.filter((id) => id !== 'explainers' && id !== 'ads');
 const COMPANY_5: ModuleId[] = ['inbox', 'keyword_replies', 'dm_assistant', 'scheduler', 'results'];
 
@@ -66,12 +69,14 @@ describe('the model', () => {
         assert.deepEqual(MODULES.map((m) => m.id), [...MODULE_IDS]);
     });
 
-    it('stores `ads` and `explainers` as views, the knowledge base as not available, and Explainers as the owner\'s alone', () => {
+    it('stores `ads` and `explainers` as views, the knowledge base as available but opt-in, and Explainers as the owner\'s alone', () => {
         const by = new Map(MODULES.map((m) => [m.id, m]));
         assert.equal(by.get('ads')!.store, 'ads.enabled');
         assert.equal(by.get('explainers')!.store, 'explainers.enabled');
         assert.equal(by.get('explainers')!.ownerOnly, true);
-        assert.equal(by.get('knowledge')!.available, false);
+        assert.equal(by.get('knowledge')!.available, true);
+        assert.equal(by.get('knowledge')!.optIn, true, 'it ships dark: a workspace with no document does not have it');
+        for (const m of MODULES) if (m.id !== 'knowledge') assert.equal(m.optIn, undefined, m.id);
         for (const m of MODULES) if (m.id !== 'ads' && m.id !== 'explainers') assert.equal(m.store, 'doc', m.id);
     });
 
@@ -93,7 +98,7 @@ describe('the owner sees no change (I1, I3)', () => {
         settings.set(`ads.enabled.${OWNER}`, 'true');
         settings.set(`explainers.enabled.${OWNER}`, 'true');
         const view = await readModules(OWNER);
-        assert.deepEqual(view.on, ALL_13);
+        assert.deepEqual(view.on, ALL_14);
         assert.equal(view.owner, true);
         assert.equal(view.stored, false);
         assert.equal(view.metaConnect, 'operator', 'his Connect is the operator\'s own token: no Reconnect, ever');
@@ -101,7 +106,7 @@ describe('the owner sees no change (I1, I3)', () => {
 
     it('keeps Ads and Explainers following their own switches, as they always did', async () => {
         const view = await readModules(OWNER);
-        assert.deepEqual(view.on, DOC_11, 'both switches off: both off, and nothing else moves');
+        assert.deepEqual(view.on, [...DOC_11, 'knowledge'], 'both switches off: both off, and nothing else moves (the opt-in knowledge base is his)');
     });
 
     it('reads all of them whatever a document written by hand says', async () => {
@@ -109,7 +114,7 @@ describe('the owner sees no change (I1, I3)', () => {
         settings.set(`explainers.enabled.${OWNER}`, 'true');
         settings.set(`tenant.modules.${OWNER}`, doc(['inbox'], { preset: 'company', metaConnect: 'self' }));
         const view = await readModules(OWNER);
-        assert.deepEqual(view.on, ALL_13);
+        assert.deepEqual(view.on, ALL_14);
         assert.equal(view.owner, true);
         assert.equal(view.metaConnect, 'operator', 'and a stray document cannot hand him a Connect button');
         assert.equal(await isModuleOn(OWNER, 'studio'), true);
@@ -159,10 +164,10 @@ describe('legacy: a workspace with no modules document has everything (I2)', () 
         }
     });
 
-    it('drops an unknown id and says which, and never lets a document grant Ads, Explainers or the knowledge base', async () => {
+    it('drops an unknown id and says which, and never lets a document grant Ads or Explainers (but it can grant the opt-in knowledge base)', async () => {
         settings.set(`tenant.modules.${COMPANY}`, doc(['inbox', 'teleporter', 'ads', 'explainers', 'knowledge', 'results']));
         const view = await readModules(COMPANY);
-        assert.deepEqual(view.on, ['inbox', 'results']);
+        assert.deepEqual(view.on, ['inbox', 'results', 'knowledge']);
         assert.deepEqual(logs.filter((l) => l.event === 'modules.doc_unknown_id').map((l) => l['module']), ['teleporter']);
     });
 
@@ -203,7 +208,7 @@ describe('reading a document', () => {
         const a = viewFrom(null, { ads: false, explainers: false }, false);
         const b = viewFrom(null, { ads: false, explainers: false }, false);
         assert.deepEqual(a, b);
-        assert.deepEqual(viewFrom(null, { ads: true, explainers: true }, true).on, ALL_13);
+        assert.deepEqual(viewFrom(null, { ads: true, explainers: true }, true).on, ALL_14);
     });
 
     it('treats a workspace id that is not the shape of one as an error, never a read of somebody else\'s row', async () => {
@@ -276,8 +281,24 @@ describe('planModules: what a change is checked against', () => {
         assert.equal(refused('x').code, 'MODULE_UNKNOWN');
     });
 
-    it('refuses the knowledge base (400 MODULE_NOT_AVAILABLE)', () => {
-        assert.deepEqual(refused({ on: ['inbox', 'knowledge'] }), { ok: false, status: 400, code: 'MODULE_NOT_AVAILABLE', params: { module: 'knowledge' } });
+    it('accepts the knowledge base, which a document can now grant, and keeps it out of both presets', () => {
+        const plan = planModules({ on: ['inbox', 'knowledge'] }, ctx);
+        assert.equal(plan.ok, true);
+        assert.deepEqual((plan as Extract<typeof plan, { ok: true }>).doc.on, ['inbox', 'knowledge']);
+        for (const preset of ['company', 'creator'] as const) {
+            const out = planModules({ preset }, ctx) as Extract<ReturnType<typeof planModules>, { ok: true }>;
+            assert.equal(out.doc.on.includes('knowledge'), false, preset);
+        }
+    });
+
+    it('still refuses a module that is not available (400 MODULE_NOT_AVAILABLE), whichever one it is', () => {
+        const def = MODULES.find((m) => m.id === 'knowledge') as { available: boolean };
+        def.available = false;
+        try {
+            assert.deepEqual(refused({ on: ['inbox', 'knowledge'] }), { ok: false, status: 400, code: 'MODULE_NOT_AVAILABLE', params: { module: 'knowledge' } });
+        } finally {
+            def.available = true;
+        }
     });
 
     it('refuses a module without what it needs, and names both (400 MODULE_NEEDS); it checks and never adds', () => {
@@ -392,5 +413,42 @@ describe('modulesForNewWorkspace: what a create body\'s `modules` means', () => 
 
     it('passes anything that is not an object on untouched, for the planner to refuse', () => {
         for (const bad of ['company', 7, true, ['inbox']]) assert.equal(modulesForNewWorkspace(bad), bad);
+    });
+});
+
+describe('the knowledge base ships dark (K1): opt-in per workspace, the owner\'s has it', () => {
+    it('is NOT in what a workspace with no document has: every legacy workspace stays as it was', async () => {
+        const view = await readModules(COMPANY);
+        assert.equal(view.stored, false);
+        assert.equal(view.on.includes('knowledge'), false);
+        assert.equal(await isModuleOn(COMPANY, 'knowledge'), false);
+        assert.equal(viewFrom(null, { ads: false, explainers: false }, false).on.includes('knowledge'), false);
+    });
+
+    it('is NOT in a company or creator workspace\'s document, and only a document that lists it grants it', async () => {
+        for (const preset of ['company', 'creator'] as const) {
+            invalidateModulesCache();
+            settings.set(`tenant.modules.${COMPANY}`, doc([...MODULE_PRESETS[preset]], { preset }));
+            assert.equal(await isModuleOn(COMPANY, 'knowledge'), false, preset);
+        }
+        invalidateModulesCache();
+        settings.set(`tenant.modules.${COMPANY}`, doc(['inbox', 'knowledge']));
+        assert.equal(await isModuleOn(COMPANY, 'knowledge'), true);
+        assert.deepEqual((await readModules(COMPANY)).on, ['inbox', 'knowledge']);
+    });
+
+    it('IS in the platform owner\'s workspace, with a document or without one, and stays on whatever a hand-written document says', async () => {
+        assert.equal(await isModuleOn(OWNER, 'knowledge'), true);
+        invalidateModulesCache();
+        settings.set(`tenant.modules.${OWNER}`, doc(['inbox']));
+        assert.equal(await isModuleOn(OWNER, 'knowledge'), true);
+        assert.equal((await readModules(OWNER)).on.includes('knowledge'), true);
+    });
+
+    it('can be switched on for a workspace by the platform admin, and off again', async () => {
+        const on = await saveModules(COMPANY, { preset: 'company', on: [...COMPANY_5, 'knowledge'] }, { userId: ADMIN_USER });
+        assert.equal(on.on.includes('knowledge'), true);
+        const off = await saveModules(COMPANY, { preset: 'company' }, { userId: ADMIN_USER });
+        assert.equal(off.on.includes('knowledge'), false);
     });
 });

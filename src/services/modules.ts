@@ -7,7 +7,7 @@
  * nothing that reads those switches today can disagree with this.
  *
  * The rules, in the order they bite:
- *   1. **No document reads as everything on** (a workspace that predates modules). So does a document that cannot be read, which is logged
+ *   1. **No document reads as everything on** (a workspace that predates modules), except the OPT-IN modules (`optIn`: the knowledge base ships dark). So does a document that cannot be read, which is logged
  *      (`modules.doc_unreadable`): nobody loses a screen because of a bad row.
  *   2. **The platform owner's workspace has every available module on and cannot be narrowed** (`OWNER_ALL_MODULES`). Whatever a document says,
  *      its reading is all on; `ads` and `explainers` keep following their own switches, as they always did.
@@ -45,8 +45,13 @@ export interface ModuleDef {
     /** Where its state lives: the document, or the switch it is a view of. */
     store: 'doc' | 'ads.enabled' | 'explainers.enabled';
     requires: readonly ModuleId[];
-    /** False: cannot be switched on yet (the knowledge base, phase C). */
+    /** False: cannot be switched on yet. Every module is available since the knowledge base (K1, 2026-11-29). */
     available: boolean;
+    /**
+     * Opt-in: a workspace with NO stored document does not have it (a legacy workspace reads as "everything on" EXCEPT these), and no preset holds it. The
+     * platform owner's workspace still has it (rule 2), and a document that lists it grants it. The knowledge base ships dark this way.
+     */
+    optIn?: true;
     /** Only the platform owner's workspace can have it (Explainers run on the owner's Mac and his image allowance). */
     ownerOnly?: true;
 }
@@ -66,13 +71,16 @@ export const MODULES: readonly ModuleDef[] = Object.freeze([
     { id: 'youtube', store: 'doc', requires: ['scheduler'], available: true },
     { id: 'whatsapp', store: 'doc', requires: ['inbox'], available: true },
     { id: 'muse', store: 'doc', requires: ['dm_assistant'], available: true },
-    { id: 'knowledge', store: 'doc', requires: [], available: false },
+    { id: 'knowledge', store: 'doc', requires: [], available: true, optIn: true },
 ] satisfies ModuleDef[]);
 
 const DEF = new Map<ModuleId, ModuleDef>(MODULES.map((m) => [m.id, m]));
 
 /** The modules a workspace holds in its document: everything that is available and not a view. */
 const DOC_MODULES: readonly ModuleId[] = MODULES.filter((m) => m.store === 'doc' && m.available).map((m) => m.id);
+
+/** What a workspace with no document has (legacy): every document module except the opt-in ones. The platform owner's workspace has all of `DOC_MODULES`. */
+const LEGACY_MODULES: readonly ModuleId[] = DOC_MODULES.filter((id) => !DEF.get(id)!.optIn);
 
 const COMPANY: readonly ModuleId[] = ['inbox', 'keyword_replies', 'dm_assistant', 'scheduler', 'results'];
 /** §1.1's two preset columns. `ads` and `explainers` are in neither: Ads is opt-in with a ceiling, Explainers is the owner's alone. */
@@ -127,7 +135,7 @@ export function parseModulesDoc(raw: string | null): ModulesDoc | null | 'unread
     for (const entry of o['on']) {
         if (typeof entry !== 'string') continue;
         if (!isModuleId(entry)) { log('warn', 'modules.doc_unknown_id', { module: entry.slice(0, 40) }); continue; }
-        // `ads` and `explainers` are views of their own switches and `knowledge` cannot be on: a document never grants them.
+        // `ads` and `explainers` are views of their own switches: a document never grants them.
         if (DOC_MODULES.includes(entry)) known.push(entry);
     }
     return {
@@ -153,7 +161,7 @@ export function resolveRequires(on: Iterable<ModuleId>): ModuleId[] {
 
 /** The view from what was read. Pure: `doc` null is legacy, `ads` and `explainers` are the two switches. */
 export function viewFrom(doc: ModulesDoc | null, switches: { ads: boolean; explainers: boolean }, owner: boolean): ModulesView {
-    const on = new Set<ModuleId>(doc ? doc.on : DOC_MODULES);
+    const on = new Set<ModuleId>(doc ? doc.on : LEGACY_MODULES);
     if (owner) for (const id of DOC_MODULES) on.add(id);
     if (switches.ads) on.add('ads');
     if (switches.explainers) on.add('explainers');
@@ -225,8 +233,9 @@ export async function readDocModules(creatorId: string): Promise<ModuleId[]> {
     const full = cache.get(creatorId);
     if (full && Date.now() - full.at < MODULES_CACHE_MS) return full.view.on.filter((id) => DEF.get(id)!.store === 'doc');
     const doc = await readDoc(creatorId);
-    if (!doc) return resolveRequires(DOC_MODULES);
-    return resolveRequires((await isOwner(creatorId)) ? DOC_MODULES : doc.on);
+    // The owner's workspace has every available module, opt-in ones included, whatever it stores (rule 2); anyone else with no document has the legacy set.
+    if (await isOwner(creatorId)) return resolveRequires(DOC_MODULES);
+    return resolveRequires(doc ? doc.on : LEGACY_MODULES);
 }
 
 export async function isModuleOn(creatorId: string, id: ModuleId): Promise<boolean> {
@@ -450,6 +459,8 @@ export const MODULE_API_PREFIXES: ReadonlyArray<{ module: ModuleId; prefix: stri
     // The Scheduler reads the workspace's time zone from `GET /studio/settings` (`PostsPage.shareZone`).
     { module: 'studio', prefix: '/studio', exceptGet: ['/settings'], exceptPrefix: ['/explainers'] },
     { module: 'growth', prefix: '/growth' },
+    // The knowledge base (K1, docs/specs/008-knowledge-base): opt-in per workspace, in no preset. The platform owner's workspace has it.
+    { module: 'knowledge', prefix: '/knowledge' },
 ]);
 
 /**

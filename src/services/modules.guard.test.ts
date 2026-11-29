@@ -101,15 +101,14 @@ describe('the mount', () => {
             assert.ok((MODULE_IDS as readonly string[]).includes(row.module), row.module);
             assert.notEqual(row.module, 'ads');
             assert.notEqual(row.module, 'explainers');
-            assert.notEqual(row.module, 'knowledge');
             assert.match(row.prefix, /^\/[a-z-]+(\/[a-z-]+)*$/, row.prefix);
         }
     });
 
-    it('lists the ten the contract lists, and the Studio\'s time-zone read as its one exemption', () => {
+    it('lists the ten the contract lists, the opt-in knowledge base, and the Studio\'s time-zone read as its one exemption', () => {
         assert.deepEqual(
             [...new Set(MODULE_API_PREFIXES.map((r) => r.module))].sort(),
-            ['dm_assistant', 'growth', 'inbox', 'keyword_replies', 'muse', 'scheduler', 'studio', 'tiktok', 'whatsapp', 'youtube'],
+            ['dm_assistant', 'growth', 'inbox', 'keyword_replies', 'knowledge', 'muse', 'scheduler', 'studio', 'tiktok', 'whatsapp', 'youtube'],
         );
         assert.deepEqual(MODULE_API_PREFIXES.find((r) => r.prefix === '/studio')!.exceptGet, ['/settings']);
         assert.deepEqual(MODULE_API_PREFIXES.filter((r) => r.exceptGet).map((r) => r.prefix), ['/studio']);
@@ -256,10 +255,12 @@ describe('a post for a platform the workspace does not have', () => {
 
 describe('with every module on, or no document at all, every module route reaches its router', () => {
     it('a workspace with no document (legacy) and one whose document lists everything', async () => {
-        settings.set(`tenant.modules.${EVERYTHING}`, JSON.stringify({ ...COMPANY_DOC, on: MODULE_IDS.filter((id) => id !== 'knowledge' && id !== 'ads' && id !== 'explainers') }));
+        settings.set(`tenant.modules.${EVERYTHING}`, JSON.stringify({ ...COMPANY_DOC, on: MODULE_IDS.filter((id) => id !== 'ads' && id !== 'explainers') }));
         for (const tenant of [LEGACY, EVERYTHING, OWNER]) {
             for (const row of MODULE_API_PREFIXES) {
                 const out = await through('GET', `${row.prefix}/anything`, tenant);
+                // The opt-in knowledge base is NOT on for a workspace with no document (it ships dark); a document that lists it, and the owner's workspace, have it.
+                if (row.module === 'knowledge' && tenant === LEGACY) { assert.equal(out.status, 404, 'knowledge is off for a legacy workspace'); continue; }
                 // The Studio's exemption is for `/settings`; everything else is reached because the module is on.
                 assert.equal(out.reached, true, `${row.prefix} for ${tenant}`);
             }
@@ -302,5 +303,34 @@ describe('the gates that were already there are left as they are', () => {
         const out = await callRouter(studioRouter, 'GET', '/explainers', COMPANY);
         assert.equal(out.status, 404);
         assert.equal(out.body.code, 'EXPLAINERS_DISABLED');
+    });
+});
+
+describe('the knowledge base is dark until it is ticked (K1)', () => {
+    const ROUTES: Array<[string, string]> = [
+        ['GET', '/knowledge/documents'], ['GET', '/knowledge/search'], ['GET', '/knowledge/passages/x'], ['POST', '/knowledge/uploads/sign'], ['POST', '/knowledge/documents/text'],
+        ['POST', '/knowledge/documents/x/uploaded'], ['PATCH', '/knowledge/documents/x'], ['POST', '/knowledge/documents/x/review'], ['DELETE', '/knowledge/documents/x'], ['POST', '/knowledge/documents/x/link'],
+    ];
+
+    it('answers 404 MODULE_OFF { module: knowledge } on every knowledge route for a workspace without it: a legacy one and a company-preset one', async () => {
+        for (const tenant of [LEGACY, COMPANY]) {
+            for (const [method, url] of ROUTES) {
+                const out = await through(method, url, tenant);
+                assert.equal(out.reached, false, `${method} ${url} for ${tenant}`);
+                assert.equal(out.status, 404, `${method} ${url}`);
+                assert.equal(out.body.code, 'MODULE_OFF');
+                assert.deepEqual(out.body.params, { module: 'knowledge' });
+            }
+        }
+    });
+
+    it('lets the platform owner\'s workspace through, and a workspace whose document lists the module, and refuses the same workspace again when it is unticked', async () => {
+        for (const [method, url] of ROUTES) assert.equal((await through(method, url, OWNER)).reached, true, `${method} ${url} for the owner`);
+        settings.set(`tenant.modules.${COMPANY}`, JSON.stringify({ ...COMPANY_DOC, on: [...COMPANY_DOC.on, 'knowledge'] }));
+        invalidateModulesCache();
+        for (const [method, url] of ROUTES) assert.equal((await through(method, url, COMPANY)).reached, true, `${method} ${url} when ticked`);
+        settings.set(`tenant.modules.${COMPANY}`, JSON.stringify(COMPANY_DOC));
+        invalidateModulesCache();
+        assert.equal((await through('GET', '/knowledge/documents', COMPANY)).status, 404, 'unticked: hidden again, and nothing was deleted');
     });
 });

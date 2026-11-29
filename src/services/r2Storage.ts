@@ -267,18 +267,20 @@ export class R2StorageClient implements ObjectStorageClient {
      * now, when it is signed, because the PUT is made by the browser or the worker and this app never sees it. Only `host` is signed, so a plain
      * PUT with a `content-type` header works. Nothing is sent to Cloudflare here.
      */
-    async createSignedUploadUrl(path: string, contentType: string): Promise<SignedUpload> {
+    async createSignedUploadUrl(path: string, contentType: string, options: { expiresSeconds?: number } = {}): Promise<SignedUpload> {
         await this.guard.reserve('A');
         const now = this.now();
         const full = this.pathOf(path);
+        // 2 hours unless the caller asks for less (the knowledge base's uploads live 15 minutes), and never more than 2.
+        const expiresSeconds = Math.min(SIGNED_UPLOAD_TTL_MS / 1000, Math.max(1, Math.floor(options.expiresSeconds ?? SIGNED_UPLOAD_TTL_MS / 1000)));
         const query = presignQuery({
             ...this.creds, region: R2_REGION, service: 's3', method: 'PUT', path: full, host: this.host, now,
-            expiresSeconds: SIGNED_UPLOAD_TTL_MS / 1000,
+            expiresSeconds,
         });
         return {
             url: `https://${this.host}${encodePath(full)}?${query}`,
             headers: { 'content-type': contentType },
-            expiresAt: new Date(now.getTime() + SIGNED_UPLOAD_TTL_MS).toISOString(),
+            expiresAt: new Date(now.getTime() + expiresSeconds * 1000).toISOString(),
         };
     }
 

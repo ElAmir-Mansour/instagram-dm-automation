@@ -19,6 +19,7 @@ import { isWhatsAppDmPayload, type JobHandlerRegistry } from './types.js';
 import { advanceProposal } from '../services/ads/proposals/service.js';
 import { runReelIndexJob } from '../services/perception/reelIndex.js';
 import { runFirstCommentJob } from '../services/firstComment.js';
+import { runIngest } from '../services/knowledge/ingest.js';
 
 /**
  * Whether this is the attempt after which nothing else will run.
@@ -92,5 +93,10 @@ export const handlers: JobHandlerRegistry = {
     // throws. It never changes the post's status, and a retry cannot post twice (the claim is a state change: see firstComment.ts).
     'post.first_comment': async (payload) => {
         await runFirstCommentJob(payload);
+    },
+    // One knowledge base document (v62). Every outcome a retry cannot change is written on the document (`failed` with a plain reason) and returned; a failure that may well pass
+    // (storage or the database down) throws while the runner has attempts left, and is written down on the last one. The payload is ids and numbers: nothing to redact.
+    'kb.ingest': async (payload, job) => {
+        await runIngest(payload, { lastAttempt: isLastAttempt(job) });
     },
 };

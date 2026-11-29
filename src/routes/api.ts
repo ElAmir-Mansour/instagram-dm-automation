@@ -117,6 +117,7 @@ import { queueFirstComments, retryFirstComment, validateFirstComment, COMMENT_PL
 import { droppedLeversNote, reachOptionsFor, sendsMetaOptions, validateMetaOptions } from '../services/metaOptions.js';
 import type { DroppedReachOption } from '../services/instagram.js';
 import { growthRouter } from './growth.js';
+import { knowledgeRouter } from './knowledge.js';
 import { profileRouter } from './profile.js';
 import { iceBreakersRouter } from './iceBreakers.js';
 import { notifyRouter } from './notify.js';
@@ -1132,7 +1133,7 @@ router.get('/cron/publish', async (req, res) => {
         if (sweep.rawPayloadsCleared > 0 || sweep.jobsDeleted > 0 || sweep.mediaDeleted > 0
             || sweep.mediaObjectsRemoved > 0 || sweep.moreRemaining
             || sweep.onboarding.eventsDeleted > 0 || sweep.onboarding.invitesDeleted > 0 || sweep.onboarding.draftSourcesCleared > 0
-            || sweep.allowanceRowsDeleted > 0) {
+            || sweep.allowanceRowsDeleted > 0 || sweep.kbObjectsRemoved > 0) {
             log('info', 'cron.retention_sweep', { ...sweep });
         }
 
@@ -1905,6 +1906,10 @@ router.use('/studio', studioRouter);
 
 // Growth & SEO hub (GROWTH.md §3) — tenant-scoped, operator role, like the Studio.
 router.use('/growth', growthRouter);
+
+// The knowledge base (K1, docs/specs/008-knowledge-base): a company's documents, uploaded straight to private storage, read, scanned and searched by words. Behind
+// `requireModule('knowledge')` (an opt-in module); each route names its own role (the router carries the guards).
+router.use('/knowledge', knowledgeRouter);
 
 // The Creator Profile (FLOWS.md §4.7) — tenant-scoped. Any member reads it; only an owner changes it (the router carries the guard).
 router.use('/profile', profileRouter);

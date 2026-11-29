@@ -232,6 +232,27 @@ describe('the storage cap', () => {
         await assert.rejects(assertR2Room(1), R2CounterError);
     });
 
+    it('counts the knowledge base\'s files too (R2\'s 10 GB is per account): media and documents share the one limit', async () => {
+        db.set('storage.r2_limits', JSON.stringify({ storage_bytes: 1000, class_a: 10, class_b: 10 }));
+        r2Row(ID1, 500);
+        db.kbBytes = 300;
+        await assertR2Room(200);
+        await assert.rejects(assertR2Room(201), (err: unknown) => err instanceof R2LimitError && err.kind === 'storage');
+    });
+
+    it('reads a database without the knowledge tables yet (migration v62 not applied) as no documents, so media still uploads', async () => {
+        db.set('storage.r2_limits', JSON.stringify({ storage_bytes: 1000, class_a: 10, class_b: 10 }));
+        r2Row(ID1, 500);
+        db.kbMissing = true;
+        await assertR2Room(500);
+        await assert.rejects(assertR2Room(501), R2LimitError);
+    });
+
+    it('refuses when the knowledge sum cannot be read for any other reason: a write that cannot be measured is not made', async () => {
+        db.failOn = /FROM kb_documents/;
+        await assert.rejects(assertR2Room(1), R2CounterError);
+    });
+
     it('formats bytes the way the messages use them', () => {
         assert.equal(formatBytes(9 * 1024 ** 3), '9.7 GB');
         assert.equal(formatBytes(10_000_000_000), '10 GB');

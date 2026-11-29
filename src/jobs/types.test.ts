@@ -63,8 +63,8 @@ describe('the video memory\'s job kind', () => {
         assert.equal(isJobKind('muse.offer_card'), false, 'the cut phases have no kind');
     });
 
-    it('is the one background kind: slow work that no person is waiting on, which a drain runs after what a person is waiting for', () => {
-        assert.deepEqual([...BACKGROUND_JOB_KINDS], ['muse.reel_index']);
+    it('is a background kind (with the knowledge base\'s ingest): slow work that no person is waiting on, which a drain runs after what a person is waiting for', () => {
+        assert.deepEqual([...BACKGROUND_JOB_KINDS], ['muse.reel_index', 'kb.ingest']);
         for (const kind of BACKGROUND_JOB_KINDS) assert.ok((JOB_KINDS as readonly string[]).includes(kind), kind);
     });
 });

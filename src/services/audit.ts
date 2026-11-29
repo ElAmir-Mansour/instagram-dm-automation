@@ -287,6 +287,16 @@ export const AUDIT_ACTIONS = {
     notifyTelegramLink: 'notify.telegram_link',
     /** A person unlinked their Telegram chat (U3). `detail` holds the user id, never the chat id. */
     notifyTelegramUnlink: 'notify.telegram_unlink',
+    /** A document was added to the knowledge base (file or pasted text). `detail` holds the document id, its kind and size, never the title, the file name or any text. */
+    kbDocumentUpload: 'kb.document_upload',
+    /** A knowledge base document was made public or staff-only. `detail` holds the document id and the new visibility. */
+    kbVisibilityChange: 'kb.visibility_change',
+    /** The owner confirmed a document's personal data or cleared its flagged passages. `detail` holds the document id and counts, never a value. */
+    kbReview: 'kb.review',
+    /** A knowledge base document was deleted (its passages at once, its file within 24 hours). `detail` holds the document id and the passage count. */
+    kbDocumentDeleted: 'kb.document_deleted',
+    /** A signed link to a document's original file was made (it works 5 minutes). `detail` holds the document id. */
+    kbFileLink: 'kb.file_link',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

@@ -118,6 +118,16 @@ describe('requests', () => {
         assert.ok(!signed.url.includes(R2_SECRET));
     });
 
+    it('a presigned PUT can be made shorter (the knowledge base\'s lives 15 minutes) and never longer than 2 hours', async () => {
+        const short = await client().createSignedUploadUrl(KEY, 'text/plain', { expiresSeconds: 900 });
+        assert.equal(new URL(short.url).searchParams.get('X-Amz-Expires'), '900');
+        assert.equal(short.expiresAt, '2026-11-06T10:15:00.000Z');
+        const capped = await client().createSignedUploadUrl(KEY, 'text/plain', { expiresSeconds: 99_999 });
+        assert.equal(new URL(capped.url).searchParams.get('X-Amz-Expires'), '7200');
+        const floor = await client().createSignedUploadUrl(KEY, 'text/plain', { expiresSeconds: 0 });
+        assert.equal(new URL(floor.url).searchParams.get('X-Amz-Expires'), '1');
+    });
+
     it('the presigned GET is valid 6 hours, forces the content type, signs only the host, and sends nothing', async () => {
         const url = new URL(await client().createSignedDownloadUrl(KEY, { contentType: 'video/mp4' }));
         assert.equal(url.host, R2_HOST);
