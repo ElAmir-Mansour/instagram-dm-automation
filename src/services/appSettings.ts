@@ -383,6 +383,9 @@ export type AppSettingKey = (typeof APP_SETTING_KEYS)[keyof typeof APP_SETTING_K
  *                   `explainers.enabled.<t>`. Written by the platform admin only. Not a secret.
  *   notifyRouting   who in the workspace is told about a handoff and a hot lead, as JSON `{ v, handoff: [userId], hotLeads: [userId] }` (U3, PR D). Absent
  *                   means every active owner and operator. The workspace owner's. Not a secret.
+ *   postComments    the automatic comments under every Instagram and Facebook post, as JSON `{ v, enabled, cta_keyword, cta_plain, links }`: the workspace
+ *                   switch, the two call-to-action templates and the social links text (v63, `src/services/postComments.ts`). Absent is ON with the built-in
+ *                   defaults. The owner's, from the Brand page. Not a secret.
  *   goLive          the go-live checklist's own state per workspace, as JSON `{ v, dismissedAt, liveAt, seen }` (U3, PR D). Not a secret.
  */
 export const TENANT_SETTING_PREFIXES = {
@@ -412,6 +415,7 @@ export const TENANT_SETTING_PREFIXES = {
     tenantModules: 'tenant.modules.',
     notifyRouting: 'notify.routing.',
     goLive: 'golive.',
+    postComments: 'comments.under_posts.',
 } as const;
 
 /**

@@ -250,7 +250,7 @@ describe('retryFirstComment', () => {
     it('queues only the failed platform, pending again, with the next attempt number in a NEW dedupe key', async () => {
         arrange(failedIg());
         const out = await retryFirstComment(TENANT, POST);
-        assert.deepEqual(out, { ok: true, queued: ['instagram'] });
+        assert.deepEqual(out, { ok: true, queued: ['instagram'], kinds: ['sources'] });
         assert.deepEqual(world.enqueued.map((j) => j.dedupeKey), [`fc:${POST}:instagram:1`]);
         assert.notEqual(firstCommentDedupeKey(POST, 'instagram', 1), firstCommentDedupeKey(POST, 'instagram', 0));
         assert.deepEqual([world.post!.first_comment_status!.instagram!.status, world.post!.first_comment_status!.instagram!.attempt], ['pending', 1]);

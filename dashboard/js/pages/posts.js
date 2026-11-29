@@ -187,6 +187,7 @@ const PostsPage = {
         this.liveError = null;
         this.publishError = null;
         this.tiktok = null;
+        this.commentSettings = null;
         this.ads = { settings: null, boosts: [], checked: false };
         this.queueView = 'active';
         // The zone is the tenant's: the next tenant's is read again by `render()`, and until it is, times are in the browser's.
@@ -4311,6 +4312,7 @@ const PostsPage = {
         this.applyPlatformMatrix();
         if (slotOffer) this.loadComposerSlot();
         else this.composerSync();
+        this.loadCommentSettings();
     },
 
     /** The caption with its Instagram counter beside the label (shown while Instagram is a target). */
@@ -4329,47 +4331,111 @@ const PostsPage = {
         `;
     },
 
-    // ─── The first comment (v61) ─────────────────────────────────────────────
+    // ─── The comments under a post (v61 first comment, v63 three comments) ──
+    // Up to three, in this order, each its own comment on Instagram and on Facebook: the call to action, the owner's links, the sources. The workspace's templates and
+    // links text come from Brand ("Comments under your posts"); a post can write its own call to action, turn the call to action or the links off, and carry sources.
     isMetaTarget(platform) { return platform === 'instagram' || platform === 'facebook' || platform === 'both'; },
 
-    /** Once a platform's comment is posted or being posted the text is a record of what is public: read-only here. Pure. */
-    firstCommentLocked(post) {
+    /** The three comments, in the order they appear under the post. The sources keep the plain platform key of v61. */
+    COMMENT_KINDS: ['cta', 'links', 'sources'],
+    commentKey(kind, platform) { return kind === 'sources' ? platform : `${kind}_${platform}`; },
+
+    /** Once a platform's comment of this kind is posted or being posted the text is a record of what is public: read-only here. Pure. */
+    commentLocked(post, kind) {
         const status = post && post.first_comment_status && typeof post.first_comment_status === 'object' ? post.first_comment_status : {};
-        return ['instagram', 'facebook'].some((k) => status[k] && (status[k].status === 'posted' || status[k].status === 'sending'));
+        return ['instagram', 'facebook'].some((p) => {
+            const entry = status[this.commentKey(kind, p)];
+            return entry && (entry.status === 'posted' || entry.status === 'sending');
+        });
+    },
+    firstCommentLocked(post) { return this.commentLocked(post, 'sources'); },
+
+    /** The workspace's settings, read once for the composer's placeholders (null until read, or when it cannot be). */
+    commentSettings: null,
+    async loadCommentSettings() {
+        if (this.commentSettings) return this.commentSettings;
+        try { this.commentSettings = await API.getPostComments(); } catch { return null; }
+        const settings = this.commentSettings;
+        const cta = document.getElementById('post-comment-cta');
+        if (cta && !cta.value) cta.placeholder = settings.ctaPlain || t('posts.comments.cta.placeholderNone');
+        const hint = document.getElementById('post-links-hint');
+        if (hint && !hint.dataset.locked) hint.textContent = settings.enabled && settings.links ? t('posts.comments.links.hint', { text: settings.links.split('\n')[0] }) : t('posts.comments.links.hintNone');
+        return settings;
     },
 
-    firstCommentCountMarkup(value) {
+    countMarkup(value) {
         const n = String(value || '').length;
         const max = this.FIRST_COMMENT_MAX;
         return html`<span aria-hidden="true">${UI.ltr(`${UI.formatNumber(n)}/${UI.formatNumber(max)}`)}</span><span class="sr-only">${t('posts.firstComment.countSr', { n: UI.formatNumber(n), max: UI.formatNumber(max) })}</span>`;
     },
+    firstCommentCountMarkup(value) { return this.countMarkup(value); },
 
-    /** The textarea under the caption: posted under the post by the first comment job once it is live. Hidden for a TikTok or YouTube post. */
+    /**
+     * The composer's three parts under the caption, posted by the comment jobs once the post is live. Hidden for a TikTok or YouTube post. Each part locks on its own
+     * once its comment is posted. A switch that is off for the workspace says so beside the links.
+     */
     firstCommentField(post) {
-        const value = String((post && post.first_comment) || '');
-        const locked = this.firstCommentLocked(post);
+        const sources = String((post && post.first_comment) || '');
+        const cta = String((post && post.comment_cta) || '');
+        const skip = post && Array.isArray(post.comment_skip) ? post.comment_skip : [];
+        const sourcesLocked = this.commentLocked(post, 'sources');
+        const ctaLocked = this.commentLocked(post, 'cta');
+        const linksLocked = this.commentLocked(post, 'links');
+        const settings = this.commentSettings;
+        const ctaPlaceholder = settings && settings.ctaPlain ? settings.ctaPlain : t('posts.comments.cta.placeholderNone');
+        const linksHint = linksLocked ? t('posts.comments.locked')
+            : settings && settings.enabled && settings.links ? t('posts.comments.links.hint', { text: settings.links.split('\n')[0] }) : t('posts.comments.links.hintNone');
         return html`
-            <div class="form-group" id="first-comment-group">
-                <div class="field-head">
-                    <label class="form-label" for="post-first-comment">${t('posts.firstComment.label')} <span class="label-optional">${t('common.optional')}</span></label>
-                    <span class="field-count" id="post-first-comment-count">${this.firstCommentCountMarkup(value)}</span>
+            <div class="form-group" id="first-comment-group" role="group" aria-labelledby="post-comments-legend">
+                <p class="form-label" id="post-comments-legend">${t('posts.comments.legend')}</p>
+                <p class="form-hint">${t('posts.comments.intro')}</p>
+                <div class="form-group">
+                    <div class="field-head">
+                        <label class="form-label" for="post-comment-cta">${t('posts.comments.cta.label')} <span class="label-optional">${t('common.optional')}</span></label>
+                        <span class="field-count" id="post-comment-cta-count">${this.countMarkup(cta)}</span>
+                    </div>
+                    <textarea class="field-textarea user-content" id="post-comment-cta" name="comment_cta" dir="auto" lang="ar" rows="2"
+                              placeholder="${ctaPlaceholder}" data-input="posts:commentCtaInput" data-guard-dirty data-orig="${cta}"
+                              aria-describedby="post-comment-cta-hint" ${ctaLocked ? html.raw('disabled') : ''}>${cta}</textarea>
+                    <label class="check-row" for="post-skip-cta">
+                        <input type="checkbox" id="post-skip-cta" name="skip_cta" data-guard-dirty data-orig="${skip.includes('cta') ? '1' : '0'}"
+                               ${skip.includes('cta') ? html.raw('checked') : ''} ${ctaLocked ? html.raw('disabled') : ''}>
+                        <span>${t('posts.comments.cta.skip')}</span>
+                    </label>
+                    <p class="form-hint" id="post-comment-cta-hint">${ctaLocked ? t('posts.comments.locked') : t('posts.comments.cta.hint')}</p>
                 </div>
-                <textarea class="field-textarea user-content" id="post-first-comment" name="first_comment" dir="auto" lang="ar" rows="3"
-                          placeholder="${t('posts.firstComment.placeholder')}" data-input="posts:firstCommentInput" data-guard-dirty
-                          aria-describedby="post-first-comment-hint" ${locked ? html.raw('disabled') : ''}>${value}</textarea>
-                <p class="form-hint" id="post-first-comment-hint">${locked ? t('posts.firstComment.locked') : t('posts.firstComment.hint')}</p>
+                <div class="form-group">
+                    <label class="check-row" for="post-links-on">
+                        <input type="checkbox" id="post-links-on" name="links_on" data-guard-dirty data-orig="${skip.includes('links') ? '0' : '1'}"
+                               ${skip.includes('links') ? '' : html.raw('checked')} ${linksLocked ? html.raw('disabled') : ''}>
+                        <span>${t('posts.comments.links.label')}</span>
+                    </label>
+                    <p class="form-hint" id="post-links-hint" ${linksLocked ? html.raw('data-locked="1"') : ''}>${linksHint}</p>
+                </div>
+                <div class="form-group">
+                    <div class="field-head">
+                        <label class="form-label" for="post-first-comment">${t('posts.comments.sources.label')} <span class="label-optional">${t('common.optional')}</span></label>
+                        <span class="field-count" id="post-first-comment-count">${this.countMarkup(sources)}</span>
+                    </div>
+                    <textarea class="field-textarea user-content" id="post-first-comment" name="first_comment" dir="auto" lang="ar" rows="3"
+                              placeholder="${t('posts.comments.sources.placeholder')}" data-input="posts:firstCommentInput" data-guard-dirty
+                              aria-describedby="post-first-comment-hint" ${sourcesLocked ? html.raw('disabled') : ''}>${sources}</textarea>
+                    <p class="form-hint" id="post-first-comment-hint">${sourcesLocked ? t('posts.comments.locked') : t('posts.comments.sources.hint')}</p>
+                </div>
             </div>
         `;
     },
 
-    onFirstCommentInput() {
-        const count = document.getElementById('post-first-comment-count');
-        const field = document.getElementById('post-first-comment');
+    onCountInput(fieldId, countId) {
+        const count = document.getElementById(countId);
+        const field = document.getElementById(fieldId);
         if (!count || !field) return;
         const value = String(field.value || '');
-        count.innerHTML = esc(this.firstCommentCountMarkup(value));
+        count.innerHTML = esc(this.countMarkup(value));
         count.classList.toggle('is-warning', value.length > this.FIRST_COMMENT_MAX);
     },
+    onFirstCommentInput() { this.onCountInput('post-first-comment', 'post-first-comment-count'); },
+    onCommentCtaInput() { this.onCountInput('post-comment-cta', 'post-comment-cta-count'); },
 
     /** Shown while Instagram or Facebook is a target. */
     applyFirstCommentVisibility(platform) {
@@ -4377,60 +4443,92 @@ const PostsPage = {
         if (group) group.classList.toggle('hidden', !this.isMetaTarget(platform));
     },
 
-    /** The first comment check in the submit chain's shape. @returns {{ message: string, field: string }|null} */
+    /** The length check in the submit chain's shape, for the sources and the call to action. @returns {{ message: string, field: string }|null} */
     checkFirstComment(payload) {
-        if (typeof payload.first_comment !== 'string') return null;
-        const n = payload.first_comment.length;
-        if (n <= this.FIRST_COMMENT_MAX) return null;
-        return { message: t('posts.firstComment.tooLong', { max: UI.formatNumber(this.FIRST_COMMENT_MAX), n: UI.formatNumber(n) }), field: 'post-first-comment' };
+        for (const [key, field] of [['first_comment', 'post-first-comment'], ['comment_cta', 'post-comment-cta']]) {
+            if (typeof payload[key] !== 'string') continue;
+            const n = payload[key].length;
+            if (n > this.FIRST_COMMENT_MAX) return { message: t('posts.firstComment.tooLong', { max: UI.formatNumber(this.FIRST_COMMENT_MAX), n: UI.formatNumber(n) }), field };
+        }
+        return null;
     },
 
-    /** The card's lines about the first comment: where each platform's stands, with the reason and a Retry when it failed. '' when there is none. */
+    /**
+     * What the form adds to the request for the comments. Only what changed is sent besides the sources (which always went): the call to action when its text
+     * differs from what the post had, the turned-off list when a box differs from what the post had. A form nobody touched sends neither. Pure on the form.
+     */
+    commentFields(form) {
+        const out = {};
+        const cta = form.elements ? form.elements['comment_cta'] : null;
+        if (cta && !cta.disabled && String(cta.value || '').trim() !== String(cta.dataset.orig || '').trim()) out.comment_cta = String(cta.value).trim() || null;
+        const skipCta = form.elements ? form.elements['skip_cta'] : null;
+        const linksOn = form.elements ? form.elements['links_on'] : null;
+        const changed = (box, orig) => box && !box.disabled && (box.checked ? '1' : '0') !== orig;
+        if (changed(skipCta, skipCta && skipCta.dataset.orig) || changed(linksOn, linksOn && linksOn.dataset.orig)) {
+            const skip = [];
+            if (skipCta && skipCta.checked) skip.push('cta');
+            if (linksOn && !linksOn.checked) skip.push('links');
+            out.comment_skip = skip.length ? skip : null;
+        }
+        return out;
+    },
+
+    /** One line about one comment on one platform of a card: waiting, posted, or failed with the reason and its own Retry. */
+    commentLine(post, kind, platformKey, entry) {
+        const platform = t(`posts.firstComment.platform.${platformKey}`);
+        const key = `${kind}:${platformKey}`;
+        if (entry.status === 'failed') {
+            return html`
+                <p class="post-card-meta post-card-meta--note" data-first-comment="${key}">
+                    <i data-lucide="alert-triangle" aria-hidden="true"></i>
+                    <span class="text-warning" dir="auto">${t(`posts.comments.status.${kind}.failed`, { platform, reason: UI.failureLine(entry.error || '') })}</span>
+                    ${UI.button({
+                        variant: 'secondary', size: 'sm', icon: 'rotate-ccw', label: t('posts.firstComment.retry'),
+                        action: 'posts:retryFirstComment', data: { id: post.id, platform: platformKey, kind },
+                        focusKey: `post-first-comment-retry-${post.id}-${kind}-${platformKey}`,
+                    })}
+                </p>
+                ${UI.failureDetails(entry.error || '')}`;
+        }
+        const state = ['posted', 'sending'].includes(entry.status) ? entry.status : 'pending';
+        const icon = state === 'posted' ? 'check-circle' : 'message-circle';
+        const cls = state === 'posted' ? 'text-success' : '';
+        return html`
+            <p class="post-card-meta post-card-meta--note" data-first-comment="${key}">
+                <i data-lucide="${icon}" aria-hidden="true"></i>
+                <span class="${cls ? html.raw(cls) : ''}">${t(`posts.comments.status.${kind}.${state}`, { platform })}</span>
+            </p>`;
+    },
+
+    /** The card's lines about the comments: each one's state per platform, in the order they appear under the post. '' when there is none. */
     renderFirstCommentStatus(post) {
         const status = post && post.first_comment_status && typeof post.first_comment_status === 'object' ? post.first_comment_status : {};
-        const entries = ['instagram', 'facebook'].filter((k) => status[k] && typeof status[k] === 'object');
-        if (!entries.length) {
-            return post && post.first_comment && post.status === 'PENDING'
-                ? html`<p class="post-card-meta"><i data-lucide="message-circle" aria-hidden="true"></i><span>${t('posts.firstComment.willPost')}</span></p>`
+        const lines = [];
+        for (const kind of this.COMMENT_KINDS) {
+            for (const platformKey of ['instagram', 'facebook']) {
+                const entry = status[this.commentKey(kind, platformKey)];
+                if (entry && typeof entry === 'object') lines.push(this.commentLine(post, kind, platformKey, entry));
+            }
+        }
+        if (!lines.length) {
+            const own = post && (post.first_comment || post.comment_cta);
+            return own && post.status === 'PENDING'
+                ? html`<p class="post-card-meta"><i data-lucide="message-circle" aria-hidden="true"></i><span>${t('posts.comments.willPost')}</span></p>`
                 : '';
         }
-        return html`${entries.map((k) => {
-            const entry = status[k];
-            const platform = t(`posts.firstComment.platform.${k}`);
-            if (entry.status === 'failed') {
-                return html`
-                    <p class="post-card-meta post-card-meta--note" data-first-comment="${k}">
-                        <i data-lucide="alert-triangle" aria-hidden="true"></i>
-                        <span class="text-warning" dir="auto">${t('posts.firstComment.status.failed', { platform, reason: UI.failureLine(entry.error || '') })}</span>
-                        ${UI.button({
-                            variant: 'secondary', size: 'sm', icon: 'rotate-ccw', label: t('posts.firstComment.retry'),
-                            action: 'posts:retryFirstComment', data: { id: post.id, platform: k },
-                            focusKey: `post-first-comment-retry-${post.id}-${k}`,
-                        })}
-                    </p>
-                    ${UI.failureDetails(entry.error || '')}`;
-            }
-            const icon = entry.status === 'posted' ? 'check-circle' : 'message-circle';
-            const cls = entry.status === 'posted' ? 'text-success' : '';
-            const key = ['posted', 'sending'].includes(entry.status) ? `posts.firstComment.status.${entry.status}` : 'posts.firstComment.status.pending';
-            return html`
-                <p class="post-card-meta post-card-meta--note" data-first-comment="${k}">
-                    <i data-lucide="${icon}" aria-hidden="true"></i>
-                    <span class="${cls ? html.raw(cls) : ''}">${t(key, { platform })}</span>
-                </p>`;
-        })}`;
+        return html`${lines}`;
     },
 
     _retryingComment: new Set(),
 
-    /** Retry a failed first comment: the server re-queues it (202); the card says "waiting" until the next refresh shows the result. */
-    async retryFirstComment(id, platform) {
-        const key = `${id}:${platform}`;
+    /** Retry one failed comment: the server re-queues it (202); the card says "waiting" until the next refresh shows the result. */
+    async retryFirstComment(id, platform, kind = 'sources') {
+        const key = `${id}:${kind}:${platform}`;
         const post = this.posts.find((p) => String(p.id) === String(id));
         if (!post || this._retryingComment.has(key)) return;
         this._retryingComment.add(key);
         try {
-            await API.retryFirstComment(id, platform);
+            await API.retryFirstComment(id, platform, kind);
         } catch (err) {
             const { sentence, next } = UI.errorText(err);
             UI.toast(t('posts.firstComment.retryFailed', { reason: next ? `${sentence} ${next}` : sentence }), 'error');
@@ -4439,8 +4537,9 @@ const PostsPage = {
             this._retryingComment.delete(key);
         }
         const current = post.first_comment_status || {};
-        const previous = current[platform] || {};
-        post.first_comment_status = { ...current, [platform]: { status: 'pending', at: new Date().toISOString(), attempt: (previous.attempt || 0) + 1 } };
+        const stateKey = this.commentKey(kind, platform);
+        const previous = current[stateKey] || {};
+        post.first_comment_status = { ...current, [stateKey]: { status: 'pending', at: new Date().toISOString(), attempt: (previous.attempt || 0) + 1 } };
         if (this.activeTab === 'scheduled') this.repaintQueue('posts-new');
         UI.toast(t('posts.firstComment.retryQueued'));
     },
@@ -4522,6 +4621,7 @@ const PostsPage = {
         this._uploadsInFlight = 0;
         this.watchPreviewDuration();
         this.applyPlatformMatrix();
+        this.loadCommentSettings();
     },
 
     /**
@@ -4657,6 +4757,8 @@ const PostsPage = {
         };
         // The first comment goes with an Instagram or Facebook post only. A disabled field (its comment is already posted) is not in FormData (get gives null), so it is not sent.
         if (data.get('first_comment') != null && this.isMetaTarget(platform)) payload.first_comment = String(data.get('first_comment')).trim() || null;
+        // The call to action and what the post turns off: only when they differ from what the form opened with (a form nobody touched sends neither).
+        if (this.isMetaTarget(platform)) Object.assign(payload, this.commentFields(form));
         // Only the create form has the switch; FormData omits an unchecked box.
         if (data.get('also_tiktok') === 'on' && platform !== 'tiktok' && this.typeAllowedOn(postType, 'tiktok')) {
             payload.also_tiktok = true;
@@ -5320,7 +5422,8 @@ UI.registerActions('posts', {
     tiktokTitle: (el) => PostsPage.onTikTokTitle(el),
     captionInput: (el) => PostsPage.onCaptionInput(el),
     firstCommentInput: () => PostsPage.onFirstCommentInput(),
-    retryFirstComment: (el) => PostsPage.retryFirstComment(el.dataset.id, el.dataset.platform),
+    commentCtaInput: () => PostsPage.onCommentCtaInput(),
+    retryFirstComment: (el) => PostsPage.retryFirstComment(el.dataset.id, el.dataset.platform, el.dataset.kind),
     pickSlides: (el) => PostsPage.pickSlides(el),
     moveSlide: (el) => PostsPage.moveSlide(el.dataset.picker, el.dataset.slide, Number(el.dataset.dir)),
     removeSlide: (el) => PostsPage.removeSlide(el.dataset.picker, el.dataset.slide),

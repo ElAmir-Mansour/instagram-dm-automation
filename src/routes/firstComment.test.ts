@@ -182,11 +182,48 @@ describe('POST and PUT /posts/scheduled carry first_comment', () => {
     const inserts = () => statements.filter((s) => /INSERT INTO scheduled_posts/.test(s.sql));
     const updates = () => statements.filter((s) => /UPDATE scheduled_posts/.test(s.sql));
 
-    it('create stores the trimmed comment on the Meta row, as the last column', async () => {
-        const res = await create({ platform: 'both', first_comment: '  Sources\n1. A paper \n' });
+    it('create stores the trimmed sources on the Meta row (the v61 column), then the post\'s own call to action and what it turns off', async () => {
+        const res = await create({ platform: 'both', first_comment: '  Sources\n1. A paper \n', comment_cta: ' Comment PLAN ', comment_skip: ['links', 'links'] });
         assert.equal(res.statusCode, 201, JSON.stringify(res.body));
-        assert.match(inserts()[0]!.sql, /first_comment\) VALUES .*\$12\) RETURNING/);
+        assert.match(inserts()[0]!.sql, /first_comment, comment_cta, comment_skip\) VALUES .*\$12, \$13, \$14::text\[\]\) RETURNING/);
         assert.equal(inserts()[0]!.params[11], 'Sources\n1. A paper');
+        assert.equal(inserts()[0]!.params[12], 'Comment PLAN');
+        assert.deepEqual(inserts()[0]!.params[13], ['links']);
+    });
+
+    it('create without them stores NULL for all three parts, and refuses a bad call to action or skip list before writing', async () => {
+        await create({ platform: 'instagram' });
+        assert.deepEqual([inserts()[0]!.params[11], inserts()[0]!.params[12], inserts()[0]!.params[13]], [null, null, null]);
+        for (const body of [{ comment_cta: 'x'.repeat(2201) }, { comment_cta: 7 }, { comment_skip: ['sources'] }, { comment_skip: 'cta' }]) {
+            const res = await create({ platform: 'instagram', ...body });
+            assert.equal(res.statusCode, 400, JSON.stringify(body));
+            assert.equal(res.body.code, 'FIRST_COMMENT_INVALID');
+        }
+        assert.equal(inserts().length, 1, 'only the first, valid one was written');
+    });
+
+    it('edit sets the call to action ($16 true, $17 the text) and the turned-off list ($18, $19), and leaves both alone when not sent', async () => {
+        currentRow = { platform: 'both', post_type: 'image', status: 'PENDING', media_url: 'https://example.com/a.jpg', media_urls: null, meta_options: null, first_comment_status: null };
+        await edit({ comment_cta: ' Save this ', comment_skip: ['cta'] });
+        await edit({ caption: 'only a caption' });
+        const [set, plain] = updates();
+        assert.match(set!.sql, /comment_cta = CASE WHEN \$16::boolean THEN \$17::text ELSE comment_cta END, comment_skip = CASE WHEN \$18::boolean THEN \$19::text\[\] ELSE comment_skip END/);
+        assert.deepEqual(set!.params.slice(15, 19), [true, 'Save this', true, ['cta']]);
+        assert.deepEqual(plain!.params.slice(15, 19), [false, null, false, null]);
+    });
+
+    it('each part locks on its own: posted sources do not lock the call to action; a posted call to action or links lock theirs', async () => {
+        const base = { platform: 'both', post_type: 'image', status: 'PUBLISHED', media_url: 'https://example.com/a.jpg', media_urls: null, meta_options: null };
+        const posted = { status: 'posted', at: 'x', attempt: 0 };
+        currentRow = { ...base, first_comment_status: { instagram: posted } };
+        assert.equal((await edit({ comment_cta: 'new call' })).statusCode, 200, 'the sources are posted, the call to action is not');
+        currentRow = { ...base, first_comment_status: { cta_facebook: posted } };
+        const lockedCta = await edit({ comment_cta: 'new call' });
+        assert.deepEqual([lockedCta.statusCode, lockedCta.body.code], [409, 'FIRST_COMMENT_LOCKED']);
+        assert.equal((await edit({ first_comment: 'sources' })).statusCode, 200, 'the call to action is posted, the sources are not');
+        currentRow = { ...base, first_comment_status: { links_instagram: { ...posted, status: 'sending' } } };
+        assert.equal((await edit({ comment_skip: ['links'] })).statusCode, 409);
+        assert.equal((await edit({ caption: 'x' })).statusCode, 200);
     });
 
     it('create without one stores NULL, and a blank is NULL too', async () => {
@@ -301,7 +338,7 @@ describe('POST /posts/scheduled/:id/first-comment/retry', () => {
         ({ world, restore } = installFakeWorld(live({ instagram: { status: 'failed', error: 'e', at: 'x', attempt: 0 }, facebook: { status: 'posted', id: 'c', at: 'x', attempt: 0 } })));
         const res = await run('operator');
         assert.equal(res.statusCode, 202, JSON.stringify(res.body));
-        assert.deepEqual(res.body, { queued: ['instagram'] });
+        assert.deepEqual(res.body, { queued: ['instagram'], kinds: ['sources'] });
         assert.equal(world.enqueued.length, 1);
     });
 

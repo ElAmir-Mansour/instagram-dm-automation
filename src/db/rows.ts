@@ -400,7 +400,15 @@ export interface FirstCommentEntry {
     /** 0 for the first try, one more for each Retry. Names the job's dedupe key. */
     attempt: number;
 }
-export type FirstCommentStatus = { instagram?: FirstCommentEntry; facebook?: FirstCommentEntry };
+/**
+ * Where each comment stands, per platform. The sources (v61, `first_comment`) keep the plain `instagram` / `facebook` keys; the call to action and the links
+ * (v63) use `cta_<platform>` and `links_<platform>`.
+ */
+export type FirstCommentStatus = {
+    instagram?: FirstCommentEntry; facebook?: FirstCommentEntry;
+    cta_instagram?: FirstCommentEntry; cta_facebook?: FirstCommentEntry;
+    links_instagram?: FirstCommentEntry; links_facebook?: FirstCommentEntry;
+};
 
 export interface ScheduledPostRow {
     id: string;
@@ -442,6 +450,12 @@ export interface ScheduledPostRow {
     first_comment: string | null;
     /** v61. Where each platform's first comment stands. NULL = nothing was queued. Never changes `status`. See `FirstCommentStatus`. */
     first_comment_status: FirstCommentStatus | null;
+    /** v63. This post's own call to action; NULL = the workspace's template. At most 2,200 characters. */
+    comment_cta: string | null;
+    /** v63. This post's DM keyword (a reel's), for the workspace's call-to-action template that has one. */
+    comment_keyword: string | null;
+    /** v63. Automatic comments this post turns off: 'cta' and/or 'links'. NULL = none. */
+    comment_skip: string[] | null;
     archived_at: Timestamptz | null;
     created_at: Timestamptz;
 }

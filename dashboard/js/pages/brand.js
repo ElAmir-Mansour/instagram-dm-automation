@@ -8,6 +8,12 @@
  *                                       { version, patch: { brand: { logos: { main: null } } } }      remove it
  *                                       { version, patch: { brand: { use_brand_colours: true|false } } }
  *
+ * COMMENTS UNDER YOUR POSTS (v63, below the preview): the workspace's switch, the two call-to-action templates and the links text that go under
+ * every Instagram and Facebook post once it is live (`src/services/postComments.ts`):
+ *   GET  /api/settings/post-comments   { enabled, ctaKeyword, ctaPlain, links, stored, max, defaults }       (any member)
+ *   POST /api/settings/post-comments   { enabled, cta_keyword, cta_plain, links }                           (the owner)
+ * It loads after the first paint, so a slow or failing read never holds the logo and colours back; the card says so on its own.
+ *
  * WHO: the OWNER edits. An operator reads, with every control disabled (`brand.readOnly`). A viewer has no menu item, and a direct visit
  * shows `brand.forbidden` (the server answers their GET with 403, and the page does not even ask).
  *
@@ -59,6 +65,8 @@ const BrandPage = {
     errors: { logo: '', colours: '' },
     _seq: 0,
     _destroyed: false,
+    /** The comments card: `{ setting, error, busy, error2 }`; null until its read has answered (the card is not drawn before). */
+    comments: null,
     /** The tile and swatch descriptions of the last paint, by element key (read by `applyVars`). */
     _models: null,
 
@@ -69,6 +77,7 @@ const BrandPage = {
         this.draft = null;
         this.busy = '';
         this.errors = { logo: '', colours: '' };
+        this.comments = null;
         this._models = null;
     },
 
@@ -144,6 +153,121 @@ const BrandPage = {
         }
         if (!this.previewLang) this.previewLang = typeof I18N !== 'undefined' && I18N.lang === 'en' ? 'en' : 'ar';
         this.paint(container);
+        this.loadComments(seq);
+    },
+
+    /** The comments settings, read after the first paint; the card is added when it answers. A client without the call draws nothing. */
+    async loadComments(seq) {
+        if (typeof API.getPostComments !== 'function') return;
+        let setting = null;
+        let error = null;
+        try { setting = await API.getPostComments(); } catch (err) { error = err; }
+        if (!this.alive(seq)) return;
+        this.comments = { setting, error, busy: false, message: '' };
+        // Drawn with the rest: `paint` includes the card once `this.comments` is set, and keeps the focus where it was.
+        this.paint();
+    },
+
+    commentsCardMarkup() {
+        const c = this.comments;
+        if (!c) return '';
+        if (!c.setting) {
+            const { sentence } = UI.errorText(c.error || new Error(''));
+            return html`
+                <h2 class="section-title" id="brand-comments-title">${t('brand.comments.title')}</h2>
+                <p class="brand-error" role="alert">${t('brand.comments.loadFailed')} ${sentence}</p>`;
+        }
+        const s = c.setting;
+        const edit = this.canEdit() && !c.busy;
+        const max = Number(s.max) || 2200;
+        const count = (value) => html`<span aria-hidden="true">${UI.ltr(`${UI.formatNumber(String(value || '').length)}/${UI.formatNumber(max)}`)}</span><span class="sr-only">${t('brand.comments.countSr', { n: UI.formatNumber(String(value || '').length), max: UI.formatNumber(max) })}</span>`;
+        const field = (id, name, label, hint, value, rows) => html`
+            <div class="form-group">
+                <div class="field-head">
+                    <label class="form-label" for="${id}">${label}</label>
+                    <span class="field-count" id="${id}-count">${count(value)}</span>
+                </div>
+                <textarea class="field-textarea user-content" id="${id}" name="${name}" dir="auto" lang="ar" rows="${rows}"
+                          data-input="brand:commentsInput" aria-describedby="${id}-hint" ${edit ? '' : html.raw('disabled')}>${value}</textarea>
+                <p class="form-hint" id="${id}-hint">${hint}</p>
+            </div>`;
+        return html`
+            <h2 class="section-title" id="brand-comments-title">${t('brand.comments.title')}</h2>
+            <p class="brand-colours-text">${t('brand.comments.lead')}</p>
+            ${s.stored ? '' : html`<p class="brand-note" id="brand-comments-draft" role="status"><i data-lucide="info" aria-hidden="true"></i><span>${t('brand.comments.draft')}</span></p>`}
+            <form id="brand-comments-form" data-submit="brand:saveComments" novalidate>
+                <div class="switch-row brand-switch">
+                    <label class="switch" for="brand-comments-switch">
+                        <span class="sr-only">${t('brand.comments.switch')}</span>
+                        <input type="checkbox" id="brand-comments-switch" name="enabled" aria-describedby="brand-comments-switch-hint"
+                               ${s.enabled ? html.raw('checked') : ''} ${edit ? '' : html.raw('disabled')}>
+                        <span class="switch-track"></span>
+                    </label>
+                    <span class="switch-text"><span class="switch-label">${t('brand.comments.switch')}</span></span>
+                </div>
+                <p class="form-hint" id="brand-comments-switch-hint">${t('brand.comments.switchHint')}</p>
+                ${field('brand-comments-cta-keyword', 'cta_keyword', t('brand.comments.ctaKeyword.label'), t('brand.comments.ctaKeyword.hint'), s.ctaKeyword, 3)}
+                ${field('brand-comments-cta-plain', 'cta_plain', t('brand.comments.ctaPlain.label'), t('brand.comments.ctaPlain.hint'), s.ctaPlain, 3)}
+                ${field('brand-comments-links', 'links', t('brand.comments.links.label'), t('brand.comments.links.hint'), s.links, 4)}
+                <p class="form-hint">${t('brand.comments.sourcesNote')}</p>
+                ${this.errorMarkup('brand-comments-error', c.message)}
+                ${edit || c.busy ? UI.button({ variant: 'primary', icon: 'check', type: 'submit', label: t('brand.comments.save'), id: 'brand-comments-save', busy: c.busy, disabled: c.busy }) : ''}
+            </form>`;
+    },
+
+    repaintComments() {
+        const card = document.getElementById('brand-comments-card');
+        if (!card) return;
+        const focus = UI.captureFocus(card);
+        card.innerHTML = esc(this.commentsCardMarkup());
+        UI.icons(card);
+        UI.restoreFocus(focus);
+    },
+
+    commentsInput(el) {
+        const count = document.getElementById(`${el.id}-count`);
+        const max = (this.comments && this.comments.setting && Number(this.comments.setting.max)) || 2200;
+        if (!count) return;
+        const n = String(el.value || '').length;
+        count.innerHTML = esc(html`<span aria-hidden="true">${UI.ltr(`${UI.formatNumber(n)}/${UI.formatNumber(max)}`)}</span><span class="sr-only">${t('brand.comments.countSr', { n: UI.formatNumber(n), max: UI.formatNumber(max) })}</span>`);
+        count.classList.toggle('is-warning', n > max);
+    },
+
+    async saveComments(form, event) {
+        if (event && event.preventDefault) event.preventDefault();
+        const c = this.comments;
+        if (!c || !c.setting || c.busy || !this.canEdit()) return;
+        const data = new FormData(form);
+        const next = {
+            enabled: data.get('enabled') === 'on',
+            ctaKeyword: String(data.get('cta_keyword') || '').trim(),
+            ctaPlain: String(data.get('cta_plain') || '').trim(),
+            links: String(data.get('links') || '').trim(),
+        };
+        // Checked here first so the answer is in the page's language; the server checks again and has the last word.
+        const max = Number(c.setting.max) || 2200;
+        let problem = '';
+        if (next.ctaKeyword && !next.ctaKeyword.includes('{keyword}')) problem = t('brand.comments.needKeyword');
+        else if (next.ctaPlain.includes('{keyword}')) problem = t('brand.comments.noKeyword');
+        else if ([next.ctaKeyword, next.ctaPlain, next.links].some((v) => v.length > max)) problem = t('brand.comments.tooLong', { max: UI.formatNumber(max) });
+        if (problem) {
+            c.setting = { ...c.setting, ...next };
+            c.message = problem;
+            this.repaintComments();
+            return;
+        }
+        c.busy = true;
+        c.message = '';
+        c.setting = { ...c.setting, ...next };
+        this.repaintComments();
+        try {
+            c.setting = await API.savePostComments(next);
+            UI.toast(t('brand.comments.saved'), 'success');
+        } catch (err) {
+            c.message = UI.errorText(err).sentence;
+        }
+        c.busy = false;
+        this.repaintComments();
     },
 
     renderFailure(container, err) {
@@ -352,6 +476,7 @@ const BrandPage = {
                 <section class="surface pad-5 brand-card" id="brand-logo-card" aria-labelledby="brand-logo-title">${this.logoCardMarkup()}</section>
                 <section class="surface pad-5 brand-card" id="brand-colours-card" aria-labelledby="brand-colours-title">${this.coloursCardMarkup()}</section>
                 <section class="surface pad-5 brand-card" id="brand-preview-card" aria-labelledby="brand-preview-title">${this.previewCardMarkup()}</section>
+                ${this.comments ? html`<section class="surface pad-5 brand-card" id="brand-comments-card" aria-labelledby="brand-comments-title">${this.commentsCardMarkup()}</section>` : ''}
             </div>
         `);
         UI.icons(target);
@@ -726,4 +851,6 @@ UI.registerActions('brand', {
     remove: () => BrandPage.remove(),
     colours: (el) => { BrandPage.setColours(!!el.checked, el).catch((err) => console.warn('Brand: the switch failed:', err)); },
     previewLang: (el) => BrandPage.setPreviewLang(el.getAttribute('data-lang')),
+    commentsInput: (el) => BrandPage.commentsInput(el),
+    saveComments: (el, e) => { BrandPage.saveComments(el, e).catch((err) => console.warn('Brand: the comments could not be saved:', err)); },
 });
