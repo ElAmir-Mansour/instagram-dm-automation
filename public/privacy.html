@@ -259,7 +259,10 @@
     · delete: the row and its passages are removed in one transaction (out of search at once); the file is removed from R2 at once when R2 answers, and by the daily sweep
       otherwise (kb_object_deletions, src/services/retention.ts), so within 24 hours; a workspace removed from the platform removes its documents and passages (ON DELETE CASCADE); ITS FILES ARE NOT SWEPT BY CODE YET (the prefix sweep is HARD-8's offboarding):
       until then removing a workspace includes removing `kb/<workspace id>/` from the bucket BY HAND, and the page promises exactly that;
-    · the files count toward R2's free tier like media (src/services/r2Usage.ts `kbStoredBytes`).
+    · the files count toward R2's free tier like media (src/services/r2Usage.ts `kbStoredBytes`);
+    · ERASURE BY IDENTIFIER IS MANUAL IN THIS VERSION. The scans keep `pii_keys` (keyed hashes) so a document can be found by an email, phone or national id
+      without being read, but the lookup is not built (it is K4's, plan section 10): until then the operator finds the documents by hand (compute the
+      keyed hash with `personKey` and query `kb_documents.pii_keys`) and the owners are told. /privacy section 6 and /data-deletion section 8 promise exactly that.
   If any of these changes, change both languages here and the stamp.
 
   META'S AI MODELS (MUSE) AND BASETEN — ADDED 2026-10-30, AHEAD OF THE CODE ON
@@ -2200,7 +2203,7 @@
                 <p>
                     ويستطيع موظفو مساحة العمل حذف أي مستند من قاعدة المعرفة في أي وقت: يخرج نصّه من البحث في الحال، ويُزال ملفه الأصلي من
                     التخزين خلال 24 ساعة. ولطلب حذف ما ورد في مستند عن شخص معيّن (عنوان بريد أو رقم هاتف أو رقم قومي)، انظر
-                    <a href="/data-deletion#knowledge">صفحة حذف البيانات</a>.
+                    <a href="/data-deletion#knowledge-ar">صفحة حذف البيانات</a>.
                 </p>
                 <p>
                     ولكي لا تُعرض عليك إعلانات نشاطٍ عبر قائمة عملاء أو جمهور، انظر

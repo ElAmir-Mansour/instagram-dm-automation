@@ -150,6 +150,28 @@ describe('confirmUpload', () => {
         assert.deepEqual(store.removed, [key]);
     });
 
+    it('confirming a document that is already `queued` writes its job again (the first enqueue may have failed), and still only one job exists', async () => {
+        const { id, key } = await signed();
+        store.objects.set(key, { bytes: Buffer.from('some text here for the doc'), contentType: 'text/plain' });
+        await confirmUpload(T1, id);
+        db.jobs.length = 0;
+        const again = await confirmUpload(T1, id);
+        assert.equal(again.status, 'queued');
+        assert.equal(db.jobs.length, 1, 'the missing job is written');
+        await confirmUpload(T1, id);
+        assert.equal(db.jobs.length, 1, 'and a third confirm adds none (the dedupe key)');
+    });
+
+    it('puts the document back to `uploading` when its job cannot be written, so a second confirm can move it', async () => {
+        const { id, key } = await signed();
+        store.objects.set(key, { bytes: Buffer.from('some text here for the doc'), contentType: 'text/plain' });
+        db.failNext(/^INSERT INTO jobs /);
+        await assert.rejects(confirmUpload(T1, id));
+        assert.equal(db.docs.get(id)!.status, 'uploading');
+        assert.equal((await confirmUpload(T1, id)).status, 'queued');
+        assert.equal(db.jobs.length, 1);
+    });
+
     it('is 404 for another workspace\'s document, and for none', async () => {
         const { id } = await signed();
         await assert.rejects(confirmUpload(T2, id), refusal('KB_DOCUMENT_NOT_FOUND', 404));
@@ -171,6 +193,14 @@ describe('pasteText', () => {
         await assert.rejects(pasteText(T1, USER, { title: 'Prices again', text: 'سعر الدورة 1500 جنيه' }), refusal('KB_DUPLICATE', 409));
         // ...but another workspace may hold the same words.
         assert.equal((await pasteText(T2, USER, { title: 'Prices', text: 'سعر الدورة 1500 جنيه' })).status, 'queued');
+    });
+
+    it('takes the row and the file back when the job cannot be written, so the text is never left waiting for nothing', async () => {
+        db.failNext(/^INSERT INTO jobs /);
+        await assert.rejects(pasteText(T1, USER, { title: 'Prices', text: 'some text for the failed enqueue' }));
+        assert.equal(db.docs.size, 0);
+        assert.deepEqual(store.objects.size, 0, 'the object was removed at once');
+        assert.deepEqual(db.deletions, []);
     });
 
     it('refuses empty text and a missing title (400 KB_TEXT_EMPTY) and text over the limit (400 KB_FILE_TOO_LARGE), storing nothing', async () => {

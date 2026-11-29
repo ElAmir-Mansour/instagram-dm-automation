@@ -3,7 +3,7 @@
  * (`MODULE_API_PREFIXES`), so every route acts as the session's workspace (`getTenantId(req)`, never a body or a path) and a workspace without the module gets 404 `MODULE_OFF`.
  *
  * Roles (FR-033), each route naming its own guard:
- *   viewer    GET /documents · GET /documents/:id · GET /documents/:id/passages · GET /passages/:id · POST /documents/:id/link · GET /search
+ *   viewer    GET /documents · GET /documents/:id · GET /documents/:id/passages · GET /passages/:id · POST /documents/:id/link · POST /search
  *   operator  POST /uploads/sign · POST /documents/:id/uploaded · POST /documents/text · DELETE /documents/:id
  *   owner     PATCH /documents/:id (visibility) · POST /documents/:id/review (confirm personal data, clear flagged passages)
  *
@@ -17,7 +17,7 @@
  *   GET    /documents/:id/passages    ?filter=flagged                    → { passages }
  *   POST   /documents/:id/link                                           → { url, expires_in_seconds }   the original, for 5 minutes (audited)
  *   DELETE /documents/:id                                                → { deleted, passages }
- *   GET    /search                    ?q=                                → { hits, words }   words only (K1)
+ *   POST   /search                    { q }                              → { hits, words }   words only (K1). POST, so the question is in the body and never in a URL or a request log (FR-036)
  *   GET    /passages/:id                                                 → { passage }
  *
  * A document id from another workspace, or no document, is 404 `KB_DOCUMENT_NOT_FOUND`: it never confirms that an id exists elsewhere. Audit rows (`kb.*`) carry ids and
@@ -98,8 +98,10 @@ knowledgeRouter.get('/passages/:id', requireTenantRole('viewer'), handle('kb.pas
     res.json({ passage });
 }));
 
-knowledgeRouter.get('/search', requireTenantRole('viewer'), handle('kb.search_failed', 'Failed to search the documents.', async (req, res) => {
-    const out = await searchDocuments(getTenantId(req), req.query['q']);
+// POST, not GET: a question can be about a person or a salary, and request logs record URLs. It reads, and changes nothing.
+knowledgeRouter.post('/search', requireTenantRole('viewer'), handle('kb.search_failed', 'Failed to search the documents.', async (req, res) => {
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+    const out = await searchDocuments(getTenantId(req), body['q']);
     res.json({ hits: out.hits, words: out.terms });
 }));
 

@@ -1032,7 +1032,7 @@ const HelpContent = {
                             'صندوقان تكتب فيهما، والمساعد يقرأهما قبل كل رد:',
                             { dl: [
                                 ['**الشخصية والتعليمات**', 'من هو المساعد، وكيف يتكلم، وبماذا يلتزم. يجب أن تكتب فيه شيئًا لتحفظ، وبجانبه علامة **العربية موصى بها**.'],
-                                ['**حقائق وأسئلة شائعة**', 'الروابط وأسماء المنتجات والأسعار وإجابات الأسئلة المتكررة. وهي غير [[knowledge]]، أي مستندات شركتك التي تُرفع وتُبحث.'],
+                                ['**حقائق وأسئلة شائعة**', 'الروابط وأسماء المنتجات والأسعار وإجابات الأسئلة المتكررة. وهي غير [[knowledge|قاعدة المعرفة]]، أي مستندات شركتك التي تُرفع وتُبحث.'],
                             ] },
                             'يأتي الرد نصًا عاديًا، أو أزرار سريعة (عنوان الزر 20 حرفًا على الأكثر)، أو بطاقات (عنوان البطاقة 80 حرفًا). وإذا طلب أحد عروضك أو طرق التواصل معك، يُطلب من المساعد أن يعرضها بأزرار أو بطاقات بدل سرد الروابط.',
                             { tip: 'التعليمات والحقائق والأسئلة الشائعة نفسها تُرسل إلى النموذج مهما كان **محرّك الردّ**، وفي ردود المبيعات أيضًا. جرّب كل تعديل في **اختبار المساعد** قبل أن تحفظ: [[dm-assistant#sandbox]].' },
@@ -1041,7 +1041,7 @@ const HelpContent = {
                             'Two boxes you write in, and the assistant reads both before every reply:',
                             { dl: [
                                 ['**Voice and instructions**', 'Who the assistant is, how it speaks and what it must stick to. It cannot be saved empty, and next to it you see **Arabic recommended**.'],
-                                ['**Facts and FAQs**', 'Links, product names, pricing and answers to the questions people keep asking. It is not the [[knowledge]]: your company’s documents, which are uploaded and searched.'],
+                                ['**Facts and FAQs**', 'Links, product names, pricing and answers to the questions people keep asking. It is not the [[knowledge|knowledge base]]: your company’s documents, which are uploaded and searched.'],
                             ] },
                             'A reply comes as plain text, as quick-reply buttons (a button title is at most 20 characters) or as cards (a card title is at most 80). When someone asks for your offers or how to reach you, the assistant is told to present them as buttons or cards instead of listing links.',
                             { tip: 'The same instructions and facts and FAQs go to the model whichever **Reply engine** is chosen, and for sales replies too. Try each change in the **Assistant sandbox** before you save: [[dm-assistant#sandbox]].' },
@@ -1466,7 +1466,7 @@ const HelpContent = {
                             { dl: [
                                 ['قيد الرفع', 'الملف في طريقه إلى التخزين.'],
                                 ['في الانتظار', 'وصل الملف وينتظر دوره في القراءة.'],
-                                ['تُقرأ الآن', 'يُقرأ الملف ويُقسَّم إلى مقاطع ويُفحص.'],
+                                ['قيد القراءة', 'يُقرأ الملف ويُقسَّم إلى مقاطع ويُفحص.'],
                                 ['جاهز', 'مقاطعه تظهر في البحث.'],
                                 ['فشل', 'تحت الحالة سبب بكلمات واضحة: المحتوى مكرر، أو الملف ليس نصًا، أو ليس بترميز UTF-8، أو فارغ، أو امتلأت المساحة المخصّصة. أضفه من جديد بعد الإصلاح.'],
                             ] },

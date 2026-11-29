@@ -12,7 +12,7 @@
  *   POST   /api/knowledge/documents/:id/review       { pii: 'confirm', chunks: ids | 'all' }                                        (owner)
  *   GET    /api/knowledge/documents/:id/passages     the flagged passages, for the owner's review
  *   POST   /api/knowledge/documents/:id/link         a link to the original that works 5 minutes
- *   GET    /api/knowledge/search?q=                  { hits, words }: words only, no answer is written
+ *   POST   /api/knowledge/search { q }               { hits, words }: words only, no answer is written (POST: the question is never in a URL)
  *   GET    /api/knowledge/passages/:id               one passage, whole
  *
  * WHO. A viewer reads the list and searches; an operator adds and deletes; the owner decides who sees a document (staff only, or public) and reviews what the scans
@@ -21,8 +21,8 @@
  * WHAT IS NEVER SHOWN. A personal value (an email, a number): the page gets COUNTS by kind and says "counted and never shown". A storage key, a file name, a keyed hash. Text
  * from a document is data: it goes through `html` (escaped) with `dir="auto"` and is never an instruction to anything.
  *
- * LIVE. A document that is uploading, queued, reading or indexing makes the list re-read every 4 seconds, but only while this tab is visible and this page is open, and
- * never for one that has waited more than two days (an abandoned upload must not keep a tab polling for ever).
+ * LIVE. A document that is uploading, queued, reading or indexing makes the list re-read every 5 seconds, but only while this tab is visible and this page is open, and
+ * never for an `uploading` one older than 20 minutes (its signed PUT lives 15: an abandoned upload must not keep a tab polling), nor a waiting one older than two days.
  */
 const KnowledgePage = {
     docs: [],
@@ -41,8 +41,10 @@ const KnowledgePage = {
 
     EXTENSIONS: ['txt', 'md', 'markdown'],
     IN_FLIGHT: ['uploading', 'queued', 'reading', 'indexing'],
-    POLL_MS: 4000,
+    POLL_MS: 5000,
     STALE_MS: 2 * 24 * 60 * 60 * 1000,
+    /** The signed PUT lives 15 minutes: an `uploading` row older than this will never be filled, so it is not waited for. */
+    UPLOAD_WAIT_MS: 20 * 60 * 1000,
     /** Glyph and tone of each status, as `UI.statusPill` draws them (never colour alone). */
     STATUS: {
         uploading: ['info', '●', true], queued: ['info', '◔', false], reading: ['info', '●', true], indexing: ['info', '●', true],
@@ -113,7 +115,7 @@ const KnowledgePage = {
     // ─── Polling: only while there is something to wait for, the tab is visible and the page is open ───
     needsPoll() {
         const now = Date.now();
-        return this.docs.some((d) => this.IN_FLIGHT.includes(d.status) && now - new Date(d.status_at).getTime() < this.STALE_MS);
+        return this.docs.some((d) => this.IN_FLIGHT.includes(d.status) && now - new Date(d.status_at).getTime() < (d.status === 'uploading' ? this.UPLOAD_WAIT_MS : this.STALE_MS));
     },
 
     stopPoll() {

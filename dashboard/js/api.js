@@ -864,8 +864,8 @@ const API = {
     getKbPassage: (id) => API.request(`/knowledge/passages/${encodeURIComponent(id)}`),
     /** A link to the original that works 5 minutes: `{ url, expires_in_seconds }`. Audited. */
     getKbLink: (id) => API.request(`/knowledge/documents/${encodeURIComponent(id)}/link`, { method: 'POST' }),
-    /** Words only: `{ hits, words }`. `words` 0 means the question had no content word. */
-    searchKb: (q) => API.request(`/knowledge/search?q=${encodeURIComponent(q)}`),
+    /** Words only: `{ hits, words }`. `words` 0 means the question had no content word. POST, so the question is in the body and never in a URL or a request log. */
+    searchKb: (q) => API.request('/knowledge/search', { method: 'POST', body: JSON.stringify({ q }) }),
 
     // ─── Growth & SEO hub (GROWTH.md §3) ────────────────────────────────────
     // Session + canOperate, tenant-scoped. Anything the API could not measure comes back

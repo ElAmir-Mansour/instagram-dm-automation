@@ -308,7 +308,7 @@ describe('the gates that were already there are left as they are', () => {
 
 describe('the knowledge base is dark until it is ticked (K1)', () => {
     const ROUTES: Array<[string, string]> = [
-        ['GET', '/knowledge/documents'], ['GET', '/knowledge/search'], ['GET', '/knowledge/passages/x'], ['POST', '/knowledge/uploads/sign'], ['POST', '/knowledge/documents/text'],
+        ['GET', '/knowledge/documents'], ['POST', '/knowledge/search'], ['GET', '/knowledge/passages/x'], ['POST', '/knowledge/uploads/sign'], ['POST', '/knowledge/documents/text'],
         ['POST', '/knowledge/documents/x/uploaded'], ['PATCH', '/knowledge/documents/x'], ['POST', '/knowledge/documents/x/review'], ['DELETE', '/knowledge/documents/x'], ['POST', '/knowledge/documents/x/link'],
     ];
 

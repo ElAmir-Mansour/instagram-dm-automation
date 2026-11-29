@@ -129,6 +129,15 @@
       keeps one (its documentation, read 2026-10-30, says nothing about how long),
       and Baseten's copy of an account owner's reels. Neither is ours to delete.
 
+  KNOWLEDGE BASE DOCUMENTS — ADDED 2026-11-29 (K1, section 8, both languages; src/services/knowledge/, FLOWS.md section 18). The section claims:
+    · staff (operators and owners) delete a document themselves: its passages leave the database and search in one transaction, its file is removed from
+      private storage at once when storage answers and otherwise by the daily sweep (kb_object_deletions, src/services/retention.ts): within 24 hours;
+    · each document keeps COUNTS by kind of the personal data found and a keyed hash of each value (`pii_keys`), never a value (src/services/knowledge/pii.ts);
+    · finding the documents that hold a person's email, phone or national id is DONE BY HAND for now (the lookup is K4's): the operator computes the keyed
+      hash and queries `pii_keys`, then the owners decide to delete or redact each one;
+    · removing a workspace deletes its rows (cascade) and its files are removed from storage with it BY HAND (no code sweeps `kb/<workspace>/` yet).
+  If any of these changes, change both languages here and the stamp.
+
   OWNER: WHAT HAS BEEN SUPPLIED, AND WHAT HAS NOT (2026-09-25):
     · Contact email for deletion requests: the contact email in Settings → Public site —
       section 2 (the first route) and section 9, both languages.
@@ -1302,7 +1311,7 @@
                     لا لهذه الصفحة.
                 </p>
 
-                <h2 id="knowledge">8. مستندات قاعدة المعرفة</h2>
+                <h2 id="knowledge-ar">8. مستندات قاعدة المعرفة</h2>
                 <p>
                     هذا القسم لمساحات العمل التي فعّل لها مشرف المنصة قاعدة المعرفة.
                 </p>

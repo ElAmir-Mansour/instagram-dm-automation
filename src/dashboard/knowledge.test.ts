@@ -398,12 +398,14 @@ describe('Knowledge page: it waits only while something is waiting', () => {
         assert.equal(r.P.needsPoll(), false);
     });
 
-    it('never polls for a document that has waited more than two days: an abandoned upload must not keep a tab busy for ever', async () => {
+    it('never polls for an `uploading` row older than 20 minutes (its signed PUT lives 15), nor a waiting one older than two days', async () => {
         const r = await opened();
-        r.P.docs = [doc({ status: 'uploading', status_at: new Date(NOW - 3 * 24 * 3600_000).toISOString() })];
-        assert.equal(r.P.needsPoll(), false);
-        r.P.docs = [doc({ status: 'uploading', status_at: new Date(NOW - 24 * 3600_000).toISOString() })];
-        assert.equal(r.P.needsPoll(), true);
+        const needs = (status: string, ageMs: number) => { r.P.docs = [doc({ status, status_at: new Date(Date.now() - ageMs).toISOString() })]; return r.P.needsPoll(); };
+        assert.equal(needs('uploading', 10 * 60_000), true, 'ten minutes in: the PUT may still arrive');
+        assert.equal(needs('uploading', 25 * 60_000), false, 'abandoned: no tab is kept busy for it');
+        assert.equal(needs('uploading', 3 * 24 * 3600_000), false);
+        assert.equal(needs('queued', 24 * 3600_000), true, 'a document that is waiting for the worker is waited for, a day is not too long');
+        assert.equal(needs('reading', 3 * 24 * 3600_000), false);
     });
 
     it('schedules the next read only when the tab is visible and the page is open, and stops on destroy and on a tenant switch', async () => {

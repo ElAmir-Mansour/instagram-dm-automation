@@ -4709,7 +4709,7 @@ K1 of docs/specs/008-knowledge-base (2026-11-29; the spec is a local note, not i
    never mix versions. A document deleted meanwhile (FK 23503) ends the job quietly; a unique-hash race (23505) is `duplicate`.
 7. **Failures.** An outcome a retry cannot change is written on the document (`status = failed`, `status_reason` a short key the dashboard translates) and the job ends. A failure that may pass (storage or the database
    down) **throws** so the runner retries, and on the **last attempt** it is written as `failed` (`storage_unreachable` / `unexpected`): a document is never left at `reading` for ever.
-8. **Search.** `GET /api/knowledge/search?q=` (`searchDocuments`): the question is folded (`foldForSearch`: alef and hamza forms, tashkeel, tatweel, alef maksura, Arabic-Indic and Persian digits, Latin case; **teh marbuta
+8. **Search.** `POST /api/knowledge/search { q }` (`searchDocuments`; a POST so the question is never in a URL or a request log): the question is folded (`foldForSearch`: alef and hamza forms, tashkeel, tatweel, alef maksura, Arabic-Indic and Persian digits, Latin case; **teh marbuta
    is NOT folded** because Postgres's Arabic stemmer reads «الدورة» but not «الدوره»), stopwords are dropped (`queryTerms`), the words are joined with `or` into `websearch_to_tsquery('kb_ar', …)`, and ONE statement ranks
    the workspace's `live` passages with `ts_rank_cd` (top 10). A question with no content word is answered with nothing and **no query**. Staff see both audiences; the audience is a literal in this route, and K6's
    customer-facing caller will pass the literal `'public'`. The log line holds the number of words, results and milliseconds, **never the question**.
@@ -4722,7 +4722,7 @@ K1 of docs/specs/008-knowledge-base (2026-11-29; the spec is a local note, not i
 
 ### 18.2 — What the dashboard does (`#/knowledge`, `dashboard/js/pages/knowledge.js`)
 
-The list re-reads every 4 s while a document is `uploading`, `queued`, `reading` or `indexing` (never for one that has waited two days), only while the tab is visible and the page is open. Each person sees only the
+The list re-reads every 5 s while a document is `uploading`, `queued`, `reading` or `indexing` (never for an `uploading` one older than 20 minutes, since its signed PUT lives 15, nor a waiting one older than two days), only while the tab is visible and the page is open. Each person sees only the
 buttons that work for their role, and a viewer sees one line saying why. "Make public" on a document with unconfirmed personal data opens the review instead of asking the server for a refusal.
 
 ## Where each flow can silently do nothing

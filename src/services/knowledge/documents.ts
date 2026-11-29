@@ -109,6 +109,11 @@ export async function signDocumentUpload(creatorId: string, userId: string | nul
 export async function confirmUpload(creatorId: string, docId: string): Promise<KbDocumentView> {
     const doc = await getDocumentRow(creatorId, docId);
     if (!doc) throw notFound();
+    if (doc.status === 'queued') {
+        // Confirmed before, but its job may never have been written (a failed enqueue): write it again. The dedupe key makes a second one a no-op.
+        await queueIngest(creatorId, docId, doc.version);
+        return (await getDocumentView(creatorId, docId))!;
+    }
     if (doc.status !== 'uploading') return (await getDocumentView(creatorId, docId))!;
     if (!doc.storage_key) throw new KbError(409, 'KB_NOT_UPLOADED', {}, 'The file did not arrive.');
     let found;
@@ -128,7 +133,13 @@ export async function confirmUpload(creatorId: string, docId: string): Promise<K
         await tx.query('UPDATE kb_documents SET bytes = $3, updated_at = NOW() WHERE creator_id = $1 AND id = $2', [creatorId, docId, size]);
         await setStatus(creatorId, docId, 'queued', null, ['uploading'], tx);
     });
-    await queueIngest(creatorId, docId, doc.version);
+    try {
+        await queueIngest(creatorId, docId, doc.version);
+    } catch (err) {
+        // No job: put the document back where a second confirm can move it (it is also safe to confirm again once `queued`).
+        await setStatus(creatorId, docId, 'uploading', null, ['queued']);
+        throw err;
+    }
     return (await getDocumentView(creatorId, docId))!;
 }
 
@@ -160,7 +171,14 @@ export async function pasteText(creatorId: string, userId: string | null, input:
         storageRefusal(err);
     }
     await setStatus(creatorId, id, 'queued', null, ['uploading']);
-    await queueIngest(creatorId, id, 1);
+    try {
+        await queueIngest(creatorId, id, 1);
+    } catch (err) {
+        // Nothing will ever read this text: take the row and the file back, so the person is told and can try again.
+        await withTransaction((tx) => deleteDocumentRow(tx, creatorId, id));
+        await drainDeletions(10);
+        throw err;
+    }
     log('info', 'kb.text_added', { creator_id: creatorId, doc_id: id, size_est: bytes.length });
     return (await getDocumentView(creatorId, id))!;
 }

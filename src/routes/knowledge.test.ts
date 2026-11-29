@@ -71,7 +71,7 @@ describe('roles', () => {
         assert.equal((await call('GET', '/documents', 'viewer')).status, 200);
         assert.equal((await call('GET', `/documents/${id}`, 'viewer')).status, 200);
         assert.equal((await call('GET', `/documents/${id}/passages?filter=flagged`, 'viewer')).status, 200);
-        const search = await call('GET', '/search?q=workshop%20weeks', 'viewer');
+        const search = await call('POST', '/search', 'viewer', { q: 'workshop weeks' });
         assert.equal(search.status, 200);
         assert.equal(search.body.hits.length, 1);
         const passageId = search.body.hits[0].id;
@@ -114,6 +114,18 @@ describe('roles', () => {
         assert.equal((await call('POST', `/documents/${id}/review`, 'owner', { pii: 'confirm' })).status, 200);
         assert.equal((await call('PATCH', `/documents/${id}`, 'owner', { visibility: 'everyone' })).status, 400);
         assert.equal((await call('PATCH', `/documents/${id}`, 'owner', {})).status, 400);
+    });
+
+    it('searches with a POST body and never reads a question from the URL (request logs record URLs)', async () => {
+        await readyDoc();
+        const viaUrl = await call('GET', '/search?q=workshop%20weeks', 'viewer');
+        assert.equal(viaUrl.status, 0, 'there is no GET route for it');
+        const viaPost = await call('POST', '/search?q=ignored', 'viewer', { q: 'workshop weeks' });
+        assert.equal(viaPost.body.hits.length, 1);
+        const onlyUrl = await call('POST', '/search?q=workshop%20weeks', 'viewer', {});
+        assert.deepEqual(onlyUrl.body, { hits: [], words: 0 }, 'a question in the query string is not read');
+        assert.equal((await call('POST', '/search', 'viewer', { q: 7 })).body.words, 0);
+        assert.equal((await call('POST', '/search', 'viewer', undefined)).status, 200);
     });
 
     it('a request with no role at all is refused (no tenant role resolved)', async () => {
@@ -180,7 +192,7 @@ describe('what an answer carries', () => {
         const id = await readyDoc();
         const r = await call('DELETE', `/documents/${id}`, 'operator');
         assert.deepEqual(r.body, { deleted: true, passages: 1 });
-        assert.deepEqual((await call('GET', '/search?q=workshop%20weeks', 'viewer')).body.hits, []);
+        assert.deepEqual((await call('POST', '/search', 'viewer', { q: 'workshop weeks' })).body.hits, []);
     });
 });
 
@@ -206,7 +218,7 @@ describe('another workspace\'s id, and ids that are not ids', () => {
         assert.equal(JSON.stringify([[...db.docs.values()], db.chunks]), before);
         assert.deepEqual(store.signedDownloads, []);
         assert.deepEqual((await call('GET', '/documents', 'viewer')).body.documents, []);
-        assert.deepEqual((await call('GET', '/search?q=private%20plan', 'viewer')).body.hits, []);
+        assert.deepEqual((await call('POST', '/search', 'viewer', { q: 'private plan' })).body.hits, []);
     });
 
     it('is 404 for an id that is not a uuid, without touching the database', async () => {
