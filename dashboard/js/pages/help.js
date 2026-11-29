@@ -127,7 +127,18 @@ const HelpPage = {
      */
     articles() {
         const ctx = typeof App !== 'undefined' && App && typeof App.shellContext === 'function' ? App.shellContext() : null;
-        return this.allArticles().filter((a) => Shell.helpVisible(a.slug, ctx));
+        return this.allArticles().filter((a) => Shell.helpVisible(a.slug, ctx) && (!(a.sections || []).length || this.visibleSections(a, ctx).length));
+    },
+
+    /** The session's context, as `Shell` reads it: `null` (everything on) when the shell cannot say. */
+    sectionCtx() {
+        return typeof App !== 'undefined' && App && typeof App.shellContext === 'function' ? App.shellContext() : null;
+    },
+
+    /** The sections of an article this session may read (`Shell.sectionVisible`: the section's module and audience, R4-H7). */
+    visibleSections(article, ctx) {
+        const c = ctx === undefined ? this.sectionCtx() : ctx;
+        return ((article && article.sections) || []).filter((s) => Shell.sectionVisible(s, c));
     },
 
     groups() {
@@ -139,8 +150,14 @@ const HelpPage = {
         return this.articles().find((a) => a.slug === slug) || null;
     },
 
+    /** A section of the article THIS session can read, by id; a section it cannot read is `null` here (see `hiddenSectionOf`). */
     sectionOf(article, id) {
-        return (article && id && (article.sections || []).find((s) => s.id === id)) || null;
+        return (article && id && this.visibleSections(article).find((s) => s.id === id)) || null;
+    },
+
+    /** Is `id` a real section of the article that this session cannot read (its module is off, or it is the platform admin's)? */
+    hiddenSectionOf(article, id) {
+        return !!(article && id && (article.sections || []).some((s) => s.id === id) && !this.sectionOf(article, id));
     },
 
     body(section) {
@@ -186,7 +203,8 @@ const HelpPage = {
         const section = article ? this.sectionOf(article, r.section) : null;
         // `hidden`: the article exists, but about a module this workspace has not got (or the platform's): a note that says so, not "not found".
         const hidden = !!r.slug && !article && this.allArticles().some((a) => a.slug === r.slug);
-        return { article, section, missing: !!r.slug && !article, hidden };
+        // `sectionHidden`: the article is here, the section is real, but not this workspace's or this role's: the article's top and one line.
+        return { article, section, missing: !!r.slug && !article, hidden, sectionHidden: this.hiddenSectionOf(article, r.section) };
     },
 
     href(slug, section) {
@@ -225,6 +243,8 @@ const HelpPage = {
         const title = known ? esc(this.text(known.title)) : '';
         const text = label || title || esc(slug);
         if (!target) return text;
+        // A link to a section this session cannot read is its words too, like one to a hidden article.
+        if (this.hiddenSectionOf(target, section)) return text;
         const sec = this.sectionOf(target, section) ? section : '';
         return `<a class="help-inline-link" href="${this.href(slug, sec)}">${text}</a>`;
     },
@@ -292,7 +312,9 @@ const HelpPage = {
     /** One entry per article head (title + summary) and one per section, for this language. */
     searchIndex() {
         const lang = this.lang();
-        if (this._index && this._indexLang === lang) return this._index;
+        // The index holds only what this session may read, so a different workspace or role (or a session that has just changed) rebuilds it.
+        const who = this.indexKey(lang);
+        if (this._index && this._indexLang === who) return this._index;
         const entries = [];
         this.articles().forEach((a, order) => {
             const title = this.text(a.title);
@@ -303,7 +325,7 @@ const HelpPage = {
                 text: summary, titleNorm: this.normalizeMapped(title).norm,
                 summaryNorm: this.normalizeMapped(summary).norm, ...this.withNorm(head, summary),
             });
-            (a.sections || []).forEach((s) => {
+            this.visibleSections(a).forEach((s) => {
                 const sectionTitle = this.text(s.title);
                 const bodyText = this.blockText(this.body(s));
                 entries.push({
@@ -314,8 +336,14 @@ const HelpPage = {
             });
         });
         this._index = entries;
-        this._indexLang = lang;
+        this._indexLang = who;
         return entries;
+    },
+
+    /** What the search index depends on: the language and what the session can see. */
+    indexKey(lang) {
+        const c = Shell.resolve(this.sectionCtx());
+        return `${lang}|${c.admin ? 'admin' : 'user'}|${c.modules === null ? '*' : [...c.modules].sort().join(',')}`;
     },
 
     /** `all` is what a match is looked for in; `text` is what a snippet is cut from. */
@@ -440,6 +468,7 @@ const HelpPage = {
     /** App calls this for a hash change inside the page instead of re-rendering it. */
     onHashChange() {
         const previous = this.route.slug;
+        const hadNotice = this.resolve().sectionHidden;
         this.route = this.parseRoute(location.hash);
         if (!document.getElementById('help-layout')) {
             this.render();
@@ -447,6 +476,9 @@ const HelpPage = {
         }
         if (this.route.slug !== previous) {
             this.paintList();
+            this.paintMain();
+        } else if (hadNotice !== this.resolve().sectionHidden) {
+            // The same article, but the line about a section this workspace does not use came or went.
             this.paintMain();
         }
         this.afterRoute({ initial: false });
@@ -588,7 +620,7 @@ const HelpPage = {
     },
 
     articleMarkup(article) {
-        const sections = article.sections || [];
+        const sections = this.visibleSections(article);
         const group = this.groups().find((g) => g.id === article.group);
         return html`
             <article class="help-article surface" id="help-article" aria-labelledby="help-article-title">
@@ -598,6 +630,7 @@ const HelpPage = {
                     <h2 class="help-article-title" id="help-article-title" tabindex="-1">${this.text(article.title)}</h2>
                     <p class="help-lede">${this.text(article.summary)}</p>
                 </header>
+                ${this.resolve().sectionHidden && this.resolve().article === article ? html`<p class="help-notice" role="status">${this.text(((this.content() || {}).notices || {}).sectionHidden)}</p>` : ''}
                 ${sections.length > 1 ? html`
                     <nav class="help-toc" aria-labelledby="help-toc-title">
                         <h3 class="help-toc-title" id="help-toc-title">${t('help.toc')}</h3>

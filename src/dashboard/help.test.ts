@@ -902,3 +902,181 @@ describe('Help Center — today\'s names (HELP-L3)', () => {
         }
     });
 });
+
+describe('Help Center — sections follow the workspace\'s modules and the reader\'s role (R4-H7)', () => {
+    type Session = { modules: string[] | null; role: string; admin: boolean } | null;
+    const OWNER: Session = { modules: null, role: 'owner', admin: true };
+    // The QA company preset: inbox, keyword replies, DM assistant, scheduler, results. Not a platform admin.
+    const COMPANY: Session = { modules: ['inbox', 'keyword_replies', 'dm_assistant', 'scheduler', 'results'], role: 'owner', admin: false };
+
+    function as(session: Session, lang: 'ar' | 'en' = 'en', hash = '#/help') {
+        const s = load(lang, hash);
+        if (session) s.ctx.App.shellContext = () => session;
+        const page = s.run<Json>('HelpPage');
+        page.route = page.parseRoute(hash);
+        return { s, page };
+    }
+    const ids = (article: Json, page: Json): string[] => Array.from(page.visibleSections(article) as Json[], (x) => x.id as string);
+    const article = (s: Loaded, slug: string): Json => s.content.articles.find((a) => a.slug === slug)!;
+    /** The ids of the sections an article draws, read from the markup. */
+    const drawn = (markup: string): string[] => [...markup.matchAll(/<section class="help-section" id="help-s-([a-z-]+)"/g)].map((m) => m[1]!);
+    const toc = (markup: string): string[] => [...markup.matchAll(/class="help-toc-list"[\s\S]*?<\/ol>/g)].flatMap((m) => [...m[0].matchAll(/href="#\/help\/[a-z-]+#([a-z-]+)"/g)].map((x) => x[1]!));
+
+    it('the owner (every module, platform admin) sees every section of Troubleshooting, in the contents list too', () => {
+        const { s, page } = as(OWNER);
+        const t = article(s, 'troubleshooting');
+        const all = Array.from(t.sections as Json[], (x) => x.id as string);
+        const markup = page.articleMarkup(t).toString();
+        assert.deepEqual(drawn(markup), all);
+        assert.deepEqual(toc(markup), all);
+    });
+
+    it('a company sees Troubleshooting\'s first three sections only: DMs, publishing, failures', () => {
+        const { s, page } = as(COMPANY);
+        const t = article(s, 'troubleshooting');
+        const markup = page.articleMarkup(t).toString();
+        assert.deepEqual(drawn(markup), ['dms', 'publishing', 'failures']);
+        assert.deepEqual(toc(markup), ['dms', 'publishing', 'failures']);
+    });
+
+    it('a company sees none of the FAQ\'s Studio and TikTok groups; the owner sees all four', () => {
+        const c = as(COMPANY);
+        assert.deepEqual(drawn(c.page.articleMarkup(article(c.s, 'faq')).toString()), ['general', 'ai']);
+        const o = as(OWNER);
+        assert.deepEqual(drawn(o.page.articleMarkup(article(o.s, 'faq')).toString()), ['general', 'ai', 'studio', 'tiktok']);
+    });
+
+    it('the sections for the platform admin are hidden from a company and shown to the owner', () => {
+        for (const [slug, id] of [['troubleshooting', 'monitoring'], ['notifications', 'bot'], ['connect-meta', 'events-destination'], ['youtube', 'operator']] as const) {
+            const c = as(COMPANY);
+            assert.ok(!ids(article(c.s, slug), c.page).includes(id), `${slug}#${id} is the admin's`);
+            const o = as(OWNER);
+            assert.ok(ids(article(o.s, slug), o.page).includes(id), `${slug}#${id} for the admin`);
+            // A workspace with every module on, but a reader who is not the platform admin, still does not get it.
+            const staff = as({ modules: null, role: 'owner', admin: false });
+            assert.ok(!ids(article(staff.s, slug), staff.page).includes(id), `${slug}#${id} is not for a non-admin on an all-on workspace`);
+        }
+    });
+
+    it('"AI usage and costs" is a platform section: a company has no such article, the owner does, and Muse\'s two stay with the Muse module', () => {
+        const c = as(COMPANY);
+        assert.equal(c.page.articles().some((a: Json) => a.slug === 'ai-usage'), false);
+        assert.equal(c.page.article('ai-usage'), null);
+        const o = as(OWNER);
+        assert.equal(o.page.article('ai-usage') !== null, true);
+        const muse = as({ modules: [...COMPANY!.modules!, 'muse'], role: 'owner', admin: false });
+        assert.deepEqual(ids(article(muse.s, 'ai-usage'), muse.page), ['meta-vision', 'video-memory']);
+    });
+
+    it('fails open: with no session context at all, every section shows, as the platform admin\'s', () => {
+        const { s, page } = as(null);
+        const t = article(s, 'troubleshooting');
+        assert.deepEqual(ids(t, page), Array.from(t.sections as Json[], (x) => x.id as string));
+        assert.equal(page.articles().length, s.content.articles.length);
+    });
+
+    it('fails open on modules: a session that names none shows every module\'s section, but never the platform admin\'s to a non-admin', () => {
+        const { s, page } = as({ modules: null, role: 'owner', admin: false });
+        const t = article(s, 'troubleshooting');
+        assert.deepEqual(ids(t, page), ['dms', 'publishing', 'failures', 'worker', 'indexing', 'generation', 'rendering', 'tiktok']);
+    });
+
+    for (const lang of ['en', 'ar'] as const) {
+        it(`#/help/troubleshooting#worker in a company lands on the article's top with one line, not a dead anchor (${lang})`, () => {
+            const { s, page } = as(COMPANY, lang, '#/help/troubleshooting#worker');
+            const resolved = page.resolve();
+            assert.equal(resolved.article?.slug, 'troubleshooting');
+            assert.equal(resolved.section, null);
+            assert.equal(resolved.sectionHidden, true);
+            assert.equal(page.routeTarget(page.route), 'help-article-title');
+            const markup = page.articleMarkup(resolved.article).toString();
+            const line = lang === 'en' ? 'That part of Help is not used in this workspace.' : 'هذا الجزء من المساعدة لا يُستخدم في مساحة العمل هذه.';
+            assert.ok(markup.includes(line));
+            assert.equal(markup.includes('id="help-s-worker"'), false);
+            assert.equal(page.view(), 'article');
+            void s;
+        });
+    }
+
+    it('the line is shown only for a hidden section: the owner lands on the section, and a section a company has shows no line', () => {
+        const o = as(OWNER, 'en', '#/help/troubleshooting#worker');
+        assert.equal(o.page.resolve().section?.id, 'worker');
+        assert.equal(o.page.articleMarkup(o.page.resolve().article).toString().includes('not used in this workspace'), false);
+        const c = as(COMPANY, 'en', '#/help/troubleshooting#dms');
+        assert.equal(c.page.articleMarkup(c.page.resolve().article).toString().includes('not used in this workspace'), false);
+        assert.equal(c.page.routeTarget(c.page.route), 'help-s-dms');
+        // A typo in the section is not "hidden": it lands on the top without the line, as before.
+        const typo = as(COMPANY, 'en', '#/help/troubleshooting#nope');
+        assert.equal(typo.page.resolve().sectionHidden, false);
+    });
+
+    it('a [[link]] to a hidden section is its words, not a link; a visible one still links', () => {
+        const c = as(COMPANY);
+        const hidden = String(c.page.linkHtml('troubleshooting', 'worker', ''));
+        assert.equal(hidden.includes('<a '), false);
+        assert.match(String(c.page.linkHtml('troubleshooting', 'dms', '')), /href="#\/help\/troubleshooting#dms"/);
+        const o = as(OWNER);
+        assert.match(String(o.page.linkHtml('troubleshooting', 'worker', '')), /href="#\/help\/troubleshooting#worker"/);
+    });
+
+    it('search never finds text of a hidden section for a company, and the owner still does', () => {
+        // "Watch folder"-style words that only a Studio section of Troubleshooting says: pick them from the section itself.
+        const o = as(OWNER);
+        const t = article(o.s, 'troubleshooting');
+        const worker = t.sections.find((x: Json) => x.id === 'worker');
+        const probe = o.page.blockText(o.page.body(worker)).split(' ').filter((w: string) => /^[A-Za-z]{9,}$/.test(w))[0] as string;
+        assert.ok(probe, 'the worker section has a long Latin word to search for');
+        const inTroubleshooting = (page: Json, q: string): Json[] => page.search(q).filter((r: Json) => r.slug === 'troubleshooting' && r.section === 'worker');
+        assert.ok(inTroubleshooting(o.page, probe).length > 0, `the owner finds "${probe}" in troubleshooting#worker`);
+        const c = as(COMPANY);
+        assert.equal(inTroubleshooting(c.page, probe).length, 0);
+        assert.equal(c.page.search(probe).some((r: Json) => r.href.includes('troubleshooting#worker')), false);
+        const entries = Array.from((c.page.searchIndex() as Json[]).filter((e) => e.slug === 'troubleshooting'), (e) => e.section as string);
+        assert.deepEqual(entries, ['', 'dms', 'publishing', 'failures']);
+    });
+
+    it('search never lists an article whose every section is hidden (AI usage for a company), and the index follows the session', () => {
+        const o = as(OWNER);
+        const hit = o.page.search('Gemini quota').map((r: Json) => r.slug);
+        assert.ok(hit.includes('ai-usage'));
+        const c = as(COMPANY);
+        assert.equal(c.page.search('Gemini quota').some((r: Json) => r.slug === 'ai-usage'), false);
+        assert.equal(c.page.searchIndex().some((e: Json) => e.slug === 'ai-usage'), false);
+        // The same page object, the session changes (an admin acts as a company workspace): the index is rebuilt, not reused.
+        const swap = as(OWNER);
+        swap.page.searchIndex();
+        swap.s.ctx.App.shellContext = () => COMPANY;
+        assert.equal(swap.page.searchIndex().some((e: Json) => e.slug === 'ai-usage'), false);
+    });
+
+    it('lists no article whose every section is hidden, in the front page list either', () => {
+        const c = as(COMPANY);
+        const list = c.page.listMarkup().toString();
+        assert.equal(list.includes('href="#/help/ai-usage"'), false);
+        assert.ok(list.includes('href="#/help/troubleshooting"'));
+        const o = as(OWNER);
+        assert.ok(o.page.listMarkup().toString().includes('href="#/help/ai-usage"'));
+    });
+
+    it('every tag names a real module or the platform admin: an unknown one fails here', () => {
+        const s = load('en');
+        const known = new Set(readFileSync('src/services/modules.ts', 'utf8').match(/MODULE_IDS = \[([\s\S]*?)\] as const/)![1]!.match(/'([a-z_]+)'/g)!.map((m) => m.replace(/'/g, '')));
+        const audiences: string[] = s.run('Shell.HELP_AUDIENCES');
+        let tagged = 0;
+        for (const a of s.content.articles) {
+            for (const section of a.sections as Json[]) {
+                if (section.module !== undefined) { tagged++; assert.ok(known.has(section.module), `${a.slug}#${section.id}: unknown module ${section.module}`); }
+                if (section.audience !== undefined) { tagged++; assert.ok(audiences.includes(section.audience), `${a.slug}#${section.id}: unknown audience ${section.audience}`); }
+                for (const key of Object.keys(section)) assert.ok(['id', 'title', 'body', 'module', 'audience'].includes(key), `${a.slug}#${section.id}: unknown field ${key}`);
+            }
+        }
+        assert.equal(tagged, 19);
+    });
+
+    it('the notice is in both languages', () => {
+        const s = load('en');
+        const n = (s.content as Json).notices.sectionHidden;
+        assert.equal(n.en, 'That part of Help is not used in this workspace.');
+        assert.equal(n.ar, 'هذا الجزء من المساعدة لا يُستخدم في مساحة العمل هذه.');
+    });
+});

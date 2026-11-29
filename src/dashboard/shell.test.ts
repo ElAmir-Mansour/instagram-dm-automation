@@ -258,13 +258,15 @@ describe('shell: Help follows the modules', () => {
         return { h, Help };
     }
     const OFF_FOR_COMPANY = ['growth', 'seo', 'tiktok', 'youtube', 'whatsapp', 'ads', 'studio', 'worker', 'library', 'create', 'studio-schedule', 'studio-settings', 'monteur', 'infographics', 'brand', 'explainers'];
+    // R4-H7: every section of 'ai-usage' is the platform admin's or Muse's, so a company workspace has no such article either.
+    const NO_SECTION_FOR_COMPANY = ['ai-usage'];
 
     it('hides the 16 articles of the modules a company workspace has not got, and the platform’s for a non-admin', () => {
         const { Help } = help(COMPANY, false);
         const shown = Help.articles().map((a: Json) => a.slug);
         const all = Help.allArticles().map((a: Json) => a.slug);
-        assert.deepEqual(plain(all.filter((s: string) => !shown.includes(s)).sort()), [...OFF_FOR_COMPANY, 'media-storage', 'workspaces'].sort());
-        assert.equal(shown.length, 31 - 18);
+        assert.deepEqual(plain(all.filter((s: string) => !shown.includes(s)).sort()), [...OFF_FOR_COMPANY, ...NO_SECTION_FOR_COMPANY, 'media-storage', 'workspaces'].sort());
+        assert.equal(shown.length, 31 - 19);
     });
 
     it('shows the platform’s articles to the admin even on a company workspace', () => {
@@ -301,6 +303,21 @@ describe('shell: Help follows the modules', () => {
         assert.equal(hidden.includes('<a '), false);
         assert.ok(hidden.length > 0);
         assert.match(String(Help.linkHtml('inbox', '', '')), /<a class="help-inline-link" href="#\/help\/inbox">/);
+    });
+
+    it('Shell.sectionVisible: a module hides a section when it is off, the platform_admin audience hides it from a non-admin, no modules fails open', () => {
+        const { Shell } = shellOf();
+        const S = (section: Json, modules: string[] | null, admin: boolean): boolean => Shell.sectionVisible(section, plain({ modules, role: 'owner', admin }));
+        assert.equal(S({}, COMPANY, false), true, 'an unmarked section is everyone\'s');
+        assert.equal(S({ module: 'studio' }, COMPANY, false), false);
+        assert.equal(S({ module: 'studio' }, ALL, false), true);
+        assert.equal(S({ module: 'studio' }, null, false), true, 'no modules: everything on');
+        assert.equal(S({ audience: 'platform_admin' }, ALL, false), false);
+        assert.equal(S({ audience: 'platform_admin' }, COMPANY, true), true);
+        assert.equal(S({ module: 'studio', audience: 'platform_admin' }, COMPANY, true), false, 'both must hold');
+        assert.equal(Shell.sectionVisible({ module: 'studio' }, null), true, 'no context at all: everything on');
+        assert.equal(Shell.sectionVisible({ audience: 'platform_admin' }, null), true);
+        assert.equal(Shell.sectionVisible(null, null), false);
     });
 
     it('has every mapped article, and every note, in both languages', () => {
