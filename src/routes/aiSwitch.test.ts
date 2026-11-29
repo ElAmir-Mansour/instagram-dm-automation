@@ -28,7 +28,7 @@ import type { CreatorProfile } from '../services/profile/types.js';
 interface Layer { route?: { path: string; methods: Record<string, boolean>; stack: { handle: any }[] } }
 interface Reply { status: number; body: any }
 
-async function run(method: 'get' | 'post', routePath: string, body: unknown = {}, tenant = NEWCOMER): Promise<Reply> {
+async function run(method: 'get' | 'post', routePath: string, body: unknown = {}, tenant = NEWCOMER, role: 'user' | 'platform_admin' = 'user'): Promise<Reply> {
     const layer = (apiRouter as unknown as { stack: Layer[] }).stack.find((l) => l.route?.path === routePath && l.route.methods[method]);
     assert.ok(layer, `${method.toUpperCase()} ${routePath} must be mounted`);
     const reply: Reply = { status: 200, body: null };
@@ -40,7 +40,7 @@ async function run(method: 'get' | 'post', routePath: string, body: unknown = {}
     } as unknown as Response;
     const req = {
         method: method.toUpperCase(), originalUrl: routePath, params: {}, query: {}, headers: {}, body,
-        session: { userId: NEW_OWNER_USER, role: 'user', tenantId: tenant }, tenantRole: 'owner',
+        session: { userId: NEW_OWNER_USER, role, tenantId: tenant }, tenantRole: 'owner',
     } as unknown as Request;
     for (const inner of layer!.route!.stack) {
         let advanced = false;
@@ -174,7 +174,7 @@ describe('POST /settings/ai/active', () => {
 });
 
 describe('POST /settings/ai from a page that hides the engine controls (R1-A2)', () => {
-    const save = (body: Record<string, unknown>) => run('post', '/settings/ai', { system_prompt: 'New prompt', knowledge_base: 'New knowledge', is_active: false, ...body });
+    const save = (body: Record<string, unknown>, role: 'user' | 'platform_admin' = 'user') => run('post', '/settings/ai', { system_prompt: 'New prompt', knowledge_base: 'New knowledge', is_active: false, ...body }, NEWCOMER, role);
 
     it('keeps the stored model, temperature, engine and fallback when the body names none of them, and writes the texts and the switch', async () => {
         finished();
@@ -189,9 +189,17 @@ describe('POST /settings/ai from a page that hides the engine controls (R1-A2)',
     it('still writes the model and the temperature when the body names them: the platform admin\'s save is what it always was', async () => {
         finished();
         agents.set(NEWCOMER, { ...STORED, is_active: false });
-        const reply = await save({ model: 'gemini-3.8-flash', temperature: 0.1, engine: 'gemini', gemini_fallback: true });
+        const reply = await save({ model: 'gemini-3.8-flash', temperature: 0.1, engine: 'gemini', gemini_fallback: true }, 'platform_admin');
         assert.equal(reply.status, 200, JSON.stringify(reply.body));
         assert.deepEqual(agents.get(NEWCOMER), { ...STORED, system_prompt: 'New prompt', knowledge_base: 'New knowledge', is_active: false, model: 'gemini-3.8-flash', temperature: 0.1, engine: 'gemini', gemini_fallback: true });
+    });
+
+    it('drops them from anyone else\'s save, a tab opened before the deploy included: the texts save, the engine stays', async () => {
+        finished();
+        agents.set(NEWCOMER, { ...STORED, is_active: false });
+        const reply = await save({ model: 'gemini-3.8-flash', temperature: 0.1, engine: 'gemini', gemini_fallback: true });
+        assert.equal(reply.status, 200, JSON.stringify(reply.body));
+        assert.deepEqual(agents.get(NEWCOMER), { ...STORED, system_prompt: 'New prompt', knowledge_base: 'New knowledge', is_active: false });
     });
 
     it('answers with who answers after the save, so the status line repaints', async () => {

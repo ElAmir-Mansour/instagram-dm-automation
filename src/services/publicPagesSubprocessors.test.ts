@@ -111,7 +111,7 @@ describe('/privacy — the AI providers are named as sub-processors, in both lan
         assert.ok(en.includes('How Groq handles API data'));
         const ar = words(li(block.ar));
         assert.ok(ar.includes('تشغّل النموذج المفتوح الذي يختاره المُشغّل (مثل gpt-oss من OpenAI) على عتادها الخاص.'));
-        assert.ok(ar.includes('لا تحتفظ بأي طلب افتراضياً، وقد تسجّل طلباً مدةً أقصاها 30 يوماً للتحقق من عطل أو من إساءة استخدام.'));
+        assert.ok(ar.includes('لا تحتفظ بأي طلب افتراضيًا، وقد تسجّل طلبًا مدةً أقصاها 30 يومًا للتحقق من عطل أو من إساءة استخدام.'));
         assert.ok(ar.includes('كيف تتعامل Groq مع بيانات الواجهة البرمجية'));
         // Every Latin name in the Arabic entry sits in its own <bdi>, as the neighbouring entries do, or the punctuation around it reorders.
         const arRaw = li(block.ar);
@@ -120,7 +120,7 @@ describe('/privacy — the AI providers are named as sub-processors, in both lan
 
     it('says they are used only when the operator has added a key and left the provider on, and that until then nothing reaches them', () => {
         assert.ok(words(block.en).includes('None of them is used unless the operator has added its key and left it switched on; until then nothing reaches it.'));
-        assert.ok(words(block.ar).includes('لا يُستخدم أيٌّ منهم إلا إن أضاف المُشغّل مفتاحه وأبقاه مفعّلاً، وما لم يفعل ذلك لا يصله شيء.'));
+        assert.ok(words(block.ar).includes('لا يُستخدم أيٌّ منهم إلا إن أضاف المُشغّل مفتاحه وأبقاه مفعّلًا، وما لم يفعل ذلك لا يصله شيء.'));
     });
 
     it('says what is sent (the account owner\'s profile and content, to write a draft) and what is not (anything else about people who comment or message)', () => {
@@ -136,7 +136,7 @@ describe('/privacy — the AI providers are named as sub-processors, in both lan
         assert.ok(words(block.en).includes('where the operator chooses, the replies to its direct messages (section 3)'));
         assert.ok(words(block.en).includes('When the operator has a provider write an account\'s direct-message replies, the text of the conversation is sent to that provider too, exactly as section 3 describes'));
         assert.ok(words(block.ar).includes('والردودَ على رسائله الخاصة حيث يختار المُشغّل ذلك (القسم 3)'));
-        assert.ok(words(block.ar).includes('وحين يجعل المُشغّل أحد المزوّدين يكتب ردود حسابٍ على رسائله الخاصة، يُرسَل نصّ المحادثة إلى ذلك المزوّد أيضاً، على النحو الموضّح في القسم 3 تماماً'));
+        assert.ok(words(block.ar).includes('وحين يجعل المُشغّل أحد المزوّدين يكتب ردود حسابٍ على رسائله الخاصة، يُرسَل نصّ المحادثة إلى ذلك المزوّد أيضًا، على النحو الموضّح في القسم 3 تمامًا'));
         assert.ok(privacy.en.includes('id="gemini-en"') && privacy.ar.includes('id="gemini-ar"'), 'and section 3 is there');
     });
 
@@ -153,11 +153,11 @@ describe('/privacy — the AI providers are named as sub-processors, in both lan
         assert.ok(en.includes('Your username, your account ID and the conversation ID are not sent to it either.'));
         assert.ok(en.includes('If that provider cannot answer, the reply may be written by Gemini as described above.'));
         const ar = words(between(privacy.ar, '<h2 id="gemini-ar">', '<h2 id="retention-ar">'));
-        assert.ok(ar.includes('يُرسَل افتراضياً نصّ رسالتك وآخر ثماني رسائل من المحادثة'));
-        assert.ok(ar.includes('والحساب الذي يستخدم وضع المبيعات في الأداة تُكتب ردوده بهذه الطريقة دائماً'));
-        assert.ok(ar.includes('نصّ رسالتك وما يصل إلى آخر اثنتي عشرة رسالة من المحادثة، مع اتجاه كل رسالة، إلى ذلك المزوّد بدلاً من جوجل'));
+        assert.ok(ar.includes('يُرسَل افتراضيًا نصّ رسالتك وآخر ثماني رسائل من المحادثة'));
+        assert.ok(ar.includes('والحساب الذي يستخدم وضع المبيعات في الأداة تُكتب ردوده بهذه الطريقة دائمًا'));
+        assert.ok(ar.includes('نصّ رسالتك وما يصل إلى آخر اثنتي عشرة رسالة من المحادثة، مع اتجاه كل رسالة، إلى ذلك المزوّد بدلًا من جوجل'));
         assert.ok(ar.includes('(الكلمة نفسها، لا تعليقك)'));
-        assert.ok(ar.includes('إلى ذلك المزوّد بدلاً من جوجل. وفي وضع المبيعات تُرسَل معها ملاحظات عن المحادثة نفسها'));
+        assert.ok(ar.includes('إلى ذلك المزوّد بدلًا من جوجل. وفي وضع المبيعات تُرسَل معها ملاحظات عن المحادثة نفسها'));
         assert.ok(ar.includes('وإن جئتَ من أحد إعلانات الحساب وشغّل صاحب الحساب «أعطِ المساعد سياق الإعلان»، فاسمُ ذلك الإعلان وعرضُه ونصُّه (القسم 1)'));
         assert.ok(ar.includes('ولا يُرسَل إليه كذلك اسمك ولا معرّف حسابك ولا معرّف المحادثة.'));
         assert.ok(ar.includes('وإن تعذّر على ذلك المزوّد الردّ، فقد يكتب الردَّ «جيميناي» كما سبق.'));
@@ -231,9 +231,9 @@ describe('/data-deletion — the same providers are named among what deletion ca
         assert.ok(en.includes('Nothing else about people who comment or message on Instagram or Facebook is sent to them'));
         const ar = words(section5.ar);
         for (const name of ['Anthropic', 'OpenAI', 'Gemini', 'OpenRouter', 'Groq', 'ميتا (Muse)']) assert.ok(ar.includes(name), name);
-        assert.ok(ar.includes('إن كنتَ صاحب حساب وفعّل مُشغّل الأداة مزوّداً'));
+        assert.ok(ar.includes('إن كنتَ صاحب حساب وفعّل مُشغّل الأداة مزوّدًا'));
         assert.ok(ar.includes('ولا نستطيع حذفها نيابةً عنك'));
-        assert.ok(ar.includes('فقد وصل نصّ محادثتك إلى ذلك المزوّد بدلاً من جوجل (القسم 3 من سياسة الخصوصية)'));
+        assert.ok(ar.includes('فقد وصل نصّ محادثتك إلى ذلك المزوّد بدلًا من جوجل (القسم 3 من سياسة الخصوصية)'));
         assert.ok(ar.includes('ولا يصلهم شيء غير ذلك عمّن يعلّق أو يراسل على إنستجرام أو فيسبوك'));
     });
 
@@ -275,7 +275,7 @@ describe('/privacy and /data-deletion — the alerts the operator gets when a co
         assert.ok(ar.includes('ولا يحدث ذلك إلا في المحادثات مع حسابه هو، وإلا إن فعّل التنبيهات.'));
         assert.ok(ar.includes('والتنبيه رسالة على تيليجرام و/أو بريد إلكتروني يُرسَل عبر Resend (القسم 5).'));
         assert.ok(ar.includes('يُذكر فيه اسم المستخدم الخاص بك، أو آخر أربعة أحرف من معرّف حسابك إن لم يكن لدينا اسم مستخدم لك، وما يصل إلى 200 حرف من آخر رسالة كتبتَها، وتُستبدَل الروابط فيها بـ«[link]».'));
-        assert.ok(ar.includes('ويُذكر فيه أيضاً سبب الحاجة إلى شخص، والوقت الباقي من نافذة الردّ لدى ميتا، ورابط إلى المحادثة في لوحة التحكم.'));
+        assert.ok(ar.includes('ويُذكر فيه أيضًا سبب الحاجة إلى شخص، والوقت الباقي من نافذة الردّ لدى ميتا، ورابط إلى المحادثة في لوحة التحكم.'));
         // Every Latin word in the Arabic paragraph sits in its own <bdi>, or the punctuation around it reorders.
         const arRaw = between(privacy.ar, '<h2 id="gemini-ar">', '<h2 id="retention-ar">');
         for (const latin of ['Resend', '[link]']) assert.ok(arRaw.includes(`<bdi lang="en" dir="ltr">${latin}</bdi>`), latin);
@@ -283,9 +283,9 @@ describe('/privacy and /data-deletion — the alerts the operator gets when a co
 
     it('keeps the ads alerts\' promise and says these alerts are not those: the ads alerts carry nothing about a customer', () => {
         assert.ok(words(privacy.en).includes('It never contains customer data or card data.'));
-        assert.ok(words(privacy.ar).includes('ولا يحوي أبداً بيانات عملاء ولا بيانات بطاقات.'));
+        assert.ok(words(privacy.ar).includes('ولا يحوي أبدًا بيانات عملاء ولا بيانات بطاقات.'));
         assert.ok(section3.en.includes('These alerts are not the ads alerts in section 1, which contain nothing about you.'));
-        assert.ok(section3.ar.includes('وهذه التنبيهات غير تنبيهات الإعلانات الموصوفة في القسم 1، التي لا تحتوي شيئاً عنك.'));
+        assert.ok(section3.ar.includes('وهذه التنبيهات غير تنبيهات الإعلانات الموصوفة في القسم 1، التي لا تحتوي شيئًا عنك.'));
     });
 
     it('names Resend and Telegram in section 5, after the hosts and before the AI providers, each with its own policy, opened safely', () => {
@@ -412,13 +412,13 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
             'The account owner\'s own reels: a model watches each one, to build the video library described in section 1.',
         );
         has(words(meta.ar),
-            'يستطيع مُشغّل الأداة (القسم 9) أن يفعّل نماذج الذكاء الاصطناعي من ميتا، واسمها Muse، مزوّداً من المزوّدين المذكورين في القسم 5، ثم يستطيع صاحب الحساب أن يفعّل للحساب الميزات التالية.',
+            'يستطيع مُشغّل الأداة (القسم 9) أن يفعّل نماذج الذكاء الاصطناعي من ميتا، واسمها Muse، مزوّدًا من المزوّدين المذكورين في القسم 5، ثم يستطيع صاحب الحساب أن يفعّل للحساب الميزات التالية.',
             'وكل ميزة منها متوقفة ما لم تُشغَّل.',
             'قد تُعالَج نصوص الرسائل الخاصة والوسائط التي يرسلها الناس بنماذج الذكاء الاصطناعي من ميتا (Muse)',
-            'الرسائل الخاصة: يُرسَل نصّ رسالتك وما سبقها من رسائل المحادثة إلى نماذج ميتا لتكتب الردّ بدلاً من جوجل، على النحو الموضّح أعلاه لأي مزوّد.',
-            'الصور ومقاطع الفيديو والمنشورات والريلز والقصص المُشارَكة، والردود على قصص الحساب، والقصص التي يُذكر فيها الحساب (للرسائل الخاصة على إنستجرام فقط، لا ماسنجر): ينظر نموذجٌ في الملف ويصفه، ليكون الردّ عمّا أرسلتَه بدلاً من أن يطلب منك كتابته من جديد.',
+            'الرسائل الخاصة: يُرسَل نصّ رسالتك وما سبقها من رسائل المحادثة إلى نماذج ميتا لتكتب الردّ بدلًا من جوجل، على النحو الموضّح أعلاه لأي مزوّد.',
+            'الصور ومقاطع الفيديو والمنشورات والريلز والقصص المُشارَكة، والردود على قصص الحساب، والقصص التي يُذكر فيها الحساب (للرسائل الخاصة على إنستجرام فقط، لا ماسنجر): ينظر نموذجٌ في الملف ويصفه، ليكون الردّ عمّا أرسلتَه بدلًا من أن يطلب منك كتابته من جديد.',
             'الرسائل الصوتية: تُحوَّل الرسالة الصوتية إلى نص بنموذج ميتا للكلام، ثم يُجاب عنه كما يُجاب عن رسالة مكتوبة.',
-            'ريلز صاحب الحساب نفسه: يشاهد نموذجٌ كلاً منها لبناء مكتبة الفيديوهات الموصوفة في القسم 1.',
+            'ريلز صاحب الحساب نفسه: يشاهد نموذجٌ كلًا منها لبناء مكتبة الفيديوهات الموصوفة في القسم 1.',
         );
         // Every Latin name in the Arabic block sits in its own <bdi>, as its neighbours do, or the punctuation around it reorders.
         for (const latin of ['Muse', 'Standard', 'Contributor']) assert.ok(meta.ar.includes(`<bdi lang="en" dir="ltr">${latin}</bdi>`), latin);
@@ -447,7 +447,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
         );
         has(words(meta.ar),
             'النماذج القياسية فقط. لا تستخدم الأداة إلا نماذج ميتا القياسية (Standard)، والمحتوى الذي تتلقّاه لا يُستخدم، بحسب ميتا، في تدريب نماذجها.',
-            'ولا تستخدم أبداً نماذج Contributor من ميتا، وهي التي قد تُدرَّب على ما تتلقّاه، لا مع شيء يرسله الناس ولا مع فيديوهات صاحب الحساب.',
+            'ولا تستخدم أبدًا نماذج Contributor من ميتا، وهي التي قد تُدرَّب على ما تتلقّاه، لا مع شيء يرسله الناس ولا مع فيديوهات صاحب الحساب.',
             'ولا يُرسَل إلى نماذج ميتا كذلك اسمك ولا معرّف حسابك ولا معرّف المحادثة.',
             'وما تحتفظ به ميتا نفسها ممّا يصلها تحكمه سياستها هي، ولا نستطيع حذفه نيابةً عنك.',
         );
@@ -457,7 +457,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
                 const text = words(doc);
                 const hits = [...text.matchAll(/Contributor/g)];
                 assert.equal(hits.length, name === 'privacy' ? 1 : 0, `${name} ${lang}`);
-                if (name === 'privacy') assert.ok(lang === 'ar' ? text.includes('ولا تستخدم أبداً نماذج Contributor') : text.includes('It never uses Meta\'s "Contributor" models'), lang);
+                if (name === 'privacy') assert.ok(lang === 'ar' ? text.includes('ولا تستخدم أبدًا نماذج Contributor') : text.includes('It never uses Meta\'s "Contributor" models'), lang);
             }
         }
     });
@@ -482,7 +482,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
         // The full stop right after "model" is the pin: any "except where …" clause would stand between them.
         has(en, 'Comment text is never sent to Google at all, and the comment path does not use an AI model.');
         const ar = words(between(privacy.ar, '<h2 id="gemini-ar">', '<h2 id="retention-ar">'));
-        has(ar, 'ونصوص التعليقات لا تُرسَل إلى جوجل إطلاقاً، ومسار التعليقات لا يستخدم نموذج ذكاء اصطناعي.');
+        has(ar, 'ونصوص التعليقات لا تُرسَل إلى جوجل إطلاقًا، ومسار التعليقات لا يستخدم نموذج ذكاء اصطناعي.');
     });
 
     it('NO page says Meta\'s models read comments: the Meta blocks do not mention comments at all, and no sentence on any page ties Meta\'s models to them', () => {
@@ -527,7 +527,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
         //    text Meta sends us.)
         const FORBIDDEN = {
             en: /reading of comments|comment reading|comment intent|text of comments|comments? (?:may|can) be read|comment you left|comments? on the account's own post/i,
-            ar: /قراءة ميتا للتعليقات|تعليق تركتَه|يقرأ نموذجٌ تعليقاً/,
+            ar: /قراءة ميتا للتعليقات|تعليق تركتَه|يقرأ نموذجٌ تعليقًا/,
         };
         for (const lang of ['ar', 'en'] as const) {
             for (const [name, doc] of [['privacy', privacy[lang]], ['data-deletion', deletion[lang]], ['terms', terms[lang]]] as const) {
@@ -555,7 +555,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
             'وهي للرسائل الخاصة على إنستجرام فقط (لا ماسنجر)، ومتوقفة ما لم تُشغَّل (القسم 3)',
             'يُنزَّل الملف ويُمرَّر إلى النموذج ثم يُتخلَّص منه: لا يُحفَظ.',
             'ويُخزَّن مع رسالتك وصفٌ قصير كتبه النموذج لما ظهر فيه، أو نصُّ ما قيل إن كانت رسالة صوتية، ليراه صاحب الحساب في صندوق رسائله وتأخذه الردود في الحسبان.',
-            'ويبقى ما دام نصّ الرسالة باقياً (القسم 4)، ويُحذف مع محادثتك إن طلبتَ حذفها.',
+            'ويبقى ما دام نصّ الرسالة باقيًا (القسم 4)، ويُحذف مع محادثتك إن طلبتَ حذفها.',
         );
         assert.ok(!words(dmList.en).includes('We do not copy the file itself.'), 'the old sentence is gone: the app does download the file, to pass it on');
     });
@@ -594,12 +594,12 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
         has(words(between(privacy.en, '<h2 id="purposes-en">', '<h2 id="gemini-en">')),
             'To understand the photos, videos, voice notes and shared posts you send, so that the reply is about what you actually sent, and, where the account owner has switched on the video library, to find the account owner\'s video that answers your question (section 3).');
         has(words(between(privacy.ar, '<h2 id="purposes-ar">', '<h2 id="gemini-ar">')),
-            'فهم الصور ومقاطع الفيديو والرسائل الصوتية والمنشورات المُشارَكة التي ترسلها، ليكون الردّ عمّا أرسلتَه فعلاً، وإيجاد فيديو صاحب الحساب الذي يجيب عن سؤالك إن شغّل مكتبة الفيديوهات (القسم 3).');
+            'فهم الصور ومقاطع الفيديو والرسائل الصوتية والمنشورات المُشارَكة التي ترسلها، ليكون الردّ عمّا أرسلتَه فعلًا، وإيجاد فيديو صاحب الحساب الذي يجيب عن سؤالك إن شغّل مكتبة الفيديوهات (القسم 3).');
         has(words(between(privacy.en, '<h2 id="retention-en">', '<h2 id="processors-en">')),
             'What an AI model understood of the media you sent — the short description, or the transcript of a voice note: kept with your message, so for as long as the message text above. The file itself is not kept.',
             'The video library — the notes about the account owner\'s own published reels: kept with the account, with no automatic expiry. The video files are not kept.');
         has(words(between(privacy.ar, '<h2 id="retention-ar">', '<h2 id="processors-ar">')),
-            'ما فهمه نموذج ذكاء اصطناعي ممّا أرسلتَه من وسائط — الوصف القصير، أو نصّ الرسالة الصوتية: يُخزَّن مع رسالتك، فيبقى ما دام نصّ الرسالة أعلاه باقياً. أمّا الملف نفسه فلا يُحفَظ.',
+            'ما فهمه نموذج ذكاء اصطناعي ممّا أرسلتَه من وسائط — الوصف القصير، أو نصّ الرسالة الصوتية: يُخزَّن مع رسالتك، فيبقى ما دام نصّ الرسالة أعلاه باقيًا. أمّا الملف نفسه فلا يُحفَظ.',
             'مكتبة الفيديوهات — ملاحظات عن الريلز التي نشرها صاحب الحساب نفسه: تبقى مع الحساب بلا مدة انتهاء تلقائية. ولا تُحفَظ ملفات الفيديو.');
         const services = {
             ar: between(privacy.ar, '<h2 id="processors-ar">', '<h3 id="ai-providers-ar">'),
@@ -626,7 +626,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
             'ولا تُستخدم إلا نماذجها القياسية (Standard)، والمحتوى الذي تتلقّاه لا يُستخدم، بحسب ميتا، في تدريب نماذجها.',
             'سياسة خصوصية ميتا');
         has(words(item(block.ar, '<strong><bdi lang="en" dir="ltr">Baseten</bdi></strong>')),
-            'Baseten — شريكنا في تشغيل النماذج. تشغّل نموذج ميتا المفتوح (Muse Spark Open) ليشاهد ريلز صاحب الحساب نفسه المنشورة، حيث يختار المُشغّل ذلك بدلاً من نماذج ميتا التي تشغّلها بنفسها.',
+            'Baseten — شريكنا في تشغيل النماذج. تشغّل نموذج ميتا المفتوح (Muse Spark Open) ليشاهد ريلز صاحب الحساب نفسه المنشورة، حيث يختار المُشغّل ذلك بدلًا من نماذج ميتا التي تشغّلها بنفسها.',
             'ولا تصل إليها أي بيانات عن رسالة أو تعليق أو متابع.',
             'سياسة خصوصية Baseten');
         assert.ok(!words(item(block.ar, '<strong><bdi lang="en" dir="ltr">Baseten</bdi></strong>')).includes('تدريب'), 'nothing about training for Baseten, in Arabic either');
@@ -638,7 +638,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
             'except what section 3 says Meta\'s AI models may also receive (the media people send); Baseten receives only the account owner\'s own reels.');
         has(words(block.ar),
             'ومن بينهم نماذج ميتا، وهي تقرأ كذلك الوسائط التي يرسلها الناس وريلز صاحب الحساب نفسه، ويشغّل Baseten نموذج ميتا المفتوح على تلك الريلز وحدها (القسمان 1 و3).',
-            'إلا ما يقول القسم 3 إن نماذج ميتا قد تتلقّاه أيضاً (الوسائط التي يرسلها الناس)، ولا يصل إلى Baseten إلا ريلز صاحب الحساب نفسه.');
+            'إلا ما يقول القسم 3 إن نماذج ميتا قد تتلقّاه أيضًا (الوسائط التي يرسلها الناس)، ولا يصل إلى Baseten إلا ريلز صاحب الحساب نفسه.');
         // The operator's own address stays the last entry, and the rule that none is used without a key is untouched.
         assert.ok(words(block.en).includes('None of them is used unless the operator has added its key and left it switched on; until then nothing reaches it.'));
     });
@@ -667,7 +667,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
             has(words(section1.en),
                 'If the account you messaged has switched on reading media with an AI model and you sent a photo, a video or a voice note, or shared a post, reel or story (Instagram only): a short description of it that the model wrote, or, for a voice note, a transcript of what was said, kept with your message. The file itself is not kept. That description or transcript is deleted with your conversation when you ask for it to be deleted (section 2).');
             has(words(section1.ar),
-                'إن شغّل الحساب الذي راسلتَه قراءة الوسائط بنموذج ذكاء اصطناعي وأرسلتَ صورة أو مقطع فيديو أو رسالة صوتية، أو شاركتَ منشوراً أو ريلاً أو قصة (على إنستجرام فقط): وصفٌ قصير لها كتبه النموذج، أو نصُّ ما قيل إن كانت رسالة صوتية، يُخزَّن مع رسالتك. أمّا الملف نفسه فلا يُحفَظ. ويُحذف هذا الوصف أو النص مع محادثتك حين تطلب حذفها (القسم 2).');
+                'إن شغّل الحساب الذي راسلتَه قراءة الوسائط بنموذج ذكاء اصطناعي وأرسلتَ صورة أو مقطع فيديو أو رسالة صوتية، أو شاركتَ منشورًا أو ريلًا أو قصة (على إنستجرام فقط): وصفٌ قصير لها كتبه النموذج، أو نصُّ ما قيل إن كانت رسالة صوتية، يُخزَّن مع رسالتك. أمّا الملف نفسه فلا يُحفَظ. ويُحذف هذا الوصف أو النص مع محادثتك حين تطلب حذفها (القسم 2).');
         });
 
         it('section 5 has a bullet for Meta\'s AI models, after the AI providers bullet and before the alerts: what may have reached them, that the file is not kept, whose copy is whose', () => {
@@ -689,7 +689,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
                 'ولا نحتفظ بالملف، بل بوصف قصير أو نص مكتوب فقط، نحذفه مع محادثتك.',
                 'ونسخة ميتا نفسها، إن وُجدت، تخضع لسياسة ميتا، ولا نستطيع حذفها نيابةً عنك.',
                 'وبحسب ميتا لا يُستخدم ما تتلقّاه نماذجها القياسية (Standard) في تدريب نماذجها، وهذه وحدها المستخدمة.',
-                'وإن كنتَ صاحب حساب، فقد تكون ريلزك المنشورة قد شاهدتها نماذج ميتا، أو نموذج ميتا المفتوح لدى شريكنا Baseten الذي لا يتلقّى غيرها؛ ونسخة Baseten تخضع لسياسته هو أيضاً.');
+                'وإن كنتَ صاحب حساب، فقد تكون ريلزك المنشورة قد شاهدتها نماذج ميتا، أو نموذج ميتا المفتوح لدى شريكنا Baseten الذي لا يتلقّى غيرها؛ ونسخة Baseten تخضع لسياسته هو أيضًا.');
             // The AI providers bullet stays true: it says what else is sent, and defers to the Meta bullet for the exception.
             has(words(section5.en), 'is sent to them, except what the next point describes for Meta\'s AI models.');
             has(words(section5.ar), 'إلا ما تصفه النقطة التالية لنماذج ميتا.');
@@ -707,7 +707,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
             has(words(service.en),
                 'Direct-message replies are written by an AI model, not a person: Google Gemini by default, or another AI provider the operator chooses. The providers are Anthropic (Claude), OpenAI, Google (Gemini), OpenRouter, Groq and Meta (Muse), and Baseten for your own reels only, or a service at an address the operator enters, and the privacy policy says what each one receives.');
             has(words(service.ar),
-                'الردود على الرسائل الخاصة يكتبها نموذج ذكاء اصطناعي، لا إنسان: Google Gemini افتراضياً، أو مزوّد ذكاء اصطناعي آخر يختاره المُشغّل. والمزوّدون هم Anthropic (Claude) وOpenAI وجوجل (Gemini) وOpenRouter وGroq وميتا (Muse)، وBaseten لريلزك أنت وحدها، أو خدمة بعنوان يحدّده المُشغّل. وتبيّن سياسة الخصوصية ما يتلقّاه كلٌّ منهم.');
+                'الردود على الرسائل الخاصة يكتبها نموذج ذكاء اصطناعي، لا إنسان: Google Gemini افتراضيًا، أو مزوّد ذكاء اصطناعي آخر يختاره المُشغّل. والمزوّدون هم Anthropic (Claude) وOpenAI وجوجل (Gemini) وOpenRouter وGroq وميتا (Muse)، وBaseten لريلزك أنت وحدها، أو خدمة بعنوان يحدّده المُشغّل. وتبيّن سياسة الخصوصية ما يتلقّاه كلٌّ منهم.');
             // The names are /privacy's own list, so the two pages cannot drift apart.
             const names = [...block.en.matchAll(/<li>\s*<strong>([\s\S]*?)<\/strong>/g)].map((m) => words(m[1]!).trim()).slice(0, 7);
             assert.deepEqual(names, ['Anthropic', 'OpenAI', 'Google', 'OpenRouter', 'Groq', 'Meta', 'Baseten']);
@@ -722,7 +722,7 @@ describe('/privacy, /data-deletion and /terms — Meta\'s AI models (Muse) and B
             has(words(service.en),
                 'Reads media and watches your reels, only if you switch it on: with Meta\'s AI models switched on for your account, the photos, videos, voice notes and shared posts and stories that people send you can be read, and your own published reels watched, so that the replies are about what people actually sent and to find the right video for a question. Meta\'s models, or Meta\'s open model run for us by Baseten, may watch the reels. All of this is off until you switch it on.');
             has(words(service.ar),
-                'قراءة الوسائط ومشاهدة ريلزك، إن شغّلتَ ذلك فقط: إن شغّلتَ نماذج ميتا للذكاء الاصطناعي لحسابك، فقد تُقرأ الصور ومقاطع الفيديو والرسائل الصوتية والمنشورات والقصص المُشارَكة التي يرسلها الناس إليك، وتُشاهَد ريلزك المنشورة، ليكون الردّ عمّا أرسلوه فعلاً ولإيجاد الفيديو المناسب لسؤالهم. وقد تشاهد الريلزَ نماذجُ ميتا أو نموذج ميتا المفتوح الذي يشغّله لنا Baseten. وكل ذلك متوقف إلى أن تشغّله.');
+                'قراءة الوسائط ومشاهدة ريلزك، إن شغّلتَ ذلك فقط: إن شغّلتَ نماذج ميتا للذكاء الاصطناعي لحسابك، فقد تُقرأ الصور ومقاطع الفيديو والرسائل الصوتية والمنشورات والقصص المُشارَكة التي يرسلها الناس إليك، وتُشاهَد ريلزك المنشورة، ليكون الردّ عمّا أرسلوه فعلًا ولإيجاد الفيديو المناسب لسؤالهم. وقد تشاهد الريلزَ نماذجُ ميتا أو نموذج ميتا المفتوح الذي يشغّله لنا Baseten. وكل ذلك متوقف إلى أن تشغّله.');
         });
 
         it('carries the new date in both languages, and the contents list is untouched (no new h2)', () => {

@@ -193,14 +193,14 @@ describe('/privacy', () => {
             assert.ok(en.includes(part), `en: ${part}`);
         }
         const ar = item('ar');
-        for (const part of ['رابطاً قصيراً على موقعنا', 'معاينة آلية', 'نوعاً عاماً للجهاز', 'لا نسجّل عنوان الاتصال', 'نصّ تعريف المتصفح الكامل']) {
+        for (const part of ['رابطًا قصيرًا على موقعنا', 'معاينة آلية', 'نوعًا عامًا للجهاز', 'لا نسجّل عنوان الاتصال', 'نصّ تعريف المتصفح الكامل']) {
             assert.ok(ar.includes(part), `ar: ${part}`);
         }
     });
 
     it('states the retention the sweep applies, so the page and the code cannot drift apart', () => {
         assert.match(item('en'), new RegExp(`deleted after ${LINK_CLICK_RETENTION_DAYS} days`));
-        assert.ok(item('ar').includes(`بعد ${LINK_CLICK_RETENTION_DAYS} يوماً`));
+        assert.ok(item('ar').includes(`بعد ${LINK_CLICK_RETENTION_DAYS} يومًا`));
     });
 
     it('says the link and its count go with the conversation, which is what the cascade in migration v38 does', () => {

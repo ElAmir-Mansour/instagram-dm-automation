@@ -4295,6 +4295,7 @@
     'posts.live.loading': 'جارٍ تحميل المنشورات المنشورة…',
     'posts.group.done': 'تمّ نشرها',
     'posts.mediaGone': 'لم تعد الوسائط محفوظة هنا',
+    'posts.slideRemoved': 'حُذفت',
     'posts.showLater': 'عرض {n} من المنشورات اللاحقة',
     'posts.showMore': 'عرض {n} أخرى',
     'posts.drawnOf': 'معروض {shown} من {total}',

@@ -792,13 +792,13 @@ const GrowthPage = {
         return n === null ? '—' : UI.formatNumber(n);
     },
 
-    /** "7 أيام" / "28 يوماً" / "28 days": Arabic counts days in three grammatical forms. */
+    /** "7 أيام" / "28 يومًا" / "28 days": Arabic counts days in three grammatical forms. */
     daysText(n) {
         const count = Number(n) || 0;
         return t('growth.days', { count, n: UI.formatNumber(count) });
     },
 
-    /** "12 منشوراً" / "12 posts". */
+    /** "12 منشورًا" / "12 posts". */
     postsText(n) {
         const count = Number(n) || 0;
         return t('growth.posts.count', { count, n: UI.formatNumber(count) });
