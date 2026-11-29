@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import vm from 'node:vm';
 import { loadDashboard, settle, type Json } from './_harness.js';
 
 const text = (markup: unknown): string => String(markup).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/[⁦⁧⁨⁩]/g, '').replace(/\s+/g, ' ').trim();
@@ -89,19 +90,67 @@ describe('Leads tab: unlocked (T175)', () => {
         page.destroy();
     });
 
-    it('the CSV link carries the filters and says the download is recorded', async () => {
-        const { h, page, screen, called } = await open();
-        assert.match(screen(), /id="adsleads-csv" href="\/api\/ads\/leads\.csv"/);
+    it('the CSV button downloads through the session with the filters, and says the download is recorded', async () => {
+        const downloads: Json[] = [];
+        const { h, page, screen } = await open({ api: { downloadAdsLeadsCsv: async (q: Json) => { downloads.push(JSON.parse(JSON.stringify(q))); return 'leads.csv'; } } });
+        assert.match(screen(), /<button[^>]*id="adsleads-csv"/);
+        assert.ok(!screen().includes('/api/ads/leads.csv'), 'no link to the file: a link sends no Authorization header');
         h.el('adsleads-filter-form').value = FORM;
         h.el('adsleads-filter-from').value = '2026-10-01';
         h.el('adsleads-filter-to').value = '2026-10-31';
         await page.filter();
         await settle();
-        assert.deepEqual(JSON.parse(JSON.stringify(called('getAdsLeads').at(-1)![1][0])), { formId: FORM, from: '2026-10-01', to: '2026-10-31' });
-        const href = /id="adsleads-csv" href="([^"]+)"/.exec(screen())![1]!.replace(/&amp;/g, '&');
-        assert.equal(href, `/api/ads/leads.csv?formId=${FORM}&from=2026-10-01&to=2026-10-31`);
+        await page.downloadCsv(h.el('adsleads-csv'));
+        assert.deepEqual(downloads, [{ formId: FORM, from: '2026-10-01', to: '2026-10-31' }]);
         assert.ok(text(screen()).includes(h.t('ads.leads.csvAudited')));
         page.destroy();
+    });
+
+    it('a refused download (the lock) is said in words, never the raw server text', async () => {
+        const { h, page } = await open({ api: { downloadAdsLeadsCsv: async () => { throw Object.assign(new Error('Lead ads are locked for this workspace until the platform admin records a legal sign-off.'), { status: 403, code: 'LOCKED_LEGAL' }); } } });
+        const toasts: Json[] = [];
+        h.UI.toast = (message: string, kind: string) => { toasts.push({ message, kind }); };
+        await page.downloadCsv(h.el('adsleads-csv'));
+        assert.equal(toasts.length, 1);
+        assert.equal(toasts[0]!.kind, 'error');
+        assert.equal(toasts[0]!.message, h.UI.errorText(Object.assign(new Error('Lead ads are locked for this workspace until the platform admin records a legal sign-off.'), { status: 403, code: 'LOCKED_LEGAL' })).sentence);
+        assert.ok(!String(toasts[0]!.message).includes('platform admin records'), 'the translated sentence, not the server text');
+        page.destroy();
+    });
+
+    it('API.download sends the token in the Authorization header, never in the address, and saves the blob', async () => {
+        const seen: Json[] = [];
+        const clicks: Json[] = [];
+        const revoked: string[] = [];
+        const link: Json = { click: () => clicks.push({ href: link.href, download: link.download }), remove: () => {} };
+        const reply = (ok: boolean, status: number, body: string) => ({
+            ok, status, text: async () => body, blob: async () => ({ size: 3 }),
+            headers: { get: (k: string) => (k.toLowerCase() === 'content-disposition' ? 'attachment; filename="leads-2026-10-22.csv"' : null) },
+        });
+        let next = reply(true, 200, '');
+        const ctx: Json = {
+            localStorage: { getItem: () => 'secret-session', setItem: () => {}, removeItem: () => {} },
+            window: {}, URLSearchParams, console, setTimeout: (fn: () => void) => fn(),
+            t: (k: string) => k,
+            URL: { createObjectURL: () => 'blob:x', revokeObjectURL: (u: string) => revoked.push(u) },
+            document: { createElement: () => link, body: { appendChild: () => {} } },
+            fetch: async (url: string, init: Json) => { seen.push({ url, headers: init.headers }); return next; },
+        };
+        vm.createContext(ctx);
+        vm.runInContext(readFileSync('dashboard/js/api.js', 'utf8'), ctx, { filename: 'dashboard/js/api.js' });
+        const api = vm.runInContext('API', ctx);
+        api.token = 'secret-session';
+        const name = await api.downloadAdsLeadsCsv({ formId: FORM, from: '2026-10-01' });
+        assert.equal(name, 'leads-2026-10-22.csv');
+        assert.equal(seen.length, 1);
+        assert.equal(seen[0]!.url, `/api/ads/leads.csv?formId=${FORM}&from=2026-10-01`);
+        assert.ok(!String(seen[0]!.url).includes('secret-session'), 'no token in the address');
+        assert.equal(JSON.parse(JSON.stringify(seen[0]!.headers)).Authorization, 'Bearer secret-session');
+        assert.deepEqual(clicks, [{ href: 'blob:x', download: 'leads-2026-10-22.csv' }]);
+        assert.deepEqual(revoked, ['blob:x']);
+        next = reply(false, 403, JSON.stringify({ error: 'Locked.', code: 'LOCKED_LEGAL' }));
+        await assert.rejects(() => api.downloadAdsLeadsCsv(), (e: Json) => e.status === 403 && e.code === 'LOCKED_LEGAL');
+        assert.equal(clicks.length, 1, 'a refusal saves nothing');
     });
 
     it('New form: one idempotency key per dialog, a restricted label refused here, the standard questions sent', async () => {

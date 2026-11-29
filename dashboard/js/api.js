@@ -435,6 +435,65 @@ const API = {
         window.location.href = `${API.baseUrl}/interactions/export?${query}`;
     },
 
+    /**
+     * A file download that needs the session (LEA-1): the request carries the Bearer token in its HEADER, the answer is read as a blob and
+     * saved through a temporary link. The token is never in a URL. A refusal is thrown like `API.request` throws it (status, code, body), so
+     * `UI.errorText` can say it. Returns the file name the server gave.
+     */
+    async download(path, fallbackName = 'download') {
+        const headers = {};
+        if (this.token) headers['Authorization'] = `Bearer ${this.token}`;
+        let res;
+        try {
+            res = await fetch(`${this.baseUrl}${path}`, { headers });
+        } catch (networkErr) {
+            const err = new Error(t('http.network'));
+            err.isNetworkError = true;
+            err.cause = networkErr;
+            throw err;
+        }
+        if (res.status === 401) {
+            const hadSession = !!this.token;
+            this.clearToken();
+            if (typeof App !== 'undefined') App.showLogin(hadSession ? t('http.sessionExpired') : '');
+            const err = new Error(t('http.sessionExpired'));
+            err.status = 401;
+            throw err;
+        }
+        if (!res.ok) {
+            const rawText = await res.text();
+            let body = null;
+            try { body = rawText ? JSON.parse(rawText) : null; } catch { body = null; }
+            const read = this.readError(body);
+            const err = new Error(read.message || this.describeHttpError(res.status, rawText));
+            err.status = res.status;
+            err.body = read.flat;
+            err.rawText = rawText;
+            if (read.code) err.code = read.code;
+            if (read.params) err.params = read.params;
+            throw err;
+        }
+        const disposition = res.headers && typeof res.headers.get === 'function' ? res.headers.get('Content-Disposition') : '';
+        const named = /filename="?([^";]+)"?/i.exec(disposition || '');
+        const name = named ? named[1] : fallbackName;
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return name;
+    },
+
+    /** The Leads CSV (owner only, audited by the server): `query` is `{ formId?, from?, to? }`. */
+    downloadAdsLeadsCsv: (query = {}) => {
+        const params = new URLSearchParams(query).toString();
+        return API.download(`/ads/leads.csv${params ? `?${params}` : ''}`, 'leads.csv');
+    },
+
     // Settings
     getTokenStatus: () => API.request('/settings/token/status'),
     updateToken: (token) => API.request('/settings/token', { method: 'POST', body: JSON.stringify({ token }) }),
