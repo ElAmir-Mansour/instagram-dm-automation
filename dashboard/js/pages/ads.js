@@ -284,6 +284,14 @@ const AdsPage = {
         return step.done ? 'done' : 'todo';
     },
 
+    /** The step's icon. Only icon names are returned here: the icon collector reads this method's return values (icons.test.ts). */
+    stepIcon(step) {
+        const state = this.stepState(step);
+        if (state === 'done') return 'check-circle';
+        if (state === 'unchecked') return 'help-circle';
+        return 'circle-dashed';
+    },
+
     /** The hint under a step that is not done, in the reader's language (a permissions hint names the scopes Meta calls missing). */
     stepHint(step) {
         const missing = Array.isArray(step.missing) ? step.missing.map((m) => `⁦${m}⁩`).join(', ') : '';
@@ -313,7 +321,7 @@ const AdsPage = {
             <ol class="ads-checklist ads-steps-list" id="ads-steps" aria-label="${t('ads.steps.label')}">
                 ${rows.map((step) => html`
                     <li class="ads-check ads-step ${this.stepState(step) === 'done' ? html.raw('ads-check--done') : ''}" data-step="${step.id}" data-state="${this.stepState(step)}" data-done="${this.stepState(step) === 'done' ? 'true' : 'false'}">
-                        <i data-lucide="${this.stepState(step) === 'done' ? 'check-circle' : (this.stepState(step) === 'unchecked' ? 'help-circle' : 'circle-dashed')}" aria-hidden="true"></i>
+                        <i data-lucide="${this.stepIcon(step)}" aria-hidden="true"></i>
                         <span class="ads-step-text">
                             <span>${t(`ads.step.${step.id}`)}</span>
                             ${this.stepState(step) !== 'done' && step.hintCode ? html`<span class="form-hint">${this.stepHint(step)}</span>` : ''}
