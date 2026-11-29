@@ -1177,6 +1177,11 @@
     'inbox.attach.open': 'Open',
 
     'ai.configTitle': 'Assistant configuration',
+    'ai.tabs.label': 'Sections of the assistant page',
+    'ai.tab.answers': 'Answers',
+    'ai.tab.test': 'Test',
+    'ai.tab.extras': 'Instagram extras',
+    'ai.tab.advanced': 'Advanced',
     'ai.readOnly': 'Your role is Viewer: you can read the DM assistant’s settings but not change them or test it.',
     'ai.enableTitle': 'The assistant answers DMs',
     'ai.enableDesc': 'Turn the assistant on or off for every incoming DM. It takes effect at once: you do not need to press Save.',

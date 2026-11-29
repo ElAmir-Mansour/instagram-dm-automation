@@ -123,6 +123,8 @@ async function open(setup: { lang?: Lang; role?: Role; view?: Json | null; rows?
     const page: Json = h.run('AiSettingsPage');
     // The list is folded until "Show the list" (UX U1, DW-A1); the suites about its rows start with it open, the new group below starts folded.
     if (!setup.folded) page.museLibState().listOpen = true;
+    // The library is asked for when Instagram extras is open (UX-4): these suites are about the library, so they start on that tab.
+    page._tab = 'extras';
     if (!setup.skipAdopt) page.adoptMuse(setup.view === undefined ? view() : setup.view);
     if (setup.wait !== false) await settle();
     return { h, page, calls, toasts, el: (id) => h.el(id), t: h.t, answers };
@@ -184,6 +186,7 @@ describe('video library: who sees it, and what it asks', () => {
         const o = await open({ rows: [item()] });
         o.page.destroy();
         assert.equal(o.page._museLib, undefined);
+        o.page._tab = 'extras';
         o.page.adoptMuse(view());
         await settle();
         assert.equal(called(o, 'getMuseLibrary').length, 2);

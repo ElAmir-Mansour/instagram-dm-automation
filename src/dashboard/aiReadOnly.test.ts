@@ -109,7 +109,9 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** Every control tag of the form and the sandbox, as written in the shell: `<input …>`, `<select …>`, `<textarea …>` and `<button …>`. */
 function controlsOf(shell: string): { id: string; tag: string }[] {
-    return [...shell.matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)].map((m) => ({ id: /\bid="([^"]*)"/.exec(m[0])?.[1] ?? '(no id)', tag: m[0] }));
+    // The section tabs (UX-4) are navigation, not controls of the agent: a viewer reads every section, so they stay live.
+    return [...shell.matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)].map((m) => ({ id: /\bid="([^"]*)"/.exec(m[0])?.[1] ?? '(no id)', tag: m[0] }))
+        .filter((c) => !/^ai-tab-/.test(c.id));
 }
 const isDisabled = (tag: string) => /\sdisabled(?=[\s>=])/.test(tag);
 const isReadOnly = (tag: string) => /\sreadonly(?=[\s>=])/.test(tag);

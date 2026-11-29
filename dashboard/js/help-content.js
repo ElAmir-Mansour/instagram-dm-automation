@@ -1006,7 +1006,7 @@ const HelpContent = {
                     title: { ar: 'تشغيله لأول مرة', en: 'Switching it on' },
                     body: {
                         ar: [
-                            'افتح **مساعد الرسائل**. مفتاح **المساعد يردّ على الرسائل الخاصة** في أعلى الصفحة يعمل في الحال: يُحفظ بمجرد أن تحرّكه، ويظهر لك زر تراجع عند إيقافه، والسطر تحته يقول من يجيب الآن وبأي نموذج. ثم اكتب **الشخصية والتعليمات** واضغط **احفظ التغييرات**: هذا وحده ما ينتظر الحفظ، ولا يحفظ المفتاحُ ما كتبته ولا يمحوه. لا يردّ المساعد على أحد ما دام المفتاح مطفأً، ولا قبل أن تحفظ أو تشغّله أول مرة. والمساحة التي ينشئها لك مشرف المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
+                            'افتح **مساعد الرسائل**. مفتاح **المساعد يردّ على الرسائل الخاصة** في أعلى الصفحة يعمل في الحال: يُحفظ بمجرد أن تحرّكه، ويظهر لك زر تراجع عند إيقافه، والسطر تحته يقول من يجيب الآن وبأي نموذج. وتحته أربعة أقسام: **الإجابات** و**الاختبار** و**إضافات إنستجرام** و**متقدّم** (الأخير لمشرف المنصة). ثم اكتب **الشخصية والتعليمات** في قسم **الإجابات** واضغط **احفظ التغييرات**: هذا وحده ما ينتظر الحفظ، ولا يحفظ المفتاحُ ما كتبته ولا يمحوه. لا يردّ المساعد على أحد ما دام المفتاح مطفأً، ولا قبل أن تحفظ أو تشغّله أول مرة. والمساحة التي ينشئها لك مشرف المنصة تبدأ ومساعدها مطفأ، وله شخصية مبدئية جاهزة تعدّلها.',
                             { dl: [
                                 ['**بضعة تفاصيل أولًا**', 'في مساحة جاءت من رابط دعوة ([[onboarding]]) تظهر هذه النافذة حال تشغيلك المساعد، وتسألك **متى يسلّمك المساعد المحادثة؟** و**ما يقوله عند التسليم**. اكتبهما واضغط **احفظ وتابع**. ولا تسألك عن شيء حفظته من قبل. وإن كنت مشغّلًا لا مالكًا يظهر لك تنبيه بأن مالك مساحة العمل وحده يستطيع أن يملأها.'],
                                 ['من يستطيع التغيير؟', 'المالك والمشغّل يغيّران ويجرّبان. ودور «مُطّلع» يقرأ الإعدادات فقط: الصناديق مقفلة والأزرار معطّلة.'],
@@ -1014,7 +1014,7 @@ const HelpContent = {
                             ] },
                         ],
                         en: [
-                            'Open **DM assistant**. The **The assistant answers DMs** switch at the top acts at once: it saves the moment you move it, you get an Undo when you turn it off, and the line under it says who answers now and with which model. Then write **Voice and instructions** and press **Save changes**: that is the only part that waits for Save, and the switch neither saves nor discards what you typed. The assistant answers nobody while the switch is off, or before you have saved or switched it on for the first time. A workspace the platform admin creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
+                            'Open **DM assistant**. The **The assistant answers DMs** switch at the top acts at once: it saves the moment you move it, you get an Undo when you turn it off, and the line under it says who answers now and with which model. The page has four sections under it: **Answers**, **Test**, **Instagram extras** and **Advanced** (the last is the platform admin\'s). Then write **Voice and instructions** in **Answers** and press **Save changes**: that is the only part that waits for Save, and the switch neither saves nor discards what you typed. The assistant answers nobody while the switch is off, or before you have saved or switched it on for the first time. A workspace the platform admin creates for you starts with the assistant switched off and a starter persona ready for you to edit.',
                             { dl: [
                                 ['**A few details first**', 'In a workspace that came from an invite link ([[onboarding]]) this window appears the first time you switch the assistant on. It asks **When should the assistant hand a chat to you?** and **What it says when it hands over**. Fill both in and press **Save and continue**. It never asks again about something you saved. If you are an Operator rather than the owner, you get a notice that only the workspace owner can fill it in.'],
                                 ['Who can change it', 'Owners and Operators can change the settings and run tests. A Viewer can read them: the boxes are locked and the buttons are off.'],
@@ -1052,7 +1052,7 @@ const HelpContent = {
                     title: { ar: 'محرّك الردّ والنموذج', en: 'The reply engine and the model' },
                     body: {
                         ar: [
-                            'هذه الضوابط لمشرف المنصة وحده، وتجدها مطوية تحت **المحرّك (متقدّم)**. أما غيره فيرى سطرًا واحدًا، «يجيب بـ»، يسمّي من يكتب الردود. و**محرّك الردّ** يحدد من يكتب الردود:',
+                            'هذه الضوابط لمشرف المنصة وحده، وتجدها في قسم **متقدّم** (**المحرّك (متقدّم)**). أما غيره فيرى سطرًا واحدًا، «يجيب بـ»، يسمّي من يكتب الردود. و**محرّك الردّ** يحدد من يكتب الردود:',
                             { dl: [
                                 ['**Gemini (الأصلي)**', 'الطريقة المعتادة، بنموذج Gemini الذي تختاره في **النموذج**. و**درجة الإبداع** من 0 (ثابت ومتوقع) إلى 1 (متنوّع).'],
                                 ['**مزوّدو الذكاء الاصطناعي**', 'يكتب الرد مزوّد أعدّه مشرف المنصة في **التشغيل** ← **مزوّدو الذكاء الاصطناعي**، في مسار «الردّ على الرسائل الخاصة»، وحدوده وميزانيته من هناك. وعندها يخصّ **النموذج** و**درجة الإبداع** الرجوع إلى Gemini فقط، وهما تحت **الاحتياطي (Gemini)**.'],
@@ -1061,7 +1061,7 @@ const HelpContent = {
                             { note: 'حدود Gemini، وخصوصية الخطة المجانية، شرحها في [[ai-usage]].' },
                         ],
                         en: [
-                            'These controls belong to the platform admin, folded under **Engine (advanced)**. Everyone else sees one line, “Answers with: …”, naming what writes the replies. The **Reply engine** decides who writes the replies:',
+                            'These controls belong to the platform admin, in the **Advanced** section (**Engine (advanced)**). Everyone else sees one line, “Answers with: …”, naming what writes the replies. The **Reply engine** decides who writes the replies:',
                             { dl: [
                                 ['**Gemini (original)**', 'The usual way, with the Gemini model you choose in **Model**. **Temperature** runs from 0 (steady and predictable) to 1 (varied).'],
                                 ['**AI providers**', 'A provider the platform admin set up in **Operations** → **AI providers**, on the “Direct-message replies” route, writes the reply, and its limits and budget come from there. **Model** and **Temperature** then apply to the fallback to Gemini only, under **Fallback (Gemini)**.'],
@@ -6747,7 +6747,7 @@ const HelpContent = {
                                 ['إنستجرام فقط', 'يقرأ رسائل إنستجرام. ماسنجر وواتساب لا تُقرأ، والرسالة التي لا يرسل إنستجرام رابط محتواها (صورة تُشاهد مرة واحدة) يأخذ صاحبها السطر المعتاد.'],
                                 ['النماذج القياسية فقط', 'تُستخدم نماذج ميتا القياسية فقط، ولا تدرّب ميتا نماذجها على ما يُرسل إليها. وأي نموذج يمكن أن يُدرَّب على المُرسل يُرفض، أينما اختير.'],
                             ] },
-                            { tip: 'ابدأ باختيار **هؤلاء الأشخاص فقط** وحساباتك التجريبية: أرسل من واحد منها ريل ولقطة شاشة، واقرأ **الرسائل**، وبعدها اختر **الجميع**. واضغط **احفظ رؤية ميتا** بعد أي تغيير: لها زرها الخاص، غير زر المساعد الذي فوقها.' },
+                            { tip: 'ابدأ باختيار **هؤلاء الأشخاص فقط** وحساباتك التجريبية: أرسل من واحد منها ريل ولقطة شاشة، واقرأ **الرسائل**، وبعدها اختر **الجميع**. واضغط **احفظ رؤية ميتا** بعد أي تغيير: لها زرها الخاص، غير زر **احفظ التغييرات** في قسم **الإجابات**.' },
                             'وإذا لم يستطع قراءة شيء بثقة فلا يخمّن: يأخذ الشخص السطر المعتاد، أو يُطلب منه أن يرسله مرة أخرى، وتقول **الرسائل** ما حدث بصراحة: غير مقروء، أو انتهى رابطه، أو كبير جدًا، أو تُرك، ولماذا.',
                         ],
                         en: [
@@ -6762,7 +6762,7 @@ const HelpContent = {
                                 ['Instagram only', 'It reads Instagram messages. Messenger and WhatsApp are not read, and a message Instagram sends with no link to its media (a view-once photo) gets today’s line.'],
                                 ['Standard models only', 'Only Meta’s Standard models are used, and Meta does not train its models on what is sent to them. A model that may be trained on what it is sent is refused, wherever it is chosen.'],
                             ] },
-                            { tip: 'Start with **Only these people** and your own test accounts: send a reel and a screenshot from one, read the **Inbox**, and only then choose **Everyone**. Press **Save Meta vision** after any change: it has its own button, apart from the assistant’s above it.' },
+                            { tip: 'Start with **Only these people** and your own test accounts: send a reel and a screenshot from one, read the **Inbox**, and only then choose **Everyone**. Press **Save Meta vision** after any change: it has its own button, apart from **Save changes** in the **Answers** section.' },
                             'When it cannot read something with confidence it does not guess: the person gets the usual line, or is asked to send it again, and the **Inbox** says what happened, honestly: unreadable, expired, too large or skipped, and why.',
                         ],
                     },

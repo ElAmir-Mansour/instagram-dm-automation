@@ -19,7 +19,7 @@ const BAD = new RegExp(`([\\u0621-\\u063A\\u0641-\\u064A])(${SHADDA}?)${ALIF}${F
 
 export const COPY_FILES = [
   'dashboard/js/i18n.ar.js', 'dashboard/js/help-content.js',
-  'dashboard/js/pages/analytics.js', 'dashboard/js/pages/growth.js', 'dashboard/eid.html',
+  'dashboard/js/pages/analytics.js', 'dashboard/js/pages/growth.js', 'dashboard/js/pages/settings.js', 'dashboard/eid.html',
   ...readdirSync(join(ROOT, 'public')).filter((f) => f.endsWith('.html')).sort().map((f) => `public/${f}`),
 ]
 
