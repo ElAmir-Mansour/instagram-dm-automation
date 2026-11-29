@@ -306,6 +306,50 @@ describe('Save and the unsaved-changes guard across tabs', () => {
     });
 });
 
+describe('Save pressed away from Answers', () => {
+    it('with the voice box empty, opens Answers first: the browser cannot show its "required" message on a hidden field', async () => {
+        const o = open();
+        const h = mount(o);
+        await o.page.loadSettings();
+        await settle();
+        h.el('system-prompt-text').value = '   ';
+        o.page.setTab('advanced');
+        o.page.saveClicked();
+        assert.equal(o.page.activeTab(), 'answers');
+        assert.equal(h.el('ai-panel-answers').hidden, false);
+        assert.equal(h.el('system-prompt-text').focusCalls.length, 1, 'and the box is focused');
+        // With text in the box, or when Answers is already open, the press changes nothing.
+        h.el('system-prompt-text').value = 'Something';
+        o.page.setTab('advanced');
+        o.page.saveClicked();
+        assert.equal(o.page.activeTab(), 'advanced');
+    });
+
+    it('the Save button runs that handler on the press', () => {
+        const shell = String(open().page.shell());
+        assert.match(shell, /id="save-settings-btn"[^>]*data-action="ai:saveClicked"|data-action="ai:saveClicked"[^>]*id="save-settings-btn"/);
+    });
+});
+
+describe('an address change inside the page', () => {
+    it('opens the tab it names in place, mounts what that tab holds, and keeps what was typed', async () => {
+        const o = open();
+        const h = mount(o);
+        o.h.run('App.loadPageModule = async () => ({ section: () => "<section id=\\"iceb-card\\"></section>" })');
+        await o.page.loadSettings();
+        await settle();
+        h.el('knowledge-base-text').value = 'Typed';
+        o.page.setTab('test');
+        o.h.location.hash = '#/ai_settings?card=iceb';   // a link followed while the page is open
+        o.page.onHashChange();
+        await settle();
+        assert.equal(o.page.activeTab(), 'extras');
+        assert.equal(h.el('ai-panel-extras').hidden, false);
+        assert.equal(o.calls.filter((c) => c.name === 'getIceBreakers').length, 1);
+        assert.equal(h.el('knowledge-base-text').value, 'Typed');
+    });
+});
+
 describe('each tab asks for nothing before it opens', () => {
     it('the video library and the ice breakers wait for Instagram extras', async () => {
         const o = open();

@@ -351,7 +351,7 @@ const AiSettingsPage = {
                          the controls are not on their page at all, nor is the tab. -->
                     <section class="surface ai-panel" id="ai-panel-advanced" aria-labelledby="ai-advanced-title"${shown('advanced')}>
                         <div class="panel-head">
-                            <i data-lucide="settings-2" aria-hidden="true"></i>
+                            <i data-lucide="settings" aria-hidden="true"></i>
                             <h3 id="ai-advanced-title" aria-level="2">${t('ai.engineAdvanced')}</h3>
                         </div>
                         <div class="ai-engine-fold" id="ai-engine-fold">
@@ -429,7 +429,7 @@ const AiSettingsPage = {
                         <div class="form-actions ai-save-row">
                             ${UI.button({
                                 variant: 'primary', type: 'submit', icon: 'check',
-                                label: t('common.saveChanges'), id: 'save-settings-btn', disabled: !editable,
+                                label: t('common.saveChanges'), id: 'save-settings-btn', action: 'ai:saveClicked', disabled: !editable,
                             })}
                             <span class="unsaved-note hidden" id="ai-unsaved-note" role="status">${t('ai.unsaved')}</span>
                         </div>
@@ -545,6 +545,27 @@ const AiSettingsPage = {
     },
 
     _icebMounted: false,
+
+    /**
+     * The press on Save, before the browser checks the form. The voice box is `required` and sits on Answers: pressed from Advanced with that box empty, the
+     * browser would block the submit and could not show its message on a hidden field, so nothing would happen and nothing would be said. So Answers opens
+     * first, with the box focused, and the browser's own message then shows where the problem is.
+     */
+    saveClicked() {
+        const prompt = document.getElementById('system-prompt-text');
+        if (!prompt || String(prompt.value).trim() !== '' || this.activeTab() === 'answers') return;
+        this.setTab('answers');
+        if (typeof prompt.focus === 'function') prompt.focus();
+    },
+
+    /** The address changed inside this page (a Help link, `?card=iceb`): open that tab in place, so nothing typed is lost to a redraw. */
+    onHashChange() {
+        this._tab = null;
+        const open = this.activeTab();
+        this.paintTabs();
+        this.openedTab(open);
+        if (open === 'extras' && this._icebMounted && typeof App !== 'undefined' && typeof App.hashParam === 'function' && App.hashParam('card') === 'iceb') this.revealIceBreakers();
+    },
 
     /** Which tabs hold something unsaved (the dot on the tab: the Save bar is not on Test and Instagram extras). */
     dirtyTabs() {
@@ -2696,6 +2717,7 @@ const AiSettingsPage = {
 
 UI.registerActions('ai', {
     mountIceBreakers: () => AiSettingsPage.mountIceBreakers(),
+    saveClicked: () => AiSettingsPage.saveClicked(),
     setTab: (el) => AiSettingsPage.setTab(el && el.dataset ? el.dataset.tab : ''),
     saveSettings: (el, e) => AiSettingsPage.saveSettings(el, e),
     sendSandboxTest: (el, e) => AiSettingsPage.sendSandboxTest(el, e),
