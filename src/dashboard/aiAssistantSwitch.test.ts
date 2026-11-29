@@ -361,13 +361,14 @@ describe('The engine room is the platform admin\'s (R1-A2)', () => {
             assert.equal(t('ai.answersWith', { label: 'X' }), lang === 'ar' ? 'يجيب بـ: X' : 'Answers with: X');
         });
 
-        it(`the platform admin has them, folded under "Engine (advanced)", with model and temperature as the fallback's own settings (${lang})`, () => {
+        it(`the platform admin has them, in the Advanced tab, with model and temperature as the fallback's own settings (${lang})`, () => {
             const { AiSettingsPage, t } = load(lang, { admin: true });
             const shell = String(AiSettingsPage.shell());
-            const fold = shell.slice(shell.indexOf('<details class="ai-engine-fold"'), shell.indexOf('</details>'));
-            assert.ok(fold.length > 0, 'a fold');
-            assert.ok(fold.includes(`<summary>${t('ai.engineAdvanced')}</summary>`));
-            for (const id of ENGINE_IDS) assert.ok(fold.includes(`id="${id}"`), `${id} is inside the fold`);
+            const from = shell.indexOf('id="ai-panel-advanced"');
+            const panel = shell.slice(from, shell.indexOf('</section>', from));
+            assert.ok(from > -1 && panel.length > 0, 'a panel of its own');
+            assert.ok(panel.includes(`>${t('ai.engineAdvanced')}</h3>`));
+            for (const id of ENGINE_IDS) assert.ok(panel.includes(`id="${id}"`), `${id} is inside the Advanced panel`);
             assert.equal(shell.includes('id="ai-answers-with"'), false, 'no read-only line next to the real controls');
             assert.equal(t('ai.engineAdvanced'), lang === 'ar' ? 'المحرّك (متقدّم)' : 'Engine (advanced)');
             assert.equal(t('ai.fallbackGroup'), lang === 'ar' ? 'الاحتياطي (Gemini)' : 'Fallback (Gemini)');

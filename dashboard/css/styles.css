@@ -2582,12 +2582,22 @@ details[open] > .tiktok-app-summary svg { transform: rotate(180deg); }
 }
 
 /* ─── AI settings ────────────────────────────────────────────────────────── */
-.ai-grid {
+/* The DM assistant page (UX-4): the switch on top, a strip of four sections, and one section at a time (`hidden` hides the others). One column at
+   every width: the old two-column grid put the sandbox beside the form, and now Test is a section of its own. */
+.ai-page {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
     gap: var(--space-4);
     align-items: start;
+    max-inline-size: 960px;
 }
+.ai-tabs { inline-size: fit-content; }
+/* A dot on a section that holds edits Save has not written: the Save bar is only on Answers and Advanced. */
+.ai-tab-dot { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-start: var(--space-2); border-radius: var(--radius-pill); background: var(--warning); }
+.ai-tab-dot[hidden] { display: none; }
+.ai-extras { display: grid; gap: var(--space-4); }
+/* Save stays in reach while a long section scrolls (R1-A3b); the sticky bar itself is `.studio-savebar`. */
+.ai-savebar { margin-block-start: var(--space-4); }
+.ai-savebar .form-actions { margin: 0; padding: 0; border: 0; }
 .ai-panel { padding: var(--space-5); }
 .ai-sandbox { padding: var(--space-5); display: flex; flex-direction: column; min-height: 520px; }
 .panel-head { display: flex; align-items: center; gap: var(--space-3); margin-block-end: var(--space-4); }
@@ -3242,7 +3252,8 @@ details[open] > .tiktok-app-summary svg { transform: rotate(180deg); }
    ═══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 1100px) {
     .chart-grid, .chart-grid--even { grid-template-columns: 1fr; }
-    .ai-grid { grid-template-columns: 1fr; }
+    .ai-tabs { inline-size: 100%; }
+    .ai-tabs .btn { flex: 1 0 auto; }
 }
 
 @media (max-width: 860px) {
