@@ -464,6 +464,66 @@ describe('review and create', () => {
     });
 });
 
+describe('Ads → Create: Review checks the assistant and Create lands on the new campaign (BLD-2, BLD-6)', () => {
+    const validateWith = (bots: Json[]) => async () => ({
+        policy: { blocked: false, findings: [] }, money: { fits: true, remaining: 400, currency: 'USD' }, meta: { ok: true, minimumBudget: 1 },
+        problems: [], warnings: [], bots, estimate: null, previews: [],
+    });
+    const rows = (r: Rig): Json[] => [...r.step().matchAll(/<li data-adsc="bot" data-bot="(\w+)" data-bot-state="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({ destination: m[1], state: m[2], body: m[3] }));
+
+    it('shows the assistant state of each destination, with the settings link for every problem', async () => {
+        const r = await ready();
+        r.answers.validate = validateWith([
+            { destination: 'instagram', state: 'off' }, { destination: 'messenger', state: 'test' },
+            { destination: 'whatsapp', state: 'not_connected' },
+        ]);
+        trafficToReview(r);
+        await settle();
+        const shown = rows(r);
+        assert.deepEqual(shown.map((b) => [b.destination, b.state]), [['instagram', 'off'], ['messenger', 'test'], ['whatsapp', 'not_connected']]);
+        for (const b of shown) {
+            assert.ok(text(b.body).includes(text(r.h.t(`adsBuilder.bot.${b.state}`, { destination: r.h.t(`adsBuilder.dest.${b.destination}`) }))), String(b.state));
+            assert.ok(String(b.body).includes(b.destination === 'whatsapp' ? 'href="#/settings?s=whatsapp"' : 'href="#/ai_settings"'), String(b.destination));
+        }
+        r.answers.validate = validateWith([{ destination: 'instagram', state: 'sales_test' }]);
+        await r.act('review');
+        await settle();
+        assert.deepEqual(rows(r).map((b) => b.state), ['sales_test']);
+    });
+
+    it('a working assistant is said to be on and asks for nothing; a problem must be acknowledged before Create', async () => {
+        const r = await ready();
+        r.answers.validate = validateWith([{ destination: 'instagram', state: 'on' }]);
+        trafficToReview(r);
+        await settle();
+        assert.ok(text(rows(r)[0]!.body).includes(text(r.h.t('adsCreate.review.botOn', { destination: 'Instagram' }))));
+        assert.equal(r.P.needsAck(r.P.state), false);
+        assert.equal(r.P.canCreate(r.P.state), true);
+        r.answers.validate = validateWith([{ destination: 'instagram', state: 'off' }]);
+        await r.act('review');
+        await settle();
+        assert.equal(r.P.needsAck(r.P.state), true);
+        assert.equal(r.P.canCreate(r.P.state), false, 'an assistant that is off needs the tick');
+        assert.match(r.step(), /id="adsc-ack"/);
+        r.act('ack', { checked: true });
+        assert.equal(r.P.canCreate(r.P.state), true);
+    });
+
+    it('Create opens the new campaign by its ads_objects id, not the list', async () => {
+        const r = await ready('en', { createAdsDraft: async () => ({ campaignId: 'b0000000-0000-4000-8000-000000000001', ops: [] }) });
+        trafficToReview(r);
+        await settle();
+        await r.act('create');
+        assert.equal(r.h.location.hash, '#/ads_campaigns?id=b0000000-0000-4000-8000-000000000001');
+    });
+
+    it('the Arabic for "not connected" follows the glossary', () => {
+        const r = load('ar');
+        assert.ok(!r.h.t('adsBuilder.bot.not_connected').includes('مرتبط'));
+        assert.ok(r.h.t('adsBuilder.bot.not_connected').includes('غير متصل'));
+    });
+});
+
 describe('every adsCreate key is in both catalogues', () => {
     it('static and built keys alike', async () => {
         const source = readFileSync('dashboard/js/pages/ads_create.js', 'utf8');

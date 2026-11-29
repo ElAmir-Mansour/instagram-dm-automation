@@ -114,8 +114,9 @@ describe('Ads tests: the list', () => {
         const text = plain(r.host.innerHTML);
         assert.ok(text.includes('No clear winner'));
         assert.ok(text.includes('A proposal to keep the winner is waiting'));
-        assert.match(r.host.innerHTML as string, /href="#\/ads\/proposals"/);
-        assert.equal((r.host.innerHTML as string).split('#/ads/proposals').length - 1, 1, 'only the test that has a proposal links to it');
+        assert.match(r.host.innerHTML as string, /href="#\/ads_proposals"/);
+        assert.ok(!(r.host.innerHTML as string).includes('#/ads/proposals'), 'the page is ads_proposals; ads/ is not a route');
+        assert.equal((r.host.innerHTML as string).split('#/ads_proposals').length - 1, 1, 'only the test that has a proposal links to it');
     });
 
     it('draws each state: creating says so, failed shows its error, ready offers Start and Stop, running only Stop', async () => {

@@ -329,7 +329,7 @@ const AdsTests = {
                 ${this.resultNote(s, result)}
                 ${state === 'creating' ? html`<p class="form-hint ads-test-creating"><i data-lucide="loader" aria-hidden="true"></i> ${t('ads.tests.creating')}</p>` : ''}
                 ${state === 'failed' ? UI.errorStrip(t('ads.tests.failed'), s.error ? UI.failure(s.error) : '', `ads-test-${id}-error`) : ''}
-                ${s.proposalId ? html`<p class="ads-test-proposal"><i data-lucide="inbox" aria-hidden="true"></i> ${t('ads.tests.proposal')} <a class="ads-post-link" href="#/ads/proposals">${t('ads.tests.proposal.open')}</a></p>` : ''}
+                ${s.proposalId ? html`<p class="ads-test-proposal"><i data-lucide="inbox" aria-hidden="true"></i> ${t('ads.tests.proposal')} <a class="ads-post-link" href="#/ads_proposals">${t('ads.tests.proposal.open')}</a></p>` : ''}
                 ${this.actionsRow(s, owner)}
             </article>
         `;
