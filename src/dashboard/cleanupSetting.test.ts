@@ -33,11 +33,12 @@ function load(lang: 'ar' | 'en' = 'en') {
     h.UI.toast = (message: string, type: string) => { toasts.push({ message, type }); return null; };
     h.UI.formBusy = () => () => {};
     let renders = 0;
-    S.render = async () => { renders += 1; };
+    const refreshed: string[] = [];
+    S.refreshCard = async (id: string) => { renders += 1; refreshed.push(id); };
     const error = h.el('cleanup-error');
     h.el('cleanup-days', { min: '7', max: '365' } as Json);
     h.el('page-container');
-    return { h, S, saved, toasts, error, renders: () => renders };
+    return { h, S, saved, toasts, error, refreshed, renders: () => renders };
 }
 
 const form = (fields: Record<string, unknown>): Json => ({ fields, querySelectorAll: () => [], querySelector: () => null });
@@ -84,6 +85,7 @@ describe('the clean-up card', () => {
         await submit(r, { enabled: 'on', days: '45' });
         assert.deepEqual(JSON.parse(JSON.stringify(r.saved)), [{ enabled: true, days: 45 }]);
         assert.equal(r.renders(), 1);
+        assert.deepEqual(r.refreshed, ['cleanup'], 'only its own card is redrawn');
         assert.equal(r.toasts[0]!.message, 'Saved. The clean-up runs once a day.');
         await submit(r, { days: '30' });
         assert.deepEqual(JSON.parse(JSON.stringify(r.saved[1])), { enabled: false, days: 30 }, 'an unticked box is off');

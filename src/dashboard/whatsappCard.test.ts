@@ -949,8 +949,10 @@ describe('the WhatsApp card: the client, the registration, Settings, and a tenan
 
     it('Settings asks for the connection and loads the module for EVERY member (while the workspace has the module), and draws the card right after YouTube', () => {
         const settings = readFileSync('dashboard/js/pages/settings.js', 'utf8');
-        assert.match(settings, /^\s+on\('whatsapp'\) \? API\.getWhatsAppConnection\(\) : Promise\.resolve\(null\),$/m, 'not gated on the owner: a member reads; gated on the module (U3)');
-        assert.match(settings, /^\s+on\('whatsapp'\) \? App\.loadPageModule\('whatsapp_card'\) : Promise\.resolve\(null\),$/m);
+        // The WhatsApp read (R4-S1: one named read, made when Channels opens): gated on the module (U3), never on a role.
+        const read = settings.slice(settings.indexOf("case 'whatsapp': {"), settings.indexOf("case 'ads': {"));
+        assert.match(read, /if \(!on\('whatsapp'\)\) \{ ctx\.whatsapp = null; ctx\.whatsappError = null; return undefined; \}/, 'gated on the module, not on the owner: a member reads');
+        assert.match(read, /Promise\.allSettled\(\[API\.getWhatsAppConnection\(\), App\.loadPageModule\('whatsapp_card'\)\]\)/);
         assert.match(settings, /case 'whatsapp': return this\.whatsappSection\(ctx\.whatsapp, ctx\.whatsappError\);/);
         // Where it is drawn is the card map (UX US10, U3): the Channels tab, YouTube then WhatsApp, for everyone; the admin cards are other tabs.
         const cards = Array.from(load().Settings.CARDS as Array<{ id: string; group: string; who: string }>);

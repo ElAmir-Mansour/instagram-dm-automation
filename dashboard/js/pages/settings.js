@@ -17,16 +17,19 @@
  * The tab is the address: `#/settings?s=<tab>` (`App.route` writes it, `App.hashParams` reads it), so it survives a reload, Back works and
  * another screen can link to a tab, or to a card: `?s=meta` and `?s=<tab>&card=<id>` both open the card and put focus on it.
  *
- * Every card is drawn on every render. The tabs that are not open are `hidden`, not left out: a switch of tab changes nothing but which
- * panel shows, so a half-typed field in one tab is still there in another, and a dot on its tab says so. Each card's own markup, handlers
- * and save payloads are exactly what they were; the cards are only grouped, and wrapped in `[data-settings-card]` so the page can tell
- * which one a field belongs to.
+ * ─── Only the open tab is read and drawn (R4-S1) ────────────────────────────
+ * Arriving on Settings reads what the OPEN tab's cards draw from (`CARD_READS`) and draws that tab; the other tabs are empty panels, `hidden`,
+ * until they are opened: then that tab's reads are made once (`drawGroup`), and going back to a tab shows what was drawn, typed fields and
+ * all (a dot on its tab says it holds unsaved edits). A read that two tabs share (the token check, the connections) is made once.
+ * Each card's own markup, handlers and save payloads are what they were; the cards are wrapped in `[data-settings-card]` so the page can
+ * tell which one a field belongs to.
  *
- * ─── Saving no longer throws away the other cards' edits (SE-02) ────────────
- * A save ends in `render()`, as it always did, and `render()` is now a REFRESH once the page is on screen: it keeps the page where it is
- * (no skeleton, same scroll), and a card that holds unsaved edits and was not the one just acted on is not redrawn at all: its live
- * element is carried into the new page, typed secrets and all, so nothing is copied out of a field and put back. `canLeave()` is true
- * only while no card holds unsaved edits, which is what the router's leave guard and the shared `beforeunload` ask.
+ * ─── A save redraws its own card, not the page (R4-S1, SE-02) ───────────────
+ * A save, a Retry or a Disconnect ends in `refreshCard(id)`: it reads again what that card OWNS (`CARD_OWNS`) and redraws the cards that
+ * draw from it (the Instagram & Facebook card and the health summary, say), in place: the page keeps its scroll and its tab, and every other
+ * card, typed secrets and all, is not touched. A tab drawn earlier that draws from the same read is redrawn when it is opened. `render()` on
+ * a page already on screen (a Retry that named no card) reads the open tab again. `canLeave()` is true only while no card holds unsaved
+ * edits, which is what the router's leave guard and the shared `beforeunload` ask.
  *
  * Every credential shown here is a Latin string sitting inside Arabic prose,
  * which is exactly where bidi goes wrong: an unisolated token preview drags
@@ -205,7 +208,7 @@ const SettingsPage = {
         this._adsView = null;
         this._adsTest = null;
         this._adsWarnings = [];
-        this._saving.clear();
+        this.resetState();
         this.unbindEdits();
         // The Page picker may still be open over the next screen; what it repaints on a change must not be this one.
         if (typeof MetaConnect !== 'undefined' && this._afterMeta && MetaConnect.afterChange === this._afterMeta) MetaConnect.afterChange = null;
@@ -219,14 +222,97 @@ const SettingsPage = {
     },
 
     /**
-     * Everything the page shows, asked for at once. Each answer is its own: one that failed is that card's error with a Retry, never a
-     * blank page and never the end of the others. (The access token's live check used to be asked FIRST and alone, and a failure of it
-     * replaced the whole screen: SE-09.)
+     * Everything one tab shows, and nothing else (R4-S1). A "read" is one named request (or pair of requests) the cards draw from:
+     * `UNIT_LOADERS` below. `CARD_READS` says which reads each card draws from, so opening a tab asks only for its own cards' reads, and
+     * a read that another tab already made is not asked for again. `CARD_OWNS` says which reads a card's OWN actions change (a save of the
+     * Instagram & Facebook card changes Meta's answer, the token check and the health summary), so an action re-reads exactly those and
+     * redraws the cards that draw from them, never the page. A card with no entry in `CARD_OWNS` owns what it reads.
      */
-    async load() {
-        // A connection test describes the page that was read before it; a fresh read makes it history.
-        this._adsTest = null;
-        const ctx = {
+    CARD_READS: Object.freeze({
+        meta: Object.freeze(['meta', 'health']),
+        tiktok: Object.freeze(['tiktok']),
+        youtube: Object.freeze(['youtube']),
+        whatsapp: Object.freeze(['whatsapp']),
+        ads: Object.freeze(['ads', 'meta']),
+        team: Object.freeze(['team']),
+        'notify-me': Object.freeze(['notifyCard']),
+        'notify-routing': Object.freeze(['notifyCard']),
+        cleanup: Object.freeze(['autoArchive']),
+        appearance: Object.freeze([]),
+        signin: Object.freeze([]),
+        token: Object.freeze(['token']),
+        webhook: Object.freeze(['webhookToken']),
+        account: Object.freeze(['token']),
+        alerts: Object.freeze(['notify']),
+        'meta-events': Object.freeze(['metaEvents']),
+        'meta-app': Object.freeze(['metaApp']),
+        'tiktok-app': Object.freeze(['tiktokApp', 'tiktok']),
+        'youtube-app': Object.freeze(['youtubeApp', 'youtube']),
+        explainers: Object.freeze(['explainers']),
+        storage: Object.freeze(['media', 'mediaCleanup']),
+        site: Object.freeze(['site']),
+        monitoring: Object.freeze(['monitoring']),
+        'dm-followup': Object.freeze(['followup']),
+        onboarding: Object.freeze(['onboarding']),
+    }),
+
+    /** The reads a card's own actions change, where that is not just what it reads. */
+    CARD_OWNS: Object.freeze({
+        meta: Object.freeze(['meta', 'token', 'health']),
+        ads: Object.freeze(['ads']),
+        'notify-me': Object.freeze([]),
+        'notify-routing': Object.freeze([]),
+        token: Object.freeze(['token', 'meta', 'health']),
+        'meta-app': Object.freeze(['metaApp', 'meta']),
+    }),
+
+    /** What the health summary on Channels draws from. The last two are the platform admin's rows (storage, alerts); for anyone else they are not asked. */
+    SUMMARY_READS: Object.freeze(['token', 'health', 'meta', 'tiktok', 'youtube', 'whatsapp', 'media', 'notify']),
+
+    /** Cards whose body is a host that `NotifyCard` fills and keeps (its own reads, its own Retry, its table's unsaved choices): a refresh never redraws them. */
+    SELF_MANAGED: Object.freeze(['notify-me', 'notify-routing']),
+
+    /** The id the summary has in a list of things to redraw, beside the card ids. */
+    SUMMARY: '__summary',
+
+    readsOf(id) {
+        return id === this.SUMMARY ? this.SUMMARY_READS : (this.CARD_READS[id] || []);
+    },
+
+    ownsOf(id) {
+        return Object.prototype.hasOwnProperty.call(this.CARD_OWNS, id) ? this.CARD_OWNS[id] : this.readsOf(id);
+    },
+
+    /** The reads a tab needs: its cards' (the ones this viewer sees), and the summary's on Channels. */
+    unitsOfGroup(groupId) {
+        const units = this.visibleCards(groupId).flatMap((card) => Array.from(this.readsOf(card.id)));
+        if (groupId === 'channels') units.push(...this.SUMMARY_READS);
+        return Array.from(new Set(units));
+    },
+
+    /** Everything a read has produced so far, kept for the visit: `null` before the first paint and after the page is left. */
+    _ctx: null,
+    /** The reads made (and not invalidated), the ones in flight, the tabs drawn, and what a tab that is not open must redraw when it is. */
+    _loaded: new Set(),
+    _inflight: new Map(),
+    _drawn: new Set(),
+    _drawing: new Map(),
+    _stale: new Map(),
+    _cardSeq: {},
+
+    resetState() {
+        this._ctx = null;
+        this._loaded = new Set();
+        this._inflight = new Map();
+        this._drawn = new Set();
+        this._drawing = new Map();
+        this._stale = new Map();
+        this._cardSeq = {};
+    },
+
+    /** The page's data before anything is read. */
+    newCtx() {
+        return {
             now: Date.now(),
             canAdmin: App.canAdminister(),
             isAdmin: App.isAdmin(),
@@ -257,6 +343,7 @@ const SettingsPage = {
             team: null, teamError: null,
             // The Notifications tab's cards are `notify_card.js` (PR D): null until it is on this deployment, and the tab then says so in one line.
             notifyCard: null,
+            autoArchive: null, autoArchiveError: null,
             // WhatsApp (T025): any member reads it (the owner writes), with the module that draws the card (loaded on first use).
             whatsapp: null, whatsappError: null,
             // Boost (Meta ads): the tenant OWNER's, so nobody else is asked. A 403 or a 404 (not deployed here) hides the card: no error panel for a
@@ -265,169 +352,408 @@ const SettingsPage = {
             // The ad accounts the last connection test found (stored, no Meta call): null = not asked (no token), [] = none yet; `adsAccountsFailed` = asked and refused.
             adsAccounts: null, adsAccountsFailed: false,
         };
-        // A channel whose module is off for the workspace is not asked about: its card and its health row are not there (U3, I4).
+    },
+
+    /**
+     * Make one read into `ctx`. Each answer is its own: one that failed is that card's error with a Retry, never a blank page and never the
+     * end of the others. (The access token's live check used to be asked FIRST and alone, and a failure of it replaced the whole screen:
+     * SE-09.) A read the viewer is not offered (a platform admin's, a module that is off) asks nothing.
+     */
+    async loadUnit(unit, ctx) {
+        const admin = ctx.isAdmin;
         const on = (id) => this.moduleOn(id);
-        const [tk, wh, th, tt, ttApp, ms, st, yt, ytApp, cu, ob, mc, mcApp, mcModule, nt, tm, nc, wa, waModule, ad, ex, mev, mon, aa, ic, fu] = await Promise.allSettled([
-            API.getTokenStatus(),
-            ctx.isAdmin ? API.getWebhookToken() : Promise.resolve(null),
-            API.getTenantHealth(),
-            on('tiktok') ? API.getTikTokConnection() : Promise.resolve(null),
-            App.isAdmin() ? API.getTikTokAppSettings() : Promise.resolve(null),
-            App.isAdmin() ? API.getMediaStorage() : Promise.resolve(null),
-            App.isAdmin() ? API.getSiteSettings() : Promise.resolve(null),
-            on('youtube') ? API.getYouTubeConnection() : Promise.resolve(null),
-            App.isAdmin() ? API.getYouTubeAppSettings() : Promise.resolve(null),
-            App.isAdmin() ? API.getMediaCleanup() : Promise.resolve(null),
-            App.isAdmin() ? API.getOnboardingSettings() : Promise.resolve(null),
-            API.getMetaConnection(),
-            App.isAdmin() ? API.getMetaAppSettings() : Promise.resolve(null),
-            App.loadPageModule('meta_connect'),
-            App.isAdmin() ? API.getNotifySettings() : Promise.resolve(null),
-            App.canAdminister() ? API.getTeam() : Promise.resolve(null),
-            App.loadPageModule('notify_card'),
-            on('whatsapp') ? API.getWhatsAppConnection() : Promise.resolve(null),
-            on('whatsapp') ? App.loadPageModule('whatsapp_card') : Promise.resolve(null),
-            App.canAdminister() && on('ads') ? API.getAdsSettings().then(async (settings) => {
-                // Asked in the same breath as the rest, and only with a token to ask with. A failure is the free-text field, never a broken card.
-                if (settings && settings.token && settings.token.set) {
-                    try {
-                        const res = await API.getAdsAccounts();
-                        ctx.adsAccounts = Array.isArray(res && res.accounts) ? res.accounts : [];
-                    } catch (_) { ctx.adsAccountsFailed = true; }
+        const read = async (field, errField, ask) => {
+            try { ctx[field] = await ask(); ctx[errField] = null; } catch (err) { ctx[field] = null; ctx[errField] = err; }
+        };
+        // An extra: if it fails the card shows without it.
+        const quiet = async (field, ask) => {
+            try { ctx[field] = await ask(); } catch (_) { /* the card is drawn without it */ }
+        };
+        switch (unit) {
+            case 'token': return read('tokenStatus', 'tokenError', () => API.getTokenStatus());
+            case 'webhookToken': return read('webhookToken', 'webhookError', () => (admin ? API.getWebhookToken() : null));
+            case 'health': return quiet('health', () => API.getTenantHealth());
+            case 'meta': {
+                const [mc, module] = await Promise.allSettled([API.getMetaConnection(), App.loadPageModule('meta_connect')]);
+                ctx.meta = mc.status === 'fulfilled' ? mc.value : null;
+                ctx.metaError = mc.status === 'fulfilled' ? null : mc.reason;
+                // A card whose module could not be fetched is a card that says so, with Retry: never a blank section.
+                if (!ctx.metaError && !(module.status === 'fulfilled' && module.value)) ctx.metaError = new Error(t('meta.moduleFailed'));
+                return undefined;
+            }
+            case 'tiktok': return read('tiktok', 'tiktokError', () => (on('tiktok') ? API.getTikTokConnection() : null));
+            case 'youtube': return read('youtube', 'youtubeError', () => (on('youtube') ? API.getYouTubeConnection() : null));
+            case 'whatsapp': {
+                if (!on('whatsapp')) { ctx.whatsapp = null; ctx.whatsappError = null; return undefined; }
+                const [wa, module] = await Promise.allSettled([API.getWhatsAppConnection(), App.loadPageModule('whatsapp_card')]);
+                ctx.whatsapp = wa.status === 'fulfilled' ? wa.value : null;
+                ctx.whatsappError = wa.status === 'fulfilled' ? null : wa.reason;
+                if (!ctx.whatsappError && !(module.status === 'fulfilled' && module.value)) ctx.whatsappError = new Error(t('wa.moduleFailed'));
+                return undefined;
+            }
+            case 'ads': {
+                // A connection test describes the page that was read before it; a fresh read makes it history.
+                this._adsTest = null;
+                ctx.ads = null; ctx.adsError = null; ctx.adsHidden = false; ctx.adsAccounts = null; ctx.adsAccountsFailed = false;
+                if (!ctx.canAdmin || !on('ads')) { ctx.adsHidden = true; return undefined; }
+                try {
+                    const settings = await API.getAdsSettings();
+                    // Asked only with a token to ask with. A failure is the free-text field, never a broken card.
+                    if (settings && settings.token && settings.token.set) {
+                        try {
+                            const res = await API.getAdsAccounts();
+                            ctx.adsAccounts = Array.isArray(res && res.accounts) ? res.accounts : [];
+                        } catch (_) { ctx.adsAccountsFailed = true; }
+                    }
+                    ctx.ads = settings;
+                } catch (err) {
+                    if (err && (err.status === 403 || err.status === 404)) ctx.adsHidden = true; // 404: ADS_DISABLED for this workspace
+                    else ctx.adsError = err;
                 }
-                return settings;
-            }) : Promise.resolve(null),
-            App.isAdmin() ? API.getAdminExplainers() : Promise.resolve(null),
-            App.isAdmin() ? API.getMetaWebhooks() : Promise.resolve(null),
-            App.isAdmin() ? API.getMonitoringSettings() : Promise.resolve(null),
-            App.canAdminister() ? API.getAutoArchive() : Promise.resolve(null),
-            // The invite card draws the Team's open invites (and makes the links): its module is fetched in the same breath.
-            App.canAdminister() ? App.loadPageModule('invite_card') : Promise.resolve(null),
+                return undefined;
+            }
+            case 'team': {
+                if (!ctx.canAdmin) { ctx.team = null; ctx.teamError = null; return undefined; }
+                // The invite card draws the Team's open invites (and makes the links): its module is fetched in the same breath.
+                const [tm, invite] = await Promise.allSettled([API.getTeam(), App.loadPageModule('invite_card')]);
+                ctx.team = tm.status === 'fulfilled' ? tm.value : null;
+                ctx.teamError = tm.status === 'rejected' ? tm.reason : (invite.status === 'rejected' ? invite.reason : null);
+                return undefined;
+            }
+            case 'notifyCard':
+                try { ctx.notifyCard = (await App.loadPageModule('notify_card')) || null; } catch (_) { ctx.notifyCard = null; }
+                return undefined;
+            case 'autoArchive': return read('autoArchive', 'autoArchiveError', () => (ctx.canAdmin ? API.getAutoArchive() : null));
+            case 'media': return read('media', 'mediaError', () => (admin ? API.getMediaStorage() : null));
+            case 'mediaCleanup': return quiet('cleanup', () => (admin ? API.getMediaCleanup() : null));
+            case 'notify': return read('notify', 'notifyError', () => (admin ? API.getNotifySettings() : null));
+            // The Meta module draws these two cards as well as the Instagram & Facebook one, and is fetched by whichever tab needs it first.
+            case 'metaEvents': return this.withMetaModule(() => read('metaEvents', 'metaEventsError', () => (admin ? API.getMetaWebhooks() : null)));
+            case 'metaApp': return this.withMetaModule(() => read('metaApp', 'metaAppError', () => (admin ? API.getMetaAppSettings() : null)));
+            case 'tiktokApp': return read('tiktokApp', 'tiktokAppError', () => (admin ? API.getTikTokAppSettings() : null));
+            case 'youtubeApp': return read('youtubeApp', 'youtubeAppError', () => (admin ? API.getYouTubeAppSettings() : null));
+            case 'explainers': return read('explainers', 'explainersError', () => (admin ? API.getAdminExplainers() : null));
+            case 'site': return read('site', 'siteError', () => (admin ? API.getSiteSettings() : null));
+            case 'monitoring': return read('monitoring', 'monitoringError', () => (admin ? API.getMonitoringSettings() : null));
             // The route is the DM assistant module's: asked only where the module is on, so a workspace without it is not sent a 404 for a card it hides.
-            App.isAdmin() && on('dm_assistant') ? API.getSalesFollowup() : Promise.resolve(null),
-        ]);
-        if (tk.status === 'fulfilled') ctx.tokenStatus = tk.value; else ctx.tokenError = tk.reason;
-        if (wh.status === 'fulfilled') ctx.webhookToken = wh.value; else ctx.webhookError = wh.reason;
-        if (th.status === 'fulfilled') ctx.health = th.value;
-        if (wa.status === 'fulfilled') ctx.whatsapp = wa.value; else ctx.whatsappError = wa.reason;
-        // A card whose module could not be fetched is a card that says so, with Retry: never a blank section.
-        if (on('whatsapp') && !ctx.whatsappError && !(waModule.status === 'fulfilled' && waModule.value)) ctx.whatsappError = new Error(t('wa.moduleFailed'));
-        if (tm.status === 'fulfilled') ctx.team = tm.value; else ctx.teamError = tm.reason;
-        if (nc.status === 'fulfilled') ctx.notifyCard = nc.value || null;
-        if (ic.status === 'rejected') ctx.teamError = ctx.teamError || ic.reason;
-        if (!App.canAdminister() || !on('ads')) ctx.adsHidden = true;
-        else if (ad.status === 'fulfilled') ctx.ads = ad.value;
-        else if (ad.reason && (ad.reason.status === 403 || ad.reason.status === 404)) ctx.adsHidden = true; // 404: ADS_DISABLED for this workspace
-        else ctx.adsError = ad.reason;
-        if (mc.status === 'fulfilled') ctx.meta = mc.value; else ctx.metaError = mc.reason;
-        if (mcApp.status === 'fulfilled') ctx.metaApp = mcApp.value; else ctx.metaAppError = mcApp.reason;
-        // A card whose module could not be fetched is a card that says so, with Retry: never a blank section.
-        if (!ctx.metaError && !(mcModule.status === 'fulfilled' && mcModule.value)) ctx.metaError = new Error(t('meta.moduleFailed'));
-        // The clean-up block is extra: if it fails to load, the storage card shows without it.
-        if (cu.status === 'fulfilled') ctx.cleanup = cu.value;
-        if (yt.status === 'fulfilled') ctx.youtube = yt.value; else ctx.youtubeError = yt.reason;
-        if (ytApp.status === 'fulfilled') ctx.youtubeApp = ytApp.value; else ctx.youtubeAppError = ytApp.reason;
-        if (tt.status === 'fulfilled') ctx.tiktok = tt.value; else ctx.tiktokError = tt.reason;
-        if (ttApp.status === 'fulfilled') ctx.tiktokApp = ttApp.value; else ctx.tiktokAppError = ttApp.reason;
-        if (ms.status === 'fulfilled') ctx.media = ms.value; else ctx.mediaError = ms.reason;
-        if (st.status === 'fulfilled') ctx.site = st.value; else ctx.siteError = st.reason;
-        if (nt.status === 'fulfilled') ctx.notify = nt.value; else ctx.notifyError = nt.reason;
-        if (ob.status === 'fulfilled') ctx.onboarding = ob.value; else ctx.onboardingError = ob.reason;
-        if (ex.status === 'fulfilled') ctx.explainers = ex.value; else ctx.explainersError = ex.reason;
-        if (mev.status === 'fulfilled') ctx.metaEvents = mev.value; else ctx.metaEventsError = mev.reason;
-        if (mon.status === 'fulfilled') ctx.monitoring = mon.value; else ctx.monitoringError = mon.reason;
-        if (aa.status === 'fulfilled') ctx.autoArchive = aa.value; else ctx.autoArchiveError = aa.reason;
-        if (fu.status === 'fulfilled') ctx.followup = fu.value; else ctx.followupError = fu.reason;
+            case 'followup': return read('followup', 'followupError', () => (admin && on('dm_assistant') ? API.getSalesFollowup() : null));
+            case 'onboarding': return read('onboarding', 'onboardingError', () => (admin ? API.getOnboardingSettings() : null));
+            default: return undefined;
+        }
+    },
+
+    /** Run a read while the Meta module (`meta_connect.js`) is being fetched, so the card that needs it can be drawn when the read lands. */
+    async withMetaModule(read) {
+        const module = Promise.resolve(App.loadPageModule('meta_connect')).catch(() => null);
+        await Promise.all([read(), module]);
+        return undefined;
+    },
+
+    /**
+     * Make these reads (at the same time), skipping the ones already made for this visit and joining the ones in flight. `force` asks
+     * again, after waiting for any read of the same name that was already on its way (so an older answer cannot land after a newer one).
+     */
+    async ensureUnits(units, options) {
+        if (!this._ctx) this._ctx = this.newCtx();
+        const ctx = this._ctx;
+        const force = !!(options && options.force);
+        const waits = [];
+        for (const unit of new Set(units)) {
+            if (force) {
+                const running = this._inflight.get(unit);
+                this._loaded.delete(unit);
+                waits.push((async () => {
+                    if (running) { try { await running; } catch (_) { /* its answer is being replaced */ } }
+                    return this.startUnit(unit, ctx);
+                })());
+            } else if (!this._loaded.has(unit)) {
+                waits.push(this.startUnit(unit, ctx));
+            }
+        }
+        await Promise.all(waits);
+        return ctx;
+    },
+
+    startUnit(unit, ctx) {
+        const running = this._inflight.get(unit);
+        if (running) return running;
+        const promise = Promise.resolve(this.loadUnit(unit, ctx)).catch((err) => console.warn(`Settings could not read ${unit}:`, err)).then(() => {
+            if (this._ctx === ctx) this._loaded.add(unit);
+            if (this._inflight.get(unit) === promise) this._inflight.delete(unit);
+        });
+        this._inflight.set(unit, promise);
+        return promise;
+    },
+
+    /** Read what these tabs need (all of them with no argument) and hand back the page's data. */
+    async load(groups) {
+        const list = groups || this.GROUPS.map((group) => group.id);
+        const ctx = await this.ensureUnits(list.flatMap((group) => this.unitsOfGroup(group)));
+        ctx.now = Date.now();
         return ctx;
     },
 
     /**
-     * Draw the page, or REFRESH it when it is already on screen (a save, a Retry, "Check again"). A refresh keeps what the person was
-     * doing: no skeleton, the same scroll, the tab (it is the address), and every card that holds unsaved edits and is not the one they just
-     * acted on, which is carried over as it is (see the header).
+     * Draw the page for the first time (the router's entry), or REFRESH it when it is already on screen. A refresh keeps the page where it is:
+     * the same scroll, the tab (it is the address), and every other card exactly as it is, typed secrets and all (SE-02).
      */
     async render() {
         const container = document.getElementById('page-container');
         if (!container) return;
         const painted = typeof container.querySelector === 'function' ? container.querySelector('[data-settings-root]') : null;
-        const scrollY = painted && typeof window.scrollY === 'number' ? window.scrollY : null;
-        // The card the person just acted on is being saved (or disconnected, or cleaned up): it is redrawn from the answer, never carried.
-        // Remembered until a render lands, so one that is overtaken by a later one still hands it on.
-        const acted = this.takeActed();
-        if (acted) this._saving.add(acted);
+        if (painted && this._ctx) return this.refresh();
+        return this.paint(container);
+    },
+
+    /** The first draw: a skeleton, then the open tab (its reads only), then the other tabs as empty panels that are drawn when they are opened. */
+    async paint(container) {
+        this.resetState();
+        this._acted = null;
+        let view = this.resolveView(App.hashParams());
+        if (view.redirect) { this.followRedirect(view.redirect); return; }
         const focus = UI.captureFocus(container);
-        const gate = painted ? { done() {} } : Motion.beginLoad(container, () => this.skeleton());
+        const gate = Motion.beginLoad(container, () => this.skeleton());
         const seq = ++this._seq;
         const live = () => seq === this._seq && !!document.getElementById('page-container');
 
-        const ctx = await this.load();
+        let ctx = await this.load([view.group]);
         if (!live()) return;
+        // The address may have moved on to another tab while the first one was being read: draw the one it names now.
+        const now = this.resolveView(App.hashParams());
+        if (!now.redirect && now.group !== view.group) {
+            view = now;
+            ctx = await this.load([view.group]);
+            if (!live()) return;
+        }
         gate.done();
-        const saved = new Set(this._saving);
-        this._saving.clear();
-
-        const view = this.resolveView(App.hashParams());
-        if (view.redirect) { this.followRedirect(view.redirect); return; }
         this._view = view;
+        this._drawn.add(view.group);
 
-        // The live elements of the cards to keep, taken BEFORE the page is replaced: the new markup holds an empty stand-in for each.
-        const keep = painted ? this.dirtyCards(container).filter((id) => !saved.has(id) && this.cardById(id)) : [];
-        const elements = {};
-        keep.forEach((id) => { elements[id] = container.querySelector(`[data-settings-card="${id}"]`); });
-        const carried = keep.filter((id) => elements[id]);
-
-        container.innerHTML = esc(this.shell(ctx, view, carried));
+        container.innerHTML = esc(this.shell(ctx, view));
         UI.icons(container);
-        carried.forEach((id) => {
-            const stand = container.querySelector(`[data-settings-card="${id}"][data-adopt]`);
-            if (stand && typeof stand.replaceWith === 'function') stand.replaceWith(elements[id]);
-        });
-
         this.bindEdits(container);
-        this.mountNotifications(container, ctx);
-        if (!ctx.adsHidden) App.loadPageModule('ads_client_card').then((card) => card && card.mount()).catch(() => {}); // A11: the account manager's ceiling + share-spend switch
+        this.mountPanel(container, view.group, ctx);
         this.syncDirtyDots();
         UI.restoreFocus(focus);
-        if (painted) {
-            if (scrollY !== null && typeof window.scrollTo === 'function') window.scrollTo({ top: scrollY, behavior: 'instant' });
-        } else {
-            Motion.announce(`${t('nav.settings')} — ${t('common.loaded')}`);
-            if (view.card) this.revealCard(view.card);
-            else this.scrollTabIntoView();
-        }
+        Motion.announce(`${t('nav.settings')} — ${t('common.loaded')}`);
+        if (view.card) this.revealCard(view.card);
+        else this.scrollTabIntoView();
         this.announceTikTokReturn();
         this.announceYouTubeReturn();
         this.announceMetaReturn().catch((err) => console.warn('Could not show the Meta return:', err));
     },
 
-    /** The whole page: the tab bar, then every tab's panel (only the open one is not `hidden`). `carried`: cards whose live element is put back by `render`. */
-    shell(ctx, view, carried) {
+    /** A refresh from something that did not name its card: the card the person last acted on, else the open tab. */
+    async refresh() {
+        const acted = this.takeActed();
+        if (acted && this.cardById(acted)) return this.refreshCard(acted);
+        return this.refreshGroup((this._view && this._view.group) || this.DEFAULT_GROUP);
+    },
+
+    /**
+     * After a card's own action (a save, a Retry, a Disconnect): read again what the card owns and redraw the cards that draw from it, in the
+     * open tab at once and in a tab drawn earlier when it is opened. Nothing else is read and nothing else is redrawn.
+     */
+    async refreshCard(id) {
+        const spec = this.cardById(id);
+        const container = document.getElementById('page-container');
+        if (!spec || !container || !this._ctx) return;
+        const seq = this._seq;
+        const mine = (this._cardSeq[id] = (this._cardSeq[id] || 0) + 1);
+        const focus = UI.captureFocus(container);
+        const units = Array.from(this.ownsOf(id));
+        await this.ensureUnits(units, { force: true });
+        if (seq !== this._seq || mine !== this._cardSeq[id]) return;
+        this.redrawAffected(units, id);
+        this.syncDirtyDots();
+        UI.restoreFocus(focus);
+    },
+
+    /** "Check again" and Retry on the summary: read what the summary draws from, and redraw the summary alone. */
+    async recheck() {
+        const container = document.getElementById('page-container');
+        if (!container || !this._ctx) return this.render();
+        const seq = this._seq;
+        const focus = UI.captureFocus(container);
+        await this.ensureUnits(this.SUMMARY_READS, { force: true });
+        if (seq !== this._seq) return;
+        this.redrawCards([this.SUMMARY]);
+        this.markStale(this.SUMMARY_READS, [this.SUMMARY]);
+        UI.restoreFocus(focus);
+    },
+
+    /** Read the whole open tab again (a refresh that named no card, such as the Page picker closing). */
+    async refreshGroup(groupId) {
+        if (!this._ctx) return;
+        const seq = this._seq;
+        const container = document.getElementById('page-container');
+        const focus = UI.captureFocus(container);
+        const units = this.unitsOfGroup(groupId);
+        await this.ensureUnits(units, { force: true });
+        if (seq !== this._seq) return;
+        this.redrawCards([...(groupId === 'channels' ? [this.SUMMARY] : []), ...this.visibleCards(groupId).map((card) => card.id).filter((id) => !this.SELF_MANAGED.includes(id))]);
+        this.markStale(units, [], groupId);
+        this.syncDirtyDots();
+        UI.restoreFocus(focus);
+    },
+
+    /** The ids (cards, and the summary) of a tab that draw from any of these reads. */
+    affectedIn(groupId, units) {
+        const changed = new Set(units);
+        const draws = (id) => this.readsOf(id).some((unit) => changed.has(unit));
+        const ids = this.visibleCards(groupId).filter((card) => draws(card.id)).map((card) => card.id);
+        if (groupId === 'channels' && draws(this.SUMMARY)) ids.unshift(this.SUMMARY);
+        return ids;
+    },
+
+    /** Redraw what draws from these reads: now in the open tab, and when it is next opened in any other tab already drawn. */
+    redrawAffected(units, actedId) {
+        const open = (this._view && this._view.group) || this.DEFAULT_GROUP;
+        const acted = actedId ? this.cardById(actedId) : null;
+        const ids = this.affectedIn(open, units);
+        if (acted && acted.group === open && !ids.includes(acted.id)) ids.push(acted.id);
+        this.redrawCards(ids, actedId);
+        this.markStale(units, acted && acted.group !== open ? [acted.id] : [], open);
+    },
+
+    /** Note, for each tab that is drawn but not open, what it must redraw when it is opened because these reads changed. */
+    markStale(units, extra, skipGroup) {
+        const open = skipGroup || (this._view && this._view.group);
+        for (const groupId of this._drawn) {
+            if (groupId === open) continue;
+            const ids = new Set(this._stale.get(groupId) || []);
+            this.affectedIn(groupId, units).forEach((id) => ids.add(id));
+            (extra || []).forEach((id) => { if ((id === this.SUMMARY && groupId === 'channels') || (this.cardById(id) && this.cardById(id).group === groupId)) ids.add(id); });
+            if (ids.size > 0) this._stale.set(groupId, ids);
+        }
+    },
+
+    /**
+     * Put fresh markup into these cards (and the summary) of the tab, in place: each card's own wrapper keeps its place, and a card that holds
+     * unsaved edits, and is not the one just acted on, is not touched at all, so what was typed in it is still there.
+     */
+    redrawCards(ids, actedId) {
+        const container = document.getElementById('page-container');
+        const ctx = this._ctx;
+        if (!container || !ctx || typeof container.querySelector !== 'function') return;
+        ctx.now = Date.now();
+        const dirty = new Set(this.dirtyCards(container));
+        let adsRedrawn = false;
+        for (const id of ids) {
+            if (id === this.SUMMARY) {
+                const lead = container.querySelector('[data-settings-lead]');
+                if (lead) { lead.innerHTML = esc(this.connectionsLead(ctx)); UI.icons(lead); }
+                continue;
+            }
+            const spec = this.cardById(id);
+            if (!spec || !this.cardVisible(spec)) continue;
+            if (dirty.has(id) && id !== actedId) continue;
+            const wrap = container.querySelector(`[data-settings-card="${id}"]`);
+            if (!wrap) continue;
+            const body = this.renderCard(id, ctx);
+            wrap.innerHTML = String(body).trim() ? esc(this.cardBody(spec, body)) : '';
+            wrap.hidden = !String(body).trim();
+            UI.icons(wrap);
+            if (id === 'ads') adsRedrawn = true;
+        }
+        if (adsRedrawn && !ctx.adsHidden) this.mountAdsClient();
+    },
+
+    /** The Meta module repaints "the screen that hosts it" when a Page is chosen, Meta is disconnected or events are sent back: that is the card acted on, whatever tab it is in. */
+    bindMetaChange() {
+        if (typeof MetaConnect === 'undefined') return;
+        this._afterMeta = this._afterMeta || (() => SettingsPage.refreshAfterMeta());
+        MetaConnect.afterChange = this._afterMeta;
+    },
+
+    mountAdsClient() {
+        App.loadPageModule('ads_client_card').then((card) => card && card.mount()).catch(() => {}); // A11: the account manager's ceiling + share-spend switch
+    },
+
+    /** What a tab does after it is drawn: the cards that fill a host of their own once it is on the page. */
+    mountPanel(root, groupId, ctx) {
+        this.bindMetaChange();
+        if (groupId === 'notifications') this.mountNotifications(root, ctx);
+        if (groupId === 'channels' && !ctx.adsHidden) this.mountAdsClient();
+    },
+
+    /**
+     * A tab opened for the first time: a skeleton in its panel, its reads, then its cards. A tab drawn before shows at once, with only what
+     * changed since (`_stale`) redrawn. One call per tab at a time.
+     */
+    drawGroup(groupId) {
+        if (!this._ctx) return Promise.resolve();
+        if (this._drawn.has(groupId)) {
+            const ids = Array.from(this._stale.get(groupId) || []);
+            this._stale.delete(groupId);
+            if (ids.length > 0) this.redrawCards(ids);
+            return Promise.resolve();
+        }
+        const running = this._drawing.get(groupId);
+        if (running) return running;
+        const seq = this._seq;
+        const container = document.getElementById('page-container');
+        const panel = container && typeof container.querySelector === 'function' ? container.querySelector(`.settings-panel[data-group="${groupId}"]`) : null;
+        if (!panel) return Promise.resolve();
+        panel.setAttribute('aria-busy', 'true');
+        panel.innerHTML = esc(html`${Motion.cardGrid(1, 3)}`);
+        const promise = (async () => {
+            const ctx = await this.load([groupId]);
+            if (seq !== this._seq) return;
+            const group = this.GROUPS.find((g) => g.id === groupId);
+            panel.innerHTML = esc(this.panelBody(group, ctx));
+            panel.removeAttribute('aria-busy');
+            UI.icons(panel);
+            this._drawn.add(groupId);
+            this._stale.delete(groupId);
+            this.mountPanel(container, groupId, ctx);
+            this.syncDirtyDots();
+        })().finally(() => this._drawing.delete(groupId));
+        this._drawing.set(groupId, promise);
+        return promise;
+    },
+
+    /** The whole page: the tab bar, then every tab's panel (only the open one has its cards: the others are filled in when they are opened). */
+    shell(ctx, view) {
         const groups = this.visibleGroups();
         return html`
             <div data-settings-root>
                 <div class="settings-tabbar" id="settings-tabbar">${this.tabsMarkup(view.group)}</div>
                 ${groups.map((group) => html`
                     <div class="settings-panel" data-group="${group.id}" ${group.id === view.group ? '' : html.raw('hidden')}>
-                        ${group.id === 'channels' ? this.connectionsLead(ctx) : ''}
-                        ${group.platform ? html`<p class="form-hint settings-lead">${t('settings.platform.lead')}</p>` : ''}
-                        ${this.visibleCards(group.id).map((card) => this.cardItem(card, carried.includes(card.id) ? null : this.renderCard(card.id, ctx)))}
+                        ${group.id === view.group ? this.panelBody(group, ctx) : ''}
                     </div>
                 `)}
             </div>
         `;
     },
 
-    /** One card inside its wrapper. `inner` null is the stand-in for a card carried over from the page before. */
+    /** What is inside one tab's panel: its lead, then its cards. */
+    panelBody(group, ctx) {
+        return html`
+            ${group.id === 'channels' ? html`<div data-settings-lead>${this.connectionsLead(ctx)}</div>` : ''}
+            ${group.platform ? html`<p class="form-hint settings-lead">${t('settings.platform.lead')}</p>` : ''}
+            ${this.visibleCards(group.id).map((card) => this.cardItem(card, this.renderCard(card.id, ctx)))}
+        `;
+    },
+
+    /** A card's wrapper and what is in it. */
     cardItem(card, inner) {
-        if (inner === null) return html`<div class="settings-item" data-settings-card="${card.id}" data-adopt></div>`;
         // A card that has nothing to draw for this viewer (a provider's app, when its settings did not come) leaves no badge hanging over nothing.
         if (!String(inner).trim()) return '';
         return html`
             <div class="settings-item" data-settings-card="${card.id}"${card.inner ? '' : html` id="${card.dom}"`}>
-                ${card.platform ? html`<p class="settings-scope"><span class="badge badge-neutral">${t('settings.scope.platform')}</span></p>` : ''}
-                ${card.note ? html`<p class="settings-scope-note">${t(`settings.scopeNote.${card.note}`)}</p>` : ''}
-                ${inner}
+                ${this.cardBody(card, inner)}
             </div>
+        `;
+    },
+
+    /** What is inside a card's wrapper: its scope badge and note, then the card. This is what a refresh replaces. */
+    cardBody(card, inner) {
+        return html`
+            ${card.platform ? html`<p class="settings-scope"><span class="badge badge-neutral">${t('settings.scope.platform')}</span></p>` : ''}
+            ${card.note ? html`<p class="settings-scope-note">${t(`settings.scopeNote.${card.note}`)}</p>` : ''}
+            ${inner}
         `;
     },
 
@@ -504,13 +830,19 @@ const SettingsPage = {
             else link.removeAttribute('aria-current');
             link.setAttribute('aria-selected', ids[i] === view.group ? 'true' : 'false');
         });
+        const changed = !before || before.group !== view.group;
+        // A tab opened for the first time reads and draws its own cards now (once, then it is kept for the visit); a card link into it
+        // scrolls to its card when the card is there, never before.
+        const fresh = !!this._ctx && !this._drawn.has(view.group);
+        const drawn = this._ctx ? this.drawGroup(view.group) : null;
         if (view.card) {
-            this.revealCard(view.card);
-        } else if ((!before || before.group !== view.group) && typeof window.scrollTo === 'function') {
+            if (fresh && drawn) drawn.then(() => { if (this._view && this._view.group === view.group) this.revealCard(view.card); });
+            else this.revealCard(view.card);
+        } else if (changed && typeof window.scrollTo === 'function') {
             window.scrollTo({ top: 0 });
         }
         this.scrollTabIntoView();
-        if (!before || before.group !== view.group) Motion.announce(t(`settings.group.${view.group}`));
+        if (changed) Motion.announce(t(`settings.group.${view.group}`));
         return view;
     },
 
@@ -623,9 +955,6 @@ const SettingsPage = {
      */
     ACTED_MS: 120000,
     _acted: null,
-    /** Cards acted on by a render that has not landed yet. */
-    _saving: new Set(),
-
     /** A button or a form in a card was used: that card is the one being saved, so its own edits are not the ones to keep. */
     noteActed(el) {
         const id = this.cardOfElement(el);
@@ -642,6 +971,7 @@ const SettingsPage = {
     _onEdit: null,
     _onAct: null,
     _onSubmit: null,
+    _onChangeAct: null,
 
     /** Listen on the page container, once: typing moves the dots, and a click or submit says which card is acting. */
     bindEdits(container) {
@@ -658,6 +988,14 @@ const SettingsPage = {
             this.noteActed(control);
         };
         this._onSubmit = (event) => this.noteActed(event && event.target);
+        // A switch or a picker that acts the moment it is touched (`data-change`) is an act on its card too.
+        this._onChangeAct = (event) => {
+            const target = event && event.target;
+            const control = target && typeof target.closest === 'function' ? target.closest('[data-change]') : null;
+            if (!control || String(control.getAttribute('data-change') || '').startsWith('app:')) return;
+            this.noteActed(control);
+        };
+        container.addEventListener('change', this._onChangeAct, true);
         container.addEventListener('input', this._onEdit);
         container.addEventListener('change', this._onEdit);
         container.addEventListener('click', this._onAct, true);
@@ -669,6 +1007,7 @@ const SettingsPage = {
         if (host && typeof host.removeEventListener === 'function') {
             host.removeEventListener('input', this._onEdit);
             host.removeEventListener('change', this._onEdit);
+            host.removeEventListener('change', this._onChangeAct, true);
             host.removeEventListener('click', this._onAct, true);
             host.removeEventListener('submit', this._onSubmit, true);
         }
@@ -676,6 +1015,7 @@ const SettingsPage = {
         this._onEdit = null;
         this._onAct = null;
         this._onSubmit = null;
+        this._onChangeAct = null;
     },
 
     // ─── Connections health: one row per integration (SE-04, SE-08) ──────────
@@ -970,7 +1310,7 @@ const SettingsPage = {
             <section class="section settings-summary" id="settings-summary" aria-labelledby="settings-summary-title">
                 <div class="settings-summary-top">
                     <h2 class="section-title" id="settings-summary-title">${t('settings.health.title')}</h2>
-                    ${UI.button({ variant: 'ghost', size: 'sm', icon: 'rotate-cw', label: t('settings.health.recheck'), action: 'settings:render', id: 'settings-recheck' })}
+                    ${UI.button({ variant: 'ghost', size: 'sm', icon: 'rotate-cw', label: t('settings.health.recheck'), action: 'settings:recheck', id: 'settings-recheck' })}
                 </div>
                 <div class="settings-card surface">${body}</div>
             </section>
@@ -1436,7 +1776,7 @@ const SettingsPage = {
     /** What the invite card needs to act for the Team: its endpoints (`scope`), the workspace's name, and a repaint when anything changed. */
     teamContext() {
         const current = typeof App.currentTenant === 'function' ? App.currentTenant() : null;
-        const context = { scope: 'team', tenantName: (current && current.name) || '', onChange: () => this.render() };
+        const context = { scope: 'team', tenantName: (current && current.name) || '', onChange: () => this.refreshCard('team') };
         if (typeof InviteCard !== 'undefined') InviteCard.listContext = context;
         return context;
     },
@@ -1478,11 +1818,11 @@ const SettingsPage = {
                 label: t('ui.undo'),
                 onClick: async () => {
                     try { await API.changeTeamRole(userId, from); } catch (err) { UI.toast(this.teamError(err), 'error'); }
-                    this.render();
+                    this.refreshCard('team');
                 },
             },
         });
-        this.render();
+        this.refreshCard('team');
     },
 
     /** Remove asks first, with a verb on the button. Removing yourself ends your access to this workspace, so it is said, and afterwards you are taken out of it. */
@@ -1500,7 +1840,7 @@ const SettingsPage = {
                 const result = await API.removeTeamMember(userId);
                 UI.toast(t('settings.team.removed'), 'success');
                 if (result && result.you) await this.afterLeaving();
-                else this.render();
+                else this.refreshCard('team');
             },
         });
     },
@@ -1737,6 +2077,15 @@ const SettingsPage = {
         `;
     },
 
+    /**
+     * The Page picker closed, or Meta's events were sent back to AutoReply: read again what the card the person acted on owns (the Instagram &
+     * Facebook card when no card was acted on, such as a picker opened from the wizard's return), nothing else.
+     */
+    refreshAfterMeta() {
+        const acted = this.takeActed();
+        return this.refreshCard(acted && this.cardById(acted) ? acted : 'meta');
+    },
+
     /** Open the Instagram & Facebook card, in whichever tab it is, and put focus on its Connect button, which is where the owner connects. */
     goConnect() {
         this.openCard('meta');
@@ -1752,8 +2101,7 @@ const SettingsPage = {
     metaSection({ meta, metaError, metaApp, metaAppError, health }) {
         if (typeof MetaConnect === 'undefined') return this.metaFallback(metaError || new Error(t('meta.moduleFailed')));
         // After a Page is chosen or Meta is disconnected, this screen is read again. Dropped when the screen is left (`destroy`).
-        this._afterMeta = this._afterMeta || (() => SettingsPage.render());
-        MetaConnect.afterChange = this._afterMeta;
+        this.bindMetaChange();
         return MetaConnect.settingsSection({
             meta, metaError, app: metaApp, appError: metaAppError, canAdminister: App.canAdminister(), isAdmin: false,
             // The workspace's own health (newest event) and whether the viewer is the platform admin (the one who sees the Token card).
@@ -2070,7 +2418,7 @@ const SettingsPage = {
     async disconnectYouTubeConfirmed() {
         await API.disconnectYouTube();
         UI.toast(t('settings.youtube.disconnected'), 'success');
-        await this.render();
+        await this.refreshCard('youtube');
     },
 
     async saveYouTubeApp(form, event) {
@@ -2089,7 +2437,7 @@ const SettingsPage = {
         try {
             await API.saveYouTubeAppSettings(payload);
             UI.toast(t('settings.youtube.app.saved'), 'success');
-            await this.render();
+            await this.refreshCard('youtube-app');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -2496,7 +2844,7 @@ const SettingsPage = {
     async cleanUpMediaConfirmed() {
         const out = await API.runMediaCleanup();
         UI.toast(t('settings.media.cleanupDone', { files: UI.formatNumber(out.files), size: Admin.bytes(out.bytes) }), 'success');
-        await this.render();
+        await this.refreshCard('storage');
     },
 
     // ─── Cloudflare R2: where new uploads go, the keys, the free-tier meters (src/services/r2Usage.ts), the copy ───────────
@@ -2727,7 +3075,7 @@ const SettingsPage = {
         try {
             await API.setMediaDirect(value);
             UI.toast(t('settings.media.direct.saved'), 'success');
-            await this.render();
+            await this.refreshCard('storage');
         } catch (err) {
             restore();
             UI.toast(UI.errorText(err).sentence, 'error');
@@ -2742,7 +3090,7 @@ const SettingsPage = {
         try {
             await API.setMediaBackend(value);
             UI.toast(t(value === 'r2' ? 'settings.media.backend.savedR2' : 'settings.media.backend.savedSupabase'), 'success');
-            await this.render();
+            await this.refreshCard('storage');
         } catch (err) {
             restore();
             UI.toast(UI.errorText(err).sentence, 'error');
@@ -2765,7 +3113,7 @@ const SettingsPage = {
             const out = await API.saveR2Storage(payload);
             const refused = out && out.r2 && out.r2.cors && out.r2.cors.status === 'refused';
             UI.toast(t(refused ? 'settings.media.r2.savedNoCors' : 'settings.media.r2.saved'), 'success');
-            await this.render();
+            await this.refreshCard('storage');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -2786,7 +3134,7 @@ const SettingsPage = {
         try {
             await API.saveR2Limits(payload);
             UI.toast(t('settings.media.r2.limitsSaved'), 'success');
-            await this.render();
+            await this.refreshCard('storage');
         } catch (err) {
             restore();
             UI.toast(UI.errorText(err).sentence, 'error');
@@ -2808,7 +3156,7 @@ const SettingsPage = {
     async copyToR2Confirmed() {
         await API.copyToR2();
         UI.toast(t('settings.media.r2.copyStarted'), 'success');
-        await this.render();
+        await this.refreshCard('storage');
     },
 
     removeR2Storage(btn) {
@@ -2826,7 +3174,7 @@ const SettingsPage = {
     async removeR2StorageConfirmed() {
         await API.removeR2Storage();
         UI.toast(t('settings.media.r2.removed'), 'success');
-        await this.render();
+        await this.refreshCard('storage');
     },
 
     async copyR2Cors() {
@@ -3127,7 +3475,7 @@ const SettingsPage = {
         try {
             await API.saveSiteSettings(payload);
             UI.toast(t('settings.site.saved'), 'success');
-            await this.render();
+            await this.refreshCard('site');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -3213,7 +3561,7 @@ const SettingsPage = {
         try {
             await API.saveAutoArchive({ enabled: data.get('enabled') === 'on', days });
             UI.toast(t('settings.cleanup.saved'), 'success');
-            await this.render();
+            await this.refreshCard('cleanup');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -3318,7 +3666,7 @@ const SettingsPage = {
         try {
             await API.saveMonitoringSettings({ pingUrl });
             UI.toast(t(toastKey), 'success');
-            await this.render();
+            await this.refreshCard('monitoring');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -3425,7 +3773,7 @@ const SettingsPage = {
         try {
             await API.saveSalesFollowup({ minutes });
             UI.toast(t('settings.followup.saved'), 'success');
-            await this.render();
+            await this.refreshCard('dm-followup');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -3704,7 +4052,7 @@ const SettingsPage = {
             // A new key was tried by the server with one test email: keep its result for the card that is drawn next.
             this._pendingEmailTest = saved && saved.emailTest ? saved.emailTest : null;
             UI.toast(t('settings.notify.saved'), 'success');
-            await this.render();
+            await this.refreshCard('alerts');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -3784,7 +4132,7 @@ const SettingsPage = {
         return UI.errorStrip(t(`settings.notify.email.test.${reason}`, { status }), result.description || '', 'notify-email-test-strip');
     },
 
-    /** «أرسل بريداً تجريبياً»: the server sends with what is SAVED, so a change has to be saved first (the card says so). */
+    /** «أرسل بريدًا تجريبيًا»: the server sends with what is SAVED, so a change has to be saved first (the card says so). */
     async testNotifyEmail(btn) {
         const restore = UI.actionBusy(btn);
         if (!restore) return;
@@ -3819,7 +4167,7 @@ const SettingsPage = {
     async removeNotifyEmailKeyConfirmed() {
         await API.saveNotifySettings({ email: { apiKey: null, enabled: false } });
         UI.toast(t('settings.notify.email.keyRemoved'), 'success');
-        await this.render();
+        await this.refreshCard('alerts');
     },
 
     removeNotifyToken(btn) {
@@ -3838,7 +4186,7 @@ const SettingsPage = {
     async removeNotifyTokenConfirmed() {
         await API.saveNotifySettings({ telegram: { botToken: null, enabled: false } });
         UI.toast(t('settings.notify.tokenRemoved'), 'success');
-        await this.render();
+        await this.refreshCard('alerts');
     },
 
     // ─── Boost: Meta ads (the tenant's owner) ─────────────────────────────────────────────────────────────
@@ -4459,7 +4807,7 @@ const SettingsPage = {
             this._adsWarnings = answer && Array.isArray(answer.warnings) ? answer.warnings : [];
             UI.toast(t('boost.settings.saved'), 'success');
             if (this._adsWarnings.includes('will_pause_all')) UI.toast(t('settings.ads.pauseAll.toast'), 'warning');
-            await this.render();
+            await this.refreshCard('ads');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -4484,7 +4832,7 @@ const SettingsPage = {
     async clearAdsTokenConfirmed() {
         await API.saveAdsSettings({ token: '' });
         UI.toast(t('boost.settings.tokenCleared'), 'success');
-        await this.render();
+        await this.refreshCard('ads');
     },
 
     // ─── Meta's spending limit on the account (owner) ──────────────────────────────────────────────────
@@ -4834,7 +5182,7 @@ const SettingsPage = {
         try {
             await API.saveOnboardingSettings(payload);
             UI.toast(t('settings.onboarding.saved'), 'success');
-            await this.render();
+            await this.refreshCard('onboarding');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -4858,7 +5206,7 @@ const SettingsPage = {
         try {
             await API.saveMediaStorage(payload);
             UI.toast(t('settings.media.saved'), 'success');
-            await this.render();
+            await this.refreshCard('storage');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -4882,7 +5230,7 @@ const SettingsPage = {
     async removeMediaStorageConfirmed() {
         await API.removeMediaStorage();
         UI.toast(t('settings.media.removed'), 'success');
-        await this.render();
+        await this.refreshCard('storage');
     },
 
     /**
@@ -4922,7 +5270,7 @@ const SettingsPage = {
     async disconnectTikTokConfirmed() {
         await API.disconnectTikTok();
         UI.toast(t('settings.tiktok.disconnected'), 'success');
-        await this.render();
+        await this.refreshCard('tiktok');
     },
 
     async saveTikTokApp(form, event) {
@@ -4954,7 +5302,7 @@ const SettingsPage = {
         try {
             await API.saveTikTokAppSettings(payload);
             UI.toast(t('settings.tiktok.app.saved'), 'success');
-            await this.render();
+            await this.refreshCard('tiktok-app');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -5005,7 +5353,7 @@ const SettingsPage = {
         try {
             await API.saveAdminExplainersProvider(payload);
             UI.toast(t('settings.explainers.saved'), 'success');
-            await this.render();
+            await this.refreshCard('explainers');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -5081,7 +5429,7 @@ const SettingsPage = {
             // render() replaces the form, so the restore would be writing to a
             // detached button — and it must not run before the re-render puts
             // a fresh, enabled one on screen.
-            await this.render();
+            await this.refreshCard('webhook');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -5103,7 +5451,7 @@ const SettingsPage = {
             UI.toast(t('settings.tokenUpdated', {
                 date: result.expiresAt ? UI.formatDay(result.expiresAt) : t('common.never'),
             }));
-            await this.render();
+            await this.refreshCard('token');
             UI.restoreFocus(focus);
         } catch (err) {
             restore();
@@ -5147,7 +5495,7 @@ const SettingsPage = {
         try {
             await API.request('/settings/token/extend', { method: 'POST' });
             UI.toast(t('settings.extended'), 'success');
-            await this.render();
+            await this.refreshCard('token');
             UI.restoreFocus(focus);
         } catch (err) {
             console.error(err);
@@ -5159,6 +5507,7 @@ const SettingsPage = {
 
 UI.registerActions('settings', {
     render: () => SettingsPage.render(),
+    recheck: () => SettingsPage.recheck(),
     openCard: (el) => SettingsPage.openCard(el && el.dataset ? el.dataset.card : ''),
     goConnect: () => SettingsPage.goConnect(),
     extendToken: (el) => SettingsPage.extendToken(el),
