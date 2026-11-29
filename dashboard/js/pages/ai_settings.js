@@ -65,7 +65,7 @@ const AiSettingsPage = {
     render() {
         const container = document.getElementById('page-container');
         if (!container) return;
-        if (!container.querySelector('.ai-grid')) {
+        if (!container.querySelector('.ai-page')) {
             container.innerHTML = esc(this.shell());
             UI.icons(container);
         }
@@ -76,7 +76,9 @@ const AiSettingsPage = {
         // changes page, and its one shared `beforeunload` asks it for a reload,
         // a closed tab and the language switch: this page binds no handler of its own.
         this.loadSettings();
-        this.mountIceBreakers();
+        // Each tab loads when it opens: the ice breakers card (and the video library, in `paintMuse`) wait for Instagram extras.
+        if (this.activeTab() === 'extras') this.openedTab('extras');
+        this.paintTabs();
     },
 
     /**
@@ -99,6 +101,9 @@ const AiSettingsPage = {
     destroy() {
         this._seq++;
         this._icebSeq++;
+        // The next visit reads its tab from the address again.
+        this._tab = null;
+        this._icebMounted = false;
         // The library is asked for again on the next visit, and its poll stops with this page.
         this.museLibraryStop();
         // Navigation is already happening by the time this runs (the router has asked, if it was going to), so the honest
@@ -122,6 +127,8 @@ const AiSettingsPage = {
         this._variants = undefined;
         this._muse = undefined;
         this._musePicker = null;
+        this._tab = null;
+        this._icebMounted = false;
         this.museLibraryStop();
     },
 
@@ -209,6 +216,7 @@ const AiSettingsPage = {
     refreshDirty() {
         const note = document.getElementById('ai-unsaved-note');
         if (note) note.classList.toggle('hidden', !this.hasUnsavedChanges());
+        this.paintTabs();
     },
 
     shell() {
@@ -218,9 +226,15 @@ const AiSettingsPage = {
         const off = editable ? '' : html.raw(' disabled');
         const lock = editable ? '' : html.raw(' readonly');
         const admin = this.isPlatformAdmin();
+        const tab = this.activeTab();
+        const tabs = this.availableTabs();
+        const shown = (key) => (tab === key ? '' : html.raw(' hidden'));
+        const tabButton = (key) => html`
+            <button type="button" class="btn btn-sm btn-ghost" id="ai-tab-${key}" data-action="ai:setTab" data-tab="${key}" aria-controls="ai-panel-${key}"${tab === key ? html.raw(' aria-current="page"') : ''}>${t(`ai.tab.${key}`)}<span class="ai-tab-dot" id="ai-tab-dot-${key}" hidden><span class="sr-only"> · ${t('ai.unsaved')}</span></span></button>
+        `;
         return html`
-            <div class="ai-grid">
-                <section class="surface ai-panel">
+            <div class="ai-page">
+                <section class="surface ai-panel ai-top">
                     <!-- The outline used to jump h1 → h3 → h4. The tags stay
                          because the stylesheet scopes their type to the
                          element (.panel-head h3, .toggle-block h4); aria-level
@@ -248,11 +262,18 @@ const AiSettingsPage = {
                         </label>
                     </div>
 
-                    <hr class="divider">
+                </section>
 
-                    <form id="ai-settings-form" data-submit="ai:saveSettings"
-                          data-input="ai:refreshDirty" data-change="ai:refreshDirty">
+                <!-- Four sections (UX-4). The switch above stays outside them, so it is on every tab. Every panel stays in the page and only the open one is
+                     shown, so what is typed in one survives a visit to another and Save reads every field wherever it sits. -->
+                <nav class="segmented ai-tabs" id="ai-tabs" aria-label="${t('ai.tabs.label')}">
+                    ${tabs.map(tabButton)}
+                </nav>
 
+                <form id="ai-settings-form" data-submit="ai:saveSettings"
+                      data-input="ai:refreshDirty" data-change="ai:refreshDirty"${tab === 'answers' || tab === 'advanced' ? '' : html.raw(' hidden')}>
+
+                    <section class="surface ai-panel" id="ai-panel-answers" aria-label="${t('ai.tab.answers')}"${shown('answers')}>
                         <div class="form-group">
                             <label class="form-label" for="system-prompt-text">
                                 <span>${t('ai.systemPrompt')}</span>
@@ -322,11 +343,18 @@ const AiSettingsPage = {
                             <p class="form-hint hidden" id="sales-variants-hint" role="status" aria-live="polite"></p>
                         </div>
 
-                        ${admin ? html`
-                        <!-- The engine room (R1-A2): the platform admin's, folded. Everyone else gets one read-only line instead, built from the
-                             server's resolved route (\`answering.label\`), and the controls are not on their page at all. -->
-                        <details class="ai-engine-fold" id="ai-engine-fold">
-                            <summary>${t('ai.engineAdvanced')}</summary>
+                        ${admin ? '' : html`<p class="form-hint" id="ai-answers-with" role="note" hidden></p>`}
+                    </section>
+
+                    ${admin ? html`
+                    <!-- The engine room (R1-A2), now the Advanced tab: the platform admin's. Everyone else gets one read-only line (on Answers) and
+                         the controls are not on their page at all, nor is the tab. -->
+                    <section class="surface ai-panel" id="ai-panel-advanced" aria-labelledby="ai-advanced-title"${shown('advanced')}>
+                        <div class="panel-head">
+                            <i data-lucide="settings-2" aria-hidden="true"></i>
+                            <h3 id="ai-advanced-title" aria-level="2">${t('ai.engineAdvanced')}</h3>
+                        </div>
+                        <div class="ai-engine-fold" id="ai-engine-fold">
                         <!-- The reply engine: Gemini is the call the bot has always made; AI providers goes through the layer
                              the operator configures in Operations (purpose "dm"). The model and temperature below are Gemini's. -->
                         <div class="form-group">
@@ -391,9 +419,13 @@ const AiSettingsPage = {
                             </div>
                         </div>
                             </div>
-                        </details>
-                        ` : html`<p class="form-hint" id="ai-answers-with" role="note" hidden></p>`}
+                        </div>
+                    </section>
+                    ` : ''}
 
+                    <!-- The one Save of the Answers and Advanced tabs, in reach on a long page (R1-A3b): \`.studio-savebar\` is the bar Settings and the
+                         Studio use, and \`App.syncStickyInsets\` measures it, so a focused field is scrolled clear of it. -->
+                    <div class="studio-savebar surface ai-savebar" id="ai-savebar">
                         <div class="form-actions ai-save-row">
                             ${UI.button({
                                 variant: 'primary', type: 'submit', icon: 'check',
@@ -401,13 +433,13 @@ const AiSettingsPage = {
                             })}
                             <span class="unsaved-note hidden" id="ai-unsaved-note" role="status">${t('ai.unsaved')}</span>
                         </div>
-                    </form>
-                </section>
+                    </div>
+                </form>
 
-                <section class="surface ai-sandbox">
+                <section class="surface ai-sandbox" id="ai-panel-test" aria-labelledby="ai-sandbox-title"${shown('test')}>
                     <div class="panel-head">
                         <i data-lucide="terminal" aria-hidden="true"></i>
-                        <h3 aria-level="2">${t('ai.sandboxTitle')}</h3>
+                        <h3 id="ai-sandbox-title" aria-level="2">${t('ai.sandboxTitle')}</h3>
                     </div>
                     <p class="panel-desc">${t('ai.sandboxDesc')}</p>
 
@@ -437,10 +469,113 @@ const AiSettingsPage = {
                     </div>
                 </section>
 
-                ${this.moduleOn('muse') ? this.museShell() : ''}
+                ${tabs.includes('extras') ? html`
+                <div class="ai-extras" id="ai-panel-extras" aria-label="${t('ai.tab.extras')}"${shown('extras')}>
+                    ${this.moduleOn('muse') ? this.museShell() : ''}
+                    ${this.canEditIceBreakers() ? html`<div class="mbs-5" id="iceb-host"></div>` : ''}
+                </div>` : ''}
             </div>
-            ${this.canEditIceBreakers() ? html`<div class="mbs-5" id="iceb-host"></div>` : ''}
         `;
+    },
+
+    // ─── The four sections (UX-4) ─────────────────────────────────────────────────────────────────────
+
+    /** The sections, in the order the strip draws them. The key is the address's (`?tab=`) and the suffix of `ai.tab.<key>` and `ai-panel-<key>`. */
+    TABS: Object.freeze(['answers', 'test', 'extras', 'advanced']),
+
+    /** The tab the person chose on this visit; `null` until then (the address, or Answers, says). Forgotten when the page is left. */
+    _tab: null,
+
+    /**
+     * The tabs this session sees. Answers and Test are everyone's. Instagram extras holds the Meta vision card (the `muse` module) and the ice breakers
+     * (the owner's, with the `dm_assistant` module): a workspace with neither has no such tab. Advanced is the engine room and the platform admin's,
+     * exactly as the engine controls were before: for anyone else there is no tab and no control.
+     */
+    availableTabs() {
+        return this.TABS.filter((key) => {
+            if (key === 'extras') return this.moduleOn('muse') || this.canEditIceBreakers();
+            if (key === 'advanced') return this.isPlatformAdmin();
+            return true;
+        });
+    },
+
+    /** The tab the address asks for: `?tab=`, or Instagram extras for the old `?card=iceb` link (Settings' moved card). */
+    tabFromHash() {
+        if (typeof App === 'undefined' || typeof App.hashParam !== 'function') return '';
+        const tab = App.hashParam('tab');
+        if (tab) return tab;
+        return App.hashParam('card') === 'iceb' ? 'extras' : '';
+    },
+
+    /** The open tab: the person's choice, else the address's, else Answers; a tab this session does not have is Answers. */
+    activeTab() {
+        const want = this._tab || this.tabFromHash();
+        return this.availableTabs().includes(want) ? want : 'answers';
+    },
+
+    /** Open a tab. Nothing is lost by leaving one: every panel stays in the page with what was typed in it. */
+    setTab(key) {
+        if (!this.availableTabs().includes(key)) return;
+        if (key === this.activeTab() && this._tab === key) return;
+        this._tab = key;
+        this.paintTabs();
+        this.writeTabAddress(key);
+        this.openedTab(key);
+        const button = document.getElementById(`ai-tab-${key}`);
+        if (button && typeof button.focus === 'function') button.focus({ preventScroll: true });
+    },
+
+    /** The address names the tab, without a `hashchange` (so the page is not drawn again); any other name in it (`card`) is kept. */
+    writeTabAddress(key) {
+        try {
+            const params = typeof App !== 'undefined' && typeof App.hashParams === 'function' ? { ...App.hashParams() } : {};
+            params.tab = key;
+            const query = new URLSearchParams();
+            Object.keys(params).forEach((name) => { if (params[name]) query.set(name, params[name]); });
+            if (typeof history !== 'undefined' && typeof history.replaceState === 'function') history.replaceState(null, '', `#/ai_settings?${query.toString()}`);
+        } catch { /* a sandboxed frame: the tab still opens */ }
+    },
+
+    /** What a tab loads, the first time it opens: Instagram extras asks for the ice breakers and the video library; Answers and Test fetch nothing of their own. */
+    openedTab(key) {
+        if (key !== 'extras') return;
+        if (!this._icebMounted && document.getElementById('iceb-host')) this.mountIceBreakers();
+        const m = this._muse;
+        if (m && m.status === 'ready' && this.museOwner() && this.museLibState().status === 'idle') this.loadMuseLibrary();
+    },
+
+    _icebMounted: false,
+
+    /** Which tabs hold something unsaved (the dot on the tab: the Save bar is not on Test and Instagram extras). */
+    dirtyTabs() {
+        const out = { answers: false, advanced: false, extras: false };
+        out.answers = this.isDirty() || this.variantsDirty();
+        const now = this.currentSettings();
+        const saved = this._saved && this._saved.settings;
+        if (now && saved) {
+            if (now.sales_mode !== saved.sales_mode || now.sales_test_senders !== saved.sales_test_senders) out.answers = true;
+            out.advanced = now.model !== saved.model || now.temperature !== saved.temperature
+                || now.engine !== saved.engine || now.gemini_fallback !== saved.gemini_fallback;
+        }
+        out.extras = this.museDirty();
+        return out;
+    },
+
+    /** Shows the open tab's panel and hides the others, marks its button, and puts the dot on a tab that holds unsaved edits. */
+    paintTabs() {
+        const open = this.activeTab();
+        const dirty = this.dirtyTabs();
+        const put = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+        this.availableTabs().forEach((key) => {
+            put(`ai-panel-${key}`, (el) => { el.hidden = key !== open; });
+            put(`ai-tab-${key}`, (el) => {
+                if (key === open) el.setAttribute('aria-current', 'page');
+                else el.removeAttribute('aria-current');
+            });
+            put(`ai-tab-dot-${key}`, (el) => { el.hidden = !dirty[key] || key === open; });
+        });
+        // The form holds the Answers and Advanced panels and the one Save bar; on the other two it is out of the way.
+        put('ai-settings-form', (el) => { el.hidden = open !== 'answers' && open !== 'advanced'; });
     },
 
     // ─── Instagram ice breakers (the workspace owner's): moved here from Settings (U3, SA-10) ───────────────
@@ -482,6 +617,7 @@ const AiSettingsPage = {
     async mountIceBreakers() {
         const host = document.getElementById('iceb-host');
         if (!host || !this.canEditIceBreakers()) return;
+        this._icebMounted = true;
         const seq = ++this._icebSeq;
         let data = null;
         let card = null;
@@ -496,7 +632,7 @@ const AiSettingsPage = {
         if (!here) return;
         here.innerHTML = esc(failure || !data || !card ? this.iceBreakersFailure(failure) : card.section(data));
         UI.icons(here);
-        if (typeof App.hashParam === 'function' && App.hashParam('card') === 'iceb') this.revealIceBreakers();
+        if (typeof App.hashParam === 'function' && App.hashParam('card') === 'iceb' && this.activeTab() === 'extras') this.revealIceBreakers();
     },
 
     revealIceBreakers() {
@@ -1418,7 +1554,8 @@ const AiSettingsPage = {
         this.paintMuseLibrary();
         this.refreshMuseDirty();
         // The owner's library is asked for once per visit, the first time the card is ready: it is read with the switch off as well, so what was watched stays viewable.
-        if (ready && this.museOwner() && this.museLibState().status === 'idle') this.loadMuseLibrary();
+        // (Since UX-4 only once Instagram extras is open: `openedTab` asks when it is.)
+        if (ready && this.museOwner() && this.activeTab() === 'extras' && this.museLibState().status === 'idle') this.loadMuseLibrary();
     },
 
     /** The key line: whether a Meta key can answer (the gate's own question) and which model it would read with; what to do when none can. */
@@ -1531,6 +1668,7 @@ const AiSettingsPage = {
     refreshMuseDirty() {
         const note = document.getElementById('muse-unsaved-note');
         if (note) note.classList.toggle('hidden', !this.museDirty());
+        this.paintTabs();
     },
 
     // ─── Changing it ───
@@ -2558,6 +2696,7 @@ const AiSettingsPage = {
 
 UI.registerActions('ai', {
     mountIceBreakers: () => AiSettingsPage.mountIceBreakers(),
+    setTab: (el) => AiSettingsPage.setTab(el && el.dataset ? el.dataset.tab : ''),
     saveSettings: (el, e) => AiSettingsPage.saveSettings(el, e),
     sendSandboxTest: (el, e) => AiSettingsPage.sendSandboxTest(el, e),
     updateTemperature: (el) => AiSettingsPage.updateTemperature(el.value),
