@@ -12,6 +12,7 @@
  *   GET    /accounts               { accounts }: the ad accounts the token reached at the last test (stored)
  *   GET    /money                  ?candidate=daily|lifetime:<amount>:<days> → { fits, remaining, worstCase, ... }: THE money rule
  *   GET    /overview               the Ads screen; `{ configured: false, steps }` for a tenant that is not set up yet
+ *   GET    /readiness              the six readiness steps and the count (stored data only): the "Ads can't run yet" line on every tab
  *   GET    /boosts, /eligibility   Boost (v1 shapes)
  *   POST   /boosts                 create PAUSED;  POST /boosts/:id/activate { confirm: true } spends;  /pause, /refresh;  DELETE /boosts/:id
  *   POST   /policy                 { fields: { name: text } } → { version, blocked, findings }: the policy check alone, no Meta call (A4)
@@ -45,7 +46,7 @@ import { forgetMoneyPicture, MONEY_MAX, moneyFor, MoneyRefused, parseCandidate, 
 import { notifyAds, sendAdsTest } from '../services/ads/notify.js';
 import {
     alertsView, isAdsEnabled, needsCeiling, parseAlertsInput, parseSettingsInput, readAdsSettings, readAlerts, readCeiling, readHealth,
-    saveAdsSettings, saveAlerts, writeHealth,
+    describeReadiness, saveAdsSettings, saveAlerts, writeHealth,
 } from '../services/ads/settings.js';
 import { setSpendCap, SpendCapRefused, spendCapChangesLeft } from '../services/ads/spendCap.js';
 import { parseSwitchesInput, readAdsSwitches, writeAdsSwitches } from '../services/ads/switches.js';
@@ -407,6 +408,15 @@ adsRouter.get('/overview', canView, async (req, res) => {
         res.json(await readOverview(getTenantId(req)));
     } catch (err) {
         await fail(req, res, err, 'read_ads_overview');
+    }
+});
+
+/** "Ready to run ads: n of 6" for every Ads tab's can't-run line: the stored steps only, never Meta. */
+adsRouter.get('/readiness', canView, async (req, res) => {
+    try {
+        res.json(await describeReadiness(getTenantId(req)));
+    } catch (err) {
+        await fail(req, res, err, 'read_ads_readiness');
     }
 });
 

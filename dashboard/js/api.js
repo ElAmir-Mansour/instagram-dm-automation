@@ -921,6 +921,8 @@ const API = {
      * tokenHealth: 'ok'|'expiring'|'dead'|'unknown', guard: { lastCheckedAt, blind } }`.
      */
     getAdsOverview: () => API.request('/ads/overview'),
+    /** `{ steps, done, total, ready }`: the six "ready to run ads" steps from STORED facts (a step never checked is `state: 'unchecked'`). No Meta call. */
+    getAdsReadiness: () => API.request('/ads/readiness'),
 
     // ─── Ads → Campaigns (#/ads_campaigns): the stored copy of the ad account, and the queue every change goes through ───
     /** `{ level?, status?, parentId? }` (a list is joined with commas) → `{ items: ObjectView[], syncedAt }`. Read from Postgres: no call to Meta. */

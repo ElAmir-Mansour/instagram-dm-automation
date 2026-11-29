@@ -58,6 +58,10 @@ interface Setup {
     canOperate?: boolean;
     canAdminister?: boolean;
     lang?: 'ar' | 'en';
+    /** The address's `?id=`: the row to open and focus. */
+    hashId?: string;
+    /** Elements the fake DOM must already hold (the page finds them by id after it paints). */
+    preRegister?: string[];
 }
 
 async function open(setup: Setup = {}) {
@@ -86,7 +90,7 @@ async function open(setup: Setup = {}) {
         files: ['dashboard/js/pages/ads_campaigns.js', 'dashboard/js/pages/ads.js'],
         globals: {
             API: new Proxy(api, { get: (target, prop) => (prop in target ? target[prop as string] : () => Promise.reject(new Error(`API.${String(prop)} is not stubbed`))) }),
-            App: { canOperate: () => setup.canOperate !== false, canAdminister: () => setup.canAdminister !== false },
+            App: { canOperate: () => setup.canOperate !== false, canAdminister: () => setup.canAdminister !== false, hashParam: (name: string) => (name === 'id' ? setup.hashId ?? '' : '') },
         },
     });
     h.UI.confirm = (options: Json) => { asked.push(options); };
@@ -96,6 +100,7 @@ async function open(setup: Setup = {}) {
     const container = h.el('page-container');
     const tree = h.el('ads-tree');
     h.el('ads-camp-help');
+    for (const id of setup.preRegister ?? []) h.el(id);
     const page: Json = h.run('AdsCampaignsPage');
     // Polling is real here (a stub answers it): fast, and always stopped at the end of the test.
     page.POLL_MS = 5;
@@ -313,7 +318,7 @@ describe('Campaigns tab: changes go through the queue (T048)', () => {
     it('RESUME asks first and sends status ACTIVE with confirm: true only after "yes"; the row then shows the queued change', async () => {
         const { h, page, asked, called, screen, toasts } = await open();
         try {
-            page.resume('c2');
+            await page.resume('c2');
             assert.equal(called('setAdsObjectStatus').length, 0, 'nothing is sent before the question is answered');
             assert.equal(asked.length, 1);
             assert.ok(String(asked[0].body).includes('Old promo'));
@@ -337,7 +342,7 @@ describe('Campaigns tab: changes go through the queue (T048)', () => {
         const err: Json = Object.assign(new Error('Meta says wait'), { status: 429, code: 'RATE_LIMITED', body: { retryAt: '2026-10-23T08:30:00.000Z' } });
         const { h, page, asked } = await open({ api: { setAdsObjectStatus: async () => { throw err; } } });
         try {
-            page.resume('c2');
+            await page.resume('c2');
             await assert.rejects(asked[0].onConfirm(), (thrown: Error) => {
                 assert.ok(thrown.message.includes(h.UI.formatTime('2026-10-23T08:30:00.000Z')), thrown.message);
                 assert.equal(thrown.message.includes('Meta says wait'), false);
@@ -498,5 +503,232 @@ describe('the Campaigns tab title', () => {
             assert.notEqual(h.t('nav.ads_campaigns'), 'nav.ads_campaigns', lang);
             assert.notEqual(h.t('page.ads_campaigns.subtitle'), 'page.ads_campaigns.subtitle', lang);
         }
+    });
+});
+
+// ─── Wave 4: the readiness line, truthful badges, the cost in the spend dialog, the ?id= landing ───
+
+const STEP = (id: string, state: 'done' | 'todo' | 'unchecked') => ({ id, state, done: state === 'done', hint: null, hintCode: state === 'done' ? null : `${id}_x` });
+const SIX = (states: Record<string, 'done' | 'todo' | 'unchecked'>) => ['token', 'account', 'payment', 'limits', 'permissions', 'assets'].map((id) => STEP(id, states[id] ?? 'done'));
+
+describe('Ads can\'t run yet: one line under the tab strip (ADS-2)', () => {
+    for (const lang of ['en', 'ar'] as const) {
+        it(`says how many steps are left, with a link to the Overview checklist, from the readiness answer (${lang})`, async () => {
+            const steps = SIX({ payment: 'todo', permissions: 'todo', assets: 'unchecked' });
+            const { h } = await open({ lang, preRegister: ['ads-cant-run-slot'], api: { getAdsReadiness: async () => ({ steps, done: 3, total: 6, ready: false }) } });
+            // The slot is drawn with the bar; the answer lands in it when it arrives.
+            const slot = h.el('ads-cant-run-slot');
+            assert.match(slot.innerHTML, /id="ads-cant-run"/);
+            assert.ok(plain(slot.innerHTML).includes(h.t('ads.cantRun.line', { count: 3 })), plain(slot.innerHTML));
+            assert.match(slot.innerHTML, /href="#\/ads"/);
+            assert.ok(plain(slot.innerHTML).includes(h.t('ads.cantRun.cta')));
+        });
+    }
+
+    it('is on the bar of every tab the bar is drawn for, except the Overview whose checklist says the same in full', async () => {
+        const { h } = await open({ api: { getAdsReadiness: async () => ({ steps: SIX({ payment: 'todo' }) }) } });
+        const tabs = h.run('AdsTabs');
+        for (const tab of ['campaigns', 'results', 'proposals', 'audiences', 'rules', 'leads', 'tests', 'create']) {
+            assert.match(String(tabs.markup(tab)), /id="ads-cant-run"/, tab);
+        }
+        assert.equal(String(tabs.markup('overview')).includes('id="ads-cant-run"'), false, 'the Overview has the checklist itself');
+    });
+
+    it('a bar drawn before the answer is exactly the old bar; the line is added under the strip when the answer arrives', async () => {
+        const inserted: string[] = [];
+        const { h } = await open({ preRegister: ['ads-tabs'], api: { getAdsReadiness: async () => ({ steps: SIX({ payment: 'todo' }) }) } });
+        (h.el('ads-tabs') as any).insertAdjacentHTML = (where: string, markup: string) => { inserted.push(`${where}|${markup}`); };
+        const tabs = h.run('AdsTabs');
+        tabs.reset();
+        assert.equal(String(tabs.markup('campaigns')).includes('ads-cant-run'), false, 'nothing before the answer: no empty slot');
+        await settle();
+        assert.equal(inserted.length, 1);
+        assert.match(inserted[0] ?? '', /^afterend\|<div id="ads-cant-run-slot"><p class="ads-cant-run" id="ads-cant-run"/);
+    });
+
+    it('is hidden when all six steps are done', async () => {
+        const { h } = await open({ api: { getAdsReadiness: async () => ({ steps: SIX({}) }) } });
+        assert.equal(String(h.run('AdsTabs').markup('campaigns')).includes('id="ads-cant-run"'), false);
+    });
+
+    it('says "not checked" when nothing is known to be wrong, and counts with the language\'s own plurals', async () => {
+        const { h } = await open({ lang: 'ar', api: { getAdsReadiness: async () => ({ steps: SIX({ permissions: 'unchecked', assets: 'unchecked' }) }) } });
+        const tabs = h.run('AdsTabs');
+        assert.ok(plain(tabs.markup('results')).includes(h.t('ads.cantRun.unchecked', { count: 2 })));
+        assert.ok(plain(tabs.markup('results')).includes('خطوتان'), 'the dual');
+        tabs.setReadiness({ steps: SIX({ payment: 'todo' }) });
+        assert.ok(plain(tabs.markup('results')).includes('بقيت خطوة واحدة'));
+    });
+
+    it('draws nothing, and asks the server at most once, while the answer is unknown or fails', async () => {
+        let asked = 0;
+        const { h } = await open({ api: { getAdsReadiness: async () => { asked++; throw new Error('boom'); } } });
+        const tabs = h.run('AdsTabs');
+        assert.equal(String(tabs.markup('campaigns')).includes('id="ads-cant-run"'), false);
+        await settle();
+        assert.equal(asked, 1, 'one read, not one per paint');
+    });
+});
+
+describe('Ads tabs: no readiness read where there is no bar', () => {
+    it('an owners-only or not-available Campaigns panel asks nothing', async () => {
+        for (const status of [403, 404]) {
+            let asked = 0;
+            const { page } = await open({ api: { getAdsObjects: async () => { throw Object.assign(new Error('x'), { status }); }, getAdsReadiness: async () => { asked++; return { steps: [] }; } } });
+            try { assert.equal(asked, 0, String(status)); } finally { page.destroy(); }
+        }
+    });
+
+    it('an answer for the workspace that was left is dropped after a switch', async () => {
+        let release: (v: unknown) => void = () => {};
+        const { h } = await open({ api: { getAdsReadiness: () => new Promise((resolve) => { release = resolve; }) } });
+        const tabs = h.run('AdsTabs');
+        tabs.reset();
+        tabs.markup('campaigns');
+        const stale = release;
+        tabs.reset();
+        stale({ steps: SIX({ payment: 'todo' }) });
+        await settle();
+        assert.equal(tabs.readiness, null);
+    });
+});
+
+describe('Campaigns: the origin badge says where it was really made (CMP-1)', () => {
+    it('Boost, here, from a proposal and Meta each get their own words; an unknown origin gets none', async () => {
+        const rows = [
+            view({ id: 'o1', name: 'A', origin: 'boost' }), view({ id: 'o2', name: 'B', origin: 'app' }),
+            view({ id: 'o3', name: 'C', origin: 'proposal' }), view({ id: 'o4', name: 'D', origin: 'meta' }), view({ id: 'o5', name: 'E', origin: 'martian' }),
+        ];
+        for (const lang of ['en', 'ar'] as const) {
+            const { h, page, screen } = await open({ items: rows, lang });
+            try {
+                const out = screen();
+                const badge = (origin: string) => (out.match(new RegExp(`<span class="badge [^"]*" data-origin="${origin}">([^<]*)</span>`)) ?? [])[1];
+                assert.equal(badge('boost'), h.t('ads.boost.chip'));
+                assert.equal(badge('app'), h.t('ads.origin.app'));
+                assert.equal(badge('proposal'), h.t('ads.origin.proposal'));
+                assert.equal(badge('meta'), h.t('ads.origin.meta'));
+                assert.equal(out.includes('data-origin="martian"'), false);
+                assert.equal(new Set([badge('boost'), badge('app'), badge('proposal'), badge('meta')]).size, 4, 'four different words');
+                assert.notEqual(badge('app'), h.t('ads.origin.meta'), 'a campaign made here is never "Made in Meta"');
+            } finally { page.destroy(); }
+        }
+    });
+});
+
+describe('Campaigns: the spend dialog states the cost from GET /ads/money and Meta\'s review (CP-A7)', () => {
+    const IN_A_WEEK = new Date(Date.now() + 7 * 86_400_000 + 3_600_000).toISOString();
+    const DAILY = view({
+        id: 'd1', name: 'Daily one', metaId: '110', status: 'PAUSED', effectiveStatus: 'PAUSED', effectiveLabel: 'ads.status.paused',
+        budget: { kind: 'daily', amount: 5, currency: 'USD', editable: true, editsLeftThisHour: 4 }, schedule: { start: null, end: IN_A_WEEK },
+    });
+
+    it('asks the server about THIS row\'s budget and says only the server\'s figures', async () => {
+        const asks: unknown[] = [];
+        const money = { currency: 'USD', fits: true, remaining: 31.5, worstCase: 80, spentThisMonth: 40, monthlyCap: 100, maxDailyBudget: 20, reason: null, candidateMax: 123.45, monthBoundaryTz: 'UTC', excludesTax: true };
+        const { h, page, asked } = await open({ items: [DAILY], api: { getAdsMoney: async (candidate: unknown) => { asks.push(candidate); return money; } } });
+        try {
+            await page.resume('d1');
+            assert.deepEqual(asks, ['daily:5:8'], 'the row\'s own budget and days, as the candidate');
+            assert.equal(asked.length, 1);
+            const body = plain(asked[0].body);
+            assert.ok(body.includes('123.45'), 'the most it can spend is the server\'s candidateMax, not a sum the page worked out (5 x 7 would be 35)');
+            assert.ok(body.includes('31.5') && body.includes('100'), 'what is left of the cap');
+            assert.equal(body.includes('35 USD'), false);
+            assert.ok(plain(asked[0].hint).includes(h.t('ads.camp.resume.review')), 'Meta reviews new ads first');
+            assert.ok(plain(asked[0].hint).includes(h.t('ads.activate.hint')), 'spent money stays spent');
+            assert.equal(asked[0].confirmLabel, h.t('ads.camp.resume.confirm'));
+        } finally { page.destroy(); }
+    });
+
+    it('a budget that does not fit says it will be refused, in the server\'s own words for the reason', async () => {
+        const money = { currency: 'USD', fits: false, remaining: 2, monthlyCap: 100, reason: 'OVER_MONTHLY_CAP', candidateMax: 90 };
+        const { h, page, asked } = await open({ items: [DAILY], api: { getAdsMoney: async () => money } });
+        try {
+            await page.resume('d1');
+            assert.ok(plain(asked[0].body).includes(h.t('ads.camp.resume.over.OVER_MONTHLY_CAP')));
+        } finally { page.destroy(); }
+    });
+
+    it('with no figures (Meta unreadable, or the money route failing) it says so and invents none; the server still checks on yes', async () => {
+        for (const api of [{ getAdsMoney: async () => { throw new Error('down'); } }, { getAdsMoney: async () => ({ reason: 'UNREADABLE', currency: null, remaining: null, monthlyCap: 100 }) }]) {
+            const { h, page, asked } = await open({ items: [DAILY], api });
+            try {
+                await page.resume('d1');
+                const body = plain(asked[0].body);
+                assert.ok(body.includes(h.t('ads.camp.resume.unreadable')));
+                assert.equal(/\d\s*USD/.test(body), false, body);
+                assert.ok(plain(asked[0].hint).includes(h.t('ads.camp.resume.review')));
+            } finally { page.destroy(); }
+        }
+    });
+
+    it('a lifetime budget that has already spent asks what is left only: the rule sets that spend against it, and only the server knows it', async () => {
+        const asks: unknown[] = [];
+        const lifetime = view({
+            id: 'l1', name: 'Lifetime', metaId: '120', status: 'PAUSED', effectiveStatus: 'PAUSED', effectiveLabel: 'ads.status.paused',
+            budget: { kind: 'lifetime', amount: 300, currency: 'USD', editable: true, editsLeftThisHour: 4 }, schedule: { start: null, end: IN_A_WEEK },
+            results: { spend: 280, impressions: 1, reach: 1, linkClicks: 1, conversations: 0, costPerConversation: null, results: 0, costPerResult: null },
+        });
+        const { page } = await open({ items: [lifetime], api: { getAdsMoney: async (candidate: unknown) => { asks.push(candidate); return { currency: 'USD', remaining: 10, monthlyCap: 100, reason: null, candidateMax: null }; } } });
+        try {
+            await page.resume('l1');
+            assert.deepEqual(asks, [undefined]);
+        } finally { page.destroy(); }
+    });
+
+    it('a lifetime budget with no end date has no candidate to spell: it asks what is left only', async () => {
+        const asks: unknown[] = [];
+        const { page, asked } = await open({ api: { getAdsMoney: async (candidate: unknown) => { asks.push(candidate); return { currency: 'USD', remaining: 10, monthlyCap: 100, reason: null, candidateMax: null }; } } });
+        try {
+            await page.resume('c2');
+            assert.deepEqual(asks, [undefined]);
+            assert.ok(plain(asked[0].body).includes('10'));
+        } finally { page.destroy(); }
+    });
+});
+
+describe('Campaigns: #/ads_campaigns?id=<ads_objects.id> opens that row and takes focus (OVR-4)', () => {
+    it('a campaign id opens it (its ad sets are read) and focuses its row', async () => {
+        const { h, called, page } = await open({ hashId: 'c1', preRegister: ['ads-node-c1'] });
+        try {
+            assert.ok(called('getAdsObject').some(([, args]) => args[0] === 'c1'), 'its children were read');
+            assert.equal(page._open.c1, true);
+            assert.ok(h.el('ads-node-c1').focusCalls.length >= 1, 'focus moved to the row');
+        } finally { page.destroy(); }
+    });
+
+    it('an ad set id opens the campaign above it and focuses the ad set', async () => {
+        const { h, page } = await open({ hashId: 's1', preRegister: ['ads-node-s1'] });
+        try {
+            assert.equal(page._open.c1, true, 'the campaign above is open');
+            assert.ok(h.el('ads-node-s1').focusCalls.length >= 1);
+        } finally { page.destroy(); }
+    });
+
+    it('an unknown id shows the list as usual: nothing opened, nothing focused, no error', async () => {
+        for (const api of [undefined, { getAdsObject: async () => { throw Object.assign(new Error('nope'), { status: 404 }); } }]) {
+            const { h, page, toasts, screen } = await open({ hashId: 'nope', preRegister: ['ads-node-nope'], ...(api ? { api } : {}) });
+            try {
+                assert.deepEqual(Object.keys(page._open), []);
+                assert.equal(h.el('ads-node-nope').focusCalls.length, 0);
+                assert.deepEqual(toasts, []);
+                assert.ok(screen().includes('Spring offer'), 'the list is there');
+            } finally { page.destroy(); }
+        }
+    });
+
+    it('refreshing does not land again, and no id is the old behaviour', async () => {
+        const { page, called } = await open({ hashId: 'c1', preRegister: ['ads-node-c1'] });
+        try {
+            const before = called('getAdsObject').length;
+            page._open = Object.create(null);
+            await page.load(true);
+            await settle();
+            assert.equal(page._open.c1, undefined, 'landed once per visit');
+            assert.ok(called('getAdsObject').length >= before);
+        } finally { page.destroy(); }
+        const plainOpen = await open();
+        try { assert.deepEqual(Object.keys(plainOpen.page._open), []); } finally { plainOpen.page.destroy(); }
     });
 });

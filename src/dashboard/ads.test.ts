@@ -154,6 +154,63 @@ describe('Ads screen: a tenant that has not finished setting up gets the steps, 
     });
 });
 
+const STEP = (id: string, state: 'done' | 'todo' | 'unchecked', extra: Json = {}) => ({ id, state, done: state === 'done', hint: null, hintCode: state === 'done' ? null : `${id}_x`, ...extra });
+const SIX = (states: Record<string, 'done' | 'todo' | 'unchecked'>, extra: Record<string, Json> = {}) =>
+    ['token', 'account', 'payment', 'limits', 'permissions', 'assets'].map((id) => STEP(id, states[id] ?? 'done', extra[id] ?? {}));
+
+describe('Ads Overview: "Ready to run ads: n of 6" from stored facts (CP-A1)', () => {
+    const PARTIAL = SIX(
+        { payment: 'todo', permissions: 'todo', assets: 'unchecked' },
+        { permissions: { hintCode: 'permissions_missing', missing: ['pages_read_engagement', 'pages_manage_ads'] }, payment: { hintCode: 'payment_missing' }, assets: { hintCode: 'assets_unchecked' } },
+    );
+
+    for (const lang of ['en', 'ar'] as const) {
+        it(`a configured account that is not fully ready shows the count and all six steps, each with its own state (${lang})`, async () => {
+            const { html, t } = await renderAds(lang, { ...OVERVIEW, steps: PARTIAL });
+            assert.match(html, /id="ads-ready"/);
+            assert.ok(text(html).includes(t('ads.ready.title', { done: 3, total: 6 })), text(html).slice(0, 400));
+            for (const id of ['token', 'account', 'payment', 'limits', 'permissions', 'assets']) assert.match(html, new RegExp(`data-step="${id}"`), id);
+            const state = (id: string) => (html.match(new RegExp(`data-step="${id}" data-state="(\\w+)"`)) ?? [])[1];
+            assert.deepEqual(['token', 'account', 'payment', 'limits', 'permissions', 'assets'].map(state), ['done', 'done', 'todo', 'done', 'todo', 'unchecked']);
+            assert.ok(text(html).includes(t('ads.step.permissions')) && text(html).includes(t('ads.step.assets')));
+            assert.ok(text(html).includes(t('ads.step.unchecked')), 'a step never checked says so in words');
+            assert.ok(text(html).replace(/[⁦⁩]/g, '').includes(t('ads.stepHint.permissions_missing', { missing: 'pages_read_engagement, pages_manage_ads' })), 'the hint names what is missing');
+            assert.equal(/\bads\.[a-zA-Z.]+/.test(text(html)), false, 'no raw key');
+        });
+    }
+
+    it('the token chip says "Working, but missing 2 permissions" while the stored permissions say it cannot make a Page ad', async () => {
+        const { html, t } = await renderAds('en', { ...OVERVIEW, steps: PARTIAL });
+        assert.match(html, /data-ads-token="ok" data-ads-token-missing="true"/);
+        assert.ok(text(html).includes(t('ads.health.token.okMissing', { count: 2 })));
+        assert.equal(new RegExp(`${t('ads.health.token')} ${t('ads.health.token.ok')}(?!,)`).test(text(html)), false, 'plain "Working" no longer stands alone');
+        const ar = await renderAds('ar', { ...OVERVIEW, steps: PARTIAL });
+        assert.ok(text(ar.html).includes('يعمل، لكن ينقصه إذنان'));
+    });
+
+    it('is gone at 6 of 6, and the chip is plain "Working" again', async () => {
+        const { html, t } = await renderAds('en', { ...OVERVIEW, steps: SIX({}) });
+        assert.equal(html.includes('id="ads-ready"'), false);
+        assert.equal(html.includes('data-ads-token-missing'), false);
+        assert.ok(text(html).includes(t('ads.health.token.ok')));
+    });
+
+    it('not set up yet: the first-run card shows the count above the six steps', async () => {
+        const steps = SIX({ token: 'todo', account: 'todo', payment: 'unchecked', limits: 'todo', permissions: 'unchecked', assets: 'unchecked' });
+        const { html, t } = await renderAds('en', { configured: false, steps, money: null, helpUrl: '#/help/ads' });
+        assert.match(html, /id="ads-ready-count"/);
+        assert.ok(text(html).includes(t('ads.ready.title', { done: 0, total: 6 })));
+        for (const id of ['permissions', 'assets']) assert.match(html, new RegExp(`data-step="${id}" data-state="unchecked"`));
+    });
+
+    it('an account never read is still not "ready": the card sits above the "not checked" note', async () => {
+        const steps = SIX({ account: 'unchecked', payment: 'unchecked', permissions: 'unchecked', assets: 'unchecked' });
+        const { html } = await renderAds('en', { ...OVERVIEW, account: null, steps });
+        assert.match(html, /id="ads-ready"/);
+        assert.match(html, /id="ads-account-unchecked"/);
+    });
+});
+
 describe('Ads screen: money from the server, the tax note, and the two banners (T033)', () => {
     it('shows the figures of overview.money and the excluding-tax note; remaining replaces monthlyCap minus committed', async () => {
         const { html, t } = await renderAds('en', OVERVIEW);
@@ -215,7 +272,7 @@ describe('Ads Overview: the stored copy as health, money, what needs attention a
             assert.ok(text(items[0] ?? '').includes('Spring sale ad'));
             assert.ok(text(items[0] ?? '').includes('The image has too much text.'));
             assert.match(items[0] ?? '', /href="#\/help\/ads#statuses"/);
-            assert.match(items[0] ?? '', /href="#\/ads_campaigns"/);
+            assert.match(items[0] ?? '', /href="#\/ads_campaigns\?id=ad-1"/, 'it opens that row: the ads_objects id is the contract');
             assert.match(items[1] ?? '', /data-attn-kind="op_failed"/);
             assert.match(items[1] ?? '', /href="#\/help\/ads#queued-changes"/);
             assert.equal((items[1] ?? '').includes('href="#/ads_campaigns"'), false, 'no object to open');

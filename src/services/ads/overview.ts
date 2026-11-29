@@ -12,7 +12,7 @@
  *   queued       changes not sent yet (pending, sending, checking), with the object's name
  */
 import type { AccountSnapshot } from './settings.js';
-import { readAdsSettings, readHealth, setupSteps, tokenView, type SetupStep } from './settings.js';
+import { readAdsSettings, readHealth, readinessOf, setupSteps, tokenView, type SetupStep } from './settings.js';
 import { guardState } from './health.js';
 import { aboutToRun, checkCandidate, isActive, remainingThisMonth, roundMoney, toMinorUnits, type RawCampaign } from './money.js';
 import { listObjects, lastSyncedAt, resultsFor, reviewReasons, spendFromMirror, type ObjectRow } from './mirror.js';
@@ -41,11 +41,15 @@ export interface OverviewMoney {
     excludesTax: true;
 }
 
+/** "Ready to run ads: done of total", counted from the steps. */
+export type Readiness = ReturnType<typeof readinessOf>;
+
 export type AdsOverview =
-    | { configured: false; steps: SetupStep[]; money: null; helpUrl: string }
+    | { configured: false; steps: SetupStep[]; readiness: Readiness; money: null; helpUrl: string }
     | {
         configured: true;
         steps: SetupStep[];
+        readiness: Readiness;
         tokenHealth: string;
         guard: { lastCheckedAt: string | null; blind: boolean };
         helpUrl: string;
@@ -94,7 +98,7 @@ export async function readOverview(creatorId: string, now = new Date()): Promise
     const health = await readHealth(creatorId);
     const steps = setupSteps(settings, Boolean(token), health);
     if (!token || !settings.adAccountId || !settings.maxDailyBudget || !settings.monthlyCap) {
-        return { configured: false, steps, money: null, helpUrl: '#/help/ads' };
+        return { configured: false, steps, readiness: readinessOf(steps), money: null, helpUrl: '#/help/ads' };
     }
     const adAccountId = settings.adAccountId;
     const account = health.account;
@@ -169,6 +173,7 @@ export async function readOverview(creatorId: string, now = new Date()): Promise
     return {
         configured: true,
         steps,
+        readiness: readinessOf(steps),
         tokenHealth: tokenView(settings, token, health, now).health,
         guard,
         helpUrl: '#/help/ads',

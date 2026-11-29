@@ -79,6 +79,29 @@ async function readAccount(adAccountId: string, token: string, now: Date): Promi
     }
 }
 
+/**
+ * The Pages the token reaches, with each Page's Instagram account (`GET me/accounts`, one paced call). Null when Meta would not say, so the
+ * caller keeps what it stored: an empty list from a failed read must never read as "no Page assigned".
+ */
+async function readPageAssets(token: string, creatorId: string): Promise<{ pages: NonNullable<AdsHealth['assets']>['pages']; igAccounts: NonNullable<AdsHealth['assets']>['igAccounts'] } | null> {
+    let answer;
+    try {
+        answer = await adsGet('me/accounts', { fields: 'id,name,instagram_business_account{id,username}', limit: '100' }, token, { label: 'pages' });
+    } catch (err) {
+        log('info', 'ads.test_pages_unreadable', { creator_id: creatorId, meta_code: metaErrorCode(err) ?? null });
+        return null;
+    }
+    const pages: NonNullable<AdsHealth['assets']>['pages'] = [];
+    const igAccounts: NonNullable<AdsHealth['assets']>['igAccounts'] = [];
+    for (const p of Array.isArray(answer.data?.data) ? answer.data.data : []) {
+        if (typeof p?.id !== 'string') continue;
+        pages.push({ id: p.id, name: typeof p?.name === 'string' ? p.name : null });
+        const ig = p?.instagram_business_account;
+        if (ig && typeof ig.id === 'string') igAccounts.push({ id: ig.id, username: typeof ig.username === 'string' ? ig.username : null });
+    }
+    return { pages, igAccounts };
+}
+
 interface TokenVerdict {
     health: TokenHealth;
     scopes: string[];
@@ -97,7 +120,10 @@ async function checkToken(settings: AdsSettings, token: string, now: Date): Prom
     }
     try {
         await adsGet('me', { fields: 'id' }, token, { label: 'token check' });
-        return { health: 'ok', scopes: [], expiresAt: null, code: null };
+        // A pasted system-user token never said what it may do: `debug_token` does (app-level, no ad-account points). A failed read keeps the
+        // last stored scopes, so "Page permissions" reads "not checked" rather than a guess.
+        const inspection = await inspectToken(token).catch(() => null);
+        return { health: 'ok', scopes: inspection && inspection.isValid ? inspection.scopes : [], expiresAt: null, code: null };
     } catch (err) {
         if (err instanceof AdsGraphError && err.klass === 'token_dead') return { health: 'dead', scopes: [], expiresAt: null, code: err.metaCode ?? null };
         throw err;
@@ -138,6 +164,9 @@ export async function checkTenantHealth(creatorId: string, now = new Date()): Pr
         health.tier = usage.tier ?? health.tier;
         if (usage.servedVersion && usage.servedVersion !== pinned) raised.push({ kind: 'version_mismatch', pinned, served: usage.servedVersion });
         raised.push(...accountAlerts(snapshot));
+        // The sixth readiness fact: which Pages and Instagram accounts the token reaches. Read here, never on a page load.
+        const found = await readPageAssets(token, creatorId);
+        if (found) health.assets = { adAccounts: health.assets?.adAccounts ?? [], ...found, pagesRead: true };
     });
 
     health.checkedAt = now.toISOString();
@@ -204,24 +233,15 @@ export async function testConnection(creatorId: string, now = new Date()): Promi
     const health = await readHealth(creatorId);
     return withAdsContext({ creatorId, adAccountId: settings.adAccountId }, async () => {
         const me = await adsGet('me', { fields: 'id,name' }, token, { label: 'token test' });
-        const [accounts, pages, inspection] = await Promise.all([
+        const [accounts, found, inspection] = await Promise.all([
             adsGet('me/adaccounts', { fields: 'account_id,name,currency,account_status', limit: '200' }, token, { label: 'ad accounts' }),
-            adsGet('me/accounts', { fields: 'id,name,instagram_business_account{id,username}', limit: '100' }, token, { label: 'pages' }).catch((err) => {
-                log('info', 'ads.test_pages_unreadable', { creator_id: creatorId, meta_code: metaErrorCode(err) ?? null });
-                return null;
-            }),
+            readPageAssets(token, creatorId),
             inspectToken(token).catch(() => null),
         ]);
-        const assets: NonNullable<AdsHealth['assets']> = { adAccounts: [], pages: [], igAccounts: [] };
+        const assets: NonNullable<AdsHealth['assets']> = { adAccounts: [], pages: found?.pages ?? [], igAccounts: found?.igAccounts ?? [], pagesRead: found !== null };
         for (const r of Array.isArray(accounts.data?.data) ? accounts.data.data : []) {
             const id = normaliseAdAccountId(typeof r?.account_id === 'string' ? r.account_id : typeof r?.id === 'string' ? r.id : '');
             if (id) assets.adAccounts.push({ id, name: typeof r?.name === 'string' ? r.name : null, currency: typeof r?.currency === 'string' ? r.currency : null, status: typeof r?.account_status === 'number' ? r.account_status : null });
-        }
-        for (const p of Array.isArray(pages?.data?.data) ? pages!.data.data : []) {
-            if (typeof p?.id !== 'string') continue;
-            assets.pages.push({ id: p.id, name: typeof p?.name === 'string' ? p.name : null });
-            const ig = p?.instagram_business_account;
-            if (ig && typeof ig.id === 'string') assets.igAccounts.push({ id: ig.id, username: typeof ig.username === 'string' ? ig.username : null });
         }
         const scopes = inspection?.scopes ?? [];
         health.token = { health: inspection && !inspection.isValid ? 'dead' : 'ok', checkedAt: now.toISOString(), scopes, missingScopes: scopes.length ? ADS_SCOPES.filter((s) => !scopes.includes(s)) : [] };

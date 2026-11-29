@@ -504,6 +504,8 @@ export interface MoneyAnswer {
     monthlyCap: number | null;
     maxDailyBudget: number | null;
     reason: 'OVER_MONTHLY_CAP' | 'OVER_DAILY_MAX' | 'NOT_CONFIGURED' | 'UNREADABLE' | null;
+    /** The most the candidate itself can still spend this month (the rule's own figure for it); null when none was asked about. */
+    candidateMax: number | null;
     monthBoundaryTz: string | null;
     /** Every figure excludes tax: Meta's invoices are the accounting record (FR-014). */
     excludesTax: true;
@@ -529,7 +531,7 @@ export function forgetMoneyPicture(creatorId?: string): void {
  * and re-checks under the lock). Never throws for Meta: a picture it could not read is `UNREADABLE`, which fits nothing.
  */
 export async function moneyFor(creatorId: string, limits: MoneyLimits | null, token: string | null, candidate: Candidate | null, now = new Date()): Promise<MoneyAnswer> {
-    const empty: MoneyAnswer = { currency: null, fits: false, remaining: null, worstCase: null, spentThisMonth: null, monthlyCap: limits?.monthlyCap ?? null, maxDailyBudget: limits?.maxDailyBudget ?? null, reason: 'NOT_CONFIGURED', monthBoundaryTz: null, excludesTax: true };
+    const empty: MoneyAnswer = { currency: null, fits: false, remaining: null, worstCase: null, spentThisMonth: null, monthlyCap: limits?.monthlyCap ?? null, maxDailyBudget: limits?.maxDailyBudget ?? null, reason: 'NOT_CONFIGURED', candidateMax: null, monthBoundaryTz: null, excludesTax: true };
     if (!limits || !token) return empty;
     let picture = pictures.get(creatorId);
     if (!picture || now.getTime() - picture.at > PICTURE_TTL_MS) {
@@ -558,6 +560,7 @@ export async function moneyFor(creatorId: string, limits: MoneyLimits | null, to
         monthlyCap: limits.monthlyCap,
         maxDailyBudget: limits.maxDailyBudget,
         reason: overDaily ? 'OVER_DAILY_MAX' : check.reason,
+        candidateMax: candidate ? candidateAmount : null,
         monthBoundaryTz: picture.account.timezoneName ?? (offset ? `UTC${offset >= 0 ? '+' : ''}${offset}` : 'UTC'),
         excludesTax: true,
     };
