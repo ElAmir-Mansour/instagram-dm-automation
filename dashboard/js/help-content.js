@@ -6762,7 +6762,7 @@ const HelpContent = {
                                 ['Instagram only', 'It reads Instagram messages. Messenger and WhatsApp are not read, and a message Instagram sends with no link to its media (a view-once photo) gets today’s line.'],
                                 ['Standard models only', 'Only Meta’s Standard models are used, and Meta does not train its models on what is sent to them. A model that may be trained on what it is sent is refused, wherever it is chosen.'],
                             ] },
-                            { tip: 'Start with **Only these people** and your own test accounts: send a reel and a screenshot from one, read the **Inbox**, and only then choose **Everyone**. Press **Save Meta vision** after any change: it has its own button, apart from **Save changes** on the **Answers** section.' },
+                            { tip: 'Start with **Only these people** and your own test accounts: send a reel and a screenshot from one, read the **Inbox**, and only then choose **Everyone**. Press **Save Meta vision** after any change: it has its own button, apart from **Save changes** in the **Answers** section.' },
                             'When it cannot read something with confidence it does not guess: the person gets the usual line, or is asked to send it again, and the **Inbox** says what happened, honestly: unreadable, expired, too large or skipped, and why.',
                         ],
                     },
