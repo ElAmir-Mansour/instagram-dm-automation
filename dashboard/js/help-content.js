@@ -9,6 +9,11 @@
  *   { slug, group, icon, title: { ar, en }, summary: { ar, en }, related: [slug],
  *     sections: [{ id, title: { ar, en }, body: { ar: [block], en: [block] } }] }
  *
+ * A section may also carry `module` (a module id: it shows only in a workspace that has it) and `audience: 'platform_admin'` (it shows
+ * only to the platform admin). Both are optional, and an unmarked section is everyone's. Whoever cannot see a section does not get it in
+ * the article, its contents list, the search or a link (`Shell.sectionVisible`, `HelpPage.articleMarkup`); a typed address to it lands
+ * on the article's top with `notices.sectionHidden`. The ids stay, so nothing a link names is lost.
+ *
  * Each language has its OWN body rather than a sentence-by-sentence translation: the Arabic
  * is written as Arabic, for creators, in Modern Standard Arabic (فصحى), never a dialect:
  * scripts/check-register.mjs (`npm run check:register`, in CI) fails on dialect words such as «وش», «اللي», «عشان».
@@ -50,6 +55,14 @@ const HelpContent = {
 
     /** Shown on the Help Center's front page. */
     popular: ['getting-started', 'worker', 'tiktok', 'campaigns', 'troubleshooting', 'faq'],
+
+    /** One line for a reader who followed a link to a section of Help that their workspace or role does not use (R4-H7). */
+    notices: {
+        sectionHidden: {
+            ar: 'هذا الجزء من المساعدة لا يُستخدم في مساحة العمل هذه.',
+            en: 'That part of Help is not used in this workspace.',
+        },
+    },
 
     /**
      * One line per screen for the tour blocks (`{ tour: 'menu' }`, `{ tour: 'studio' }`). The NAMES come from the menu's own registry
@@ -711,6 +724,7 @@ const HelpContent = {
                 },
                 {
                     id: 'events-destination',
+                    audience: 'platform_admin',
                     title: { ar: 'إلى أين ترسل ميتا أحداثك؟', en: 'Where Meta sends your events' },
                     body: {
                         ar: [
@@ -1603,6 +1617,7 @@ const HelpContent = {
                 },
                 {
                     id: 'bot',
+                    audience: 'platform_admin',
                     title: { ar: 'لمشرف المنصة: إعداد حساب الإرسال', en: 'For the platform admin: setting up the sender' },
                     body: {
                         ar: [
@@ -2429,6 +2444,7 @@ const HelpContent = {
                 },
                 {
                     id: 'operator',
+                    audience: 'platform_admin',
                     title: { ar: 'تجهيز عميل Google (مشرف المنصة)', en: 'Setting up the Google client (platform admin)' },
                     body: {
                         ar: [
@@ -6603,6 +6619,7 @@ const HelpContent = {
             sections: [
                 {
                     id: 'where',
+                    audience: 'platform_admin',
                     title: { ar: 'أين يُستخدم الذكاء الاصطناعي؟', en: 'Where AI is used' },
                     body: {
                         ar: [
@@ -6627,6 +6644,7 @@ const HelpContent = {
                 },
                 {
                     id: 'separate',
+                    audience: 'platform_admin',
                     title: { ar: 'الكاروسيل لا يستهلك من حصة الرسائل', en: 'Carousels don’t eat into your DM quota' },
                     body: {
                         ar: [
@@ -6639,6 +6657,7 @@ const HelpContent = {
                 },
                 {
                     id: 'quotas',
+                    audience: 'platform_admin',
                     title: { ar: 'حدود Gemini', en: 'Gemini limits' },
                     body: {
                         ar: [
@@ -6661,6 +6680,7 @@ const HelpContent = {
                 },
                 {
                     id: 'billing',
+                    audience: 'platform_admin',
                     title: { ar: 'لماذا الفوترة مهمة؟', en: 'Why billing matters' },
                     body: {
                         ar: [
@@ -6683,6 +6703,7 @@ const HelpContent = {
                 },
                 {
                     id: 'meta-muse',
+                    audience: 'platform_admin',
                     title: { ar: 'نماذج Meta (Muse)', en: 'Meta (Muse)' },
                     body: {
                         ar: [
@@ -6709,6 +6730,7 @@ const HelpContent = {
                 },
                 {
                     id: 'meta-vision',
+                    module: 'muse',
                     title: { ar: 'رؤية ميتا (تجريبية)', en: 'Meta vision (beta)' },
                     body: {
                         ar: [
@@ -6745,6 +6767,7 @@ const HelpContent = {
                 },
                 {
                     id: 'video-memory',
+                    module: 'muse',
                     title: { ar: 'ذاكرة الفيديو (تجريبية)', en: 'Video memory (beta)' },
                     body: {
                         ar: [
@@ -6777,6 +6800,7 @@ const HelpContent = {
                 },
                 {
                     id: 'save',
+                    audience: 'platform_admin',
                     title: { ar: 'نصائح توفّر عليك', en: 'Ways to spend less' },
                     body: {
                         ar: [
@@ -6907,6 +6931,7 @@ const HelpContent = {
                 },
                 {
                     id: 'worker',
+                    module: 'studio',
                     title: { ar: 'العامل', en: 'The worker' },
                     body: {
                         ar: [
@@ -6931,6 +6956,7 @@ const HelpContent = {
                 },
                 {
                     id: 'indexing',
+                    module: 'studio',
                     title: { ar: 'الفحص والفهرسة', en: 'Scanning and indexing' },
                     body: {
                         ar: [
@@ -6955,6 +6981,7 @@ const HelpContent = {
                 },
                 {
                     id: 'generation',
+                    module: 'studio',
                     title: { ar: 'كتابة الكاروسيل', en: 'Writing a carousel' },
                     body: {
                         ar: [
@@ -6979,6 +7006,7 @@ const HelpContent = {
                 },
                 {
                     id: 'rendering',
+                    module: 'studio',
                     title: { ar: 'رسم الشرائح', en: 'Rendering the slides' },
                     body: {
                         ar: [
@@ -6999,6 +7027,7 @@ const HelpContent = {
                 },
                 {
                     id: 'tiktok',
+                    module: 'tiktok',
                     title: { ar: 'تيك توك', en: 'TikTok' },
                     body: {
                         ar: [
@@ -7027,6 +7056,7 @@ const HelpContent = {
                 },
                 {
                     id: 'monitoring',
+                    audience: 'platform_admin',
                     title: { ar: 'تنبيهك لو توقّف التطبيق نفسه', en: 'Being told when the app itself stops' },
                     body: {
                         ar: [
@@ -7103,6 +7133,7 @@ const HelpContent = {
                 },
                 {
                     id: 'studio',
+                    module: 'studio',
                     title: { ar: 'الاستوديو', en: 'The Studio' },
                     body: {
                         ar: [
@@ -7131,6 +7162,7 @@ const HelpContent = {
                 },
                 {
                     id: 'tiktok',
+                    module: 'tiktok',
                     title: { ar: 'تيك توك', en: 'TikTok' },
                     body: {
                         ar: [
