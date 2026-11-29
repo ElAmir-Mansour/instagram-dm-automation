@@ -183,6 +183,8 @@ export const AUDIT_ACTIONS = {
     dmConversationUnhandled: 'dm.conversation_unhandled',
     /** The owner changed the automatic clean-up of old failed posts and expired hand-offs (U2, Settings → Messages & alerts). `detail` holds whether it is on and after how many days. */
     settingsAutoArchiveWrite: 'settings.auto_archive_write',
+    /** The owner changed the comments under every post (v63, Brand page): the switch, the two call-to-action templates and the links text. `detail` holds the switch and the texts' lengths, never the texts. */
+    settingsPostCommentsWrite: 'settings.post_comments_write',
     /** The daily sweep put away failed posts and expired hand-offs older than the tenant's limit (actor `system:auto-archive`). `detail` holds the counts and the limit, never a name or a message. */
     cleanupAutoArchive: 'cleanup.auto_archive',
     /** The A/B wording experiment of the DM sales turn was saved from AI settings (S14). `detail` holds whether it is running, the variants' ids and weights and the length of their texts, never the texts. */

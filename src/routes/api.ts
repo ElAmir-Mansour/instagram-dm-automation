@@ -113,7 +113,8 @@ import { isMetaUnavailable, metaErrorCode, metaErrorSubcode, metaHttp } from '..
 import { postModeFor } from './tiktok.js';
 import { getConnection as getTikTokConnection, refreshAllConnections } from '../services/tiktokConnections.js';
 import { formatPublishedIds, publishedPlatforms } from '../services/publishedIds.js';
-import { queueFirstComments, retryFirstComment, validateFirstComment, COMMENT_PLATFORMS, type CommentPlatform } from '../services/firstComment.js';
+import { queueFirstComments, retryFirstComment, validateFirstComment, COMMENT_PLATFORMS, COMMENT_KINDS, stateKeyOf, type CommentKind, type CommentPlatform } from '../services/firstComment.js';
+import { getPostComments, savePostComments, validateCommentSkip, validatePostComments, COMMENT_TEXT_MAX, DEFAULT_CTA_KEYWORD, DEFAULT_CTA_PLAIN } from '../services/postComments.js';
 import { droppedLeversNote, reachOptionsFor, sendsMetaOptions, validateMetaOptions } from '../services/metaOptions.js';
 import type { DroppedReachOption } from '../services/instagram.js';
 import { growthRouter } from './growth.js';
@@ -674,6 +675,10 @@ type PublishTarget = Pick<
     attempts?: ScheduledPostRow['attempts'];
     /** v61. Posted under the post once it is live (`queueFirstComments`); absent or empty means none. */
     first_comment?: ScheduledPostRow['first_comment'];
+    /** v63. This post's own call to action, its DM keyword and the automatic comments it turns off; the workspace's settings fill the rest at publish time. */
+    comment_cta?: ScheduledPostRow['comment_cta'];
+    comment_keyword?: ScheduledPostRow['comment_keyword'];
+    comment_skip?: ScheduledPostRow['comment_skip'];
     creator_id?: ScheduledPostRow['creator_id'];
 };
 
@@ -872,7 +877,7 @@ export async function attemptPublish(
 
         // The post is public now, and only now: a held reel and a failure threw before this line. The first comment is queued for each platform that has an
         // id, and it can never undo the PUBLISHED above (queueFirstComments does not throw; a comment that fails is a note on the card).
-        await queueFirstComments({ id: post.id, creator_id: creator.id ?? post.creator_id ?? null, platform: post.platform, first_comment: post.first_comment }, { fbId, igId });
+        await queueFirstComments({ id: post.id, creator_id: creator.id ?? post.creator_id ?? null, platform: post.platform, first_comment: post.first_comment, comment_cta: post.comment_cta, comment_keyword: post.comment_keyword, comment_skip: post.comment_skip }, { fbId, igId });
 
         return { fbId, igId };
     } catch (err: any) {
@@ -3150,6 +3155,18 @@ router.post('/posts/scheduled', canOperate, async (req, res) => {
             return;
         }
 
+        // v63: the post's own call to action, and the automatic comments it turns off ('cta', 'links'). Meta row only, like the sources.
+        const commentCta = validateFirstComment(req.body?.comment_cta, platform, 'comment_cta');
+        if (!commentCta.ok) {
+            sendError(res, 400, 'FIRST_COMMENT_INVALID', commentCta.error);
+            return;
+        }
+        const commentSkip = validateCommentSkip(req.body?.comment_skip);
+        if (!commentSkip.ok) {
+            sendError(res, 400, 'FIRST_COMMENT_INVALID', commentSkip.error);
+            return;
+        }
+
         const creatorId = getTenantId(req);
         const creator = await getTenant(creatorId, [
             'id', 'page_access_token', 'instagram_page_id', 'facebook_page_id'
@@ -3217,8 +3234,8 @@ router.post('/posts/scheduled', canOperate, async (req, res) => {
                 const rowMedia = target === 'tiktok' && tiktokMedia ? tiktokMedia : media;
                 const inserted = await client.query(
                     `INSERT INTO scheduled_posts
-                         (creator_id, platform, post_type, caption, media_url, media_urls, scheduled_time, status, cover_url, group_id, platform_options, meta_options, first_comment)
-                     VALUES ($1, $2, $3, $4, $5, $6::text[], $7, 'PENDING', $8, $9, $10::jsonb, $11::jsonb, $12) RETURNING *`,
+                         (creator_id, platform, post_type, caption, media_url, media_urls, scheduled_time, status, cover_url, group_id, platform_options, meta_options, first_comment, comment_cta, comment_skip)
+                     VALUES ($1, $2, $3, $4, $5, $6::text[], $7, 'PENDING', $8, $9, $10::jsonb, $11::jsonb, $12, $13, $14::text[]) RETURNING *`,
                     [
                         creatorId, target, post_type, caption || null, rowMedia.mediaUrl, rowMedia.mediaUrls, when,
                         // A cover image is an Instagram/Facebook concept; TikTok picks its own.
@@ -3228,6 +3245,8 @@ router.post('/posts/scheduled', canOperate, async (req, res) => {
                         // Instagram's levers belong to the Meta row only, never its TikTok sibling.
                         target !== 'tiktok' && metaOptions.options ? JSON.stringify(metaOptions.options) : null,
                         target !== 'tiktok' ? firstComment.value : null,
+                        target !== 'tiktok' ? commentCta.value : null,
+                        target !== 'tiktok' ? commentSkip.value : null,
                     ]
                 );
                 rows.push(inserted.rows[0]);
@@ -3430,12 +3449,30 @@ router.put('/posts/scheduled/:id', canOperate, async (req, res) => {
             sendError(res, 400, 'FIRST_COMMENT_INVALID', firstComment.error);
             return;
         }
-        if (firstComment.provided && COMMENT_PLATFORMS.some((p) => ['posted', 'sending'].includes(current.first_comment_status?.[p]?.status ?? ''))) {
-            sendError(res, 409, 'FIRST_COMMENT_LOCKED', 'The first comment is already posted (or being posted), so it can no longer be edited.');
+        // v63: the call to action and the automatic comments this post turns off. Each part locks on its own: the links by their own entries, the call to action
+        // by its, the sources by theirs.
+        const commentCta = validateFirstComment(req.body?.comment_cta, effectivePlatform, 'comment_cta');
+        if (!commentCta.ok) {
+            sendError(res, 400, 'FIRST_COMMENT_INVALID', commentCta.error);
+            return;
+        }
+        const commentSkip = validateCommentSkip(req.body?.comment_skip);
+        if (!commentSkip.ok) {
+            sendError(res, 400, 'FIRST_COMMENT_INVALID', commentSkip.error);
+            return;
+        }
+        const commentStarted = (kind: CommentKind): boolean => COMMENT_PLATFORMS.some((p) => ['posted', 'sending'].includes(current.first_comment_status?.[stateKeyOf(kind, p)]?.status ?? ''));
+        if ((firstComment.provided && commentStarted('sources')) || (commentCta.provided && commentStarted('cta'))
+            || (commentSkip.provided && (commentStarted('cta') || commentStarted('links')))) {
+            sendError(res, 409, 'FIRST_COMMENT_LOCKED', 'A comment under this post is already posted (or being posted), so it can no longer be edited.');
             return;
         }
         const commentTouched = firstComment.provided || !isMetaPlatform(effectivePlatform);
         const commentValue = isMetaPlatform(effectivePlatform) ? firstComment.value : null;
+        const ctaTouched = commentCta.provided || !isMetaPlatform(effectivePlatform);
+        const ctaValue = isMetaPlatform(effectivePlatform) ? commentCta.value : null;
+        const skipTouched = commentSkip.provided || !isMetaPlatform(effectivePlatform);
+        const skipValue = isMetaPlatform(effectivePlatform) ? commentSkip.value : null;
 
         // cover_url was destructured and then dropped, so editing a reel silently kept its old
         // cover — which for a video fading up from black is the black frame 0.
@@ -3451,6 +3488,8 @@ router.put('/posts/scheduled/:id', canOperate, async (req, res) => {
                  media_urls = CASE WHEN $10::boolean THEN $11::text[] ELSE media_urls END,
                  meta_options = CASE WHEN $12::boolean THEN $13::jsonb ELSE meta_options END,
                  first_comment = CASE WHEN $14::boolean THEN $15::text ELSE first_comment END,
+                 comment_cta = CASE WHEN $16::boolean THEN $17::text ELSE comment_cta END,
+                 comment_skip = CASE WHEN $18::boolean THEN $19::text[] ELSE comment_skip END,
                  status = CASE WHEN status = 'FAILED' THEN 'PENDING' ELSE status END
              WHERE id = $7 AND creator_id = $8 RETURNING *`,
             [
@@ -3460,6 +3499,8 @@ router.put('/posts/scheduled/:id', canOperate, async (req, res) => {
                 mediaTouched, mediaUrlsParam,
                 metaTouched, metaOptionsJson,
                 commentTouched, commentValue,
+                ctaTouched, ctaValue,
+                skipTouched, skipValue,
             ]
         );
 
@@ -3570,7 +3611,12 @@ router.post('/posts/scheduled/:id/first-comment/retry', canOperate, async (req, 
             sendError(res, 400, 'FIRST_COMMENT_INVALID', 'platform must be instagram or facebook.');
             return;
         }
-        const outcome = await retryFirstComment(getTenantId(req), id, raw as CommentPlatform | undefined);
+        const rawKind = req.body?.kind;
+        if (rawKind !== undefined && !(COMMENT_KINDS as readonly unknown[]).includes(rawKind)) {
+            sendError(res, 400, 'FIRST_COMMENT_INVALID', 'kind must be cta, links or sources.');
+            return;
+        }
+        const outcome = await retryFirstComment(getTenantId(req), id, raw as CommentPlatform | undefined, rawKind as CommentKind | undefined);
         if (!outcome.ok) {
             if (outcome.code === 'NOT_FOUND') {
                 res.status(404).json({ error: outcome.message });
@@ -3579,8 +3625,8 @@ router.post('/posts/scheduled/:id/first-comment/retry', canOperate, async (req, 
             sendError(res, 409, outcome.code === 'NOT_PUBLISHED' ? 'FIRST_COMMENT_NOT_PUBLISHED' : 'FIRST_COMMENT_NOT_FAILED', outcome.message);
             return;
         }
-        log('info', 'posts.first_comment_retry', { post_id: id, platforms: outcome.queued });
-        res.status(202).json({ queued: outcome.queued });
+        log('info', 'posts.first_comment_retry', { post_id: id, platforms: outcome.queued, kinds: outcome.kinds });
+        res.status(202).json({ queued: outcome.queued, kinds: outcome.kinds });
     } catch (err) {
         log('error', 'api.first_comment_retry_failed', describeError(err));
         res.status(500).json({ error: 'Failed to retry the first comment.' });
@@ -4829,6 +4875,48 @@ router.post('/settings/auto-archive', canAdminister, async (req, res) => {
     } catch (err) {
         log('error', 'api.auto_archive_write_failed', describeError(err));
         res.status(500).json({ error: 'Failed to save the clean-up setting.' });
+    }
+});
+
+/**
+ * The comments under every Instagram and Facebook post (v63, `src/services/postComments.ts`): the workspace switch, the two call-to-action templates and the
+ * links text. The owner's (`canAdminister`) to change, like the 30-day clean-up above; reading it is any member's (the composer shows the template as its
+ * placeholder). GET answers what the publisher will use (ON with the built-in defaults and the links prefilled from the infographic brand when nothing is
+ * saved, `stored: false`). POST validates whole and writes the SESSION's tenant only; one that changes something is `settings.post_comments_write` with the
+ * switch and the texts' lengths.
+ */
+router.get('/settings/post-comments', async (req, res) => {
+    try {
+        const { stored, ...setting } = await getPostComments(getTenantId(req));
+        res.json({ ...setting, stored, max: COMMENT_TEXT_MAX, defaults: { ctaKeyword: DEFAULT_CTA_KEYWORD, ctaPlain: DEFAULT_CTA_PLAIN } });
+    } catch (err) {
+        log('error', 'api.post_comments_read_failed', describeError(err));
+        res.status(500).json({ error: 'Failed to read the comment settings.' });
+    }
+});
+
+router.post('/settings/post-comments', canAdminister, async (req, res) => {
+    const checked = validatePostComments(req.body);
+    if (!checked.ok) {
+        res.status(400).json({ error: checked.error, code: 'POST_COMMENTS_INVALID', field: checked.field });
+        return;
+    }
+    try {
+        const creatorId = getTenantId(req);
+        const before = await getPostComments(creatorId);
+        await savePostComments(creatorId, checked.setting, req.session?.userId ?? null);
+        const s = checked.setting;
+        if (!before.stored || before.enabled !== s.enabled || before.ctaKeyword !== s.ctaKeyword || before.ctaPlain !== s.ctaPlain || before.links !== s.links) {
+            await writeAudit(await actorFromSession(req.session), {
+                action: AUDIT_ACTIONS.settingsPostCommentsWrite, targetType: 'tenant', targetId: creatorId,
+                detail: { enabled: s.enabled, was_enabled: before.enabled, cta_keyword_length: s.ctaKeyword.length, cta_plain_length: s.ctaPlain.length, links_length: s.links.length },
+            });
+            log('info', 'settings.post_comments_set', { creator_id: creatorId, enabled: s.enabled });
+        }
+        res.json({ ...s, stored: true, max: COMMENT_TEXT_MAX, defaults: { ctaKeyword: DEFAULT_CTA_KEYWORD, ctaPlain: DEFAULT_CTA_PLAIN } });
+    } catch (err) {
+        log('error', 'api.post_comments_write_failed', describeError(err));
+        res.status(500).json({ error: 'Failed to save the comment settings.' });
     }
 });
 

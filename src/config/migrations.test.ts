@@ -1609,6 +1609,42 @@ describe('migration v61: the first comment (scheduled_posts.first_comment, first
     });
 });
 
+// ─── v63: three comments under a post ──────────────────────────────────────────────────────────
+
+describe('migration v63: three comments (scheduled_posts.comment_cta, comment_keyword, comment_skip)', () => {
+    const FILE = 'migration_v63_post_comments.sql';
+    const raw = readFileSync(path.join(CONFIG_DIR, FILE), 'utf8');
+    const sql = withoutComments(raw).replace(/\s+/g, ' ');
+
+    it('is registered after v61, and a database without it reports it as pending', () => {
+        const i = EXPECTED_MIGRATIONS.indexOf(FILE);
+        assert.ok(i >= 0, 'it is in EXPECTED_MIGRATIONS');
+        assert.ok(i > EXPECTED_MIGRATIONS.indexOf('migration_v61_first_comment.sql'));
+        assert.equal(compareSchema(EXPECTED_MIGRATIONS.filter((m) => m !== FILE)).pending[0], FILE);
+    });
+
+    it('gives up on a lock after 5 s, LOCAL to the runner\'s transaction, as its first statement (the publish sweep scans scheduled_posts every minute)', () => {
+        assert.match(raw, /^SET LOCAL lock_timeout = '5s';/);
+        assert.doesNotMatch(sql, /\bSET\s+(SESSION\s+)?lock_timeout/i);
+    });
+
+    it('adds exactly three nullable columns to scheduled_posts, only if absent, with no default (a catalog-only change)', () => {
+        assert.deepEqual([...sql.matchAll(/ALTER TABLE scheduled_posts ADD COLUMN IF NOT EXISTS (\w+) (TEXT\[\]|TEXT)(?!\w)/g)].map((m) => [m[1], m[2]]), [['comment_cta', 'TEXT'], ['comment_keyword', 'TEXT'], ['comment_skip', 'TEXT[]']]);
+        assert.equal((sql.match(/ALTER TABLE scheduled_posts\b/g) ?? []).length, 3, 'no other change to the table');
+        assert.doesNotMatch(sql, /\bDEFAULT\b|\bNOT NULL\b/i);
+    });
+
+    it('caps the call to action at 2,200 characters and the keyword at 100 in a CHECK, the net under the application\'s own 400', () => {
+        assert.match(sql, /CHECK \(comment_cta IS NULL OR char_length\(comment_cta\) <= 2200\)/);
+        assert.match(sql, /CHECK \(comment_keyword IS NULL OR char_length\(comment_keyword\) <= 100\)/);
+    });
+
+    it('changes no existing row, leaves v61\'s columns as they are, creates nothing else and removes nothing', () => {
+        assert.doesNotMatch(sql, /\b(UPDATE|INSERT|TRUNCATE)\b|\bDELETE FROM\b|\bDROP\b|CONCURRENTLY|CREATE TABLE|CREATE (UNIQUE )?INDEX/i);
+        assert.doesNotMatch(sql, /\b(first_comment|first_comment_status)\b/, 'v61\'s columns are not touched (the sources keep them)');
+    });
+});
+
 // ─── The kind CHECK of the Mac's queue ─────────────────────────────────────────────────────────
 
 describe('studio_jobs_kind_check', () => {

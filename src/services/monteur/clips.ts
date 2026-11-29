@@ -478,6 +478,10 @@ export async function approveClip(creatorId: string, clipId: string, body: unkno
                 creatorId, platform: meta, caption: copy.caption, mediaUrl: render.video_url, coverUrl: render.cover_url,
                 when, groupId, options: null,
             });
+            // v63: the reel's keyword, so the workspace's call-to-action template WITH {keyword} is used under it once it is live. A separate statement, so
+            // `insertVideoPost` (shared with explainers and infographics) keeps the column list it has always had.
+            const keyword = copy.keyword?.trim().slice(0, 100);
+            if (keyword) await client.query('UPDATE scheduled_posts SET comment_keyword = $2 WHERE id = $1 AND creator_id = $3', [metaRow.id, keyword, creatorId]);
             rows.push(metaRow);
         }
         if (tiktokOptions) {

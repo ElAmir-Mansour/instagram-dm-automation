@@ -108,6 +108,8 @@ export interface FirstCommentPayload {
     postId: string;
     creatorId: string;
     platform: 'instagram' | 'facebook';
+    /** Which of the three comments (v63). A job queued before v63 has none, and is the sources. */
+    kind?: 'cta' | 'links' | 'sources';
     /** 0 for the first try; a Retry makes it one more, and names the dedupe key. */
     attempt: number;
 }

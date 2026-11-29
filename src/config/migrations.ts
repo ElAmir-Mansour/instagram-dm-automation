@@ -73,6 +73,7 @@ export const EXPECTED_MIGRATIONS: readonly string[] = [
     'migration_v59_explainers.sql',
     'migration_v60_muse_perception.sql',
     'migration_v61_first_comment.sql',
+    'migration_v63_post_comments.sql',
 ] as const;
 
 export interface SchemaState {

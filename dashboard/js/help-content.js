@@ -1772,33 +1772,37 @@ const HelpContent = {
                 },
                 {
                     id: 'first-comment',
-                    title: { ar: 'التعليق الأول', en: 'The first comment' },
+                    title: { ar: 'التعليقات تحت المنشور', en: 'Comments under a post' },
                     body: {
                         ar: [
-                            'خانة **التعليق الأول** تحت النص في نافذة الجدولة. اكتب فيها المصادر أو رابطًا أو أي شيء تريده أول تعليق تحت منشورك، وينشره التطبيق بنفسه على إنستجرام وفيسبوك.',
+                            'بعد أن يُنشر منشورك على إنستجرام أو فيسبوك يُضيف التطبيق تحته حتى ثلاثة تعليقات، كلٌّ منها تعليق مستقل وبهذا الترتيب: **دعوة إلى التفاعل**، ثم روابطك، ثم **المصادر**. والفارغ منها يُتخطى.',
                             { ul: [
-                                'متى يُضاف: بعد أن يُنشر المنشور فعلًا، وليس قبل ذلك. ريل ما زال إنستجرام يعالجه ينتظر، والتعليق ينتظر معه.',
-                                'أين: على إنستجرام وفيسبوك، كلٌّ بتعليقه. منشور على إحداهما فقط يأخذ تعليقًا على تلك المنصة. تيك توك ويوتيوب لا يأخذان تعليقًا أول.',
-                                'الطول: حتى 2200 حرف.',
-                                'لا يُنشر شيء للمنشورات القديمة: التعليق يخص المنشورات التي تكتبه فيها.',
+                                'الدعوة إلى التفاعل: من قالب تضبطه في **التعليقات تحت منشوراتك** (في «هويتك»): قالب للمنشور الذي له كلمة مفتاحية، كالريل (يوضع فيه {keyword})، وقالب لأي منشور آخر. ويمكنك كتابة دعوة خاصة بمنشور واحد في نافذة الجدولة، أو إيقافها لذلك المنشور.',
+                                'الروابط: نص واحد لمساحة العمل يُملأ مرة واحدة من هوية الإنفوجرافيك وتعدّله أنت. يُنشر تحت كل منشور ما دام مكتوبًا، وللمنشور أن يوقفه.',
+                                'المصادر: لا يكتبها التطبيق بنفسه. يُنشر ما تكتبه أنت في خانة **المصادر** عند الجدولة، ومصادر الكاتب في المقاطع التوضيحية. والريلز والإنفوجرافيك والشرائح بلا مصادر ما لم تكتبها.',
+                                'متى: بعد أن يُنشر المنشور فعلًا، وليس قبل ذلك. ريل ما زال إنستجرام يعالجه ينتظر، والتعليقات تنتظر معه. والمنشورات المجدولة من قبل تأخذ الدعوة والروابط عند نشرها.',
+                                'أين: على إنستجرام وفيسبوك، كلٌّ بتعليقاته. تيك توك ويوتيوب لا يأخذان تعليقات.',
+                                'الطول: حتى 2200 حرف لكل تعليق.',
                             ] },
-                            'تحت المنشور في الطابور ترى حال التعليق على كل منصة: «بانتظار النشر»، أو «نُشر»، أو «تعذّر» مع سببه.',
-                            { warn: 'إن تعذّر التعليق فالمنشور نفسه لا يتأثر ويبقى **نُشر**. اضغط **أعد المحاولة** تحت المنشور بعد أن تقرأ السبب. ويضيف التطبيق التعليق مرة واحدة فقط ولا يكرر المحاولة تلقائيًا إن انقطع الاتصال لحظة النشر، لأن ميتا قد تكون نشرته فعلًا؛ تحقق من المنشور قبل أن تعيد المحاولة.' },
-                            { note: 'ميتا لا تتيح للتطبيقات تثبيت التعليق. إن أردت تثبيته فثبّته بنفسك من تطبيق إنستجرام أو فيسبوك. وبعد أن يُنشر التعليق لا يمكن تعديله من هنا؛ احذفه من المنصة نفسها إن احتاج إلى تغيير.' },
-                            'في المقاطع التوضيحية يُملأ التعليق الأول تلقائيًا بالمصادر التي كتبها الكاتب، وتراجعه قبل الجدولة.',
+                            'تحت المنشور في الطابور ترى حال كل تعليق على كل منصة: «بانتظار النشر»، أو «نُشر»، أو «تعذّر» مع سببه.',
+                            { warn: 'إن تعذّر تعليق فالمنشور نفسه لا يتأثر ويبقى **نُشر**، وتُنشر التعليقات الأخرى. اضغط **أعد المحاولة** تحت ذلك التعليق بعد أن تقرأ السبب. ويضيف التطبيق كل تعليق مرة واحدة فقط ولا يكرر المحاولة تلقائيًا إن انقطع الاتصال لحظة النشر، لأن ميتا قد تكون نشرته فعلًا؛ تحقق من المنشور قبل أن تعيد المحاولة.' },
+                            { note: 'ميتا لا تتيح للتطبيقات تثبيت التعليق. إن أردت تثبيته فثبّته بنفسك من تطبيق إنستجرام أو فيسبوك. وبعد أن يُنشر تعليق لا يمكن تعديله من هنا؛ احذفه من المنصة نفسها إن احتاج إلى تغيير. وتعليقات التطبيق نفسه لا تشغّل أي ردّ تلقائي، حتى لو حوت كلمة مفتاحية.' },
+                            'التعليقات التلقائية (الدعوة من القوالب والروابط) متوقفة حتى تفتح «التعليقات تحت منشوراتك» في «هويتك»، وتراجع النصوص، وتفعّلها وتحفظ. وإن أوقفتها بعد ذلك فلا تُنشر الدعوة المكتوبة في القوالب ولا الروابط، ويبقى ما كتبته لمنشور بعينه.',
                         ],
                         en: [
-                            'The **First comment** box sits under the caption in the schedule window. Write the sources, a link, or anything you want as the first comment under your post, and the app posts it for you on Instagram and Facebook.',
+                            'Once your post is live on Instagram or Facebook, the app puts up to three comments under it, each its own comment and in this order: the **Call to action**, then your links, then the **Sources**. An empty one is skipped.',
                             { ul: [
-                                'When it goes out: after the post is really live, never before. A reel Instagram is still processing waits, and the comment waits with it.',
-                                'Where: on Instagram and on Facebook, each with its own comment. A post for one of them gets the comment on that one. TikTok and YouTube posts take no first comment.',
-                                'Length: up to 2,200 characters.',
-                                'Nothing is posted for older posts: the comment belongs to the posts you write one for.',
+                                'The call to action comes from a template you set in **Comments under your posts** (on Brand): one for a post with a keyword, such as a reel (it holds {keyword}), and one for any other post. You can write a call to action for a single post in the schedule window, or turn it off for that post.',
+                                'The links are one text for the workspace, filled in once from your infographic brand and edited by you. It goes under every post while it is filled in, and a post can turn it off.',
+                                'The sources are never written by the app. What you type in the **Sources** box when you schedule is posted, and so are the writer\'s sources on explainers. Reels, infographics and slides have none unless you write them.',
+                                'When: after the post is really live, never before. A reel Instagram is still processing waits, and the comments wait with it. Posts scheduled earlier get the call to action and the links when they go out.',
+                                'Where: on Instagram and on Facebook, each with its own comments. TikTok and YouTube posts take none.',
+                                'Length: up to 2,200 characters for each comment.',
                             ] },
-                            'Under the post in the queue you see where the comment stands on each platform: “waiting to post”, “posted”, or “failed” with the reason.',
-                            { warn: 'If the comment fails, the post itself is not affected and stays **Published**. Read the reason, then press **Retry** under the post. The app posts a comment only once and never repeats it by itself when the connection drops at the moment of posting, because Meta may already have posted it: check the post before you retry.' },
-                            { note: 'Meta does not let an app pin a comment. To pin it, do it yourself in the Instagram or Facebook app. Once the comment is posted it can no longer be edited here; delete it on the platform if it needs to change.' },
-                            'For explainers, the first comment is filled in with the sources the writer produced, and you review it before scheduling.',
+                            'Under the post in the queue you see where each comment stands on each platform: “waiting to post”, “posted”, or “failed” with the reason.',
+                            { warn: 'If a comment fails, the post itself is not affected and stays **Published**, and the other comments still go out. Read the reason, then press **Retry** under that comment. The app posts each comment only once and never repeats it by itself when the connection drops at the moment of posting, because Meta may already have posted it: check the post before you retry.' },
+                            { note: 'Meta does not let an app pin a comment. To pin one, do it yourself in the Instagram or Facebook app. Once a comment is posted it can no longer be edited here; delete it on the platform if it needs to change. The app\'s own comments never trigger a keyword reply, even when they contain a keyword.' },
+                            'The automatic comments (the call to action from the templates, and the links) stay off until you open **Comments under your posts** on Brand, review the texts, switch them on and save. If you switch them off again, they are not posted; what you wrote for a single post stays.',
                         ],
                     },
                 },
@@ -5904,7 +5908,7 @@ const HelpContent = {
                         ar: [
                             'الشرح المصوّر فيديو بتعليق صوتي وصور ثابتة، لكل مشهد صورة وتسمية قصيرة عليها. تُدخل الموضوع، فيبحث فيه Claude ويكتب النص، وتعتمده أنت، ثم تُرسم الصور، وتعتمدها، ثم يُجهَّز الفيديو، ثم تجدوله.',
                             { ol: [
-                                '**النص:** يبحث Claude على جهازك الماك بالبحث في الويب، ويكتب جملة واحدة لكل مشهد، مع وصف صورة كل مشهد وتسميته، والأوصاف، والتعليق الأول بالمصادر، والردود المتوقعة. تعدّله وتعتمده: هذه البوابة الأولى.',
+                                '**النص:** يبحث Claude على جهازك الماك بالبحث في الويب، ويكتب جملة واحدة لكل مشهد، مع وصف صورة كل مشهد وتسميته، والأوصاف، وتعليق المصادر، والردود المتوقعة. تعدّله وتعتمده: هذه البوابة الأولى.',
                                 '**الصوت:** يرسل جهازك الماك النص المعتمد إلى Gemini من Google فيقرؤه بصوت مسموع، ثم يضبط جهازك الماك توقيت كل مشهد على التسجيل.',
                                 '**الصور:** صورة لكل مشهد بالأسلوب والشخصية المتكررة اللذين اخترتهما. تعيد رسم ما لا يعجبك، ثم تعتمد الصور: هذه البوابة الثانية.',
                                 '**الفيديو:** يجهّز جهازك الماك فيديو عموديًا 9:16 وفيديو أفقيًا 16:9 وغلافًا، بموسيقى أو بمؤثرات صوتية فقط.',
@@ -5916,7 +5920,7 @@ const HelpContent = {
                         en: [
                             'An illustrated explainer is a narrated video made of still pictures, one per scene, with a short label on each. You give a topic. Claude researches it and writes the script, you approve it, the pictures are drawn, you approve those, the videos are rendered, and then you schedule it.',
                             { ol: [
-                                '**Script:** Claude, on your Mac, researches with web search and writes one sentence per scene, with each scene’s picture brief and label, the captions, the first comment with the sources and the likely replies. You edit it and approve it: the first gate.',
+                                '**Script:** Claude, on your Mac, researches with web search and writes one sentence per scene, with each scene’s picture brief and label, the captions, the sources comment and the likely replies. You edit it and approve it: the first gate.',
                                 '**Voice:** your Mac sends the approved script to Google’s Gemini, which reads it aloud, and then your Mac times every scene to the recording.',
                                 '**Pictures:** one picture per scene, in the style and with the recurring character you chose. You redraw any you don’t like, then approve them: the second gate.',
                                 '**Video:** your Mac renders a vertical 9:16 video, a horizontal 16:9 video and a cover, with music or with sound effects only.',
@@ -5977,7 +5981,7 @@ const HelpContent = {
                                 ['الصورة نفسها كالمشهد السابق', 'يستعيد المشهد صورة سابقه بدل رسم صورة جديدة.'],
                             ] },
                             'بأزرار كل مشهد تنقله إلى الأعلى أو الأسفل، وتضيف مشهدًا بعده، وتحذفه، وذلك قبل تسجيل الصوت فقط: بعده يصبح لكل مشهد مكانه وصورته وتوقيته، فتعدّل نصوص المشاهد في أماكنها، أو تطلب إعادة كتابة. وتحت العنوان يظهر تقدير المدة: عدد الكلمات المنطوقة مقسومًا على سرعة المعلّق، مقابل المدة المستهدفة. وإن خرج النص عنها، أو عن العدد المعتاد للمشاهد، أو بقيت صورة أكثر من 7 ثوانٍ أو اختفت في أقل من ثانيتين أو بقيت الصورة الأولى أكثر من 4.5 ثانية، أو لم يذكر مصادر كافية، ظهر تنبيه. ويمكنك الاعتماد رغم التنبيه.',
-                            'وتحت المشاهد: عنوان الفيديو (70 حرفًا على الأكثر)، والوصف لكل منصة، والتعليق الأول بالمصادر، وحتى 10 ردود متوقعة (يكتب الكاتب 5 فأكثر)، والمصادر.',
+                            'وتحت المشاهد: عنوان الفيديو (70 حرفًا على الأكثر)، والوصف لكل منصة، وتعليق المصادر، وحتى 10 ردود متوقعة (يكتب الكاتب 5 فأكثر)، والمصادر.',
                             { ul: [
                                 '**أعد الكتابة بملاحظة:** يكتب الكاتب مسودة جديدة بناءً على ملاحظتك («بداية أقصر، وأضف نتيجة 2020»). تبقى المسودة الحالية ظاهرة حتى تصل الجديدة، وتُستبدل تعديلاتك غير المحفوظة. ويتاح ذلك قبل الاعتماد فقط.',
                                 '**اعتمد النص:** يحفظ تعديلاتك أولًا ثم يبدأ تسجيل الصوت. هذه البوابة الأولى. وبعدها يعني تعديل النص المنطوق أو المعروض تسجيل الصوت من جديد.',
@@ -5996,7 +6000,7 @@ const HelpContent = {
                                 ['Same picture as the previous scene', 'The scene reuses its predecessor’s picture instead of drawing a new one.'],
                             ] },
                             'Each scene has buttons to move it up or down, add a scene after it, and remove it, until the voice is made only: after it a scene keeps its place, its picture and its time, so you edit the text of the scenes where they are, or ask for a rewrite. Above the scenes the length estimate shows the spoken words divided by the narrator’s pace, against the target. If the script falls outside it, or outside the usual number of scenes, or a picture stays more than 7 seconds or goes in under 2, or the first picture stays more than 4.5 seconds, or it cites too few sources, a warning appears. You can still approve over a warning.',
-                            'Below the scenes: the video title (at most 70 characters), a caption for each platform, the first comment with the sources, up to 10 likely replies (the writer gives 5 or more), and the sources.',
+                            'Below the scenes: the video title (at most 70 characters), a caption for each platform, the sources comment, up to 10 likely replies (the writer gives 5 or more), and the sources.',
                             { ul: [
                                 '**Rewrite with a note:** the writer writes a new draft from your note (“a shorter hook, and add the 2020 result”). The current draft stays visible until the new one arrives, and your unsaved edits are replaced. It is offered before you approve only.',
                                 '**Approve the script:** saves your edits first, then starts the voice. This is the first gate. After it, changing the spoken or on-screen text means voicing again.',
@@ -6217,7 +6221,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             { dl: [
-                                ['مصادر حقيقية', 'يبحث الكاتب قبل أن يكتب، ويفضّل المصادر الأولى: الأوراق العلمية والوثائق الرسمية. يُذكر كل مصدر بعنوانه ومؤلفيه أو ناشره وسنته ورابطه، وتستند كل جملة تذكر معلومة إلى أحدها، ويذكرها التعليق الأول. وإن كان لديك مصدر أفضل فأضف رابطه واطلب إعادة الكتابة.'],
+                                ['مصادر حقيقية', 'يبحث الكاتب قبل أن يكتب، ويفضّل المصادر الأولى: الأوراق العلمية والوثائق الرسمية. يُذكر كل مصدر بعنوانه ومؤلفيه أو ناشره وسنته ورابطه، وتستند كل جملة تذكر معلومة إلى أحدها، ويذكرها تعليق المصادر. وإن كان لديك مصدر أفضل فأضف رابطه واطلب إعادة الكتابة.'],
                                 ['لا امرأة ولا فتاة في الصور', 'يُطلب هذا من الكاتب، ويُفحص كل وصف صورة ووصف شخصية على قائمة ألفاظ بالعربية والإنجليزية قبل أن يُرسل أي شيء إلى مزوّد الصور، ويُرفض برسالة إن طابقها. واعتمادك للصور هو الفحص الأخير.'],
                                 ['نص أصلي', 'كل شرح يُبحث لموضوعه ويمر باعتمادين منك. ويوتيوب لا يموّل المحتوى المنتج بالجملة من قوالب مكررة، فعدّل النص حتى يقول ما تقف خلفه.'],
                                 ['سؤال ختامي حقيقي', 'يسأل المشهد الأخير المشاهد سؤالًا صادقًا. أما «علّق بكلمة» أو «اكتب 1» أو «تفاعل بإشارة» فاستدراج للتفاعل، يُرفض ويخفض ميتا ظهوره.'],
@@ -6226,7 +6230,7 @@ const HelpContent = {
                         ],
                         en: [
                             { dl: [
-                                ['Real sources', 'The writer researches before it writes, and prefers primary sources: papers and official documentation. Every source is listed with its title, authors or publisher, year and link, each factual sentence rests on one of them, and the first comment lists them. If you have a better source, add its link and ask for a rewrite.'],
+                                ['Real sources', 'The writer researches before it writes, and prefers primary sources: papers and official documentation. Every source is listed with its title, authors or publisher, year and link, each factual sentence rests on one of them, and the sources comment lists them. If you have a better source, add its link and ask for a rewrite.'],
                                 ['No women or girls in the pictures', 'The writer is told, and every picture brief and character description is checked against a list of terms in Arabic and English before anything is sent to the image provider, and refused with a message if one matches. Your approval of the pictures is the last check.'],
                                 ['Original scripts', 'Each explainer is researched for its own topic and passes two approvals from you. YouTube does not monetise mass-produced template content, so edit the script until it says something you would stand behind.'],
                                 ['A genuine closing question', 'The last scene asks the viewer a sincere question. “Comment a word”, “type 1” or “react with an emoji” is engagement bait: it is refused, and Meta demotes it.'],
