@@ -4,6 +4,7 @@
  * Handles both platforms. Instagram sends `field: 'comments'`; Facebook Pages send
  * `field: 'feed'` with `item: 'comment'`, and the two payloads name nothing the same way.
  */
+import { isOwnAutoComment } from '../services/postComments.js';
 import { queryCount, queryOne } from '../db/query.js';
 import type { InteractionRow } from '../db/rows.js';
 import { sendPrivateReply, sendPublicReply, sendDirectMessage, likeComment } from '../services/instagram.js';
@@ -253,6 +254,18 @@ async function processComment(
         campaign_id: matchedCampaign.id,
         keyword: matchedCampaign.trigger_keyword,
     });
+
+    // The comments this app posts under its own posts (the call to action may contain a live keyword, on purpose: "Comment PLAN") come back as webhooks.
+    // The sender check above covers them when `from.id` is the account's id; where an Instagram-Login `from.id` is an app-scoped id that is not, the comment's own
+    // id, recorded when it was posted (`first_comment_status`), still says it is ours. Asked only now that a keyword matched, so an ordinary comment costs
+    // nothing; a failed lookup is "not ours": it must not stop real customers being answered.
+    if (commentId && await isOwnAutoComment(creator.id, commentId).catch((err) => {
+        log('warn', 'comment.own_lookup_failed', { creator_id: creator.id, ...describeError(err) });
+        return false;
+    })) {
+        log('info', 'comment.skipped_own_auto_comment', { creator_id: creator.id });
+        return;
+    }
 
     const claim = await claimInteraction(matchedCampaign.id, creator.id, comment);
     if (!claim) {

@@ -143,6 +143,11 @@ describe('approveClip — the rows', () => {
         assert.ok(options.consent_at);
         assert.ok(!('title' in options) && !('auto_add_music' in options), 'those are a photo post’s');
 
+        // v63: the reel's keyword is written on the Meta row ONLY, so the workspace's call-to-action template with {keyword} is used under it; the TikTok row gets none.
+        const keywordWrites = db.ran(/^UPDATE scheduled_posts SET comment_keyword = \$2 WHERE id = \$1 AND creator_id = \$3/);
+        assert.equal(keywordWrites.length, 1);
+        assert.deepEqual(keywordWrites[0]!.params, ['row-both-1', COPY.keyword, TENANT]);
+
         const [update] = db.ran(/^UPDATE clip_drafts SET status = 'scheduled'/);
         assert.deepEqual(JSON.parse(update!.params[2]), {
             scheduled_time: '2026-10-01T16:00:00.000Z', meta_row_id: 'row-both-1', tiktok_row_id: 'row-tiktok-2',

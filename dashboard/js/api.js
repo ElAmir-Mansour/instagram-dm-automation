@@ -575,7 +575,13 @@ const API = {
      */
     archiveScheduledPost: (id) => API.request(`/posts/scheduled/${encodeURIComponent(id)}/archive`, { method: 'POST' }),
     /** Re-queue a failed first comment (v61); with `platform` ('instagram' or 'facebook') just that one. Answers 202 `{ queued: [...] }`. */
-    retryFirstComment: (id, platform) => API.request(`/posts/scheduled/${encodeURIComponent(id)}/first-comment/retry`, { method: 'POST', body: JSON.stringify(platform ? { platform } : {}) }),
+    retryFirstComment: (id, platform, kind) => API.request(`/posts/scheduled/${encodeURIComponent(id)}/first-comment/retry`, { method: 'POST', body: JSON.stringify({ ...(platform ? { platform } : {}), ...(kind ? { kind } : {}) }) }),
+    // The comments under every Instagram and Facebook post (v63): `{ enabled, ctaKeyword, ctaPlain, links, stored, max, defaults }`. Saved by the owner from Brand.
+    getPostComments: () => API.request('/settings/post-comments'),
+    savePostComments: (setting) => API.request('/settings/post-comments', {
+        method: 'POST',
+        body: JSON.stringify({ enabled: setting.enabled, cta_keyword: setting.ctaKeyword, cta_plain: setting.ctaPlain, links: setting.links }),
+    }),
     unarchiveScheduledPost: (id) => API.request(`/posts/scheduled/${encodeURIComponent(id)}/archive`, { method: 'DELETE' }),
     /**
      * Republish an existing queue row in place — claims it server-side (PENDING or FAILED

@@ -305,11 +305,17 @@ const profileOf = (brand: Json = {}): Json => ({
 });
 const SETTINGS = { settings: { brand: { colors: { ink: '#08080A', paper: '#FAFAFA', muted: '#8A8A93' }, palette: ['#FFD60A', '#FF5A5F'] }, explainer: { title_color: '#FFD43B' } } };
 
+class FakeFormData {
+    private readonly fields: Record<string, unknown>;
+    constructor(form: { fields?: Record<string, unknown> } | null) { this.fields = (form && form.fields) || {}; }
+    get(name: string): unknown { return Object.prototype.hasOwnProperty.call(this.fields, name) ? this.fields[name] : null; }
+}
+
 interface Rig {
     h: ReturnType<typeof loadDashboard>;
     P: Json;
     container: Json;
-    cards: { logo: Json; colours: Json; preview: Json };
+    cards: { logo: Json; colours: Json; preview: Json; comments: Json };
     calls: Array<{ method: string; args: Json[] }>;
     toasts: string[];
     confirms: Json[];
@@ -320,28 +326,32 @@ function rig(options: { lang?: 'ar' | 'en'; role?: 'owner' | 'operator' | 'viewe
     const role = options.role ?? 'owner';
     const calls: Rig['calls'] = [];
     const state = { profile: options.profile ?? profileOf(), version: options.version === undefined ? 4 : options.version, stored: true };
+    let commentsState: Json = { enabled: true, ctaKeyword: 'Comment {keyword} here', ctaPlain: 'Save this post', links: 'Follow @x', stored: false, max: 2200 };
     const api: Rig['api'] = {
         getProfile: async () => json(state),
         getStudioSettings: async () => { if (options.settings instanceof Error) throw options.settings; return json(options.settings ?? SETTINGS); },
+        getPostComments: async () => json(commentsState),
+        savePostComments: async (setting: Json) => { commentsState = { ...commentsState, ...setting, stored: true }; return json(commentsState); },
         uploadMedia: async () => ({ id: 'u1', url: LOGO.url }),
         patchProfile: async (_version: number, patch: Json) => ({ profile: { ...state.profile, brand: { ...state.profile.brand, ...(patch.brand.use_brand_colours !== undefined ? { use_brand_colours: patch.brand.use_brand_colours } : {}), logos: patch.brand.logos ? (patch.brand.logos.main === null ? {} : patch.brand.logos) : state.profile.brand.logos } }, version: (state.version ?? 0) + 1, stored: true }),
     };
     const API = new Proxy(api, {
         get: (target, prop: string) => (prop === 'token' ? 'tok' : (...args: Json[]) => {
-            calls.push({ method: prop, args: json(args) });
+            // The comments card's read comes after the first paint and has its own tests below; the logo tests count the calls of the logo flow.
+            if (prop !== 'getPostComments') calls.push({ method: prop, args: json(args) });
             if (!(prop in target)) return Promise.reject(new Error(`API.${prop} is not stubbed`));
             return target[prop]!(...args);
         }),
     });
     const App = { currentPage: 'brand', canAdminister: () => role === 'owner', canOperate: () => role !== 'viewer', loadPageModule: async () => null };
-    const h = loadDashboard({ lang: options.lang ?? 'en', files: [IMAGE, PAGE], globals: { API, App } });
+    const h = loadDashboard({ lang: options.lang ?? 'en', files: [IMAGE, PAGE], globals: { API, App, FormData: FakeFormData } });
     const toasts: string[] = [];
     const confirms: Json[] = [];
     h.UI.toast = (message: string): void => { toasts.push(String(message)); };
     h.UI.confirm = (o: Json): void => { confirms.push(o); };
     return {
         h, P: h.run('BrandPage'), container: h.el('page-container'),
-        cards: { logo: h.el('brand-logo-card'), colours: h.el('brand-colours-card'), preview: h.el('brand-preview-card') },
+        cards: { logo: h.el('brand-logo-card'), colours: h.el('brand-colours-card'), preview: h.el('brand-preview-card'), comments: h.el('brand-comments-card') },
         calls, toasts, confirms, api,
     };
 }
@@ -374,7 +384,7 @@ describe('Brand page: who sees what', () => {
         assert.equal(/id="brand-colours-switch"[^>]*checked/.test(markup), false, 'a profile without the key reads as off');
         assert.equal((markup.match(/data-bp-tile="/g) ?? []).length, 5, 'five tiles');
         assert.equal(r.container.innerHTML.includes('brand-readonly'), false);
-        assert.deepEqual(r.calls.map((c) => c.method).sort(), ['getProfile', 'getStudioSettings']);
+        assert.deepEqual(r.calls.map((c) => c.method).sort(), ['getProfile', 'getStudioSettings'], 'the comments read is not counted here: it comes after the first paint');
     });
 
     it('shows an operator the page read only: the note, every control off, and no request when they try', async () => {
@@ -965,3 +975,71 @@ describe('Brand: the stylesheet', () => {
 });
 
 // The real browser pieces (a canvas, a file input, the SVG parser) are verified live: the harness has no canvas.
+
+// ─── Comments under your posts (v63) ─────────────────────────────────────────────────────────
+
+describe('Brand page: comments under your posts', () => {
+    // The first paint writes the whole container; a repaint of the card writes the card's own element.
+    const card = (r: Rig): string => String(r.cards.comments.innerHTML || String(r.container.innerHTML).slice(String(r.container.innerHTML).indexOf('brand-comments-card')));
+
+    it('draws the card after the preview, with the switch, both templates and the links, each with a count', async () => {
+        const r = await opened();
+        const markup = String(r.container.innerHTML);
+        assert.ok(markup.indexOf('brand-preview-card') < markup.indexOf('brand-comments-card'), 'after the preview');
+        const text = plain(card(r));
+        assert.ok(text.includes('Comments under your posts'));
+        assert.match(card(r), /id="brand-comments-switch"[^>]*checked/);
+        assert.match(card(r), /<textarea[^>]*id="brand-comments-cta-keyword"[^>]*>Comment \{keyword\} here<\/textarea>/);
+        assert.match(card(r), /<textarea[^>]*id="brand-comments-cta-plain"[^>]*>Save this post<\/textarea>/);
+        assert.match(card(r), /<textarea[^>]*id="brand-comments-links"[^>]*>Follow @x<\/textarea>/);
+        for (const id of ['cta-keyword', 'cta-plain', 'links']) assert.match(card(r), new RegExp(`id="brand-comments-${id}-count"`));
+        assert.ok(text.includes('/2,200'), text);
+        assert.ok(text.includes('Sources are never added from here'));
+        assert.ok(text.includes('Put {keyword} where the word goes'), 'the placeholder is shown as typed, not filled');
+    });
+
+    it('is read only for an operator: every control off, no Save', async () => {
+        const r = await opened({ role: 'operator' });
+        assert.match(card(r), /id="brand-comments-switch"[^>]*disabled/);
+        assert.match(card(r), /<textarea[^>]*id="brand-comments-links"[^>]*disabled/);
+        assert.equal(card(r).includes('brand-comments-save'), false);
+    });
+
+    it('saves what the form holds, once, and says so; the switch left off is sent as false', async () => {
+        const r = await opened();
+        await r.P.saveComments({ fields: { enabled: null, cta_keyword: ' Say {keyword} ', cta_plain: 'Save', links: 'My links' } }, { preventDefault() {} });
+        const saves = r.calls.filter((c) => c.method === 'savePostComments');
+        assert.equal(saves.length, 1);
+        assert.deepEqual(saves[0]!.args[0], { enabled: false, ctaKeyword: 'Say {keyword}', ctaPlain: 'Save', links: 'My links' });
+        assert.ok(r.toasts.includes('Comments saved.'), r.toasts.join('|'));
+        assert.match(card(r), /<textarea[^>]*id="brand-comments-links"[^>]*>My links<\/textarea>/);
+    });
+
+    it('refuses in the page, in its words, what the server would refuse: no {keyword} in the keyword template, {keyword} in the plain one, too long', async () => {
+        const r = await opened();
+        const ok = { enabled: 'on', cta_keyword: 'Say {keyword}', cta_plain: 'Save', links: 'L' };
+        for (const [fields, said] of [
+            [{ ...ok, cta_keyword: 'no placeholder' }, 'must contain'],
+            [{ ...ok, cta_plain: 'has {keyword}' }, 'cannot contain'],
+            [{ ...ok, links: 'x'.repeat(2201) }, 'at most 2,200'],
+        ] as const) {
+            await r.P.saveComments({ fields }, { preventDefault() {} });
+            assert.ok(plain(card(r)).includes(said), `${said}: ${plain(card(r))}`);
+        }
+        assert.equal(r.calls.filter((c) => c.method === 'savePostComments').length, 0, 'nothing was sent');
+    });
+
+    it('a refusal from the server is said in a sentence on the card, and the page stays usable', async () => {
+        const r = await opened();
+        r.api['savePostComments'] = async () => { throw refusal(400, 'POST_COMMENTS_INVALID'); };
+        await r.P.saveComments({ fields: { enabled: 'on', cta_keyword: '', cta_plain: '', links: '' } }, { preventDefault() {} });
+        assert.match(card(r), /brand-comments-error/);
+        assert.ok(plain(card(r)).includes('cannot be saved'), plain(card(r)));
+        assert.equal(/id="brand-comments-save"[^>]*disabled/.test(card(r)), false);
+    });
+
+    it('is in Arabic too', async () => {
+        const r = await opened({ lang: 'ar' });
+        assert.ok(plain(card(r)).includes('التعليقات تحت منشوراتك'), plain(card(r)));
+    });
+});
