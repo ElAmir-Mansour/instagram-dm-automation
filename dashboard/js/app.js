@@ -104,6 +104,9 @@ const App = {
         // no menu item (`data-operator-only`). It owns its stylesheet (css/pages/brand.css); the logo's preparation (`brand_image`) is loaded the first time it is needed.
         brand: { src: 'brand', page: () => BrandPage, css: true },
         inbox: { src: 'inbox', page: () => InboxPage },
+        // The knowledge base (#/knowledge, K1): a company's documents, uploaded straight to private storage, read, scanned and searched by words. Behind the `knowledge` module (opt-in per
+        // workspace; the platform owner's has it). It owns its stylesheet (css/pages/knowledge.css).
+        knowledge: { src: 'knowledge', page: () => KnowledgePage, css: true },
         ai_settings: { src: 'ai_settings', page: () => AiSettingsPage },
         analytics: { src: 'analytics', page: () => AnalyticsPage },
         // Right after Analytics: that screen is the automation's numbers, this one the

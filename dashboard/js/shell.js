@@ -40,6 +40,7 @@ const Shell = {
     PAGES: Object.freeze({
         overview: { group: 'today', module: null, minRole: 'viewer', phone: 1 },
         inbox: { group: 'today', module: 'inbox', minRole: 'viewer', phone: 2 },
+        knowledge: { group: 'today', module: 'knowledge', minRole: 'viewer', phone: 5 },
         campaigns: { group: 'replies', module: 'keyword_replies', minRole: 'viewer' },
         ai_settings: { group: 'replies', module: 'dm_assistant', minRole: 'viewer' },
         studio: { group: 'content', module: 'studio', minRole: 'viewer', phone: 4 },
@@ -113,7 +114,7 @@ const Shell = {
         campaigns: 'keyword_replies', 'dm-assistant': 'dm_assistant', inbox: 'inbox', scheduling: 'scheduler',
         growth: 'growth', seo: 'growth', tiktok: 'tiktok', youtube: 'youtube', whatsapp: 'whatsapp', ads: 'ads',
         studio: 'studio', worker: 'studio', library: 'studio', create: 'studio', 'studio-schedule': 'studio',
-        'studio-settings': 'studio', monteur: 'studio', infographics: 'studio', brand: 'studio', explainers: 'explainers',
+        'studio-settings': 'studio', monteur: 'studio', infographics: 'studio', brand: 'studio', explainers: 'explainers', knowledge: 'knowledge',
     }),
 
     /** Articles for the platform admin only. */

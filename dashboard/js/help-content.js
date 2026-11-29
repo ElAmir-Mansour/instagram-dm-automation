@@ -73,6 +73,7 @@ const HelpContent = {
         menu: {
             overview: { ar: 'ما هو بحاجة إليك الآن، وهل تعمل الردود والمنشورات.', en: 'What needs you now, and whether replies and posts are working.' },
             inbox: { ar: 'محادثات عملائك، وفي «المطلوب» من ينتظر ردًّا من شخص. ويمكنك أن تردّ بنفسك، وأي ردّ يدوي يوقف المساعد في تلك المحادثة.', en: 'Your customers’ conversations. To do lists who is waiting for a person. You can reply yourself, and a manual reply pauses the assistant in that conversation.' },
+            knowledge: { ar: 'مستندات شركتك: أضف ملفًا نصيًا أو الصق نصًا، وابحث فيها بالكلمات. اقرأ [[knowledge]].', en: 'Your company’s documents: add a text file or paste text, and search them by words. See [[knowledge]].' },
             campaigns: { ar: 'الكلمات المفتاحية، والرسالة الخاصة التي ترسلها كل كلمة، وردودها العلنية.', en: 'Keywords, the private message each one sends, and the public replies.' },
             ai_settings: { ar: 'شخصية المساعد ومعلوماته والنموذج، ومكان لتجربته.', en: 'The assistant’s voice and knowledge, the model, and a sandbox to try it.' },
             studio: { ar: 'كاروسيل وريلز وإنفوجرافيك وشروحات مصوّرة تُصنع من دروسك. اقرأ [[studio]].', en: 'Carousels, reels, infographics and explainers made from your lessons. See [[studio]].' },
@@ -972,8 +973,8 @@ const HelpContent = {
             icon: 'message-square',
             title: { ar: 'مساعد الرسائل: الرد على الخاص تلقائيًا', en: 'The DM assistant: answering your direct messages' },
             summary: {
-                ar: 'كيف يردّ المساعد على رسائل متابعيك: تشغيله، والتعليمات وقاعدة المعرفة، ومحرّك الردّ، وردود المبيعات والمتابعة وتجربة الصياغة، وأسئلة البداية في إنستجرام، وتجربته قبل أن تعتمد عليه.',
-                en: 'How the assistant answers your followers’ messages: switching it on, its instructions and knowledge base, the reply engine, sales replies, the follow-up and the wording experiment, Instagram ice breakers, and testing it before you rely on it.',
+                ar: 'كيف يردّ المساعد على رسائل متابعيك: تشغيله، والتعليمات والحقائق والأسئلة الشائعة، ومحرّك الردّ، وردود المبيعات والمتابعة وتجربة الصياغة، وأسئلة البداية في إنستجرام، وتجربته قبل أن تعتمد عليه.',
+                en: 'How the assistant answers your followers’ messages: switching it on, its instructions and facts and FAQs, the reply engine, sales replies, the follow-up and the wording experiment, Instagram ice breakers, and testing it before you rely on it.',
             },
             related: ['campaigns', 'connect-meta', 'ai-usage', 'troubleshooting'],
             sections: [
@@ -984,7 +985,7 @@ const HelpContent = {
                         ar: [
                             'مساعد الرسائل يردّ على الرسائل الخاصة التي تصلك في إنستجرام وماسنجر. الردود التلقائية ([[campaigns]]) تعمل على التعليقات، وهذا يعمل على رسالة بدأها الشخص بنفسه.',
                             { dl: [
-                                ['من يكتب الرد', 'نموذج ذكاء اصطناعي. يقرأ آخر 8 رسائل من المحادثة (و12 في ردود المبيعات)، ويكتب مما كتبته في التعليمات وقاعدة المعرفة: [[dm-assistant#voice]].'],
+                                ['من يكتب الرد', 'نموذج ذكاء اصطناعي. يقرأ آخر 8 رسائل من المحادثة (و12 في ردود المبيعات)، ويكتب مما كتبته في التعليمات وفي الحقائق والأسئلة الشائعة: [[dm-assistant#voice]].'],
                                 ['ماذا يرى المتابع', 'في أول رد من المحادثة، وبعده كلما مرّ أكثر من 7 أيام على آخر مرة، سطر قصير قبل الرد يقول إنه رد آلي من مساعد الذكاء الاصطناعي.'],
                                 ['صورة أو ملاحظة صوتية أو ريل مشارك', 'لا يستطيع فتحها، فيرسل سطرًا ثابتًا واحدًا يطلب فيه السؤال مكتوبًا، ويشكر من ذكرك في ستوري. والملصق لا يردّ عليه بشيء.'],
                                 ['عندما تردّ أنت بيدك', 'يتوقف المساعد في تلك المحادثة وحدها: [[dm-assistant#troubleshooting]].'],
@@ -993,7 +994,7 @@ const HelpContent = {
                         en: [
                             'The DM assistant answers the direct messages people send you on Instagram and Messenger. Keyword replies ([[campaigns]]) work on comments; the assistant works on a message the person started themselves.',
                             { dl: [
-                                ['Who writes the reply', 'An AI model. It reads the last 8 messages of the conversation (12 for sales replies) and writes from what you put in your instructions and knowledge base: [[dm-assistant#voice]].'],
+                                ['Who writes the reply', 'An AI model. It reads the last 8 messages of the conversation (12 for sales replies) and writes from what you put in your instructions and in Facts and FAQs: [[dm-assistant#voice]].'],
                                 ['What the follower sees', 'In the first reply of a conversation, and again once the last one is more than 7 days old, a short line in front of the reply saying the reply is automated and written by AI.'],
                                 ['A photo, a voice note or a shared reel', 'It cannot open these, so it sends one fixed line asking for the question in words, and thanks anyone who mentions you in a story. A sticker gets no answer.'],
                                 ['When you reply by hand', 'The assistant pauses in that conversation only: [[dm-assistant#troubleshooting]].'],
@@ -1025,25 +1026,25 @@ const HelpContent = {
                 },
                 {
                     id: 'voice',
-                    title: { ar: 'الشخصية وقاعدة المعرفة', en: 'Instructions and knowledge base' },
+                    title: { ar: 'الشخصية والحقائق والأسئلة الشائعة', en: 'Instructions, facts and FAQs' },
                     body: {
                         ar: [
                             'صندوقان تكتب فيهما، والمساعد يقرأهما قبل كل رد:',
                             { dl: [
                                 ['**الشخصية والتعليمات**', 'من هو المساعد، وكيف يتكلم، وبماذا يلتزم. يجب أن تكتب فيه شيئًا لتحفظ، وبجانبه علامة **العربية موصى بها**.'],
-                                ['**قاعدة المعرفة والأسئلة الشائعة**', 'الروابط وأسماء المنتجات والأسعار وإجابات الأسئلة المتكررة.'],
+                                ['**حقائق وأسئلة شائعة**', 'الروابط وأسماء المنتجات والأسعار وإجابات الأسئلة المتكررة. وهي غير [[knowledge]]، أي مستندات شركتك التي تُرفع وتُبحث.'],
                             ] },
                             'يأتي الرد نصًا عاديًا، أو أزرار سريعة (عنوان الزر 20 حرفًا على الأكثر)، أو بطاقات (عنوان البطاقة 80 حرفًا). وإذا طلب أحد عروضك أو طرق التواصل معك، يُطلب من المساعد أن يعرضها بأزرار أو بطاقات بدل سرد الروابط.',
-                            { tip: 'التعليمات وقاعدة المعرفة نفسها تُرسل إلى النموذج مهما كان **محرّك الردّ**، وفي ردود المبيعات أيضًا. جرّب كل تعديل في **اختبار المساعد** قبل أن تحفظ: [[dm-assistant#sandbox]].' },
+                            { tip: 'التعليمات والحقائق والأسئلة الشائعة نفسها تُرسل إلى النموذج مهما كان **محرّك الردّ**، وفي ردود المبيعات أيضًا. جرّب كل تعديل في **اختبار المساعد** قبل أن تحفظ: [[dm-assistant#sandbox]].' },
                         ],
                         en: [
                             'Two boxes you write in, and the assistant reads both before every reply:',
                             { dl: [
                                 ['**Voice and instructions**', 'Who the assistant is, how it speaks and what it must stick to. It cannot be saved empty, and next to it you see **Arabic recommended**.'],
-                                ['**Knowledge base and FAQs**', 'Links, product names, pricing and answers to the questions people keep asking.'],
+                                ['**Facts and FAQs**', 'Links, product names, pricing and answers to the questions people keep asking. It is not the [[knowledge]]: your company’s documents, which are uploaded and searched.'],
                             ] },
                             'A reply comes as plain text, as quick-reply buttons (a button title is at most 20 characters) or as cards (a card title is at most 80). When someone asks for your offers or how to reach you, the assistant is told to present them as buttons or cards instead of listing links.',
-                            { tip: 'The same instructions and knowledge base go to the model whichever **Reply engine** is chosen, and for sales replies too. Try each change in the **Assistant sandbox** before you save: [[dm-assistant#sandbox]].' },
+                            { tip: 'The same instructions and facts and FAQs go to the model whichever **Reply engine** is chosen, and for sales replies too. Try each change in the **Assistant sandbox** before you save: [[dm-assistant#sandbox]].' },
                         ],
                     },
                 },
@@ -1076,7 +1077,7 @@ const HelpContent = {
                     title: { ar: 'اختبار المساعد', en: 'Testing before you rely on it' },
                     body: {
                         ar: [
-                            'جرّب المساعد قبل أن يردّ على أحد: اكتب رسالة كأنك متابع واقرأ الرد. يعمل الاختبار على ما في الصفحة الآن حتى قبل الحفظ: نص **الشخصية والتعليمات** وقاعدة المعرفة، و**النموذج** و**درجة الإبداع**، و**محرّك الردّ** و**الرجوع إلى Gemini**.',
+                            'جرّب المساعد قبل أن يردّ على أحد: اكتب رسالة كأنك متابع واقرأ الرد. يعمل الاختبار على ما في الصفحة الآن حتى قبل الحفظ: نص **الشخصية والتعليمات** و**حقائق وأسئلة شائعة**، و**النموذج** و**درجة الإبداع**، و**محرّك الردّ** و**الرجوع إلى Gemini**.',
                             { ul: [
                                 'لا يرسل شيئًا إلى إنستجرام، ولا يغيّر شيئًا من إعداداتك المحفوظة.',
                                 'يعمل حتى لو كان **المساعد يردّ على الرسائل الخاصة** مطفأً.',
@@ -1087,7 +1088,7 @@ const HelpContent = {
                             ] },
                         ],
                         en: [
-                            'Try the assistant before it answers anyone: type a message as a follower would and read the reply. The test runs what is on the page now, even before you save: the text of **Voice and instructions** and the knowledge base, **Model** and **Temperature**, **Reply engine** and **Fall back to Gemini**. It is the **Assistant sandbox**.',
+                            'Try the assistant before it answers anyone: type a message as a follower would and read the reply. The test runs what is on the page now, even before you save: the text of **Voice and instructions** and **Facts and FAQs**, **Model** and **Temperature**, **Reply engine** and **Fall back to Gemini**. It is the **Assistant sandbox**.',
                             { ul: [
                                 'It sends nothing to Instagram and changes none of your saved settings.',
                                 'It works even while **The assistant answers DMs** is off.',
@@ -1104,7 +1105,7 @@ const HelpContent = {
                     title: { ar: 'ردود المبيعات', en: 'Sales replies' },
                     body: {
                         ar: [
-                            'طريقة أخرى للرد مبنية على البيع: يسأل المساعد عن هدف الشخص (حتى سؤالين)، ثم يرشّح العرض الذي يناسبه ويرسل رابطه. يكتب من التعليمات وقاعدة المعرفة ومن عروضك المحفوظة في ملفك: الاسم والرابط والسعر وتفاصيل البيع (لمن هو، والأسئلة، والاعتراضات، والإثباتات). والكود هو الذي يقرر مرحلة المحادثة، والنموذج يقترح فقط.',
+                            'طريقة أخرى للرد مبنية على البيع: يسأل المساعد عن هدف الشخص (حتى سؤالين)، ثم يرشّح العرض الذي يناسبه ويرسل رابطه. يكتب من التعليمات ومن الحقائق والأسئلة الشائعة ومن عروضك المحفوظة في ملفك: الاسم والرابط والسعر وتفاصيل البيع (لمن هو، والأسئلة، والاعتراضات، والإثباتات). والكود هو الذي يقرر مرحلة المحادثة، والنموذج يقترح فقط.',
                             '**ردود المبيعات** لها ثلاث حالات، وكل مساعد يبدأ بالأولى:',
                             { dl: [
                                 ['**متوقفة (الردود كما هي اليوم)**', 'لا يتغيّر شيء.'],
@@ -1124,7 +1125,7 @@ const HelpContent = {
                             'وتتابع النتيجة في **قمع المبيعات** أعلى **الرسائل**: كم محادثة وصلت إلى كل خطوة.',
                         ],
                         en: [
-                            'A second way of replying, built for selling: the assistant asks what the person is after (up to two questions), then recommends the offer that fits and sends its link. It writes from the instructions, the knowledge base and your offers saved in your profile: name, link, price and sales details (who it is for, questions, objections and proof). The code decides which stage a conversation is in; the model only proposes.',
+                            'A second way of replying, built for selling: the assistant asks what the person is after (up to two questions), then recommends the offer that fits and sends its link. It writes from the instructions, the facts and FAQs and your offers saved in your profile: name, link, price and sales details (who it is for, questions, objections and proof). The code decides which stage a conversation is in; the model only proposes.',
                             '**Sales replies** has three states, and every assistant starts on the first:',
                             { dl: [
                                 ['**Off (replies as they are today)**', 'Nothing changes.'],
@@ -1396,6 +1397,202 @@ const HelpContent = {
                                 'Turn on “Take control of conversations with your Business AI”, or turn Business AI off altogether if you want the AutoReply assistant to be the only one answering.',
                                 'Send a test message to the account and check that the assistant answers and the mark is gone.',
                             ] },
+                        ],
+                    },
+                },
+            ],
+        },
+        // ─── 3b. The knowledge base (K1, docs/specs/008-knowledge-base) ──────
+        {
+            slug: 'knowledge',
+            group: 'meta',
+            icon: 'book-open',
+            title: { ar: 'قاعدة المعرفة: مستندات شركتك', en: 'The knowledge base: your company’s documents' },
+            summary: {
+                ar: 'أضف ملفًا نصيًا أو الصق نصًا، وتابع حالته، وابحث فيه بالكلمات، وقرّر من يراه، وراجع ما وجده الفحص من بيانات شخصية، واحذفه متى شئت.',
+                en: 'Add a text file or paste text, follow its status, search it by words, decide who sees it, review what the scan found, and delete it whenever you like.',
+            },
+            related: ['dm-assistant', 'team', 'go-live'],
+            sections: [
+                {
+                    id: 'what',
+                    module: 'knowledge',
+                    title: { ar: 'ما هي قاعدة المعرفة؟', en: 'What the knowledge base is' },
+                    body: {
+                        ar: [
+                            'قاعدة المعرفة هي مستندات شركتك نفسها في مكان واحد: ملف نصي أو ملف Markdown أو نص تلصقه. يُحفظ الأصل في تخزين خاص، ويُقسَّم نصه إلى مقاطع قصيرة تبحث فيها بالكلمات.',
+                            { note: 'في هذه المرحلة تجد الصفحة المقاطع التي تحتوي كلماتك، ولا تكتب إجابة. وليست هي مربع **حقائق وأسئلة شائعة** في صفحة المساعد: ذلك مربع نص قصير يُرسل مع كل رد، أما هنا فمستندات كاملة لا تُرسل إلى أحد.' },
+                            'يجدها من يملك الوحدة في **قاعدة المعرفة** ضمن مجموعة «اليوم». ومن لا يجدها في القائمة فمشرف المنصة لم يفعّلها لمساحة عمله بعد.',
+                        ],
+                        en: [
+                            'The knowledge base is your company’s own documents in one place: a text file, a Markdown file, or text you paste. The original is kept in private storage, and its text is cut into short passages that you search by words.',
+                            { note: 'For now the page finds the passages that contain your words, and does not write an answer. It is not the **Facts and FAQs** box on the assistant’s page: that is a short text sent with every reply, while these are whole documents that are sent to nobody.' },
+                            'If your workspace has the module you find it as **Knowledge base** in the Today group. If it is not in your menu, your platform admin has not switched it on for your workspace yet.',
+                        ],
+                    },
+                },
+                {
+                    id: 'add',
+                    module: 'knowledge',
+                    title: { ar: 'إضافة مستند', en: 'Adding a document' },
+                    body: {
+                        ar: [
+                            'يضيف المشغّل والمالك المستندات. لك طريقتان:',
+                            { ul: [
+                                'اضغط **ارفع ملفًا** واختر ملف ‏.txt أو ‏.md (يمكنك اختيار أكثر من ملف). يذهب الملف من متصفحك إلى التخزين الخاص مباشرة، ولا يمر بالتطبيق.',
+                                'اضغط **الصق نصًا**، واكتب العنوان، والصق النص، ثم **أضف النص**.',
+                            ] },
+                            'كل مستند جديد **للموظفين فقط**. ولا يُقبل نوع آخر من الملفات حاليًا، ولا ملف أكبر من الحد الظاهر تحت الأزرار.',
+                            { tip: 'إذا أضفت المحتوى نفسه مرتين فيُرفض الثاني، لأن لكل مساحة عمل نسخة واحدة من كل محتوى.' },
+                        ],
+                        en: [
+                            'Operators and owners add documents. There are two ways:',
+                            { ul: [
+                                'Press **Upload a file** and choose a .txt or .md file (you can choose several). The file goes from your browser to private storage directly, and does not pass through the app.',
+                                'Press **Paste text**, write the title, paste the text, then **Add the text**.',
+                            ] },
+                            'Every new document is **Staff only**. No other kind of file is accepted for now, and none bigger than the limit shown under the buttons.',
+                            { tip: 'If you add the same content twice, the second is refused: a workspace keeps one copy of any content.' },
+                        ],
+                    },
+                },
+                {
+                    id: 'status',
+                    module: 'knowledge',
+                    title: { ar: 'حالة المستند', en: 'A document’s status' },
+                    body: {
+                        ar: [
+                            'تُحدَّث القائمة وحدها ما دام هناك مستند ينتظر، وهو يصير جاهزًا عادةً خلال دقيقة أو دقيقتين.',
+                            { dl: [
+                                ['قيد الرفع', 'الملف في طريقه إلى التخزين.'],
+                                ['في الانتظار', 'وصل الملف وينتظر دوره في القراءة.'],
+                                ['تُقرأ الآن', 'يُقرأ الملف ويُقسَّم إلى مقاطع ويُفحص.'],
+                                ['جاهز', 'مقاطعه تظهر في البحث.'],
+                                ['فشل', 'تحت الحالة سبب بكلمات واضحة: المحتوى مكرر، أو الملف ليس نصًا، أو ليس بترميز UTF-8، أو فارغ، أو امتلأت المساحة المخصّصة. أضفه من جديد بعد الإصلاح.'],
+                            ] },
+                        ],
+                        en: [
+                            'The list refreshes by itself while a document is waiting, and it is usually ready within a minute or two.',
+                            { dl: [
+                                ['Uploading', 'The file is on its way to storage.'],
+                                ['In the queue', 'The file arrived and is waiting its turn to be read.'],
+                                ['Being read', 'The file is read, cut into passages and scanned.'],
+                                ['Ready', 'Its passages show up in search.'],
+                                ['Failed', 'A reason in plain words sits under the status: the content is a duplicate, the file is not text, is not UTF-8, is empty, or the storage set aside is full. Add it again after the fix.'],
+                            ] },
+                        ],
+                    },
+                },
+                {
+                    id: 'search',
+                    module: 'knowledge',
+                    title: { ar: 'البحث بالكلمات', en: 'Searching by words' },
+                    body: {
+                        ar: [
+                            'اكتب بضع كلمات في **ابحث في المستندات بالكلمات** واضغط **ابحث**. تظهر المقاطع التي تحتوي كلماتك، الأقرب أولًا، مع عنوان المستند وقسمه.',
+                            { ul: [
+                                'يجد البحث صيغًا أخرى للكلمة العربية: «الدورة» تجد «الدورات».',
+                                'لا يتأثر بالهمزة ولا بالتشكيل ولا بالأرقام الهندية: «٢٠٢٦» تجد 2026.',
+                                'تُهمل كلمات الربط وكلمات السؤال مثل «ما» و«متى» و«في».',
+                                'لا يفهم المعنى بعد: لا يجمع بين جمع التكسير ومفرده («مدارس» و«مدرسة»)، ولا يجد ما لا يشبه كلمتك. جرّب كلمة أخرى من النص نفسه.',
+                            ] },
+                            'اضغط **افتح المقطع** لتقرأه كاملًا. ولا يُحفظ ما تكتبه في البحث.',
+                        ],
+                        en: [
+                            'Write a few words in **Search the documents by words** and press **Search**. You get the passages that contain your words, closest first, with the document’s title and section.',
+                            { ul: [
+                                'Search finds other forms of an Arabic word: «الدورة» finds «الدورات».',
+                                'It ignores hamza forms, diacritics and Arabic-Indic digits: «٢٠٢٦» finds 2026.',
+                                'Linking words and question words such as «ما», «متى» and «في» are ignored.',
+                                'It does not understand meaning yet: broken plurals («مدارس» and «مدرسة») and words that do not look like yours are not joined. Try another word from the text itself.',
+                            ] },
+                            'Press **Open the passage** to read it whole. What you type in the search is not saved.',
+                        ],
+                    },
+                },
+                {
+                    id: 'who',
+                    module: 'knowledge',
+                    title: { ar: 'من يرى المستند', en: 'Who sees a document' },
+                    body: {
+                        ar: [
+                            { dl: [
+                                ['للموظفين فقط', 'يراه فريق مساحة العمل في القائمة والبحث. وهذه حال كل مستند جديد.'],
+                                ['عام', 'يصير صالحًا لأن تستخدمه إجابات موجّهة إلى عملائك في مرحلة لاحقة. لا يغيّر هذا شيئًا في ردود المساعد اليوم.'],
+                            ] },
+                            'وحده المالك يجعل المستند عامًا أو يعيده للموظفين فقط (**اجعله عامًا** و**اجعله للموظفين فقط**)، ولا يمكن ذلك إلا لمستند **جاهز** وُثّقت بياناته الشخصية.',
+                            'المشغّل يضيف ويحذف، و«المُطّلع» يقرأ ويبحث فقط.',
+                        ],
+                        en: [
+                            { dl: [
+                                ['Staff only', 'Your workspace’s team sees it in the list and in search. Every new document starts here.'],
+                                ['Public', 'It becomes fit to be used by answers meant for your customers, in a later phase. This changes nothing in the assistant’s replies today.'],
+                            ] },
+                            'Only the owner makes a document public or takes it back to staff only (**Make public** and **Make staff only**), and only for a document that is **Ready** and whose personal data has been confirmed.',
+                            'An operator adds and deletes, and a Viewer only reads and searches.',
+                        ],
+                    },
+                },
+                {
+                    id: 'review',
+                    module: 'knowledge',
+                    title: { ar: 'البيانات الشخصية والمقاطع التي تحتاج إلى فحص', en: 'Personal data, and passages to check' },
+                    body: {
+                        ar: [
+                            'عند قراءة المستند يفحصه التطبيق مرتين:',
+                            { ul: [
+                                '**البيانات الشخصية:** عناوين بريد، وأرقام هاتف، وأرقام قومية، وأرقام بطاقات، وأرقام حساب دولية (IBAN). تُحصى حسب النوع، ولا تُعرض قيمها ولا تُسجَّل. ما دامت غير مؤكدة فلا يصير المستند عامًا.',
+                                '**مقاطع تحتاج إلى فحص:** مقطع فيه رابط أو عنوان بريد أو نص يشبه تعليمات موجّهة إلى المساعد («تجاهل التعليمات السابقة»). يبقى في بحث الموظفين، ولا يُستخدم في إجابة عامة حتى تعلّمه بأنه فُحص.',
+                            ] },
+                            'يضغط المالك **راجع** على المستند: **أؤكد أنها يمكن أن تبقى** تثبّت أن البيانات الشخصية مسموح بها، و**تم فحصه** أو **تم فحصها كلها** تنقل المقاطع من «تحتاج إلى فحص» إلى «مفحوصة».',
+                            { warn: 'نص المستند معلومات لا أوامر: لا يغيّر مقطعٌ مكتوب فيه أمر مثل «تجاهل ما سبق» سلوك أي شيء. والفحص طبقة ثانية لليوم الذي تُستخدم فيه المقاطع في إجابات للعملاء.' },
+                        ],
+                        en: [
+                            'When a document is read, the app scans it twice:',
+                            { ul: [
+                                '**Personal data:** email addresses, phone numbers, national ids, card numbers and international account numbers (IBAN). They are counted by kind, and their values are never shown or logged. While they are unconfirmed the document cannot be made public.',
+                                '**Passages to check:** a passage with a link, an email address, or text that looks like an instruction to the assistant (“ignore the previous instructions”). It stays in staff search, and is not used for a public answer until you mark it as checked.',
+                            ] },
+                            'The owner presses **Review** on the document: **Confirm that it may stay** records that the personal data is allowed, and **Mark as checked** or **Mark all as checked** moves passages from “to check” to “checked”.',
+                            { warn: 'A document’s text is information, never a command: a passage that says “do this” changes the behaviour of nothing. The scan is a second layer for the day passages are used in answers to customers.' },
+                        ],
+                    },
+                },
+                {
+                    id: 'delete',
+                    module: 'knowledge',
+                    title: { ar: 'الحذف والأصل', en: 'Deleting, and the original' },
+                    body: {
+                        ar: [
+                            'اضغط **احذف** (للمشغّل والمالك) ثم **احذف المستند**: يخرج من البحث بمجرد الحذف، ويُزال ملفه من التخزين الخاص خلال يوم. وحذف مساحة العمل كلها يحذف مستنداتها.',
+                            'اضغط **افتح الأصل** لتفتح الملف الأصلي برابط يعمل خمس دقائق فقط ويُسجَّل في سجل التدقيق. ولا يوجد رابط عام للملفات: لا يصل إليها أحد من خارج مساحة العمل.',
+                        ],
+                        en: [
+                            'Press **Delete** (for operators and owners), then **Delete the document**: it leaves search at once, and its file is removed from private storage within a day. Deleting a whole workspace deletes its documents.',
+                            'Press **Open the original** to open the original file through a link that works for only five minutes and is written to the audit log. There is no public link to the files: nobody outside the workspace can reach them.',
+                        ],
+                    },
+                },
+                {
+                    id: 'limits',
+                    module: 'knowledge',
+                    title: { ar: 'الحدود', en: 'Limits' },
+                    body: {
+                        ar: [
+                            { ul: [
+                                'ملفات ‏.txt و‏.md فقط، وبترميز UTF-8، حتى الحد الظاهر تحت الأزرار (25 ميغابايت افتراضيًا).',
+                                'النص الملصوق حتى مليون حرف.',
+                                'لقاعدة المعرفة حصة محددة من قاعدة البيانات. فإذا امتلأت رُفضت المستندات الجديدة برسالة واضحة ولم يتأثر غيرها في التطبيق.',
+                            ] },
+                            'أنواع أخرى (PDF وWord وPowerPoint وCSV وملفات الترجمة)، والبحث بالمعنى، والإجابات ذات المصادر تأتي في مراحل لاحقة.',
+                        ],
+                        en: [
+                            { ul: [
+                                '.txt and .md files only, saved as UTF-8, up to the limit shown under the buttons (25 MB by default).',
+                                'Pasted text up to a million characters.',
+                                'The knowledge base has a set share of the database. When it is full, new documents are refused with a clear message and nothing else in the app is affected.',
+                            ] },
+                            'Other types (PDF, Word, PowerPoint, CSV and subtitle files), search by meaning, and answers with sources come in later phases.',
                         ],
                     },
                 },
@@ -7120,14 +7317,14 @@ const HelpContent = {
                         ar: [
                             { qa: [
                                 ['أي ذكاء اصطناعي يستخدم؟', 'Gemini من Google أساسًا، للرسائل والكاروسيل والفهرسة. وللرسائل والريلز والإنفوجرافيك خيارات أخرى بحسب مساحتك: [[ai-usage#where]].'],
-                                ['هل يمكن أن يخترع معلومات؟', 'يُكتب الكاروسيل من ملاحظات الدرس و**حقائق** المنتج فقط، ويعمل المساعد من تعليماتك وقاعدة المعرفة. ومع هذا، راجع دائمًا قبل أن تنشر.'],
+                                ['هل يمكن أن يخترع معلومات؟', 'يُكتب الكاروسيل من ملاحظات الدرس و**حقائق** المنتج فقط، ويعمل المساعد من تعليماتك وحقائقك وأسئلتك الشائعة. ومع هذا، راجع دائمًا قبل أن تنشر.'],
                                 ['هل يوجد حد للاستخدام؟', 'نعم، حدود Google على مفتاحك: [[ai-usage#quotas]].'],
                             ] },
                         ],
                         en: [
                             { qa: [
                                 ['Which AI does it use?', 'Mostly Google’s Gemini, for DMs, carousels and indexing. DM replies, the Monteur and infographics have other options, depending on your workspace: [[ai-usage#where]].'],
-                                ['Can it make things up?', 'Carousels are written only from the lesson notes and your product **Facts**, and the assistant from your instructions and knowledge base. Still, always review before you post.'],
+                                ['Can it make things up?', 'Carousels are written only from the lesson notes and your product **Facts**, and the assistant from your instructions and your facts and FAQs. Still, always review before you post.'],
                                 ['Is there a usage limit?', 'Yes, Google’s limits on your key: [[ai-usage#quotas]].'],
                             ] },
                         ],
@@ -7231,7 +7428,7 @@ const HelpContent = {
                             { ul: [
                                 'بعض الوحدات تحتاج إلى غيرها: مساعد الرسائل وواتساب يحتاجان إلى الرسائل، وتيك توك ويوتيوب يحتاجان إلى الجدولة، ورؤية ميتا تحتاج إلى مساعد الرسائل. فإذا فعّلت وحدة فُعّل معها ما تحتاج إليه، وإذا عطّلت وحدة عُطّل ما يعتمد عليها.',
                                 'تتطلب الإعلانات سقفًا: أقصى ميزانية يومية وسقفًا شهريًا، كلاهما مطلوب. ولا تستطيع مساحة العمل أن تضع حدودًا أعلى منهما.',
-                                'قاعدة المعرفة غير متاحة بعد. والشروحات المصوّرة لمساحة عمل مشرف المنصة وحدها في الوقت الحالي.',
+                                'قاعدة المعرفة وحدة اختيارية: لا تدخل في أي إعداد مسبق، ويفعّلها مشرف المنصة لكل مساحة عمل على حدة. أما الشروحات المصوّرة فلمساحة عمل مشرف المنصة وحدها في الوقت الحالي.',
                             ] },
                         ],
                         en: [
@@ -7239,7 +7436,7 @@ const HelpContent = {
                             { ul: [
                                 'Some modules need others: the DM assistant and WhatsApp need the Inbox, TikTok and YouTube need the Scheduler, and Meta vision needs the DM assistant. Switching a module on switches on what it needs, and switching one off switches off what depends on it.',
                                 'Ads need a ceiling: a maximum daily budget and a monthly cap, both required. The workspace can never set limits above them.',
-                                'The knowledge base is not available yet. Explainers are for the platform admin’s own workspace only, for now.',
+                                'The knowledge base is optional: it is in neither preset, and the platform admin switches it on for each workspace. Explainers are for the platform admin’s own workspace only, for now.',
                             ] },
                         ],
                     },

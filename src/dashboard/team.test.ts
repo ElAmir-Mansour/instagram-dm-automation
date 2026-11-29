@@ -411,9 +411,9 @@ describe('The account area and the workspace chip (U3, §4.4)', () => {
         assert.ok(one.innerHTML.includes('&lt;img'));
     });
 
-    it('the sidebar still has 19 page links: Your settings is not one of them', () => {
+    it('the sidebar has 20 page links (19 and the knowledge base): Your settings is not one of them', () => {
         const links = [...index.matchAll(/<a href="#\/[a-z_]+" class="nav-item(?: active)?" data-page="([a-z_]+)"/g)].map((m) => m[1]);
         assert.equal(new Set(links).size, links.length);
-        assert.equal(links.length, 19);
+        assert.equal(links.length, 20);
     });
 });

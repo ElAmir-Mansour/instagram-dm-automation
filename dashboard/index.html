@@ -121,7 +121,7 @@
                The hash is attacker-controllable, so it is matched against the
                known page list rather than interpolated into a path. */
             try {
-                var PAGES = ['overview', 'campaigns', 'posts', 'studio', 'monteur', 'infographics', 'explainers', 'brand', 'inbox', 'ai_settings',
+                var PAGES = ['overview', 'campaigns', 'posts', 'studio', 'monteur', 'infographics', 'explainers', 'brand', 'inbox', 'knowledge', 'ai_settings',
                              'analytics', 'growth', 'ads', 'activity', 'settings', 'help', 'operations', 'tenants',
                              'tenant_detail', 'admin_ads', 'users', 'jobs', 'audit', 'erasure', 'invite', 'welcome'];
                 /* The page is the first segment: #/help/worker#security is "help". */
@@ -288,6 +288,11 @@
                         <li><a href="#/inbox" class="nav-item" data-page="inbox">
                             <i data-lucide="message-square" aria-hidden="true"></i>
                             <span data-i18n="nav.inbox">الرسائل</span>
+                        </a></li>
+                        <!-- The knowledge base (#/knowledge): a company's documents, searched by words. Opt-in per workspace: hidden until the session has the module (Shell.PAGES, applyNav). -->
+                        <li class="hidden"><a href="#/knowledge" class="nav-item" data-page="knowledge">
+                            <i data-lucide="book-open" aria-hidden="true"></i>
+                            <span data-i18n="nav.knowledge">قاعدة المعرفة</span>
                         </a></li>
                     </ul>
                 </div>

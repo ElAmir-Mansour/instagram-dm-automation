@@ -1,0 +1,48 @@
+/*
+ * The Knowledge base page (#/knowledge, K1): the upload strip, the words search with its results, and the list of documents.
+ *
+ * Loaded by App.loadPageModule next to dashboard/js/pages/knowledge.js, with the same ?v=, because the page's entry in App.pages declares `css: true`. Logical properties only
+ * (the page reads the same in Arabic and English), targets of at least 44 px, and nothing here widens the page: long titles and passages wrap inside their own boxes. The rules
+ * sit in the order they cascade: a phone rule comes AFTER the base rule it changes (a media query does not outrank a later rule of the same selector).
+ */
+.kb-uploads { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-2); }
+.kb-upload { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.kb-upload progress { flex: 1 1 8rem; max-inline-size: 16rem; block-size: 0.5rem; }
+.kb-upload-error { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--danger-text); }
+.kb-upload-error [data-lucide] { inline-size: var(--icon-sm); block-size: var(--icon-sm); flex: none; }
+
+/* Search */
+.kb-search .row { align-items: stretch; }
+.kb-search input[type='search'] { min-inline-size: 0; flex: 1 1 14rem; }
+.kb-search-count { margin: var(--space-4) 0 var(--space-2); }
+.kb-search-note { margin: var(--space-4) 0 var(--space-1); overflow-wrap: anywhere; }
+.kb-hits { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.kb-hit { padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); display: grid; gap: var(--space-2); }
+.kb-hit-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.kb-hit-title { overflow-wrap: anywhere; }
+.kb-hit-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Documents */
+.kb-docs { display: grid; gap: var(--space-3); }
+.kb-doc { display: grid; gap: var(--space-2); }
+.kb-doc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.kb-doc-title { margin: 0; font-size: var(--fs-400); font-weight: var(--fw-semibold); overflow-wrap: anywhere; min-inline-size: 0; flex: 1 1 12rem; }
+.kb-doc-pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.kb-doc-meta { margin: 0; }
+.kb-doc-reason { margin: 0; color: var(--danger-text); overflow-wrap: anywhere; }
+.kb-doc-pii, .kb-doc-flagged { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; color: var(--warning-text); }
+.kb-doc-pii [data-lucide], .kb-doc-flagged [data-lucide] { inline-size: var(--icon-sm); block-size: var(--icon-sm); flex: none; align-self: center; }
+.kb-doc-pii .text-meta { color: var(--text-muted); }
+.kb-doc-actions { margin-block-start: var(--space-1); }
+
+/* The passage and the review, in a dialog */
+.kb-passage-text { max-block-size: 55vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.kb-review-section { display: grid; gap: var(--space-3); margin-block-end: var(--space-5); }
+.kb-flagged { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.kb-flagged-item { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border-warning); border-radius: var(--radius-md); }
+.kb-flagged-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+    .kb-doc-actions .btn { flex: 1 1 auto; }
+    .kb-search .row .btn { flex: 1 1 100%; }
+}

@@ -32,7 +32,7 @@ const words = (markup: unknown): string => String(markup).replace(/<[^>]+>/g, ' 
 interface Box { name: string; value: string; checked: boolean; disabled: boolean; required?: boolean; hidden?: boolean; focus?: () => void; setAttribute?: (k: string, v: string) => void; removeAttribute?: (k: string) => void }
 function fakeForm(opts: { on?: string[]; preset?: string; daily?: string; monthly?: string; connect?: string; name?: string; lang?: string; step?: number; ownerEmail?: string; handle?: string; site?: string } = {}) {
     const on = opts.on ?? COMPANY;
-    const boxes: Box[] = [...MODULE_IDS].map((id) => ({ name: 'module', value: id, checked: on.includes(id), disabled: id === 'knowledge' || id === 'explainers' }));
+    const boxes: Box[] = [...MODULE_IDS].map((id) => ({ name: 'module', value: id, checked: on.includes(id), disabled: id === 'explainers' }));
     const presets: Box[] = ['company', 'creator', 'custom'].map((p) => ({ name: 'preset', value: p, checked: p === (opts.preset ?? 'company'), disabled: false }));
     const input = (name: string, value = '') => ({ name, value, checked: false, disabled: false, required: false } as Box);
     const daily = input('ads_daily', opts.daily ?? '');
@@ -177,10 +177,12 @@ describe('dependencies are enforced in the picker', () => {
         }
     });
 
-    it('never ticks the knowledge base or Explainers, however it is asked', () => {
+    it('never ticks Explainers, however it is asked, and ticks the knowledge base (an opt-in module with no requirement, in neither preset) like any other', () => {
         const { Admin } = load();
-        assert.deepEqual(plain(Admin.moduleToggle(COMPANY, 'knowledge', true)), COMPANY);
         assert.deepEqual(plain(Admin.moduleToggle(['studio'], 'explainers', true)), ['studio']);
+        assert.deepEqual(plain(Admin.moduleToggle(COMPANY, 'knowledge', true)), [...COMPANY, 'knowledge']);
+        assert.deepEqual(plain(Admin.moduleToggle([...COMPANY, 'knowledge'], 'knowledge', false)), COMPANY);
+        assert.equal(Admin.modulePresetOf([...COMPANY, 'knowledge']), 'custom', 'the knowledge base is in neither preset, so ticking it makes the selection Custom');
     });
 
     it('works on the form: a click on a box redraws the others, and the preset follows what the boxes are', () => {
@@ -278,13 +280,15 @@ describe('the picker\'s markup', () => {
         assert.ok(words(markup).includes(t('tenants.create.preset.company')) && words(markup).includes(t('tenants.create.preset.creator')) && words(markup).includes(t('tenants.create.preset.custom')));
     });
 
-    it('locks the knowledge base and Explainers (disabled, never ticked), whatever the server said was on', () => {
+    it('locks Explainers (disabled, never ticked), whatever the server said was on, and offers the knowledge base like any other module', () => {
         const { Admin } = load();
         const markup = String(Admin.modulesPicker({ on: ['studio', 'explainers', 'knowledge'], idPrefix: 'p' }));
-        assert.match(markup, /id="p-knowledge" name="module" value="knowledge"[^>]*disabled/);
         assert.match(markup, /id="p-explainers" name="module" value="explainers"[^>]*disabled/);
         assert.doesNotMatch(markup, /value="explainers"[^>]*checked/);
-        assert.doesNotMatch(markup, /value="knowledge"[^>]*checked/);
+        assert.doesNotMatch(markup, /id="p-knowledge" name="module" value="knowledge"[^>]*disabled/);
+        assert.match(markup, /id="p-knowledge" name="module" value="knowledge"[^>]*checked/);
+        const off = String(Admin.modulesPicker({ on: COMPANY, idPrefix: 'q' }));
+        assert.doesNotMatch(off, /value="knowledge"[^>]*checked/);
     });
 
     it('sends its changes to the page that drew it', () => {

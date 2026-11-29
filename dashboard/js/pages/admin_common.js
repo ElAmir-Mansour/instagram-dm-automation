@@ -377,8 +377,8 @@ const Admin = {
     MODULE_REQUIRES: Object.freeze({
         dm_assistant: ['inbox'], explainers: ['studio'], tiktok: ['scheduler'], youtube: ['scheduler'], whatsapp: ['inbox'], muse: ['dm_assistant'],
     }),
-    /** Never switchable here: the knowledge base is not built yet, and Explainers are the platform owner's own workspace's. */
-    MODULE_LOCKED: Object.freeze({ knowledge: 'modules.knowledge.needs', explainers: 'modules.explainers.needs' }),
+    /** Never switchable here: Explainers are the platform owner's own workspace's. (The knowledge base was locked until K1: it is a module like the others now, in neither preset.) */
+    MODULE_LOCKED: Object.freeze({ explainers: 'modules.explainers.needs' }),
     /** §1.1's two preset columns (`ads`, `explainers` and `knowledge` are in neither). */
     MODULE_PRESETS: Object.freeze({
         company: ['inbox', 'keyword_replies', 'dm_assistant', 'scheduler', 'results'],

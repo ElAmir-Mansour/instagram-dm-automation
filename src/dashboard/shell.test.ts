@@ -92,10 +92,12 @@ describe('shell: with every module on, the menu is what it was (I3)', () => {
     ];
     for (const [who, role, admin, expected] of cases) {
         for (const modules of [ALL, null]) {
-            it(`${who} sees ${expected.length} items${modules === null ? ' when /auth/me names no modules (fail open)' : ''}`, () => {
+            // The opt-in knowledge base is NOT in `ALL` (a workspace that has everything else), but fail open shows every page, as it always did.
+            const want = modules === null ? [...expected, 'knowledge'] : expected;
+            it(`${who} sees ${want.length} items${modules === null ? ' when /auth/me names no modules (fail open)' : ''}`, () => {
                 const s = sidebar();
                 Shell.applyNav(s.doc, ctx(modules, role, admin));
-                assert.deepEqual(s.visible().sort(), [...expected].sort());
+                assert.deepEqual(s.visible().sort(), [...want].sort());
                 assert.equal(s.shownGroups().length, 4, 'the four job groups stay');
             });
         }
@@ -106,9 +108,14 @@ describe('shell: with every module on, the menu is what it was (I3)', () => {
         assert.deepEqual([count('owner', true), count('owner', false), count('operator', false), count('viewer', false)], [19, 12, 11, 10]);
     });
 
-    it('is still 19 links in index.html, each a page of the registry, in the group the registry names', () => {
+    it('counts one more for each role when the workspace also has the knowledge base: 13 + 7 admin, 13, 12, 11', () => {
+        const count = (role: string, admin: boolean): number => { const s = sidebar(); Shell.applyNav(s.doc, ctx([...ALL, 'knowledge'], role, admin)); return s.visible().length; };
+        assert.deepEqual([count('owner', true), count('owner', false), count('operator', false), count('viewer', false)], [20, 13, 12, 11]);
+    });
+
+    it('is 20 links in index.html (the 19 and the knowledge base), each a page of the registry, in the group the registry names', () => {
         const s = sidebar();
-        assert.equal(Object.keys(s.li).length, 19);
+        assert.equal(Object.keys(s.li).length, 20);
         for (const g of s.groups) {
             for (const page of g.pages) {
                 const named = Shell.PAGES[page].group;
@@ -159,18 +166,26 @@ describe('shell: with every module on, the menu is what it was (I3)', () => {
         assert.ok(strips.every((s) => (s.match(/class="btn btn-sm btn-ghost"/g) ?? []).length === 5), 'five tabs each');
     });
 
+    it('a company workspace with the knowledge base gets Today, Inbox, Scheduler, Knowledge base, then More (the plan §11), and the owner\'s bar is unchanged', () => {
+        assert.deepEqual(plain(Shell.phoneSlots(ctx([...COMPANY, 'knowledge'], 'owner'))), ['overview', 'inbox', 'posts', 'knowledge', 'more']);
+        assert.deepEqual(plain(Shell.phoneSlots(ctx([...ALL, 'knowledge'], 'owner'))), ['overview', 'inbox', 'posts', 'studio', 'more']);
+        assert.equal(Shell.canSee('knowledge', ctx(COMPANY, 'owner')), false, 'a workspace without the module has no page');
+        assert.equal(Shell.canSee('knowledge', ctx([...COMPANY, 'knowledge'], 'viewer')), true, 'a viewer reads and searches');
+    });
+
     it('keeps the phone bar at overview, inbox, posts, studio, more', () => {
         assert.deepEqual(plain(Shell.phoneSlots(ctx(ALL, 'owner'))), ['overview', 'inbox', 'posts', 'studio', 'more']);
         assert.deepEqual(plain(Shell.phoneSlots(ctx(null, 'owner'))), ['overview', 'inbox', 'posts', 'studio', 'more']);
     });
 
-    it('lists 31 Help articles and today’s popular ones, for the platform admin on an all-on workspace', () => {
+    it('lists 32 Help articles (31 to a workspace without the knowledge base) and today’s popular ones, for the platform admin on an all-on workspace', () => {
         const h = loadDashboard({ app: true, files: ['dashboard/js/help-content.js', 'dashboard/js/pages/help.js'] });
         h.App.session = { available: true, role: 'platform_admin', userId: 'u', tenantId: 't', tenantRole: 'owner', tenants: [{ id: 't' }], onboarding: null, modules: ALL };
         const Help = h.run<Json>('HelpPage');
-        // 27 plus U3's `team`, `go-live` and `notifications` (no module: every workspace sees them) and `workspaces` (platform admin only).
+        // 27 plus U3's `team`, `go-live` and `notifications` (no module: every workspace sees them) and `workspaces` (platform admin only), and K1's `knowledge`, which only
+        // a workspace with that module sees: `ALL` has none, so 31 are listed of 32.
         assert.equal(Help.articles().length, 31);
-        assert.equal(Help.allArticles().length, 31);
+        assert.equal(Help.allArticles().length, 32);
         const popular = [...String(Help.welcomeMarkup()).matchAll(/class="help-card" href="#\/help\/([a-z-]+)"/g)].map((m) => m[1]);
         assert.deepEqual(popular, plain(h.run<Json>('HelpContent').popular));
     });
@@ -257,22 +272,22 @@ describe('shell: Help follows the modules', () => {
         Help.route = Help.parseRoute(hash);
         return { h, Help };
     }
-    const OFF_FOR_COMPANY = ['growth', 'seo', 'tiktok', 'youtube', 'whatsapp', 'ads', 'studio', 'worker', 'library', 'create', 'studio-schedule', 'studio-settings', 'monteur', 'infographics', 'brand', 'explainers'];
+    const OFF_FOR_COMPANY = ['growth', 'seo', 'tiktok', 'youtube', 'whatsapp', 'ads', 'studio', 'worker', 'library', 'create', 'studio-schedule', 'studio-settings', 'monteur', 'infographics', 'brand', 'explainers', 'knowledge'];
     // R4-H7: every section of 'ai-usage' is the platform admin's or Muse's, so a company workspace has no such article either.
     const NO_SECTION_FOR_COMPANY = ['ai-usage'];
 
-    it('hides the 16 articles of the modules a company workspace has not got, and the platform’s for a non-admin', () => {
+    it('hides the 17 articles of the modules a company workspace has not got (the knowledge base among them), and the platform’s for a non-admin', () => {
         const { Help } = help(COMPANY, false);
         const shown = Help.articles().map((a: Json) => a.slug);
         const all = Help.allArticles().map((a: Json) => a.slug);
         assert.deepEqual(plain(all.filter((s: string) => !shown.includes(s)).sort()), [...OFF_FOR_COMPANY, ...NO_SECTION_FOR_COMPANY, 'media-storage', 'workspaces'].sort());
-        assert.equal(shown.length, 31 - 19);
+        assert.equal(shown.length, 32 - 20);
     });
 
     it('shows the platform’s articles to the admin even on a company workspace', () => {
         const { Help } = help(COMPANY, true);
         assert.ok(Help.articles().some((a: Json) => a.slug === 'media-storage'));
-        assert.equal(Help.articles().length, 31 - 16);
+        assert.equal(Help.articles().length, 32 - 17);
     });
 
     it('tops the front page up to four from the fallback when a company has fewer than four popular ones', () => {
@@ -516,7 +531,7 @@ describe('shell: the registry agrees with the rest of the dashboard', () => {
 
     it('has a row for every routable page of App.pages, and for nothing else', () => {
         assert.deepEqual(Object.keys(Shell.PAGES).sort(), [...routable].sort());
-        assert.equal(routable.length, 32);
+        assert.equal(routable.length, 33);
     });
 
     it('marks a page platform-only exactly when App.pages says adminOnly', () => {
@@ -554,9 +569,9 @@ describe('shell: the registry agrees with the rest of the dashboard', () => {
         assert.equal(Shell.AREAS.ads.tabs.length, 9);
     });
 
-    it('holds the phone bar in order: overview, inbox, posts, studio, then results', () => {
+    it('holds the phone bar in order: overview, inbox, posts, studio, then the knowledge base and results', () => {
         const order = Object.entries<Json>(Shell.PAGES).filter(([, r]) => r.phone !== undefined).sort((a, b) => a[1].phone - b[1].phone).map(([n]) => n);
-        assert.deepEqual(order, ['overview', 'inbox', 'posts', 'studio', 'analytics']);
+        assert.deepEqual(order, ['overview', 'inbox', 'posts', 'studio', 'knowledge', 'analytics']);
     });
 
     it('is the same module list the server keeps (src/services/modules.ts), once that file exists', () => {
