@@ -9,8 +9,8 @@
  *     up to 5 questions of your own; the optional consent question; the thank-you screen). Only the allowed question types are offered, a
  *     label that asks for restricted information is warned about here and refused by the server;
  *   - the leads table is the OWNER's (a viewer sees the forms only): date, form, answers, whether the person agreed to be contacted, and
- *     until when the answers are kept. A purged lead shows that its answers were deleted. "Download CSV" is a plain link with the filters:
- *     the server records the export in the audit log.
+ *     until when the answers are kept. A purged lead shows that its answers were deleted. "Download CSV" fetches the file with the session's
+ *     Authorization header (never a token in the address); the server records the export in the audit log.
  * AutoReply never contacts a lead by itself, and the page says so.
  *
  * Lead answers are other people's words: everything the server sent is escaped by `html`, and nothing here is stored in the browser.
@@ -136,9 +136,17 @@ const AdsLeadsPage = {
         return q;
     },
 
-    csvHref() {
-        const params = new URLSearchParams(this.query()).toString();
-        return `/api/ads/leads.csv${params ? `?${params}` : ''}`;
+    /** The CSV goes through the session's Authorization header (a plain link sent none and got 401); the server audits it. */
+    async downloadCsv(btn) {
+        const restore = UI.actionBusy(btn, t('ads.leads.csvBusy'));
+        if (!restore) return;
+        try {
+            await API.downloadAdsLeadsCsv(this.query());
+        } catch (err) {
+            UI.toast(UI.errorText(err).sentence, 'error');
+        } finally {
+            restore();
+        }
     },
 
     paint() {
@@ -288,9 +296,7 @@ const AdsLeadsPage = {
                     </div>
                 </div>
                 <p class="adsleads-csv">
-                    <a class="btn btn-sm btn-secondary" id="adsleads-csv" href="${this.csvHref()}" download>
-                        <i data-lucide="download" aria-hidden="true"></i> ${t('ads.leads.csv')}
-                    </a>
+                    ${UI.button({ variant: 'secondary', size: 'sm', icon: 'download', label: t('ads.leads.csv'), action: 'adsleads:csv', id: 'adsleads-csv' })}
                     <span class="form-hint">${t('ads.leads.csvAudited')}</span>
                 </p>
                 ${this.leadsError ? html`<div class="form-error" id="adsleads-leads-error">${UI.failure(this.leadsError)}</div>` : ''}
@@ -456,5 +462,6 @@ UI.registerActions('adsleads', {
     new: () => AdsLeadsPage.openNew(),
     create: () => AdsLeadsPage.create(),
     filter: () => AdsLeadsPage.filter(),
+    csv: (el) => AdsLeadsPage.downloadCsv(el),
     checkLabel: (el) => AdsLeadsPage.checkLabel(el),
 });
