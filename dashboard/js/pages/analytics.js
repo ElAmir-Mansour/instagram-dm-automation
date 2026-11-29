@@ -77,7 +77,7 @@ const AnalyticsPage = {
         return range === 'all' || !this.RANGES.includes(range) ? undefined : Number(range);
     },
 
-    /** "7 أيام" / "28 يوماً" / "28 days". */
+    /** "7 أيام" / "28 يومًا" / "28 days". */
     daysText(n) {
         const count = Number(n) || 0;
         return t('analytics.days', { count, n: UI.formatNumber(count) });
@@ -88,7 +88,7 @@ const AnalyticsPage = {
         return this.rangeDays(range) || this.STRIP_ALL_DAYS;
     },
 
-    /** The window a tile or panel names: "آخر 28 يوماً" / "Last 28 days", or "All time". */
+    /** The window a tile or panel names: "آخر 28 يومًا" / "Last 28 days", or "All time". */
     windowText(range) {
         return range === 'all' || !this.RANGES.includes(range)
             ? t('analytics.window.all')

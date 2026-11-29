@@ -139,6 +139,28 @@ describe('a card whose media is gone', () => {
         assert.ok(!markup.includes(uuid(2)));
     });
 
+    it('the photo kit marks a gone slide in place: no link, a label, the others keep their numbers', () => {
+        for (const [lang, label] of [['en', 'Removed'], ['ar', 'حُذفت']] as const) {
+            const r = load(lang);
+            const slides = [up(1), up(2), up(3)];
+            const markup = String(r.P.renderTikTokPhotoKit(base({ platform: 'tiktok', post_type: 'carousel', media_url: slides[0], media_urls: slides, media_missing_urls: [slides[1]], caption: 'c' })));
+            assert.equal(count(markup, /data-slide-download/g), 2, 'two real anchors');
+            assert.ok(!markup.includes(uuid(2)), 'no URL of the gone slide');
+            assert.equal(count(markup, /data-slide-removed/g), 1);
+            assert.ok(text(markup).includes(label), text(markup));
+            assert.ok(markup.includes('download="slide-01"') && markup.includes('download="slide-03"'), 'slide 3 stays slide-03');
+            assert.ok(!markup.includes('download="slide-02"'));
+        }
+    });
+
+    it('the photo kit with every slide present is unchanged: no label, one anchor each', () => {
+        const r = load();
+        const slides = [up(1), up(2)];
+        const markup = String(r.P.renderTikTokPhotoKit(base({ platform: 'tiktok', post_type: 'carousel', media_url: slides[0], media_urls: slides, media_missing_urls: [] })));
+        assert.equal(count(markup, /data-slide-download/g), 2);
+        assert.equal(count(markup, /data-slide-removed/g), 0);
+    });
+
     it('a video whose cover alone is gone still plays, and the dead cover is never asked for', () => {
         const r = load();
         const markup = String(r.P.renderScheduledCard(base({ media_url: up(1), cover_url: up(2), media_missing_urls: [up(2)] })));

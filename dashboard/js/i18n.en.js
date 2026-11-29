@@ -3991,6 +3991,7 @@
     'posts.live.loading': 'Loading the published feed…',
     'posts.group.done': 'Done',
     'posts.mediaGone': 'Media no longer stored here',
+    'posts.slideRemoved': 'Removed',
     'posts.showLater': 'Show {n} later',
     'posts.showMore': 'Show {n} more',
     'posts.drawnOf': '{shown} of {total} shown',

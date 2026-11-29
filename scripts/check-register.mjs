@@ -26,13 +26,18 @@
  * Usage: `npm run check:register` (exits 1 and prints slug#section, the word and the sentence). The functions are exported for
  * check-register.test.mjs.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 export const HELP_FILE = 'dashboard/js/help-content.js';
-/** The two copy files that hold one tanween form. */
-export const TANWEEN_FILES = ['dashboard/js/i18n.ar.js', HELP_FILE];
+/** The dashboard copy files that hold one tanween form: the dictionary, Help, two pages, the Eid page and every public page.
+ *  settings.js is left out until its own PR lands (it still has one «اً»). */
+export const TANWEEN_FILES = [
+    'dashboard/js/i18n.ar.js', HELP_FILE,
+    'dashboard/js/pages/analytics.js', 'dashboard/js/pages/growth.js', 'dashboard/eid.html',
+    ...readdirSync('public').filter((f) => f.endsWith('.html')).sort().map((f) => `public/${f}`),
+];
 
 /** Arabic with marks and tatweel dropped and alefs unified. Alef maqsura and teh marbuta stay as written. */
 export function plain(s) {

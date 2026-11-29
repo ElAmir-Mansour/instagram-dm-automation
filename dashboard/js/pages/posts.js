@@ -1022,19 +1022,23 @@ const PostsPage = {
         const urls = this.rowImageUrls(post);
         if (!urls.length && !(post && post.caption)) return '';
         const many = urls.length > 1;
+        // A slide the retention sweep removed (`media_missing_urls`) stays in its place with a label and no link: dropping it would
+        // renumber the files of the others, and "Download all" clicks only real anchors.
+        const live = urls.filter((u) => !this.urlIsMissing(post, u)).length;
         return html`
             <div class="tiktok-manual" data-photo-kit>
                 ${withHint ? html`<p class="form-hint">${many ? t('posts.tiktok.manualHintPhotos') : t('posts.tiktok.manualHint')}</p>` : ''}
                 <div class="row row--wrap gap-2">
-                    ${many ? UI.button({
+                    ${live > 1 ? UI.button({
                         variant: 'secondary', size: 'sm', icon: 'download', label: t('posts.tiktok.downloadAll'),
                         action: 'posts:downloadAll',
                     }) : ''}
-                    ${urls.length === 1 ? html`
+                    ${urls.length === 1 && live === 1 ? html`
                         <a class="btn btn-secondary btn-sm" href="${urls[0]}" download="${this.slideFileName(0)}" data-slide-download>
                             <i data-lucide="download" aria-hidden="true"></i> ${t('posts.tiktok.downloadImage')}
                         </a>
                     ` : ''}
+                    ${urls.length === 1 && live === 0 ? html`<span class="form-hint" data-slide-removed>${t('posts.slideRemoved')}</span>` : ''}
                     ${post.caption ? UI.button({
                         variant: 'secondary', size: 'sm', icon: 'copy', label: t('posts.tiktok.copyCaption'),
                         action: 'app:copyValue', data: { copy: post.caption },
@@ -1043,7 +1047,13 @@ const PostsPage = {
                 ${many ? html`
                     <p class="form-hint">${t('posts.tiktok.downloadOneByOne')}</p>
                     <ul class="slide-downloads">
-                        ${urls.map((url, i) => html`
+                        ${urls.map((url, i) => this.urlIsMissing(post, url) ? html`
+                            <li data-slide-removed>
+                                <span class="form-hint" aria-label="${t('posts.carousel.slide', { n: i + 1 })}: ${t('posts.slideRemoved')}">
+                                    ${UI.formatNumber(i + 1)} · ${t('posts.slideRemoved')}
+                                </span>
+                            </li>
+                        ` : html`
                             <li>
                                 <a class="btn btn-secondary btn-sm" href="${url}" download="${this.slideFileName(i)}" data-slide-download
                                    aria-label="${t('posts.tiktok.downloadSlide', { n: i + 1 })}">

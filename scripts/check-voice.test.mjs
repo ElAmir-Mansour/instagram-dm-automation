@@ -297,7 +297,7 @@ describe('the guard catches a planted word', () => {
     });
 
     it('in a legal page\'s body, beside a sentence the allow-list excuses: only the planted word is a finding', () => {
-        const anchor = 'فيُلغى الوصول فوراً';
+        const anchor = 'فيُلغى الوصول فورًا';
         const io = withFile('public/terms.html', anchor, `${anchor}، وبشكل فوري ومضمون`);
         const hits = find(io, (f) => f.file === 'public/terms.html');
         // The excused «فوراً» stays excused. An entry covers its own words and no others: the added «فوري» is a new use of the same
