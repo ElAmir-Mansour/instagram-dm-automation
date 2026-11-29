@@ -239,6 +239,22 @@ const Shell = {
         return mapped ? this.hasModule(c, mapped) : true;
     },
 
+    /** Who a Help section may be marked for: `audience: 'platform_admin'` is for the platform admin only. */
+    HELP_AUDIENCES: Object.freeze(['platform_admin']),
+
+    /**
+     * Does this session see ONE section of a Help article (R4-H7)? A section may name `module` (a module id of `MODULE_IDS`, kept in
+     * `src/services/modules.ts`) and `audience` (`'platform_admin'`). It is hidden when the module is off or the reader is not the admin.
+     * No `modules` in the session means every module is on, like everywhere else in the shell; an audience this file does not know is
+     * not a reason to hide (a test fails on one first).
+     */
+    sectionVisible(section, ctx) {
+        if (!section || typeof section !== 'object') return false;
+        const c = this.resolve(ctx);
+        if (section.audience === 'platform_admin' && !c.admin) return false;
+        return this.hasModule(c, section.module || null);
+    },
+
     // ─── Data for the phone bar (WA-8) and search (WA-7): U6 draws them ──────
 
     /** Up to four visible pages in `phone` order, then 'more'. */

@@ -598,6 +598,7 @@ describe('Settings: the card, and what points to it', () => {
             const stubs: Record<string, (...a: any[]) => any> = { getMetaWebhooks: async () => incident(), getTokenStatus: async () => ({ status: 'valid', scopes: [] }) };
             const admin = load(lang, { admin: true, api: stubs });
             const container = admin.h.el('page-container');
+            admin.h.run<Json>('App').hashParams = () => ({ s: 'platform' });
             await admin.ST.render();
             await settle();
             assert.match(container.innerHTML, /data-settings-card="meta-events"/);

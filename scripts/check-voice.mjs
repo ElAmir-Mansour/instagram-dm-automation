@@ -250,10 +250,10 @@ const REASON = {
  * Every entry must still match something (see `judge`); an entry that matches nothing is a failure, so this list only shrinks.
  */
 export const ALLOWED = [
-    { file: 'public/data-deletion.html', rule: 'instant', text: 'فينتهي الوصول فوراً', reason: REASON.legal },
-    { file: 'public/privacy.html', rule: 'instant', text: 'ويُحذف الاتصال المحفوظ فوراً', reason: REASON.legal },
+    { file: 'public/data-deletion.html', rule: 'instant', text: 'فينتهي الوصول فورًا', reason: REASON.legal },
+    { file: 'public/privacy.html', rule: 'instant', text: 'ويُحذف الاتصال المحفوظ فورًا', reason: REASON.legal },
     { file: 'public/privacy.html', rule: 'guaranteed', text: 'ضمان ألّا يُرَدّ على التعليق نفسه مرتين', reason: 'a legal page\'s body (see above); «ضمان» is the verb sense, "to ensure that the same comment is not answered twice", not a promise' },
-    { file: 'public/terms.html', rule: 'instant', text: 'فيُلغى الوصول فوراً', reason: REASON.legal },
+    { file: 'public/terms.html', rule: 'instant', text: 'فيُلغى الوصول فورًا', reason: REASON.legal },
     { file: 'public/landing.html', rule: 'guaranteed', text: 'No uptime or delivery guarantee', reason: REASON.limit },
     { file: 'public/landing.html', rule: 'ai-powered', text: 'الوكيل الذكي', reason: REASON.sample },
     { file: 'public/landing.html', rule: 'bot', text: 'chatbots with agents', reason: REASON.sample },

@@ -1132,9 +1132,11 @@ const AdsCreatePage = {
             ? html`<p data-adsc="estimate">${t('adsCreate.review.estimate', { lower: UI.formatNumber(a.estimate.lower), upper: UI.formatNumber(a.estimate.upper) })}</p>`
             : html`<p data-adsc="estimate" class="form-hint">${t('adsCreate.review.noEstimate')}</p>`);
         const needsAck = this.needsAck(st);
+        const bots = Array.isArray(a.bots) ? a.bots.filter((b) => b && this.BOT_DESTINATIONS.includes(b.destination)) : [];
         return html`
             <div class="adsb-review">
                 ${lines}
+                ${bots.length ? html`<div class="adsb-block" data-adsc="bots"><ul>${bots.map((b) => this.botRow(b))}</ul></div>` : ''}
                 ${problems.length ? html`<div class="adsb-block"><p class="text-danger"><strong>${t('adsBuilder.review.problems')}</strong></p>
                     <ul>${problems.map((p) => html`<li data-adsc="problem" data-field="${p.field}" dir="auto">${p.message}</li>`)}</ul></div>` : ''}
                 ${warnings.length ? html`<div class="adsb-block"><p class="text-warning"><strong>${t('adsBuilder.review.warnings')}</strong></p>
@@ -1146,8 +1148,36 @@ const AdsCreatePage = {
         `;
     },
 
+    BOT_DESTINATIONS: Object.freeze(['instagram', 'messenger', 'whatsapp']),
+    BOT_ISSUES: Object.freeze(['off', 'test', 'sales_test', 'not_connected']),
+
+    /** The destinations whose assistant will not answer everyone (BLD-2): off, in test mode, or not connected. */
+    botIssues(answer) {
+        return ((answer && answer.bots) || []).filter((b) => b && this.BOT_ISSUES.includes(b.state) && this.BOT_DESTINATIONS.includes(b.destination));
+    },
+
+    botLink(destination) {
+        return destination === 'whatsapp' ? '#/settings?s=whatsapp' : '#/ai_settings';
+    },
+
+    /** One destination's assistant state, the sentence Boost uses; a working one says so, a problem links to its settings. */
+    botRow(b) {
+        const destination = t(`adsBuilder.dest.${b.destination}`);
+        if (!this.BOT_ISSUES.includes(b.state)) {
+            return html`<li data-adsc="bot" data-bot="${b.destination}" data-bot-state="${b.state}" class="text-success"><i data-lucide="check-circle" aria-hidden="true"></i> ${t('adsCreate.review.botOn', { destination })}</li>`;
+        }
+        return html`<li data-adsc="bot" data-bot="${b.destination}" data-bot-state="${b.state}">
+            <i data-lucide="alert-triangle" aria-hidden="true"></i>
+            <span class="text-warning">${t(`adsBuilder.bot.${b.state}`, { destination })}</span>
+            <a href="${this.botLink(b.destination)}">${t('adsBuilder.bot.fix')}</a>
+        </li>`;
+    },
+
+    /** Something to read before Create: a policy warning, or an assistant that will not answer everyone. */
     needsAck(st) {
-        return !!(st.policy && !st.policy.blocked && st.policy.findings && st.policy.findings.length);
+        const policy = !!(st.policy && !st.policy.blocked && st.policy.findings && st.policy.findings.length);
+        const bots = !!(st.review && st.review.answer && this.botIssues(st.review.answer).length);
+        return policy || bots;
     },
 
     canCreate(st) {
@@ -1554,7 +1584,10 @@ const AdsCreatePage = {
             return;
         }
         UI.toast(t('adsCreate.created'), 'success');
-        if (answer && typeof location !== 'undefined') location.hash = '#/ads_campaigns';
+        if (answer && typeof location !== 'undefined') {
+            // BLD-6: open the new campaign (its ads_objects row id), not the list.
+            location.hash = answer.campaignId ? `#/ads_campaigns?id=${encodeURIComponent(answer.campaignId)}` : '#/ads_campaigns';
+        }
     },
 
     /** The server's code in the interface language where there is a sentence for it, else the server's own. */

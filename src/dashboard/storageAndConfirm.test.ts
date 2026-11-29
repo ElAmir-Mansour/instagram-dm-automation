@@ -50,6 +50,7 @@ describe('the two storage choices need their own Save (R4-S11)', () => {
         const { h, calls } = world();
         const S = h.run<Json>('SettingsPage');
         S.render = async () => {};
+        S.refreshCard = async () => {};
         h.UI.toast = () => {};
         let ticked = 'off';
         h.document.querySelector = (sel: string) => (sel.includes('media-direct') ? { value: ticked } : sel.includes('media-backend') ? { value: 'r2' } : null);

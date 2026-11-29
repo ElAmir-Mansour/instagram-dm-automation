@@ -4604,21 +4604,36 @@ function engineChoiceOf(body: Record<string, unknown>): { engine?: DmEngine; gem
     return choice;
 }
 
+/** The engine's controls: the platform admin's alone since the page shows them to no one else (#361). */
+const ENGINE_ONLY_FIELDS = ['engine', 'model', 'temperature', 'gemini_fallback'] as const;
+
 router.post('/settings/ai', canOperate, async (req, res) => {
     try {
-        const { system_prompt, knowledge_base, model, temperature, is_active } = req.body;
+        // Anyone who can operate may save the prompt, the knowledge and the sales fields, but the engine, model, temperature and fallback are
+        // the platform admin's. A tab opened before the page hid them still sends them, so they are DROPPED, not refused: the rest of its Save
+        // goes through and the stored values stay (a body without them is the statement it always was).
+        let body = req.body ?? {};
+        if (req.session?.role !== 'platform_admin') {
+            const dropped = ENGINE_ONLY_FIELDS.filter((f) => body[f] !== undefined);
+            if (dropped.length > 0) {
+                body = { ...body };
+                for (const f of dropped) delete body[f];
+                log('info', 'ai.settings_engine_fields_ignored', { creator_id: getTenantId(req), fields: dropped.join(',') });
+            }
+        }
+        const { system_prompt, knowledge_base, model, temperature, is_active } = body;
 
         if (!system_prompt) {
             res.status(400).json({ error: 'System prompt is required.' });
             return;
         }
 
-        const engineChoice = engineChoiceOf(req.body);
+        const engineChoice = engineChoiceOf(body);
         if ('error' in engineChoice) {
             res.status(400).json({ error: engineChoice.error });
             return;
         }
-        const salesChoice = salesChoiceOf(req.body);
+        const salesChoice = salesChoiceOf(body);
         if ('error' in salesChoice) {
             res.status(400).json({ error: salesChoice.error });
             return;

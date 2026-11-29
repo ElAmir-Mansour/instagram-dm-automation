@@ -250,7 +250,7 @@ describe('Settings tabs: one panel open, the others hidden (not left out)', () =
     };
 
     for (const lang of ['ar', 'en'] as const) {
-        it(`opens on Channels by default, with every other tab present and hidden (${lang})`, async () => {
+        it(`opens on Channels by default, with every other tab present, hidden and not yet drawn (${lang})`, async () => {
             const { Settings, container, t } = load(lang, 'admin', { api });
             await Settings.render();
             await settle();
@@ -258,9 +258,10 @@ describe('Settings tabs: one panel open, the others hidden (not left out)', () =
             assert.deepEqual(found.map((p) => p.id), ['channels', 'team', 'notifications', 'you', 'advanced', 'platform']);
             assert.deepEqual(found.filter((p) => !p.hidden).map((p) => p.id), ['channels'], 'exactly one panel is open');
             assert.ok(text(container.innerHTML).includes(t('settings.group.platform')));
-            // Hidden, not left out: the platform panel still holds its cards, so what is typed in one tab survives a switch to another.
-            assert.ok(found.find((p) => p.id === 'platform')!.html.includes('data-settings-card="storage"'));
-            assert.ok(found.find((p) => p.id === 'advanced')!.html.includes('data-settings-card="token"'));
+            // Present but empty (R4-S1): a tab that is not open has not read anything, so its cards are drawn when it is opened (`drawGroup`).
+            assert.ok(found.find((p) => p.id === 'channels')!.html.includes('data-settings-card="meta"'), 'the open tab has its cards');
+            assert.equal(found.find((p) => p.id === 'platform')!.html.includes('data-settings-card'), false);
+            assert.equal(found.find((p) => p.id === 'advanced')!.html.includes('data-settings-card'), false);
         });
 
         it(`the address chooses the tab, and the tab bar marks it with aria-current (${lang})`, async () => {
@@ -297,7 +298,7 @@ describe('Settings tabs: one panel open, the others hidden (not left out)', () =
     }
 
     it('a card with nothing to draw for this viewer leaves no badge hanging over nothing', async () => {
-        const { Settings, container } = load('en', 'admin', { api });
+        const { Settings, container } = load('en', 'admin', { api, hash: '#/settings?s=platform' });
         await Settings.render();
         await settle();
         const html = container.innerHTML;
@@ -347,17 +348,25 @@ describe('Settings tabs: one panel open, the others hidden (not left out)', () =
     });
 
     it('the access token\'s own failure is that card\'s, with Retry: the rest of the page still draws, and Meta is "could not check", not "broken" (SE-09)', async () => {
-        const { Settings, container, t } = load('en', 'admin', { api: { ...api, getTokenStatus: async () => { throw new Error('Meta is asleep'); } } });
-        await Settings.render();
+        const failing = { ...api, getTokenStatus: async () => { throw new Error('Meta is asleep'); } };
+        // The card is in Advanced: the rest of that tab still draws.
+        const advanced = load('en', 'admin', { api: failing, hash: '#/settings?s=advanced' });
+        await advanced.Settings.render();
         await settle();
-        const html = container.innerHTML;
-        assert.ok(html.includes('data-settings-card="tiktok"') && html.includes('data-settings-card="storage"'), 'the other cards are there');
+        const html = advanced.container.innerHTML;
+        assert.ok(html.includes('data-settings-card="webhook"') && html.includes('data-settings-card="account"'), 'the other cards of the tab are there');
         const token = html.slice(html.indexOf('data-settings-card="token"'), html.indexOf('data-settings-card="webhook"'));
-        assert.ok(text(token).includes(t('settings.token.loadFailed', { message: 'Meta is asleep' })));
+        assert.ok(text(token).includes(advanced.t('settings.token.loadFailed', { message: 'Meta is asleep' })));
         assert.match(token, /data-action="settings:render"/, 'Retry');
-        const meta = html.slice(html.indexOf('data-row="meta"'), html.indexOf('data-row="meta"') + 600);
+        // And on Channels the summary says Meta "could not be checked", not broken.
+        const channels = load('en', 'admin', { api: failing });
+        await channels.Settings.render();
+        await settle();
+        const page = channels.container.innerHTML;
+        assert.ok(page.includes('data-settings-card="tiktok"'), 'the other cards are there');
+        const meta = page.slice(page.indexOf('data-row="meta"'), page.indexOf('data-row="meta"') + 600);
         assert.match(meta, /data-state="unknown"/);
-        assert.equal(/data-state="broken"/.test(html.slice(html.indexOf('id="settings-summary"'), html.indexOf('</section>', html.indexOf('id="settings-summary"')))), false);
+        assert.equal(/data-state="broken"/.test(page.slice(page.indexOf('id="settings-summary"'), page.indexOf('</section>', page.indexOf('id="settings-summary"')))), false);
     });
 });
 
@@ -628,7 +637,7 @@ describe('Connections summary: how it is drawn', () => {
 
     it('"Check again" re-reads the page; it is a button in the summary\'s header', () => {
         const { markup, t } = draw('en');
-        assert.match(markup, /id="settings-recheck"[^>]*|data-action="settings:render"[^>]*id="settings-recheck"/);
+        assert.match(markup, /id="settings-recheck" data-action="settings:recheck"/);
         assert.ok(text(markup).includes(t('settings.health.recheck')));
     });
 });
@@ -745,67 +754,113 @@ describe('Settings: leaving with unsaved edits', () => {
 
 // ─── A save refreshes in place ──────────────────────────────────────────────────────────────────
 
-describe('Settings: a save keeps the other cards\' edits, the scroll and the tab (SE-02)', () => {
-    const api = { getTokenStatus: async () => VALID, getMetaConnection: async () => META, getTikTokConnection: async () => TIKTOK, getYouTubeConnection: async () => YOUTUBE, getWhatsAppConnection: async () => WHATSAPP, getMediaStorage: async () => MEDIA, getNotifySettings: async () => NOTIFY, getSiteSettings: async () => SITE };
+describe('Settings: a save redraws its own card and keeps the other cards\' edits, the scroll and the tab (SE-02, R4-S1)', () => {
+    const api = { getTenantHealth: async () => null, getTokenStatus: async () => VALID, getMetaConnection: async () => META, getTikTokConnection: async () => TIKTOK, getYouTubeConnection: async () => YOUTUBE, getWhatsAppConnection: async () => WHATSAPP, getMediaStorage: async () => MEDIA, getNotifySettings: async () => NOTIFY, getSiteSettings: async () => SITE };
 
-    /** A page that is already on screen: a root, live cards (some dirty), and stand-ins that record what replaces them. */
-    function onScreen(live: Record<string, Json>) {
-        const rig = load('en', 'admin', { api, hash: '#/settings?s=platform' });
-        const stands: Record<string, { replaced: unknown[] }> = {};
+    /**
+     * A page that is already on screen: the first draw happens with no live elements (as everywhere in this file), then the container answers
+     * the queries a refresh makes with `live` (card wrappers that record what is written into them, and the summary's lead).
+     */
+    async function onScreen(live: Record<string, Json>, options: { hash?: string; role?: Role } = {}) {
+        const calls: string[] = [];
+        const counted = Object.fromEntries(Object.entries(api).map(([name, fn]) => [name, async (...args: unknown[]) => { calls.push(name); return (fn as (...a: unknown[]) => unknown)(...args); }]));
+        const rig = load('en', options.role ?? 'admin', { api: counted, hash: options.hash ?? '#/settings?s=platform' });
+        await rig.Settings.render();
+        await settle();
+        calls.length = 0;
         const container = rig.container;
+        const written: string[] = [];
+        for (const [id, wrap] of Object.entries(live).filter(([key]) => key !== '__lead')) {
+            let inner = String(wrap.innerHTML ?? '');
+            Object.defineProperty(wrap, 'innerHTML', { get: () => inner, set: (value: string) => { inner = value; written.push(id); } });
+        }
         container.querySelector = (selector: string) => {
             if (selector === '[data-settings-root]') return {};
-            const stand = /^\[data-settings-card="([^"]+)"\]\[data-adopt\]$/.exec(selector);
-            if (stand) {
-                const id = stand[1]!;
-                stands[id] = stands[id] ?? { replaced: [] };
-                return { replaceWith: (node: unknown) => { stands[id]!.replaced.push(node); } };
-            }
             const wrap = /^\[data-settings-card="([^"]+)"\]$/.exec(selector);
-            return wrap ? live[wrap[1]!] ?? null : null;
+            if (wrap) return live[wrap[1]!] ?? null;
+            return selector === '[data-settings-lead]' ? live.__lead ?? null : null;
         };
-        container.querySelectorAll = (selector: string) => (selector === '[data-settings-card]' ? Object.values(live) : []);
-        return { ...rig, stands };
+        container.querySelectorAll = (selector: string) => (selector === '[data-settings-card]' ? Object.entries(live).filter(([id]) => id !== '__lead').map(([, el]) => el) : []);
+        return { ...rig, calls, written };
     }
+    const wrapper = (id: string, fields: Json[] = [], inner = ''): Json => ({ ...card(id, fields), innerHTML: inner, hidden: false });
 
-    it('a card with unsaved edits that was NOT the one saved is carried over as it is: not redrawn, not copied, its live element put back', async () => {
-        const site = card('site', [field({ value: 'typed' })]);
-        const storage = card('storage', [field()]);
-        const { Settings, container, stands } = onScreen({ site, storage });
-        await Settings.render();
-        await settle();
-        assert.ok(container.innerHTML.includes('data-settings-card="site" data-adopt'), 'a stand-in where it was');
-        assert.equal(container.innerHTML.includes('data-settings-card="storage" data-adopt'), false, 'a clean card is drawn from the new answers');
-        assert.equal(container.innerHTML.includes('id="site-settings-form"'), false, 'the carried card\'s form is not drawn again');
-        assert.ok(container.innerHTML.includes('id="media-storage-form"'));
-        assert.deepEqual(stands.site!.replaced, [site], 'the very element the person typed in goes back');
-        assert.equal(stands.storage, undefined);
-    });
-
-    it('the card that was just saved is drawn fresh, even though its fields differ from the page before: the answer is the saved one', async () => {
-        const site = card('site', [field({ value: 'typed' })]);
-        const notify = card('alerts', [field({ type: 'password', value: 'typed-secret' })]);
-        const { Settings, container, stands } = onScreen({ site, alerts: notify });
-        // Pressing Save in the site card: the click is noted, then the save ends in render().
-        Settings.noteActed({ closest: () => ({ dataset: { settingsCard: 'site' } }), getAttribute: () => 'settings:saveSiteSettings' });
-        await Settings.render();
-        await settle();
-        assert.equal(container.innerHTML.includes('data-settings-card="site" data-adopt'), false);
-        assert.ok(container.innerHTML.includes('id="site-settings-form"'), 'the saved card is redrawn');
-        assert.ok(container.innerHTML.includes('data-settings-card="alerts" data-adopt'), 'the other card keeps its typed secret');
-        assert.deepEqual(stands.alerts!.replaced, [notify]);
-    });
-
-    it('stays where it was: no skeleton, and the scroll is put back', async () => {
-        const { Settings, h } = onScreen({ site: card('site', [field()]) });
+    it('a save redraws its own card and reads only what that card owns: no skeleton, no other card touched, the scroll never moves', async () => {
+        const site = wrapper('site', [field({ value: 'typed' })], 'OLD');
+        const storage = wrapper('storage', [field()], 'OLD');
+        const alerts = wrapper('alerts', [field({ type: 'password', value: 'typed-secret' })], 'OLD');
+        const { Settings, container, h, calls, written } = await onScreen({ site, storage, alerts });
         let skeletons = 0;
         const beginLoad = h.Motion.beginLoad.bind(h.Motion);
         h.Motion.beginLoad = (...args: unknown[]) => { skeletons += 1; return beginLoad(...args); };
-        h.window.scrollY = 480;
+        const htmlBefore = container.innerHTML;
+        h.scrolls.length = 0;
+        await Settings.refreshCard('site');
+        await settle();
+        assert.deepEqual(written, ['site'], 'only the saved card was written to');
+        assert.ok(site.innerHTML.includes('id="site-settings-form"'), 'it is drawn from the new answer');
+        assert.equal(storage.innerHTML, 'OLD');
+        assert.equal(alerts.innerHTML, 'OLD', 'the other card keeps its typed secret: it is not touched');
+        assert.deepEqual(calls, ['getSiteSettings'], 'and only the read the card owns is made again');
+        assert.equal(skeletons, 0);
+        assert.equal(container.innerHTML, htmlBefore, 'the page itself is not replaced');
+        assert.equal(h.scrolls.length, 0, 'the scroll is left where it was');
+    });
+
+    it('a card that draws from the same read is redrawn with it, unless it holds unsaved edits: the Instagram & Facebook card, the summary and Boost', async () => {
+        const meta = wrapper('meta', [field()], 'OLD');
+        const ads = wrapper('ads', [field({ type: 'password', value: 'typed-token' })], 'OLD');
+        const tiktok = wrapper('tiktok', [field()], 'OLD');
+        const lead = { innerHTML: 'OLD' };
+        const { Settings, calls, written } = await onScreen({ meta, ads, tiktok, __lead: lead }, { hash: '#/settings?s=channels', role: 'owner' });
+        await Settings.refreshCard('meta');
+        await settle();
+        assert.deepEqual([...written].sort(), ['meta']);
+        assert.ok(lead.innerHTML.includes('id="settings-summary"'), 'the summary is redrawn: it draws from the same answer');
+        assert.equal(ads.innerHTML, 'OLD', 'Boost draws from it too, but holds a typed token: not touched');
+        assert.equal(tiktok.innerHTML, 'OLD', 'TikTok does not draw from it');
+        assert.deepEqual([...calls].sort(), ['getMetaConnection', 'getTenantHealth', 'getTokenStatus'], 'the connection, its health and the token check, once each');
+    });
+
+    it('"Check again" reads what the summary draws from and redraws the summary alone', async () => {
+        const meta = wrapper('meta', [], 'OLD');
+        const lead = { innerHTML: 'OLD' };
+        const { Settings, calls, written } = await onScreen({ meta, __lead: lead }, { hash: '#/settings?s=channels' });
+        await Settings.recheck();
+        await settle();
+        assert.deepEqual(written, [], 'no card is written to');
+        assert.ok(lead.innerHTML.includes('id="settings-summary"'));
+        assert.deepEqual([...calls].sort(), ['getMediaStorage', 'getMetaConnection', 'getNotifySettings', 'getTenantHealth', 'getTikTokConnection', 'getTokenStatus', 'getWhatsAppConnection', 'getYouTubeConnection']);
+    });
+
+    it('a render with no card named reads the open tab again and redraws its cards', async () => {
+        const site = wrapper('site', [], 'OLD');
+        const { Settings, calls } = await onScreen({ site });
         await Settings.render();
         await settle();
-        assert.equal(skeletons, 0, 'the page is not replaced by a skeleton while the answers come in');
-        assert.deepEqual(plain(h.scrolls.at(-1)), { top: 480, behavior: 'instant' });
+        assert.ok(site.innerHTML.includes('id="site-settings-form"'));
+        assert.ok(calls.includes('getSiteSettings') && !calls.includes('getTeam') && !calls.includes('getAutoArchive'), 'the Platform tab only');
+    });
+
+    it('a tab drawn earlier that draws from a read that changed is redrawn when it is opened, not before', async () => {
+        const { Settings, h, container } = load('en', 'admin', { api, hash: '#/settings?s=channels' });
+        await Settings.render();
+        await settle();
+        // Advanced is opened and drawn (it draws the token check) ...
+        container.querySelector = (selector: string) => (selector === '.settings-panel[data-group="advanced"]' ? (advancedPanel as Json) : null);
+        const advancedPanel = { innerHTML: '', hidden: true, dataset: { group: 'advanced' }, setAttribute() {}, removeAttribute() {} };
+        h.location.hash = '#/settings?s=advanced';
+        container.querySelectorAll = (selector: string) => (selector === '.settings-panel' ? [advancedPanel] : []);
+        Settings.applyView();
+        await settle();
+        assert.ok(advancedPanel.innerHTML.includes('data-settings-card="token"'));
+        // ... then a save on Channels changes the token check: Advanced is marked, and redrawn the next time it is opened.
+        h.location.hash = '#/settings?s=channels';
+        Settings.applyView();
+        await Settings.refreshCard('meta');
+        await settle();
+        assert.ok([...(Settings._stale.get('advanced') ?? [])].includes('token'), 'Advanced must redraw its token card');
+        assert.ok([...(Settings._stale.get('advanced') ?? [])].includes('account'));
     });
 
     it('the first draw is the other way round: a skeleton, no scroll to restore, nothing carried', async () => {
@@ -835,16 +890,14 @@ describe('Settings: a save keeps the other cards\' edits, the scroll and the tab
         assert.equal(Settings.takeActed(), '', 'a click from long ago is not a save in flight');
     });
 
-    it('a save that was overtaken by a later refresh still counts as saved: the later refresh redraws that card, it does not carry it', async () => {
-        const { Settings, container } = onScreen({ site: card('site', [field({ value: 'typed' })]) });
-        Settings.noteActed({ closest: () => ({ dataset: { settingsCard: 'site' } }), getAttribute: () => '' });
-        const first = Settings.render();
-        const second = Settings.render();
+    it('two saves of one card at once: the older answer never lands over the newer one, and the card is written once', async () => {
+        const site = wrapper('site', [], 'OLD');
+        const { Settings, written } = await onScreen({ site });
+        const first = Settings.refreshCard('site');
+        const second = Settings.refreshCard('site');
         await Promise.all([first, second]);
         await settle();
-        assert.equal(container.innerHTML.includes('data-settings-card="site" data-adopt'), false);
-        assert.ok(container.innerHTML.includes('id="site-settings-form"'));
-        assert.equal(Settings._saving.size, 0, 'and it is forgotten once a render has landed');
+        assert.deepEqual(written, ['site']);
     });
 
     it('listens on the page container once, and lets go of it when the page is left', async () => {
@@ -855,6 +908,7 @@ describe('Settings: a save keeps the other cards\' edits, the scroll and the tab
         await Settings.render();
         await settle();
         assert.equal(container.listeners.get('input')!.length, 1, 'a second draw does not stack a second listener');
+        assert.equal(container.listeners.get('change')!.length, 2, 'the dots and the card acted on: one each');
         Settings.destroy();
         for (const type of ['change', 'click', 'input', 'submit']) assert.equal(container.listeners.get(type)!.length, 0, `${type} released`);
     });

@@ -16,10 +16,10 @@ import { loadDashboard, settle, type Json } from './_harness.js';
 
 const FOLLOWUP = { minutes: 240, defaultMinutes: 240, min: 0, max: 1320 };
 
-function load(lang: 'ar' | 'en', options: { admin?: boolean; api?: Json; modules?: string[] } = {}) {
+function load(lang: 'ar' | 'en', options: { admin?: boolean; api?: Json; modules?: string[]; hash?: string } = {}) {
     const stubs: Json = { token: 't', ...(options.api ?? {}) };
     const api = new Proxy(stubs, { get: (target, prop) => (prop in target ? target[prop as string] : () => Promise.reject(new Error(`API.${String(prop)} is not stubbed`))) });
-    const h = loadDashboard({ lang, app: true, hash: '', files: ['dashboard/js/pages/admin_common.js', 'dashboard/js/pages/settings.js'], globals: { API: api } });
+    const h = loadDashboard({ lang, app: true, hash: options.hash ?? '#/settings?s=platform', files: ['dashboard/js/pages/admin_common.js', 'dashboard/js/pages/settings.js'], globals: { API: api } });
     const admin = options.admin ?? true;
     h.App.isAdmin = () => admin;
     h.App.canAdminister = () => admin;
