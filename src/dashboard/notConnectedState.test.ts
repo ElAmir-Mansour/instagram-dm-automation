@@ -32,7 +32,7 @@ const VALID = { status: 'valid', type: 'PAGE', expiresAt: null, dataAccessExpire
  * The access token card moved to the Advanced tab, which only a platform admin sees (UX US10, SE-03), so the card's own states are read as
  * the platform admin; `settingsTabs.test.ts` holds what a tenant owner sees instead (the Connections summary).
  */
-async function renderSettings(lang: 'ar' | 'en', tokenStatus: Json, role: { canAdminister: boolean; isAdmin?: boolean } = { canAdminister: true }) {
+async function renderSettings(lang: 'ar' | 'en', tokenStatus: Json, role: { canAdminister: boolean; isAdmin?: boolean } = { canAdminister: true }, tab = 'advanced') {
     const stubs: Json = {
         token: 't',
         getTokenStatus: async () => tokenStatus,
@@ -46,7 +46,7 @@ async function renderSettings(lang: 'ar' | 'en', tokenStatus: Json, role: { canA
             API: api,
             App: {
                 canAdminister: () => role.canAdminister, isAdmin: () => role.isAdmin !== false, canOperate: () => true,
-                hashParam: () => '', hashParams: () => ({}), route: (page: string, params: Record<string, string> = {}) => `#/${page}?${new URLSearchParams(params)}`,
+                hashParam: () => '', hashParams: () => ({ s: tab }), route: (page: string, params: Record<string, string> = {}) => `#/${page}?${new URLSearchParams(params)}`,
                 currentTheme: () => 'auto', loadPageModule: async () => null,
             },
         },
@@ -124,7 +124,7 @@ describe('Settings: the access token card has four states (SE-01)', () => {
     });
 
     it('Connect scrolls to the Connections card and focuses its button', async () => {
-        const { h, page } = await renderSettings('en', NOT_CONNECTED);
+        const { h, page } = await renderSettings('en', NOT_CONNECTED, { canAdminister: true }, 'channels');
         const scrolled: unknown[] = [];
         const card = h.el('settings-meta');
         (card as Json).scrollIntoView = (options: unknown) => { scrolled.push(options); };

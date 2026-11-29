@@ -1789,6 +1789,7 @@ describe('Settings → Platform → Explainers (the platform admin’s card)', (
         const w = world({ admin: true, files: ['dashboard/js/pages/settings.js'], ...extra });
         const S = w.h.run<Json>('SettingsPage');
         S.render = async () => { w.calls.push({ name: 'render', args: [] }); };
+        S.refreshCard = async () => { w.calls.push({ name: 'render', args: [] }); };
         return Object.assign(w, { S });
     }
     const sact = (w: World, name: string, ...args: Json[]): unknown => w.h.UI._actions.settings[name](...args);

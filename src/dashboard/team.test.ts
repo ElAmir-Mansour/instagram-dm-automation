@@ -82,7 +82,7 @@ function load(lang: 'ar' | 'en', o: Opts = {}) {
 describe('Team: the card', () => {
     for (const lang of ['ar', 'en'] as const) {
         it(`draws every person, a role picker for all but the account manager, and the open invites only (${lang})`, async () => {
-            const { Settings, container, t } = load(lang);
+            const { Settings, container, t } = load(lang, { hash: '#/settings?s=team' });
             await Settings.render();
             await settle();
             const html = container.innerHTML;
@@ -110,7 +110,7 @@ describe('Team: the card', () => {
     }
 
     it('escapes everything a person typed or the server sent: no tag or handler of an address survives', async () => {
-        const { Settings, container } = load('en');
+        const { Settings, container } = load('en', { hash: '#/settings?s=team' });
         await Settings.render();
         await settle();
         assert.equal(container.innerHTML.includes('<img src=x'), false);
@@ -118,14 +118,14 @@ describe('Team: the card', () => {
     });
 
     it('a failed read is the card\'s own error with a Retry, and the rest of Settings still draws', async () => {
-        const { Settings, container, t } = load('en', { api: { getTeam: async () => { throw new Error('db down'); } } });
+        const { Settings, container, t } = load('en', { hash: '#/settings?s=team', api: { getTeam: async () => { throw new Error('db down'); } } });
         await Settings.render();
         await settle();
         const html = container.innerHTML;
         const team = html.slice(html.indexOf('data-settings-card="team"'), html.indexOf('data-settings-card="notify-me"'));
         assert.ok(text(team).includes(t('settings.team.loadFailed', { message: 'db down' })));
         assert.match(team, /data-action="settings:render"/);
-        assert.ok(html.includes('data-settings-card="meta"'));
+        assert.ok(html.includes('data-settings-root') && html.includes('data-group="channels"'), 'the page and its tabs are still there');
     });
 
     it('is not asked for, and not drawn, for an operator or a viewer: the server would refuse it', async () => {
@@ -143,6 +143,7 @@ describe('Team: changing a role, removing, resetting, inviting', () => {
     it('a new role is sent when picked, says so with an Undo, and the Undo gives the old one back', async () => {
         const { Settings, calls, toasts, t } = load('en', { api: { changeTeamRole: async (_u: string, role: string) => ({ userId: 'u-ahmed', role }) } });
         Settings.render = async () => undefined;
+        Settings.refreshCard = async () => undefined;
         await Settings.teamRole(select('viewer'));
         assert.deepEqual(calls.filter((c) => c.method === 'changeTeamRole').map((c) => c.args), [['u-ahmed', 'viewer']]);
         assert.equal(toasts.length, 1);
@@ -175,6 +176,7 @@ describe('Team: changing a role, removing, resetting, inviting', () => {
     it('Remove asks first, with the verb on the button, and removes only when the dialog\'s own confirm runs', async () => {
         const { Settings, calls, confirms, t } = load('en', { api: { removeTeamMember: async () => ({ userId: 'u-ahmed', removed: true, you: false }) } });
         Settings.render = async () => undefined;
+        Settings.refreshCard = async () => undefined;
         Settings.teamRemove({ dataset: { user: 'u-ahmed', email: 'ahmed@example.com', you: '' } });
         assert.equal(calls.length, 0, 'asking removes nothing');
         assert.equal(confirms.length, 1);
@@ -278,13 +280,13 @@ describe('The invite card: two scopes (U3)', () => {
 
 describe('You: sign-in', () => {
     it('is drawn only for a person with an account of their own, with Change password and Sign out everywhere', async () => {
-        const yes = load('en', { hasAccount: true });
+        const yes = load('en', { hasAccount: true, hash: '#/settings?s=you' });
         await yes.Settings.render();
         await settle();
         const html = yes.container.innerHTML;
         assert.ok(html.includes('data-settings-card="signin"'));
         assert.ok(html.includes('data-action="app:showPasswordModal"') && html.includes('data-action="settings:signOutEverywhere"'));
-        const no = load('en', { hasAccount: false });
+        const no = load('en', { hasAccount: false, hash: '#/settings?s=you' });
         await no.Settings.render();
         await settle();
         assert.equal(no.container.innerHTML.includes('data-settings-card="signin"'), false, 'the shared password has no account to sign out of');
@@ -308,7 +310,7 @@ describe('You: sign-in', () => {
 
 describe('Notifications: fail-open until notify_card.js (PR D) is on the deployment', () => {
     it('without the module: one static line for "you", and no routing card', async () => {
-        const { Settings, container, t } = load('en', { notifyCard: null });
+        const { Settings, container, t } = load('en', { notifyCard: null, hash: '#/settings?s=notifications' });
         await Settings.render();
         await settle();
         const html = container.innerHTML;
@@ -326,7 +328,7 @@ describe('Notifications: fail-open until notify_card.js (PR D) is on the deploym
             mountRouting: (host: Json, o: Json) => mounted.push(['routing', { host, o }]),
             canLeave: () => leave,
         };
-        const owner = load('en', { notifyCard });
+        const owner = load('en', { notifyCard, hash: '#/settings?s=notifications' });
         const hosts: Record<string, Json> = { '#notify-me-host': { id: 'me' }, '#notify-routing-host': { id: 'routing' } };
         owner.container.querySelector = (selector: string) => hosts[selector] ?? null;
         await owner.Settings.render();
@@ -343,7 +345,7 @@ describe('Notifications: fail-open until notify_card.js (PR D) is on the deploym
         delete (owner.h.ctx as Json).NotifyCard;
         // A member gets "mine" and no routing card.
         mounted.length = 0;
-        const member = load('en', { role: 'member', notifyCard });
+        const member = load('en', { role: 'member', notifyCard, hash: '#/settings?s=notifications' });
         member.container.querySelector = (selector: string) => hosts[selector] ?? null;
         await member.Settings.render();
         await settle();
