@@ -69,6 +69,13 @@
 .ads-tabs { margin-block-end: var(--space-1); }
 .ads-tabs-seg { inline-size: max-content; max-inline-size: 100%; }
 
+/* "Ads can't run yet": one calm line under the strip on every Ads tab (ADS-2), drawn from the readiness answer; gone when ads are ready. */
+.ads-cant-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--fs-200); color: var(--text-default); }
+.ads-cant-run [data-lucide] { inline-size: var(--icon-sm); block-size: var(--icon-sm); flex-shrink: 0; color: var(--warning-text); }
+.ads-cant-run-link { color: var(--accent-text); font-weight: var(--fw-semibold); text-decoration: underline; min-block-size: var(--tap-target); display: inline-flex; align-items: center; }
+.ads-ready-count { margin: var(--space-3) 0 0; }
+.ads-step-state.form-hint { margin-inline-start: auto; }
+
 /* ─── Campaigns tab: the tree ────────────────────────────────────────────────
    Campaign → ad set → ad as nested lists. Each row is a raised surface; what is inside an opened row is indented by its own inline start,
    so the tree leans the right way in Arabic. The row is a grid: toggle, name and badges, the figures, the actions. */

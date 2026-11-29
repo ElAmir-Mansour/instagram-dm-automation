@@ -363,7 +363,7 @@ export interface AdsHealth {
     tier: string | null;
     servedVersion: string | null;
     /** The ad accounts, Pages and Instagram accounts the token reached at the last test (the card's picker reads this, not Meta). */
-    assets: { adAccounts: Array<{ id: string; name: string | null; currency: string | null; status: number | null }>; pages: Array<{ id: string; name: string | null }>; igAccounts: Array<{ id: string; username: string | null }> } | null;
+    assets: { adAccounts: Array<{ id: string; name: string | null; currency: string | null; status: number | null }>; pages: Array<{ id: string; name: string | null }>; igAccounts: Array<{ id: string; username: string | null }>; /** false when the Pages read failed, so empty lists mean "could not read", not "none assigned" */ pagesRead?: boolean } | null;
     checkedAt: string | null;
 }
 
@@ -412,45 +412,101 @@ export async function readSwitches(creatorId: string): Promise<AdsSwitches> {
 
 // ─── The setup steps ────────────────────────────────────────────────────────────────────────
 
-export type SetupStepId = 'token' | 'account' | 'payment' | 'limits';
+export type SetupStepId = 'token' | 'account' | 'payment' | 'limits' | 'permissions' | 'assets';
 
 export type StepHintCode =
-    | 'token_missing' | 'token_dead' | 'account_missing' | 'account_status' | 'payment_unchecked' | 'payment_missing' | 'payment_unknown' | 'limits_missing';
+    | 'token_missing' | 'token_dead' | 'token_unchecked' | 'account_missing' | 'account_status' | 'account_unchecked'
+    | 'payment_unchecked' | 'payment_missing' | 'payment_unknown' | 'limits_missing'
+    | 'permissions_missing' | 'permissions_unchecked' | 'assets_missing' | 'assets_unchecked' | 'assets_unreadable';
+
+/** `unchecked`: no stored fact says either way (never green: "not checked" is its own word on the screen). */
+export type StepState = 'done' | 'todo' | 'unchecked';
 
 export interface SetupStep {
     id: SetupStepId;
+    state: StepState;
+    /** Kept for the callers that read a boolean: `state === 'done'`. */
     done: boolean;
     /** What to do next, in English (logs, the API); the screens show `ads.stepHint.<hintCode>` in the reader's language. */
     hint: string | null;
     hintCode: StepHintCode | null;
+    /** The permissions a `permissions_missing` step names (Meta's own scope names). */
+    missing?: string[];
 }
+
+/** What a Page ad needs beyond the ads scopes: the token must read the Page and use it in ads. */
+export const PAGE_SCOPES = ['pages_read_engagement', 'pages_manage_ads'] as const;
 
 const HINTS: Record<StepHintCode, string> = {
     token_missing: 'Paste a system-user token with ads_management and ads_read.',
     token_dead: 'Meta no longer accepts this token: generate a new one and paste it.',
+    token_unchecked: 'Press Test connection to check the token.',
     account_missing: 'Choose the ad account (the act= number in Ads Manager).',
     account_status: 'Meta says this ad account is not active.',
+    account_unchecked: 'Press Test connection to read the ad account.',
     payment_unchecked: 'Press Test connection to check the payment method.',
     payment_missing: 'Add a payment method in Meta (billing).',
     payment_unknown: 'Meta did not say whether there is a payment method.',
     limits_missing: 'Set the max daily budget and the monthly spend cap.',
+    permissions_missing: 'Give the token pages_read_engagement and pages_manage_ads in Meta, then test again.',
+    permissions_unchecked: 'Press Test connection to read the token\'s permissions.',
+    assets_missing: 'Assign your Page and its Instagram account to the system user in Meta, then test again.',
+    assets_unchecked: 'Press Test connection to see which Pages and Instagram accounts the token reaches.',
+    assets_unreadable: 'Meta would not list the Pages this token reaches, usually because of the Page permissions above. Fix those, then test again.',
 };
 
-function step(id: SetupStepId, done: boolean, code: StepHintCode | null): SetupStep {
-    const hintCode = done ? null : code;
-    return { id, done, hint: hintCode ? HINTS[hintCode] : null, hintCode };
+function step(id: SetupStepId, state: StepState, code: StepHintCode | null, extra: { missing?: string[] } = {}): SetupStep {
+    const hintCode = state === 'done' ? null : code;
+    return { id, state, done: state === 'done', hint: hintCode ? HINTS[hintCode] : null, hintCode, ...extra };
 }
 
-/** The four steps an unconfigured tenant sees instead of an error (Overview and the Settings card), from stored data only. */
+/**
+ * The six steps before ads can run, from STORED facts only (the settings, the stored token health, the stored account, the stored assets).
+ * A step whose fact was never stored is `unchecked`, never done: the daily health check (and Test connection) writes the facts.
+ */
 export function setupSteps(settings: AdsSettings, tokenSet: boolean, health: AdsHealth): SetupStep[] {
-    const tokenDead = health.token.health === 'dead';
     const account = health.account;
-    return [
-        step('token', tokenSet && !tokenDead, !tokenSet ? 'token_missing' : 'token_dead'),
-        step('account', Boolean(settings.adAccountId) && (account === null || account.statusLabel === 'active'), !settings.adAccountId ? 'account_missing' : 'account_status'),
-        step('payment', account?.hasPaymentMethod === true, !account ? 'payment_unchecked' : account.hasPaymentMethod === false ? 'payment_missing' : 'payment_unknown'),
-        step('limits', Boolean(settings.maxDailyBudget && settings.monthlyCap), 'limits_missing'),
-    ];
+    const tokenHealth = health.token.health;
+    const token = !tokenSet ? step('token', 'todo', 'token_missing')
+        : tokenHealth === 'dead' ? step('token', 'todo', 'token_dead')
+            : tokenHealth === 'unknown' ? step('token', 'unchecked', 'token_unchecked')
+                : step('token', 'done', null);
+    const acct = !settings.adAccountId ? step('account', 'todo', 'account_missing')
+        : !account ? step('account', 'unchecked', 'account_unchecked')
+            : account.statusLabel === 'active' ? step('account', 'done', null)
+                : step('account', 'todo', 'account_status');
+    const payment = !account ? step('payment', 'unchecked', 'payment_unchecked')
+        : account.hasPaymentMethod === true ? step('payment', 'done', null)
+            : account.hasPaymentMethod === false ? step('payment', 'todo', 'payment_missing')
+                : step('payment', 'unchecked', 'payment_unknown');
+    const limits = settings.maxDailyBudget && settings.monthlyCap ? step('limits', 'done', null) : step('limits', 'todo', 'limits_missing');
+    const scopes = health.token.scopes;
+    const missingPage = PAGE_SCOPES.filter((sc) => !scopes.includes(sc));
+    const permissions = !tokenSet || tokenHealth === 'dead' || scopes.length === 0 ? step('permissions', 'unchecked', 'permissions_unchecked')
+        : missingPage.length ? step('permissions', 'todo', 'permissions_missing', { missing: [...missingPage] })
+            : step('permissions', 'done', null);
+    const assets = health.assets;
+    // A stored list with no `pagesRead` flag and nothing in it may be an old failed read: that is "not checked", not "none assigned".
+    const legacyEmpty = !!assets && assets.pagesRead === undefined && assets.pages.length === 0 && assets.igAccounts.length === 0;
+    const assetsStep = !tokenSet || !assets || legacyEmpty ? step('assets', 'unchecked', 'assets_unchecked')
+        : assets.pagesRead === false ? step('assets', 'unchecked', 'assets_unreadable')
+            : assets.pages.length > 0 && assets.igAccounts.length > 0 ? step('assets', 'done', null)
+                : step('assets', 'todo', 'assets_missing');
+    return [token, acct, payment, limits, permissions, assetsStep];
+}
+
+/** "Ready to run ads: n of 6": every screen's count comes from here. */
+export function readinessOf(steps: SetupStep[]): { done: number; total: number; ready: boolean } {
+    const done = steps.filter((st) => st.state === 'done').length;
+    return { done, total: steps.length, ready: steps.length > 0 && done === steps.length };
+}
+
+/** `GET /api/ads/readiness`: the steps and the count from stored data, no Meta call. Drawn on every Ads tab. */
+export async function describeReadiness(creatorId: string) {
+    const { settings, token } = await readAdsSettings(creatorId);
+    const health = await readHealth(creatorId);
+    const steps = setupSteps(settings, Boolean(token), health);
+    return { steps, ...readinessOf(steps), checkedAt: health.checkedAt };
 }
 
 /** The token as the card may see it: never the value. */

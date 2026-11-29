@@ -56,6 +56,8 @@ describe('checkTenantHealth and runAdsHealth', () => {
     let originalGet: typeof metaHttp.get;
     let originalAxiosGet: typeof axios.get;
     let debugToken: Record<string, unknown>;
+    /** `GET me/accounts`: the Pages the token reaches; null = Meta would not say. */
+    let pagesAnswer: unknown[] | null;
 
     beforeEach(() => {
         db = installFakeDb();
@@ -71,6 +73,7 @@ describe('checkTenantHealth and runAdsHealth', () => {
         headers = { 'facebook-api-version': 'v26.0' };
         meFails = null;
         debugToken = { is_valid: true, type: 'USER', expires_at: 0, scopes: ['ads_management', 'ads_read', 'business_management'] };
+        pagesAnswer = null;
         const value = (key: string) => (settings.has(key) ? [{ key, value: settings.get(key), is_secret: false }] : []);
         db.routes.push(
             [/^SELECT key FROM app_settings WHERE key LIKE 'ads\.enabled\.%' AND value = 'true'/, () => ({ rows: [{ key: `ads.enabled.${TENANT}` }] })],
@@ -86,6 +89,10 @@ describe('checkTenantHealth and runAdsHealth', () => {
             if (url.endsWith('/me')) {
                 if (meFails) throw Object.assign(new Error('x'), { response: { status: 400, headers: {}, data: { error: { code: meFails, message: 'Invalid OAuth access token' } } } });
                 return { data: { id: '42' }, headers };
+            }
+            if (url.endsWith('/me/accounts')) {
+                if (pagesAnswer === null) throw Object.assign(new Error('x'), { response: { status: 400, headers: {}, data: { error: { code: 200, message: 'Permissions error' } } } });
+                return { data: { data: pagesAnswer }, headers };
             }
             if (url.endsWith(`/act_${ACC}`)) return { data: account, headers };
             throw new Error(`unexpected GET ${url}`);
@@ -149,6 +156,31 @@ describe('checkTenantHealth and runAdsHealth', () => {
         headers = { 'facebook-api-version': 'v25.0' };
         const r = await checkTenantHealth(TENANT, NOW);
         assert.deepEqual(r.alerts, ['version_mismatch']);
+    });
+
+    it('the daily check stores a pasted token\'s scopes and the Pages and Instagram accounts it reaches: the facts "Ready to run ads" reads', async () => {
+        pagesAnswer = [{ id: 'p1', name: 'My Page', instagram_business_account: { id: 'ig1', username: 'me' } }, { id: 'p2', name: 'No IG' }];
+        await checkTenantHealth(TENANT, NOW);
+        const h = health();
+        assert.deepEqual(h.token.scopes, ['ads_management', 'ads_read', 'business_management']);
+        assert.deepEqual(h.token.missingScopes, ['pages_read_engagement', 'pages_manage_ads']);
+        assert.deepEqual(h.assets.pages, [{ id: 'p1', name: 'My Page' }, { id: 'p2', name: 'No IG' }]);
+        assert.deepEqual(h.assets.igAccounts, [{ id: 'ig1', username: 'me' }]);
+        assert.equal(h.assets.pagesRead, true);
+    });
+
+    it('a Pages read Meta refuses stores nothing: "no Page assigned" is never guessed from a failed read', async () => {
+        pagesAnswer = null;
+        await checkTenantHealth(TENANT, NOW);
+        assert.equal(health().assets, null);
+    });
+
+    it('a Pages read that fails after an earlier good one keeps the earlier answer', async () => {
+        pagesAnswer = [{ id: 'p1', name: 'My Page', instagram_business_account: { id: 'ig1', username: 'me' } }];
+        await checkTenantHealth(TENANT, NOW);
+        pagesAnswer = null;
+        await checkTenantHealth(TENANT, NOW);
+        assert.equal(health().assets.pages.length, 1);
     });
 
     it('runAdsHealth checks every enabled tenant and sweeps alerts after a year and finished ops after 180 days', async () => {

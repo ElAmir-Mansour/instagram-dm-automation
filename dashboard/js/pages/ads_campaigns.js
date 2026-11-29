@@ -28,12 +28,95 @@ const AdsTabs = {
     /** The nine tabs live in the one registry (`Shell.AREAS.ads`); this is the same list, so no Ads page changes. */
     TABS: Shell.AREAS.ads.tabs,
 
+    /**
+     * "Ads can't run yet" (ADS-2): the readiness answer (`GET /ads/readiness`, the Overview's own steps, from STORED facts) kept for every
+     * tab. null until the first answer. A tab reads it at most once every `READ_TTL_MS`, and the Overview hands over its own answer.
+     */
+    readiness: null,
+    READ_TTL_MS: 30000,
+    _readAt: 0,
+    _reading: false,
+    /** Bumped by `reset`, so an answer for the workspace that was left is dropped. */
+    _gen: 0,
+    /** The tab whose bar was drawn last: the Overview draws the checklist itself, so it gets no second line. */
+    _active: '',
+
+    reset() {
+        this._gen++;
+        this.readiness = null;
+        this._readAt = 0;
+        this._reading = false;
+    },
+
+    /** Keep an answer (`{ steps }`, as the Overview and `/ads/readiness` both carry it) and redraw the line if a bar is on screen. */
+    setReadiness(answer) {
+        const steps = answer && Array.isArray(answer.steps) ? answer.steps.filter((s) => s && typeof s.id === 'string') : [];
+        if (!steps.length) return;
+        this.readiness = { steps };
+        this._readAt = Date.now();
+        this.paintLine();
+    },
+
+    /** Not-done steps, counted from the server's list: `left` is all of them, `todo` the ones a fact says are still to do (the rest are "not checked"). */
+    counts() {
+        const steps = this.readiness ? this.readiness.steps : [];
+        const open = steps.filter((s) => s.state ? s.state !== 'done' : !s.done);
+        return { left: open.length, todo: open.filter((s) => s.state ? s.state === 'todo' : true).length };
+    },
+
+    /** The line under the strip: empty when ads are ready, when nothing was read yet, and on the Overview (its checklist is the same answer in full). */
+    lineMarkup() {
+        const { left, todo } = this.counts();
+        if (!this.readiness || left === 0 || this._active === 'overview') return '';
+        const key = todo > 0 ? 'ads.cantRun.line' : 'ads.cantRun.unchecked';
+        return html`<p class="ads-cant-run" id="ads-cant-run" role="status">
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            <span>${t(key, { count: left })}</span>
+            <a class="ads-cant-run-link" href="#/ads">${t('ads.cantRun.cta')}</a>
+        </p>`;
+    },
+
+    /**
+     * Put the line on screen, or take it off. The slot exists only once there is a line to show (a bar drawn before the answer has none), so a
+     * bar with nothing to say is exactly the bar it always was; an answer that arrives later adds the slot right under the strip.
+     */
+    paintLine() {
+        if (typeof document === 'undefined') return;
+        const line = this.lineMarkup();
+        const slot = document.getElementById('ads-cant-run-slot');
+        if (slot) {
+            slot.innerHTML = esc(line);
+            UI.icons(slot);
+            return;
+        }
+        const bar = document.getElementById('ads-tabs');
+        if (!line || !bar || typeof bar.insertAdjacentHTML !== 'function') return;
+        bar.insertAdjacentHTML('afterend', esc(html`<div id="ads-cant-run-slot">${line}</div>`));
+        const added = document.getElementById('ads-cant-run-slot');
+        if (added) UI.icons(added);
+    },
+
+    /** Read the answer when there is none fresh. A failure leaves the bar without the line: not knowing is not "ready", but it is not a warning either. */
+    ensureReadiness() {
+        if (this._reading || typeof API === 'undefined' || typeof API.getAdsReadiness !== 'function') return;
+        if (Date.now() - this._readAt < this.READ_TTL_MS) return;
+        this._reading = true;
+        const gen = this._gen;
+        Promise.resolve()
+            .then(() => API.getAdsReadiness())
+            .then((answer) => { if (gen !== this._gen) return; this._reading = false; this.setReadiness(answer); })
+            .catch(() => { if (gen !== this._gen) return; this._reading = false; this._readAt = Date.now(); });
+    },
+
     /** The tab bar, with `active` ('overview' | 'campaigns' | 'results' | 'create' ...) marked as the current page. Plain links: a tab is a place, so it has an address. */
     markup(active) {
+        this._active = active;
+        this.ensureReadiness();
         return html`
             <div class="page-toolbar ads-tabs" id="ads-tabs">
                 ${Shell.areaNav('ads', active)}
             </div>
+            ${this.lineMarkup() ? html`<div id="ads-cant-run-slot">${this.lineMarkup()}</div>` : ''}
         `;
     },
 };
@@ -55,6 +138,8 @@ const AdsCampaignsPage = {
     _seq: 0,
     _edit: null,
     _reloadTimer: null,
+    /** The `?id=` this visit already landed on, so a refresh does not land again. */
+    _landed: '',
 
     /** How often an op is asked about, and how long it is followed before the page lets go (and says so). */
     POLL_MS: 3000,
@@ -70,10 +155,14 @@ const AdsCampaignsPage = {
     LEVELS: Object.freeze(['campaign', 'adset', 'ad']),
     OP_KINDS: Object.freeze(['status', 'budget', 'archive', 'delete', 'update', 'create']),
     EDIT_FIELDS: Object.freeze({ amount: 'ads-amount', endTime: 'ads-end' }),
+    /** `ads_objects.origin` → its badge: Boost, the builder (`app`), an approved proposal, or an object that was made in Meta itself. */
+    ORIGIN_KEYS: Object.freeze({ boost: 'ads.boost.chip', app: 'ads.origin.app', proposal: 'ads.origin.proposal', meta: 'ads.origin.meta' }),
 
     resetTenantState() {
+        AdsTabs.reset();
         this.stopAll();
         this._seq++;
+        this._landed = '';
         this.view = 'loading';
         this.items = [];
         this.syncedAt = null;
@@ -85,6 +174,7 @@ const AdsCampaignsPage = {
     destroy() {
         this.stopAll();
         this._seq++;
+        this._landed = '';
         this._edit = null;
     },
 
@@ -175,6 +265,12 @@ const AdsCampaignsPage = {
         // What is open stays open across a refresh: its insides are read again, quietly.
         Object.keys(this._open).forEach((id) => { if (this.find(id)) this.loadKids(id, true); else delete this._open[id]; });
         Motion.announce(t('ads.loaded', { count: this.items.length }));
+        // `#/ads_campaigns?id=<ads_objects.id>` (the Overview's attention items, and the builder after Create): open that row and focus it.
+        const wanted = typeof App !== 'undefined' && typeof App.hashParam === 'function' ? String(App.hashParam('id') || '') : '';
+        if (wanted && wanted !== this._landed) {
+            this._landed = wanted;
+            this.landOn(wanted);
+        }
         return true;
     },
 
@@ -237,6 +333,39 @@ const AdsCampaignsPage = {
     },
 
     // ─── Opening ─────────────────────────────────────────────────────────────
+
+    /**
+     * The `?id=` landing. `id` is an `ads_objects` row id: a campaign opens (its ad sets show), an ad set or an ad opens the campaign (and ad
+     * set) above it, and the row takes focus. An id nobody knows leaves the list exactly as it was, with no message: the address may be old.
+     */
+    async landOn(id) {
+        const seq = this._seq;
+        const key = String(id);
+        const above = [];
+        let cursor = key;
+        for (let hops = 0; hops < 3 && !this.items.some((o) => String(o.id) === cursor); hops++) {
+            let answer;
+            try { answer = await API.getAdsObject(cursor); } catch (err) { return; }
+            if (seq !== this._seq) return;
+            const object = answer && answer.object;
+            if (!object || object.parentId === null || object.parentId === undefined) return;
+            cursor = String(object.parentId);
+            above.unshift(cursor);
+        }
+        if (!this.items.some((o) => String(o.id) === cursor)) return;
+        // A campaign is opened itself; a deeper row is reached by opening what is above it.
+        const open = above.length ? above : [key];
+        for (const parent of open) {
+            if (seq !== this._seq) return;
+            this._open[parent] = true;
+            await this.loadKids(parent);
+        }
+        if (seq !== this._seq) return;
+        const row = document.getElementById(`ads-node-${key}`);
+        if (!row) return;
+        this.focusOn(`ads-node-${key}`);
+        if (typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'center' });
+    },
 
     toggle(id) {
         const key = String(id);
@@ -395,7 +524,6 @@ const AdsCampaignsPage = {
             ? (this.syncedAt ? t('ads.camp.updated', { time: `⁦${UI.formatDateTime(this.syncedAt)}⁩` }) : t('ads.camp.neverSynced'))
             : '';
         const header = UI.pageHeader({ title: t('ads.camp.title'), subtitle: updated, actions: refresh });
-        const tabs = AdsTabs.markup('campaigns');
         // Not available / owners only: there is nothing to switch to, so no tab bar (the Overview draws the same panels, and the same bar rule).
         if (this.view === 'forbidden') {
             return html`<div id="ads-camp-page" class="ads-page">${header}${UI.emptyState({ icon: 'lock', title: t('ads.owner.title'), body: t('ads.owner.body') })}</div>`;
@@ -404,14 +532,14 @@ const AdsCampaignsPage = {
             return html`<div id="ads-camp-page" class="ads-page">${header}${UI.emptyState({ icon: 'lock', title: t('ads.disabled.title'), body: t('ads.disabled.body') })}</div>`;
         }
         if (this.view === 'unconfigured') {
-            return html`<div id="ads-camp-page" class="ads-page">${tabs}${header}${UI.emptyState({
+            return html`<div id="ads-camp-page" class="ads-page">${AdsTabs.markup('campaigns')}${header}${UI.emptyState({
                 icon: 'megaphone', title: t('ads.notConfigured.title'), body: t('ads.notConfigured.body'),
                 action: { label: t('ads.notConfigured.cta'), href: '#/settings?s=ads', icon: 'settings' },
             })}</div>`;
         }
         return html`
             <div id="ads-camp-page" class="ads-page ads-camp-page">
-                ${tabs}
+                ${AdsTabs.markup('campaigns')}
                 ${header}
                 <p class="form-hint ads-tax-note" id="ads-tax-note">${t('ads.tax.note')}</p>
                 <p class="ads-help" id="ads-camp-help">${this.helpMarkup()}</p>
@@ -458,9 +586,9 @@ const AdsCampaignsPage = {
     },
 
     mainMarkup(o) {
-        const origin = o.origin === 'boost'
-            ? html`<span class="badge badge-info">${t('ads.boost.chip')}</span>`
-            : html`<span class="badge badge-neutral">${t('ads.origin.meta')}</span>`;
+        // Where it was made, said truthfully: a row of an origin this page does not know gets no badge rather than the wrong one.
+        const originKey = this.ORIGIN_KEYS[o.origin];
+        const origin = originKey ? html`<span class="badge ${html.raw(o.origin === 'boost' ? 'badge-info' : 'badge-neutral')}" data-origin="${o.origin}">${t(originKey)}</span>` : '';
         const queued = this.queuedOps(o).map((op) => this.queuedBadge(op));
         return html`
             <span class="ads-level">${this.levelWord(o.level)}</span>
@@ -743,19 +871,76 @@ const AdsCampaignsPage = {
 
     // ─── Resume: STARTS SPENDING MONEY ───────────────────────────────────────
 
-    resume(id) {
+    /**
+     * What the money rule needs to know about this row, as the `candidate` of `GET /ads/money`: its daily budget (over the days until it ends,
+     * when it ends) or its lifetime total over those days. null when the budget is not on this row (it sits on its ad sets) or a lifetime
+     * budget has no end. This only spells the row's own figures; every sum is the server's.
+     */
+    candidateOf(o) {
+        const b = o && o.budget;
+        if (!b || (b.kind !== 'daily' && b.kind !== 'lifetime') || !(Number(b.amount) > 0)) return null;
+        const end = o.schedule && o.schedule.end ? Date.parse(o.schedule.end) : NaN;
+        const days = Number.isFinite(end) ? Math.min(366, Math.max(1, Math.ceil((end - Date.now()) / 86400000))) : null;
+        const amount = Number(Number(b.amount).toFixed(2));
+        // The rule sets a lifetime budget's spend so far against it, which only the server knows: a lifetime row that has spent asks what is left.
+        if (b.kind === 'lifetime') return days === null || (o.results && Number(o.results.spend) > 0) ? null : `lifetime:${amount}:${days}`;
+        return days === null ? `daily:${amount}` : `daily:${amount}:${days}`;
+    },
+
+    /** The server's answer to "what is left, and does this fit?", or null when it could not be read (the dialog then says so). */
+    async moneyAnswer(o) {
+        if (typeof API.getAdsMoney !== 'function') return null;
+        try {
+            const answer = await API.getAdsMoney(this.candidateOf(o) || undefined);
+            return answer && typeof answer === 'object' && answer.reason !== 'UNREADABLE' && answer.reason !== 'NOT_CONFIGURED' ? answer : null;
+        } catch (err) {
+            return null;
+        }
+    },
+
+    /** The dialog's sentences about money, every figure from `GET /ads/money`; one plain line when it could not be read. */
+    spendLines(o, m) {
+        if (!m) return [t('ads.camp.resume.unreadable')];
+        const lines = [];
+        const budget = this.budgetText(o.budget);
+        if (m.candidateMax !== null && m.candidateMax !== undefined && budget) {
+            lines.push(t('ads.camp.resume.cost', { max: this.money(m.candidateMax, m.currency), budget }));
+        } else if (budget) {
+            lines.push(t('ads.camp.resume.budget', { budget }));
+        }
+        if (m.remaining !== null && m.remaining !== undefined && m.monthlyCap !== null && m.monthlyCap !== undefined) {
+            lines.push(t('ads.camp.resume.left', { remaining: this.money(m.remaining, m.currency), cap: this.money(m.monthlyCap, m.currency) }));
+        }
+        if (m.reason === 'OVER_MONTHLY_CAP' || m.reason === 'OVER_DAILY_MAX') lines.push(t(`ads.camp.resume.over.${m.reason}`));
+        return lines;
+    },
+
+    /**
+     * Turning something on is the one step that spends money, so the question says how much (the money rule's own answer), that Meta reviews a
+     * new ad first, and that spent money stays spent. The server checks the rule again when the answer is yes.
+     */
+    async resume(id, el) {
         const o = this.find(id);
         if (!o || this.running(o)) return;
-        const budget = this.budgetText(o.budget);
-        const hint = [budget ? t('ads.camp.resume.budget', { budget }) : '', t('ads.activate.hint')].filter(Boolean).join(' ');
+        const restore = el ? UI.actionBusy(el) : () => {};
+        if (!restore) return;
+        let m;
+        try {
+            m = await this.moneyAnswer(o);
+        } finally {
+            restore();
+        }
+        const now = this.find(id);
+        if (!now || this.running(now)) return;
+        const name = this.isolate(now.name || now.id);
         UI.confirm({
-            title: t('ads.camp.resume.title'),
-            body: t('ads.camp.resume.body', { name: this.isolate(o.name || o.id) }),
-            hint,
+            title: t('ads.camp.resume.title', { name }),
+            body: [t('ads.camp.resume.body', { name }), ...this.spendLines(now, m)].join(' '),
+            hint: [t('ads.camp.resume.review'), t('ads.activate.hint')].join(' '),
             tone: 'primary',
             confirmLabel: t('ads.camp.resume.confirm'),
             confirmIcon: 'play',
-            onConfirm: () => AdsCampaignsPage.resumeConfirmed(String(o.id)),
+            onConfirm: () => AdsCampaignsPage.resumeConfirmed(String(now.id)),
         });
     },
 
@@ -1033,7 +1218,7 @@ UI.registerActions('adscamp', {
     toggle: (el) => AdsCampaignsPage.toggle(el.dataset.id),
     retryKids: (el) => AdsCampaignsPage.loadKids(el.dataset.id),
     pause: (el) => AdsCampaignsPage.pause(el),
-    resume: (el) => AdsCampaignsPage.resume(el.dataset.id),
+    resume: (el) => AdsCampaignsPage.resume(el.dataset.id, el),
     editBudget: (el) => AdsCampaignsPage.editBudget(el.dataset.id),
     budgetSubmit: (el, e) => AdsCampaignsPage.budgetSubmit(el, e),
     archive: (el) => AdsCampaignsPage.archive(el.dataset.id),

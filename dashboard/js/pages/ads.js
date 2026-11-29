@@ -9,8 +9,8 @@
  * days of results can still be revised by Meta (`provisionalFrom`). It never calls `GET /ads/money` (that reads Meta live and costs points).
  *
  * ─── First run ──────────────────────────────────────────────────────────────
- * Not configured (`GET /ads/overview` answers 200 `{ configured: false, steps }`, never an error): the server's four steps (token, account,
- * payment, limits), each done or not with its own hint and a help link, and one way in (Settings). Configured but the ad account has NO payment method (Meta's API cannot add one):
+ * Not configured (`GET /ads/overview` answers 200 `{ configured: false, steps }`, never an error): the server's six steps (token, account,
+ * payment, limits, Page permissions, Page and Instagram account), each done, to do or not checked with its own hint and a help link, and one way in (Settings). Configured but the ad account has NO payment method (Meta's API cannot add one):
  * a calm card at the top with numbered steps, the one primary button (Meta's billing page, a new tab) and "Check again". Configured but the
  * account cannot be read: one card that says so, with Retry, rather than empty numbers.
  *
@@ -43,6 +43,7 @@ const AdsPage = {
     OP_STATES: Object.freeze(['pending', 'running', 'verify']),
 
     resetTenantState() {
+        if (typeof AdsTabs !== 'undefined') AdsTabs.reset();
         this._seq++;
         this.data = null;
         this.view = 'loading';
@@ -223,6 +224,8 @@ const AdsPage = {
         if (!container) return;
         const focus = UI.captureFocus(container);
         // No tab bar on the "owners only" and "not available" panels: there is nothing to switch to.
+        // The Overview draws the checklist itself, so it hands the tab bar the same answer (no extra read) and the bar adds no second line here.
+        if (typeof AdsTabs !== 'undefined' && this.data && Array.isArray(this.data.steps)) AdsTabs.setReadiness({ steps: this.data.steps });
         const tabs = typeof AdsTabs === 'undefined' || this.view === 'forbidden' || this.view === 'disabled' ? '' : AdsTabs.markup('overview');
         container.innerHTML = esc(html`${tabs}${this.markup()}`);
         UI.icons(container);
@@ -254,13 +257,14 @@ const AdsPage = {
         // No stored account check yet (the daily health check has not run since setup, and nobody pressed Test connection): say that, and
         // still show what the stored copy has. A check that FAILED is the account problem card alone.
         if (!data.account && !data.accountError) {
-            return html`<div id="ads-page" class="ads-page">${header}${this.banners()}${this.accountUnchecked()}${this.attentionSection()}${this.queuedSection()}${this.campaignsLink()}</div>`;
+            return html`<div id="ads-page" class="ads-page">${header}${this.banners()}${this.readyCard()}${this.accountUnchecked()}${this.attentionSection()}${this.queuedSection()}${this.campaignsLink()}</div>`;
         }
-        if (!data.account) return html`<div id="ads-page" class="ads-page">${header}${this.banners()}${this.accountProblem()}</div>`;
+        if (!data.account) return html`<div id="ads-page" class="ads-page">${header}${this.banners()}${this.readyCard()}${this.accountProblem()}</div>`;
         return html`
             <div id="ads-page" class="ads-page">
                 ${header}
                 ${this.banners()}
+                ${this.readyCard()}
                 ${this.paymentCard()}
                 ${this.healthStrip()}
                 ${this.moneySection()}
@@ -271,8 +275,33 @@ const AdsPage = {
         `;
     },
 
-    /** The server's four steps, in its order. A step the answer does not carry is not drawn. */
-    STEP_IDS: Object.freeze(['token', 'account', 'payment', 'limits']),
+    /** The server's six steps, in its order. A step the answer does not carry is not drawn. */
+    STEP_IDS: Object.freeze(['token', 'account', 'payment', 'limits', 'permissions', 'assets']),
+
+    /** A step's state: the server's `state`, or (an older answer) `done`. 'unchecked' is its own word: no stored fact says either way. */
+    stepState(step) {
+        if (step.state === 'done' || step.state === 'todo' || step.state === 'unchecked') return step.state;
+        return step.done ? 'done' : 'todo';
+    },
+
+    /** The hint under a step that is not done, in the reader's language (a permissions hint names the scopes Meta calls missing). */
+    stepHint(step) {
+        const missing = Array.isArray(step.missing) ? step.missing.map((m) => `⁦${m}⁩`).join(', ') : '';
+        return t(`ads.stepHint.${step.hintCode}`, { missing });
+    },
+
+    /** How many of the steps are done, counted from the server's list. */
+    readiness(steps) {
+        const rows = (Array.isArray(steps) ? steps : []).filter((s) => s && this.STEP_IDS.includes(s.id));
+        const done = rows.filter((s) => this.stepState(s) === 'done').length;
+        return { done, total: rows.length, ready: rows.length > 0 && done === rows.length };
+    },
+
+    /** The token chip's missing-permission count, from the permissions step: "Working, but missing 2 permissions". */
+    missingPermissions() {
+        const row = (this.data && Array.isArray(this.data.steps) ? this.data.steps : []).find((s) => s && s.id === 'permissions');
+        return row && Array.isArray(row.missing) ? row.missing.length : 0;
+    },
 
     /**
      * What is needed before ads can run, as a list where each step is done or not (a check mark AND a word, never colour alone) with the
@@ -283,13 +312,13 @@ const AdsPage = {
         return html`
             <ol class="ads-checklist ads-steps-list" id="ads-steps" aria-label="${t('ads.steps.label')}">
                 ${rows.map((step) => html`
-                    <li class="ads-check ads-step ${step.done ? html.raw('ads-check--done') : ''}" data-step="${step.id}" data-done="${step.done ? 'true' : 'false'}">
-                        <i data-lucide="${step.done ? 'check-circle' : 'circle-dashed'}" aria-hidden="true"></i>
+                    <li class="ads-check ads-step ${this.stepState(step) === 'done' ? html.raw('ads-check--done') : ''}" data-step="${step.id}" data-state="${this.stepState(step)}" data-done="${this.stepState(step) === 'done' ? 'true' : 'false'}">
+                        <i data-lucide="${this.stepState(step) === 'done' ? 'check-circle' : (this.stepState(step) === 'unchecked' ? 'help-circle' : 'circle-dashed')}" aria-hidden="true"></i>
                         <span class="ads-step-text">
                             <span>${t(`ads.step.${step.id}`)}</span>
-                            ${!step.done && step.hintCode ? html`<span class="form-hint">${t(`ads.stepHint.${step.hintCode}`)}</span>` : ''}
+                            ${this.stepState(step) !== 'done' && step.hintCode ? html`<span class="form-hint">${this.stepHint(step)}</span>` : ''}
                         </span>
-                        <span class="sr-only">${step.done ? t('ads.step.done') : t('ads.step.todo')}</span>
+                        <span class="ads-step-state ${this.stepState(step) === 'unchecked' ? html.raw('form-hint') : html.raw('sr-only')}">${t(`ads.step.${this.stepState(step)}`)}</span>
                         ${UI.helpLink('ads#connect', t('ads.step.helpFor', { step: t(`ads.step.${step.id}`) }), { iconOnly: true })}
                     </li>
                 `)}
@@ -297,13 +326,34 @@ const AdsPage = {
         `;
     },
 
-    /** Not set up yet: the four steps with what is still to do, and one way in. Not an error: the server answers 200 for this. */
+    /** "Ready to run ads: 4 of 6": the count of steps whose stored fact says done. Never drawn once all six are. */
+    readyHeading() {
+        const r = this.readiness(this.data && this.data.steps);
+        return html`<p class="ads-ready-count" id="ads-ready-count"><strong>${t('ads.ready.title', { done: UI.formatNumber(r.done), total: UI.formatNumber(r.total) })}</strong></p>`;
+    },
+
+    /** Configured, but not everything is ready: the checklist is the first thing on the screen, so "Working" never stands alone. Gone at 6 of 6. */
+    readyCard() {
+        const r = this.readiness(this.data && this.data.steps);
+        if (r.total === 0 || r.ready) return '';
+        return UI.card({
+            id: 'ads-ready',
+            title: t('ads.ready.title', { done: UI.formatNumber(r.done), total: UI.formatNumber(r.total) }),
+            body: html`
+                ${this.stepsList(this.data.steps)}
+                <div class="ads-actions">${UI._anchorButton({ href: '#/settings?s=ads', label: t('ads.notConfigured.cta'), icon: 'settings', variant: 'secondary', size: 'sm' })}</div>
+            `,
+        });
+    },
+
+    /** Not set up yet: the six steps with what is still to do, and one way in. Not an error: the server answers 200 for this. */
     firstRun() {
         return UI.card({
             id: 'ads-first-run',
             title: t('ads.notConfigured.title'),
             body: html`
                 <p dir="auto">${t('ads.notConfigured.body')}</p>
+                ${this.readyHeading()}
                 ${this.stepsList(this.data && this.data.steps)}
                 <p class="form-hint">${t('ads.notConfigured.note')}</p>
                 <div class="ads-actions">${UI._anchorButton({ href: '#/settings?s=ads', label: t('ads.notConfigured.cta'), icon: 'settings', variant: 'primary' })}</div>
@@ -426,8 +476,11 @@ const AdsPage = {
     /** The token's health in a chip: a word AND a tone, never colour alone. */
     tokenChip(health) {
         const key = this.TOKEN_HEALTHS.includes(health) ? health : 'unknown';
-        const tone = key === 'ok' ? 'badge-success' : (key === 'dead' ? 'badge-danger' : (key === 'expiring' ? 'badge-warning' : 'badge-neutral'));
-        return html`<span class="badge ${html.raw(tone)}" data-ads-token="${key}">${t(`ads.health.token.${key}`)}</span>`;
+        // "Working" is only the token being accepted: when the stored permissions say it cannot make a Page ad, the chip says so.
+        const missing = key === 'ok' ? this.missingPermissions() : 0;
+        const tone = key === 'ok' ? (missing ? 'badge-warning' : 'badge-success') : (key === 'dead' ? 'badge-danger' : (key === 'expiring' ? 'badge-warning' : 'badge-neutral'));
+        const label = missing ? t('ads.health.token.okMissing', { count: missing }) : t(`ads.health.token.${key}`);
+        return html`<span class="badge ${html.raw(tone)}" data-ads-token="${key}" ${missing ? html.raw('data-ads-token-missing="true"') : ''}>${label}</span>`;
     },
 
     /** The spend guard: when it last checked the month's spend, or that it is not watching (the banner above says what to do). */
@@ -592,7 +645,7 @@ const AdsPage = {
                     ${at ? html`<p class="form-hint ads-attn-at">${t('ads.attn.at', { time: at })}</p>` : ''}
                 </div>
                 <div class="ads-actions ads-attn-links">
-                    ${item.objectId ? UI._anchorButton({ href: '#/ads_campaigns', label: t('ads.attn.open'), icon: 'megaphone', variant: 'ghost', size: 'sm' }) : ''}
+                    ${item.objectId ? UI._anchorButton({ href: `#/ads_campaigns?id=${encodeURIComponent(item.objectId)}`, label: t('ads.attn.open'), icon: 'megaphone', variant: 'ghost', size: 'sm' }) : ''}
                     ${help}
                 </div>
             </li>

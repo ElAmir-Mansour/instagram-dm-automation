@@ -115,7 +115,7 @@ describe('/api/ads', () => {
     });
 
     describe('the ADS_DISABLED gate', () => {
-        for (const [method, url] of [['GET', '/settings'], ['GET', '/overview'], ['GET', '/money'], ['POST', '/settings'], ['POST', '/spend-cap'], ['POST', '/boosts/x/activate'], ['GET', '/boosts']] as const) {
+        for (const [method, url] of [['GET', '/settings'], ['GET', '/overview'], ['GET', '/readiness'], ['GET', '/money'], ['POST', '/settings'], ['POST', '/spend-cap'], ['POST', '/boosts/x/activate'], ['GET', '/boosts']] as const) {
             it(`${method} ${url} is 404 ADS_DISABLED when ads are off for the tenant`, async () => {
                 settings.delete(`ads.enabled.${TENANT}`);
                 const res = await call(method, url, { body: { confirm: true } });
@@ -127,7 +127,7 @@ describe('/api/ads', () => {
     });
 
     describe('roles', () => {
-        for (const url of ['/settings', '/overview', '/money', '/boosts', '/settings/switches']) {
+        for (const url of ['/settings', '/overview', '/readiness', '/money', '/boosts', '/settings/switches']) {
             it(`a viewer may read GET ${url}`, async () => {
                 const res = await call('GET', url, { role: 'viewer' });
                 assert.equal(res.statusCode, 200, JSON.stringify(res.body));
@@ -155,12 +155,33 @@ describe('/api/ads', () => {
     });
 
     describe('a tenant that is not set up', () => {
-        it('GET /overview answers configured:false with the four steps, not 409', async () => {
+        it('GET /overview answers configured:false with the six steps, not 409', async () => {
             const res = await call('GET', '/overview');
             assert.equal(res.statusCode, 200);
             assert.equal(res.body.configured, false);
-            assert.deepEqual(res.body.steps.map((s: any) => s.id), ['token', 'account', 'payment', 'limits']);
+            assert.deepEqual(res.body.steps.map((s: any) => s.id), ['token', 'account', 'payment', 'limits', 'permissions', 'assets']);
             assert.ok(res.body.steps.every((s: any) => s.done === false && typeof s.hintCode === 'string'));
+            assert.deepEqual(res.body.steps.map((s: any) => s.state), ['todo', 'todo', 'unchecked', 'todo', 'unchecked', 'unchecked'], 'a step nobody has checked is "unchecked", never done');
+            assert.deepEqual(res.body.readiness, { done: 0, total: 6, ready: false });
+            assert.equal(metaGets.length, 0);
+        });
+
+        it('GET /readiness answers the steps and the count from stored data, with no Meta call', async () => {
+            const res = await call('GET', '/readiness', { role: 'viewer' });
+            assert.equal(res.statusCode, 200);
+            assert.equal(res.body.total, 6);
+            assert.equal(res.body.done, 0);
+            assert.equal(res.body.ready, false);
+            assert.equal(res.body.steps.length, 6);
+            assert.equal(metaGets.length, 0);
+        });
+
+        it('a configured tenant whose health was never checked is NOT "ready": the account, payment, permissions and Pages read "unchecked"', async () => {
+            configure();
+            const res = await call('GET', '/readiness');
+            const byId = Object.fromEntries(res.body.steps.map((s: any) => [s.id, s.state]));
+            assert.deepEqual(byId, { token: 'unchecked', account: 'unchecked', payment: 'unchecked', limits: 'done', permissions: 'unchecked', assets: 'unchecked' });
+            assert.equal(res.body.ready, false);
             assert.equal(metaGets.length, 0);
         });
 
@@ -168,7 +189,7 @@ describe('/api/ads', () => {
             const res = await call('GET', '/settings');
             assert.equal(res.statusCode, 200);
             assert.equal(res.body.configured, false);
-            assert.equal(res.body.steps.length, 4);
+            assert.equal(res.body.steps.length, 6);
             assert.deepEqual(res.body.token, { set: false, last4: null, source: null, expiresAt: null, health: 'unknown' });
         });
 
@@ -187,6 +208,9 @@ describe('/api/ads', () => {
             assert.equal(res.statusCode, 200);
             assert.equal(res.body.remaining, 30, '100 cap − 50 spent − 20 still to spend');
             assert.equal(res.body.fits, true);
+            assert.equal(res.body.candidateMax, 30, 'the most the candidate itself can still spend: the spend dialog says it, so the page never adds');
+            const none = await call('GET', '/money');
+            assert.equal(none.body.candidateMax, null, 'no candidate asked about, no figure for it');
             assert.equal(res.body.excludesTax, true);
             forgetMoneyPicture();
             const over = await call('GET', '/money?candidate=lifetime:30.01:3');
