@@ -6,7 +6,7 @@
 //   node scripts/fix-tanween.mjs --check    change nothing; exit 1 if any «اً» is left (what CI's guard also does)
 //
 // It rewrites letter + (shadda) + ا + ً  into  letter + ً + (shadda) + ا, prints the count per file and asserts
-// that no «اً» is left in the two copy files. Server-side Arabic (DM prompts, emails, src/services) is never touched.
+// that no «اً» is left in the copy files. Server-side Arabic (DM prompts, emails, src/services) is never touched.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,7 +17,11 @@ const SHADDA = 'ّ'
 const ALIF = 'ا'
 const BAD = new RegExp(`([\\u0621-\\u063A\\u0641-\\u064A])(${SHADDA}?)${ALIF}${FATHATAN}`, 'g')
 
-export const COPY_FILES = ['dashboard/js/i18n.ar.js', 'dashboard/js/help-content.js']
+export const COPY_FILES = [
+  'dashboard/js/i18n.ar.js', 'dashboard/js/help-content.js',
+  'dashboard/js/pages/analytics.js', 'dashboard/js/pages/growth.js', 'dashboard/eid.html',
+  ...readdirSync(join(ROOT, 'public')).filter((f) => f.endsWith('.html')).sort().map((f) => `public/${f}`),
+]
 
 export function fixTanween(text) {
   let n = 0

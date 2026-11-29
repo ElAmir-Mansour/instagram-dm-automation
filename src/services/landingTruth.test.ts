@@ -183,7 +183,7 @@ describe('landing — no claim that AI answers direct messages (P0-1)', () => {
     it('landing: the "AI wrong" question is replaced by "does anything go out without me seeing it"', () => {
         assert.ok(L.ar.includes('<summary>هل يُنشر شيء دون أن أراه؟</summary>'));
         assert.ok(L.en.includes('<summary>Does anything go out without me seeing it?</summary>'));
-        assert.ok(words(L.ar).includes('في الوضع الافتراضي، لا: ريلز المونتير تنتظر اعتمادك واحداً واحداً'));
+        assert.ok(words(L.ar).includes('في الوضع الافتراضي، لا: ريلز المونتير تنتظر اعتمادك واحدًا واحدًا'));
         assert.ok(words(L.en).includes("By default, no: the Monteur's reels wait for your approval one by one"));
     });
 
@@ -300,7 +300,7 @@ describe('landing — the hero sells a growth studio (P0-3) and no woman appears
         assert.ok(hero(L.ar).includes('<h1 id="hero-ar">فيديوهاتك تصير منشورات، وتعليقاتهم تصير <span class="kw kw-display is-sweeping">محادثات</span></h1>'));
         assert.ok(hero(L.en).includes('A managed growth studio for Arabic creators'));
         assert.ok(hero(L.en).includes('<h1 id="hero-en">Your videos become posts. Their comments become <span class="kw kw-display is-sweeping">conversations</span>.</h1>'));
-        assert.ok(words(hero(L.ar)).includes('المونتير يقصّ من فيديوهاتك الطويلة ريلز، والاستوديو يكتب من دروسك كاروسيلاً'));
+        assert.ok(words(hero(L.ar)).includes('المونتير يقصّ من فيديوهاتك الطويلة ريلز، والاستوديو يكتب من دروسك كاروسيلًا'));
         assert.ok(words(hero(L.en)).includes('The Monteur cuts reels from your long videos and the Studio writes carousels from your lessons'));
         for (const doc of [L.ar, L.en]) {
             assert.equal(/href="\/dashboard"/.test(hero(doc)), false, 'no Sign in in the hero');
@@ -336,7 +336,7 @@ describe('landing — the hero sells a growth studio (P0-3) and no woman appears
     it('the example commenter is Salem, with our message in formal Arabic, and nobody is a woman', () => {
         const art = (doc: string) => /<aside class="card artifact" aria-label="[^"]*">[\s\S]*?<\/aside>/.exec(doc)![0];
         assert.ok(art(L.ar).includes('aria-hidden="true">س</span>') && art(L.ar).includes('</span>سالم</p>'));
-        assert.ok(art(L.ar).includes('أهلاً سالم! هذه تفاصيل الأسعار والتوصيل.'));
+        assert.ok(art(L.ar).includes('أهلًا سالم! هذه تفاصيل الأسعار والتوصيل.'));
         assert.ok(art(L.ar).includes('كم <span class="kw">السعر</span>؟ وهل فيه توصيل؟'), "the customer's comment stays colloquial: it is a quote");
         assert.ok(art(L.en).includes('aria-hidden="true">S</span>') && art(L.en).includes('</span>Salem</p>'));
         assert.ok(art(L.en).includes('Hi Salem! Here are the prices and delivery options.'));
@@ -347,7 +347,7 @@ describe('landing — the hero sells a growth studio (P0-3) and no woman appears
     });
 
     it('the contact block asks what you publish, and keeps the WhatsApp and email placeholders', () => {
-        assert.ok(L.ar.includes('قل لنا ماذا تنشر ولمن، ونقترح ما نُشغّله لك أولاً، مع السعر ومدة الإعداد، قبل أي التزام.'));
+        assert.ok(L.ar.includes('قل لنا ماذا تنشر ولمن، ونقترح ما نُشغّله لك أولًا، مع السعر ومدة الإعداد، قبل أي التزام.'));
         assert.ok(L.en.includes('Tell us what you publish and who for. We suggest what to switch on first, with the price and setup time, before you commit to anything.'));
         assert.ok(landing.includes('href="{{WHATSAPP_URL}}"') && landing.includes('mailto:{{CONTACT_EMAIL}}'));
     });
@@ -497,7 +497,7 @@ describe('landing — the new CSS: logical properties, existing breakpoints, tok
 });
 
 describe('landing and pricing — the Monteur and Infographics are founder-only until M8', () => {
-    const NOTE_AR = '<p class="band-note">يعمل اليوم على حسابات المؤسس وحدها، ويُتاح لحسابات العملاء قريباً.</p>';
+    const NOTE_AR = '<p class="band-note">يعمل اليوم على حسابات المؤسس وحدها، ويُتاح لحسابات العملاء قريبًا.</p>';
     const NOTE_EN = '<p class="band-note">Running today on the founder\'s accounts only; coming to client accounts.</p>';
     const band = (doc: string, name: string, s: string) => {
         const start = doc.indexOf(`id="${name}-${s}"`);
@@ -558,7 +558,7 @@ describe('landing and pricing — the Monteur and Infographics are founder-only 
         assert.ok(words(L.ar).includes('لماذا يغادر المشاهد في الثواني الأولى؟'));
         assert.ok(words(L.ar).includes('ابدأ بسؤال، لا بمقدّمة'));
         assert.ok(words(L.en).includes('Why do viewers leave in the first seconds?'));
-        assert.ok(words(L.ar).includes('ينتظر كل ريل اعتمادك افتراضياً'));
+        assert.ok(words(L.ar).includes('ينتظر كل ريل اعتمادك افتراضيًا'));
         assert.ok(words(L.en).includes('Each reel waits for your approval by default'));
     });
 });
@@ -610,7 +610,7 @@ describe('landing and pricing — "does anything go out without me seeing it" te
     });
 
     it('the self-serve answer is "No", not "Not yet"', () => {
-        assert.ok(words(L.ar).includes('لا. ميتا تمنح الأذونات التي يحتاجها البرنامج حساباً حساباً'));
+        assert.ok(words(L.ar).includes('لا. ميتا تمنح الأذونات التي يحتاجها البرنامج حسابًا حسابًا'));
         assert.ok(words(L.en).includes('No. Meta grants the permissions this needs account by account'));
         assert.equal(/ليس بعد|Not yet/.test(words(L.ar) + words(L.en)), false);
     });
@@ -1067,7 +1067,7 @@ describe('landing — the diagrams and the real infographic (L9)', () => {
                 const fig = element(doc, `infographic-real-${s}`);
                 const text = s === 'ar' ? 'كما نُشر على إنستجرام' : 'As posted on Instagram';
                 assert.ok(fig.includes(`<figcaption><a href="${REEL}" target="_blank" rel="noopener noreferrer">${text}</a></figcaption>`));
-                const label = s === 'ar' ? 'شاهده متحرّكاً' : 'Watch it animated';
+                const label = s === 'ar' ? 'شاهده متحرّكًا' : 'Watch it animated';
                 const from = doc.indexOf(`id="infographics-${s}"`);
                 const band = doc.slice(from, doc.indexOf('</section>', from));
                 assert.ok(band.includes(`<p class="watch"><a href="#infographic-real-${s}">${label}</a></p>`));

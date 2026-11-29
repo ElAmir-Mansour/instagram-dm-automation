@@ -20,7 +20,7 @@ describe('/privacy: staff Telegram notices', () => {
 
     it('section 4 says what is kept per person (the chat id and the first name), until the link ends, and that unlinking deletes both', () => {
         assert.ok(en.includes('for each person we keep the id of their Telegram chat and the first name Telegram gave us, for as long as the link exists. Unlinking deletes both at once.'));
-        assert.ok(en.includes('نحتفظ لكل شخص بمعرّف محادثته على تيليجرام وبالاسم الأول الذي أعطاه إياه تيليجرام، ما دام الربط قائماً. وإلغاء الربط يحذفهما في الحال.'));
+        assert.ok(en.includes('نحتفظ لكل شخص بمعرّف محادثته على تيليجرام وبالاسم الأول الذي أعطاه إياه تيليجرام، ما دام الربط قائمًا. وإلغاء الربط يحذفهما في الحال.'));
     });
 
     it('the claim ledger names both files, and the functions it names exist', () => {

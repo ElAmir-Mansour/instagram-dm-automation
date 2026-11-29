@@ -21,7 +21,7 @@ import { invalidateModulesCache, MODULE_API_PREFIXES, MODULE_IDS, refuseOffPlatf
 import { installFakeDb } from '../services/monteur/testDb.js';
 import { pool } from '../config/db.js';
 import adminRouter from './admin.js';
-import { setLogSink } from '../utils/log.js';
+import { REDACT_KEY, setLogSink } from '../utils/log.js';
 import { DEFAULT_MODEL } from '../services/ai.js';
 import { FITNESS_EN, SHOP_EG } from '../services/profile/fixtures.js';
 import { throughJsonb } from '../services/profile/testSupport.js';
@@ -502,7 +502,7 @@ describe('/settings/ai — the model shown and saved', () => {
     });
     afterEach(() => restoreSink?.());
 
-    async function call(method: 'get' | 'post', stored: Record<string, unknown> | null, body: Record<string, unknown> = {}, profile?: unknown, owner?: string | null) {
+    async function call(method: 'get' | 'post', stored: Record<string, unknown> | null, body: Record<string, unknown> = {}, profile?: unknown, owner?: string | null, role: 'user' | 'platform_admin' = 'platform_admin') {
         const res = {
             statusCode: 200,
             body: null as any,
@@ -524,7 +524,7 @@ describe('/settings/ai — the model shown and saved', () => {
         };
         try {
             await handlerFor(method, '/settings/ai')(
-                { params: {}, body, session: { userId: 'u-1', role: 'user', tenantId: TENANT_A } },
+                { params: {}, body, session: { userId: 'u-1', role, tenantId: TENANT_A } },
                 res,
                 () => {}
             );
@@ -646,6 +646,61 @@ describe('/settings/ai — the model shown and saved', () => {
             assert.equal(res.statusCode, 200, JSON.stringify(body));
             assert.equal(insertOf(statements)!.params.length, 6, JSON.stringify(body));
         }
+    });
+
+    // ── The engine's controls are the platform admin's (#361 hid them; the server now agrees) ──────
+
+    describe('engine, model, temperature and fallback from someone who is not the platform admin', () => {
+        const forbidden = { engine: 'providers', model: 'gemini-3.8-flash', temperature: 1.5, gemini_fallback: false };
+        const stored = { creator_id: TENANT_A, system_prompt: 'old', knowledge_base: '', model: DEFAULT_MODEL, temperature: 0.7, is_active: true };
+        let lines: Array<{ event: string; fields: Record<string, unknown> }> = [];
+        beforeEach(() => {
+            lines = [];
+            const previous = setLogSink((_level, line) => { const l = JSON.parse(line); lines.push({ event: l.event, fields: l }); });
+            restoreSink = () => setLogSink(previous);
+        });
+
+        it('keeps the stored values: the four are dropped, the prompt still saves, and nothing is refused', async () => {
+            const { res, statements } = await call('post', stored, { system_prompt: 'new', knowledge_base: 'k', ...forbidden }, undefined, undefined, 'user');
+            assert.equal(res.statusCode, 200);
+            const insert = insertOf(statements)!;
+            assert.deepEqual(insert.params.length, 6, 'no engine column, no fallback column');
+            assert.ok(!/engine|gemini_fallback/.test(insert.sql));
+            assert.ok(!/model = EXCLUDED|temperature = EXCLUDED/.test(insert.sql), 'an existing row keeps its model and temperature');
+        });
+
+        it('drops a bad engine too instead of answering 400', async () => {
+            const { res } = await call('post', stored, { system_prompt: 'new', engine: 'claude', gemini_fallback: 'yes' }, undefined, undefined, 'user');
+            assert.equal(res.statusCode, 200);
+        });
+
+        it('a platform admin sending the same body still changes them', async () => {
+            const { res, statements } = await call('post', stored, { system_prompt: 'new', ...forbidden }, undefined, undefined, 'platform_admin');
+            assert.equal(res.statusCode, 200);
+            const insert = insertOf(statements)!;
+            assert.match(insert.sql, /engine = EXCLUDED\.engine/);
+            assert.match(insert.sql, /gemini_fallback = EXCLUDED\.gemini_fallback/);
+            assert.match(insert.sql, /temperature = EXCLUDED\.temperature/);
+            assert.ok(insert.params.includes('providers') && insert.params.includes(1.5) && insert.params.includes(false));
+            assert.ok(!lines.some((l) => l.event === 'ai.settings_engine_fields_ignored'));
+        });
+
+        it('a non-admin body without them is unchanged: the sales fields and the prompt are written as before, no line is logged', async () => {
+            const { res, statements } = await call('post', stored, { system_prompt: 'new', sales_mode: 'test', sales_test_senders: ['17841400000000001'] }, undefined, undefined, 'user');
+            assert.equal(res.statusCode, 200);
+            const insert = insertOf(statements)!;
+            assert.match(insert.sql, /sales_mode = EXCLUDED\.sales_mode/);
+            assert.match(insert.sql, /sales_test_senders = EXCLUDED\.sales_test_senders/);
+            assert.ok(!lines.some((l) => l.event === 'ai.settings_engine_fields_ignored'));
+        });
+
+        it('logs one line naming the dropped fields, with no field a redactor would blank', async () => {
+            await call('post', stored, { system_prompt: 'new', engine: 'providers', temperature: 1 }, undefined, undefined, 'user');
+            const line = lines.find((l) => l.event === 'ai.settings_engine_fields_ignored');
+            assert.ok(line, JSON.stringify(lines));
+            assert.equal(line!.fields.fields, 'engine,temperature');
+            assert.ok(Object.keys(line!.fields).every((k) => !REDACT_KEY.test(k)), Object.keys(line!.fields).join());
+        });
     });
 
     it('refuses an engine it does not run, and a fallback that is not a boolean, before writing anything', async () => {

@@ -56,11 +56,11 @@ describe('/privacy — illustrated explainers', () => {
             assert.ok(!providers.includes('Cloudflare'), `${lang}: Cloudflare draws pictures with the owner's own account, it is not an AI provider an operator switches on`);
         }
         assert.match(words(part('en', '<h2 id="processors-en">', '<h3 id="ai-providers-en">')), /For the platform owner's illustrated explainers it also receives the script to read aloud/);
-        assert.match(words(part('ar', '<h2 id="processors-ar">', '<h3 id="ai-providers-ar">')), /وفي فيديوهات الشرح المصوّرة لصاحب المنصة تتلقّى أيضاً النص/);
+        assert.match(words(part('ar', '<h2 id="processors-ar">', '<h3 id="ai-providers-ar">')), /وفي فيديوهات الشرح المصوّرة لصاحب المنصة تتلقّى أيضًا النص/);
     });
 
     it('says in section 4 how long the files are kept', () => {
         assert.match(words(part('en', '<h2 id="retention-en">', '<h2 id="processors-en">')), /Illustrated explainers — .*until 30 days after the explainer's last scheduled post/);
-        assert.match(words(part('ar', '<h2 id="retention-ar">', '<h2 id="processors-ar">')), /فيديوهات الشرح المصوّرة — .*حتى 30 يوماً بعد آخر منشور مجدول/);
+        assert.match(words(part('ar', '<h2 id="retention-ar">', '<h2 id="processors-ar">')), /فيديوهات الشرح المصوّرة — .*حتى 30 يومًا بعد آخر منشور مجدول/);
     });
 });
