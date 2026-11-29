@@ -170,6 +170,7 @@ const ExplainersPage = {
         this.cfg = null;
         this.cfgError = null;
         this.platforms = null;
+        this.slot = null;
         this.worker = null;
         this.jobs = null;
         this.claude = null;
@@ -1227,6 +1228,7 @@ const ExplainersPage = {
         if (this.step === 'script') this.refreshEstimate();
         if (this.step === 'pictures') this.restorePictureNotes();
         if (this.step === 'video') this.syncSoundFields(document.getElementById('ex-sound-form'));
+        if (this.step === 'publish' && document.getElementById('ex-schedule-form')) this.loadSlot();
     },
 
     /** The pictures step is patched in place: the summary, the approve block, and each scene whose picture or status changed. */
@@ -2104,27 +2106,72 @@ const ExplainersPage = {
         `;
     },
 
+    /** The workspace's zone: the one the slot answer carried, else the one the settings did, else the browser's. */
     zone() {
-        return UI.zone();
+        return UI.zone(this.slot && this.slot.timezone);
+    },
+
+    /**
+     * What the scheduling block is filled with (R2-EX-2). "The next free time" is the same read Infographics shows
+     * (`GET /studio/infographics/next-slot`): both Schedule calls take the first of the same `nextFreeSlots`, so the time named
+     * is the time `when: 'next'` will take. `slot` is read once per visit to this step and kept, never per repaint.
+     */
+    scheduleOpts() {
+        return {
+            prefix: 'ex',
+            zone: this.zone(),
+            slot: this.slot || { status: 'loading', next: null },
+            choices: { slot: true, now: true, at: true },
+            slotValue: 'next',
+            handlers: { change: 'explainers:whenChanged', input: 'explainers:atInput', claim: 'explainers:pickAt' },
+        };
     },
 
     scheduleFormMarkup() {
-        const zone = this.zone();
+        const o = this.scheduleOpts();
         return html`
             <form id="ex-schedule-form" data-submit="explainers:schedule" novalidate>
-                <fieldset class="ex-when-choice">
-                    <legend class="form-label">${t('explainers.publish.when')}</legend>
-                    <label class="ex-radio"><input type="radio" name="when" value="next" checked> <span>${t('explainers.publish.next')}</span></label>
-                    <label class="ex-radio"><input type="radio" name="when" value="now"> <span>${t('explainers.publish.now')}</span></label>
-                    <label class="ex-radio"><input type="radio" name="when" value="at"> <span>${t('explainers.publish.at')}</span></label>
-                    <input class="field" type="datetime-local" name="at" id="ex-when-at" data-input="explainers:atInput"
-                           aria-label="${t('explainers.publish.atLabel')}" aria-describedby="ex-when-at-hint">
-                    <span class="form-hint" id="ex-when-at-hint">${t('explainers.publish.zoneHint', { city: UI.zoneCity(zone), zone })}</span>
-                </fieldset>
+                ${UI.scheduleChoice.markup(o)}
+                ${UI.scheduleChoice.summaryHost(o, null)}
                 <div id="ex-schedule-error"></div>
-                ${UI.button({ variant: 'primary', type: 'submit', icon: 'calendar-check', label: t('explainers.publish.schedule'), id: 'ex-schedule' })}
+                <button type="submit" class="btn btn-primary" id="ex-schedule"><i data-lucide="calendar-check" aria-hidden="true"></i> <span id="ex-schedule-submit-label">${t('schedule.choice.submit')}</span></button>
             </form>
         `;
+    },
+
+    /** How long a read of the next free time is kept while the owner stays on this step (it moves only when a post is scheduled). */
+    SLOT_FRESH_MS: 60000,
+
+    /** Read "the next free time" once and say it in the form; a read that fails leaves the plain label, and Schedule still works. */
+    async loadSlot() {
+        const seq = this._seq;
+        const have = this.slot;
+        if (have && have.status !== 'loading' && have.status !== 'error' && Date.now() - have.at < this.SLOT_FRESH_MS) {
+            this.applySlotToForm();
+            return;
+        }
+        if (this._slotBusy) return;
+        this._slotBusy = true;
+        let slot;
+        try {
+            const res = await API.getInfographicNextSlot();
+            if (res && typeof res.timezone === 'string') UI.setZone(res.timezone);
+            const next = res && typeof res.next_slot === 'string' && UI._date(res.next_slot) ? res.next_slot : null;
+            slot = { status: next ? 'ready' : 'none', next, timezone: UI.zone(res && res.timezone), at: Date.now() };
+        } catch {
+            slot = { status: 'error', next: null, timezone: '', at: Date.now() };
+        } finally {
+            this._slotBusy = false;
+        }
+        if (seq !== this._seq || this._destroyed) return;
+        this.slot = slot;
+        this.applySlotToForm();
+    },
+
+    /** Put the slot answer into the form that is on screen (a form that is not there needs nothing). */
+    applySlotToForm() {
+        const form = document.getElementById('ex-schedule-form');
+        if (form) UI.scheduleChoice.applySlot(form, this.scheduleOpts());
     },
 
     rowTone(row) {
@@ -3110,6 +3157,25 @@ UI.registerActions('explainers', {
         const form = el && el.closest ? el.closest('form') : null;
         const radio = form ? form.querySelector('input[name="when"][value="at"]') : null;
         if (radio) radio.checked = true;
+        if (form) UI.scheduleChoice.sync(form, ExplainersPage.scheduleOpts());
+    },
+
+    /** A choice was made among the radios. */
+    whenChanged(el) {
+        const P = ExplainersPage;
+        const form = el && el.closest ? el.closest('form') : null;
+        if (!form) return;
+        if (UI.scheduleChoice.choice(form, P.scheduleOpts()) === 'at') UI.scheduleChoice.chooseAt(form, P.scheduleOpts());
+        else UI.scheduleChoice.sync(form, P.scheduleOpts());
+    },
+
+    /** The layer over the dormant field was pressed: choose "at", then put the cursor in the field. */
+    pickAt(el) {
+        const form = el && el.closest ? el.closest('form') : null;
+        if (!form) return;
+        UI.scheduleChoice.chooseAt(form, ExplainersPage.scheduleOpts());
+        const at = form.elements && form.elements.at;
+        if (at && typeof at.focus === 'function') at.focus();
     },
 
     async schedule(form, event) {
@@ -3131,6 +3197,7 @@ UI.registerActions('explainers', {
         if (!restore) return;
         try {
             const res = await API.scheduleExplainer(P.id, { when });
+            P.slot = null;
             P.applyDetail(res);
             await P.loadRows(P._seq);
             P.paintDetail();

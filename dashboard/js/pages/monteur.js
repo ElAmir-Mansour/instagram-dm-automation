@@ -1362,6 +1362,29 @@ const MonteurPage = {
         return { iso: slot, clash };
     },
 
+    /** "What will happen" for a clip's Approve: when it goes out first (never promised when a sibling clip holds the day), then where, the keyword reply and the TikTok limit. */
+    approveLines(clip) {
+        const id = String(clip.id);
+        const v = this.view;
+        const o = this.overrides[id] || { open: false, value: '' };
+        const zone = this.zone();
+        const custom = o.open ? this.fromZoneInput(o.value, zone) : null;
+        const slot = this.slotFor(clip);
+        const keyword = String(clip.copy.keyword || '').trim();
+        const platforms = this.platformList(v.settings.platforms);
+        // The clip's own (a review clip's mirrors the view's; a scheduled one's is how it went out), else the view's. Both are null with TikTok off.
+        const privacy = clip.tiktok_privacy !== undefined && clip.tiktok_privacy !== null ? clip.tiktok_privacy : v.tiktok_privacy;
+        const selfOnly = privacy === 'SELF_ONLY';
+        const lines = [];
+        if (o.open) lines.push({ icon: 'calendar-check', text: custom ? t('schedule.choice.sumAt', { when: UI.scheduleChoice.when(custom, zone) }) : t('schedule.choice.sumNoTime') });
+        else if (slot && slot.clash) lines.push({ icon: 'calendar-clock', text: t('monteur.clip.siblingDay', { day: this.zoneDay(slot.iso) }) });
+        else if (slot) lines.push({ icon: 'calendar-check', text: t('schedule.choice.sumAt', { when: UI.scheduleChoice.when(slot.iso, zone) }) });
+        if (platforms) lines.push({ icon: 'share-2', text: t('monteur.clip.goesTo', { platforms }) });
+        if (keyword && this.hasMeta()) lines.push({ icon: 'message-circle', text: t('monteur.clip.campaignDm', { keyword }) });
+        if (selfOnly) lines.push({ icon: 'lock', text: t('monteur.clip.tiktokSelfOnly') });
+        return lines;
+    },
+
     /**
      * Approve, with the time it will take. `next_slot` is the server's own answer
      * to "what would Approve take now"; the override is a wall time in the tenant's
@@ -1370,22 +1393,17 @@ const MonteurPage = {
      */
     approveMarkup(clip) {
         const id = String(clip.id);
-        const v = this.view;
         const dirty = this.clipDirty(id);
         const o = this.overrides[id] || { open: false, value: '' };
         const zone = this.zone();
         const custom = o.open ? this.fromZoneInput(o.value, zone) : null;
         const slot = this.slotFor(clip);
         let label;
-        if (o.open) label = custom ? t('monteur.clip.approveAt', { when: this.zoneTime(custom) }) : t('monteur.clip.approve');
+        // The scheduling block's words (UI.scheduleChoice): the time is named with its day, date, time and city.
+        if (o.open) label = custom ? t('monteur.clip.approveAt', { when: UI.scheduleChoice.when(custom, zone) }) : t('monteur.clip.approve');
         else if (slot && slot.clash) label = t('monteur.clip.approveNextDay');
-        else label = slot ? t('monteur.clip.approveAt', { when: this.zoneTime(slot.iso) }) : t('monteur.clip.approve');
-        const keyword = String(clip.copy.keyword || '').trim();
-        const platforms = this.platformList(v.settings.platforms);
-        // The clip's own (a review clip's mirrors the view's; a scheduled one's is how it went out),
-        // else the view's. Both are null with TikTok off.
-        const privacy = clip.tiktok_privacy !== undefined && clip.tiktok_privacy !== null ? clip.tiktok_privacy : v.tiktok_privacy;
-        const selfOnly = privacy === 'SELF_ONLY';
+        else label = slot ? t('monteur.clip.approveAt', { when: UI.scheduleChoice.when(slot.iso, zone) }) : t('monteur.clip.approve');
+        const lines = this.approveLines(clip);
         return html`
             ${o.open ? html`
                 <div class="form-group">
@@ -1395,16 +1413,7 @@ const MonteurPage = {
                     <p class="form-hint" id="mt-clip-${id}-time-hint">${t('monteur.clip.zoneHint', { city: this.zoneCity(zone), zone })}</p>
                 </div>
             ` : ''}
-            <ul class="studio-summary-list monteur-approve-summary">
-                ${platforms ? html`<li><i data-lucide="share-2" aria-hidden="true"></i><span>${t('monteur.clip.goesTo', { platforms })}</span></li>` : ''}
-                ${keyword && this.hasMeta() ? html`
-                    <li><i data-lucide="message-circle" aria-hidden="true"></i><span dir="auto">${t('monteur.clip.campaignDm', { keyword })}</span></li>
-                ` : ''}
-                ${selfOnly ? html`<li><i data-lucide="lock" aria-hidden="true"></i><span>${t('monteur.clip.tiktokSelfOnly')}</span></li>` : ''}
-                ${slot && slot.clash && !o.open ? html`
-                    <li><i data-lucide="calendar-clock" aria-hidden="true"></i><span>${t('monteur.clip.siblingDay', { day: this.zoneDay(slot.iso) })}</span></li>
-                ` : ''}
-            </ul>
+            <div class="monteur-approve-summary" id="mt-clip-${id}-approve-summary">${UI.scheduleChoice.summaryMarkup(lines)}</div>
             <div class="row row--wrap gap-2">
                 <button type="submit" class="btn ${dirty ? html.raw('btn-secondary') : html.raw('btn-primary')}" id="mt-clip-${id}-approve-btn"
                         ${dirty ? html`disabled title="${t('monteur.clip.saveFirst')}"` : ''}>
@@ -2619,10 +2628,15 @@ const MonteurPage = {
         // The button says what it will do, as the field stands.
         const label = document.getElementById(`mt-clip-${key}-approve-label`);
         const iso = this.fromZoneInput(o.value, this.zone());
-        if (label) label.textContent = iso ? t('monteur.clip.approveAt', { when: this.zoneTime(iso) }) : t('monteur.clip.approve');
+        if (label) label.textContent = iso ? t('monteur.clip.approveAt', { when: UI.scheduleChoice.when(iso, this.zone()) }) : t('monteur.clip.approve');
         // The region now shows what this markup would: recorded, so the next poll
         // finds nothing to repaint and the field being typed in is left alone.
         const clip = this.clipById(key);
+        const summary = document.getElementById(`mt-clip-${key}-approve-summary`);
+        if (summary && clip) {
+            summary.innerHTML = esc(UI.scheduleChoice.summaryMarkup(this.approveLines(clip)));
+            UI.icons(summary);
+        }
         if (clip) this._painted[`mt-clip-${key}-approve`] = esc(this.approveMarkup(clip));
     },
 

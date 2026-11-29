@@ -3918,14 +3918,12 @@ const StudioPage = {
     },
 
     scheduleSummaryMarkup(choice) {
-        return html`
-            <p class="studio-summary-title">${t('studio.schedule.sumTitle')}</p>
-            <ul class="studio-summary-list">
-                ${this.scheduleSummary(choice).map((line) => html`
-                    <li><i data-lucide="${line.icon}" aria-hidden="true"></i><span dir="auto">${line.text}</span></li>
-                `)}
-            </ul>
-        `;
+        return UI.scheduleChoice.summaryMarkup(this.scheduleSummary(choice));
+    },
+
+    /** The button's words: "Schedule for {when}" with the time and the city, in the editor's own clock; the plain verb while no time is chosen. */
+    scheduleSubmitText(iso) {
+        return iso ? t('schedule.choice.submitAt', { when: t('time.zoned', { time: this.zoneTime(iso), city: this.zoneCity(this.scheduleZone()) }) }) : t('schedule.choice.submit');
     },
 
     /** The form's current choice, for the summary; the same reading Schedule itself makes. */
@@ -3948,7 +3946,7 @@ const StudioPage = {
         }
         const submit = document.getElementById('studio-schedule-submit');
         const label = submit ? submit.querySelector('.studio-submit-label') : null;
-        if (label) label.textContent = choice.when ? t('studio.schedule.submitAt', { time: this.zoneTime(choice.when) }) : t('studio.schedule.submit');
+        if (label) label.textContent = this.scheduleSubmitText(choice.when);
     },
 
     scheduleMarkup() {
@@ -4016,7 +4014,7 @@ const StudioPage = {
                 ${blocked ? html`<p class="form-hint text-warning" id="studio-schedule-blocked">${blocked}</p>` : ''}
                 <button type="submit" class="btn btn-primary btn-full" id="studio-schedule-submit" ${blocked ? html.raw('disabled') : ''}>
                     <i data-lucide="calendar-check" aria-hidden="true"></i>
-                    <span class="studio-submit-label">${choice.when ? t('studio.schedule.submitAt', { time: this.zoneTime(choice.when) }) : t('studio.schedule.submit')}</span>
+                    <span class="studio-submit-label">${this.scheduleSubmitText(choice.when)}</span>
                 </button>
             </form>
         `;

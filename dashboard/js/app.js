@@ -196,7 +196,7 @@ const App = {
     },
 
     /** Must match the `?v=` the rest of the assets are served with. */
-    ASSET_VERSION: '13.49',
+    ASSET_VERSION: '13.50',
 
     _modules: Object.create(null),
 

@@ -3636,14 +3636,19 @@ const PostsPage = {
      * the past, but the edit form must still open an overdue row without the
      * browser refusing the unchanged time.
      */
-    scheduleFields(value, min) {
+    scheduleFields(value, min, composer) {
+        // `composer` is null for Edit; for the composer it says whether "Next free time" is offered: `{ offer }`.
         const zone = UI.zone();
         const device = UI.deviceZone();
+        // The composer in a workspace with Studio offers "Next free time" first (the scheduling block); Edit, and a workspace without
+        // Studio, keep the plain field. Either way the field is the one `handleCreate` / `handleEdit` read, named scheduled_time.
+        const block = composer && composer.offer ? UI.scheduleChoice.markup({ ...this.composerOpts(), atValue: value, atMin: min, atRequired: true, atGuard: true }) : null;
         return html`
             <div class="form-group" id="schedule-time-group">
+                ${block || html`
                 <label class="form-label" for="post-scheduled-time">${t('posts.schedule.label', { city: UI.zoneCity(zone) })}</label>
                 <input type="datetime-local" class="field" id="post-scheduled-time" name="scheduled_time"
-                       value="${value}" ${min ? html`min="${min}"` : ''} data-input="posts:refreshScheduleNote" data-guard-dirty required>
+                       value="${value}" ${min ? html`min="${min}"` : ''} data-input="${composer ? 'posts:composerAtInput' : 'posts:refreshScheduleNote'}" data-guard-dirty required>`}
                 ${device !== zone ? html`<p class="form-hint" id="post-scheduled-zone-hint">${t('posts.schedule.deviceZone', { device: UI.zoneCity(device), city: UI.zoneCity(zone) })}</p>` : ''}
                 <div class="schedule-truth">
                     <i data-lucide="info" aria-hidden="true"></i>
@@ -3654,6 +3659,89 @@ const PostsPage = {
                 </div>
             </div>
         `;
+    },
+
+    // ─── The composer's time: "Next free time" or a time of the person's own (R2-SC-7) ───
+    /**
+     * What the scheduling block is filled with in the composer. The time field stays the real `scheduled_time` field, always enabled
+     * and always holding the time that will be sent (the slot's while "Next free time" is chosen), so `handleCreate` reads it exactly
+     * as before. "Now" is not a radio here: the Publish-now switch below already does it.
+     */
+    composerOpts() {
+        const c = this.composer || { slotOffer: false, slot: null };
+        return {
+            prefix: 'post',
+            zone: UI.zone(),
+            slot: c.slot || { status: 'loading', next: null },
+            choices: { slot: !!c.slotOffer, now: false, at: true },
+            mirror: true,
+            atName: 'scheduled_time',
+            atId: 'post-scheduled-time',
+            legend: t('posts.schedule.label', { city: UI.zoneCity(UI.zone()) }),
+            handlers: { change: 'posts:composerWhen', input: 'posts:composerAtInput' },
+            holdWhileLoading: true,
+            submitId: 'schedule-submit-btn',
+            canRelease: () => !(this._uploadsInFlight > 0),
+        };
+    },
+
+    /** The words on the composer's submit button: the time it will schedule for, named. */
+    composerSubmitHtml(form, iso) {
+        const when = iso ? UI.scheduleChoice.when(iso, UI.zone()) : '';
+        const label = form ? UI.scheduleChoice.submitLabel(form, this.composerOpts()) : (when ? t('schedule.choice.submitAt', { when }) : t('schedule.choice.submit'));
+        return html`<i data-lucide="plus" aria-hidden="true"></i> <span id="post-schedule-submit-label">${label}</span>`;
+    },
+
+    /** The open composer's form, or null: Edit's form has the same id, and must never be touched by the composer's block. */
+    composerForm() {
+        const form = document.getElementById('post-schedule-form');
+        return form && !(form.dataset && form.dataset.id) ? form : null;
+    },
+
+    /** Typing in the time field is choosing it: the radio follows at once, the button names what is typed, the note is debounced. */
+    composerAtInput(el) {
+        const form = el && el.closest ? el.closest('form') : this.composerForm();
+        const radio = form && form.querySelector ? form.querySelector('input[name="when"][value="at"]') : null;
+        if (radio && !radio.checked) radio.checked = true;
+        if (form) UI.scheduleChoice.sync(form, this.composerOpts());
+        debouncedScheduleNote();
+    },
+
+    /** The block changed (or its slot arrived): the field, the button and the "expected" note agree. Not while Publish now is on. */
+    composerSync() {
+        const form = this.composerForm();
+        if (!form) return;
+        UI.scheduleChoice.sync(form, this.composerOpts());
+        this.refreshScheduleNote();
+    },
+
+    /** Read "the next free time" (the same read Infographics and Explainers use) and say it in the composer. Needs the Studio module. */
+    async loadComposerSlot() {
+        const seq = (this._composerSlotSeq = (this._composerSlotSeq || 0) + 1);
+        let slot;
+        try {
+            // A read that hangs must not hold the Schedule button: after 5 s it counts as unreadable and the time field is the choice.
+            let timer;
+            const res = await Promise.race([
+                API.getInfographicNextSlot(),
+                new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('slot timeout')), 5000); }),
+            ]).finally(() => clearTimeout(timer));
+            if (res && typeof res.timezone === 'string') UI.setZone(res.timezone);
+            const next = res && typeof res.next_slot === 'string' && UI._date(res.next_slot) ? res.next_slot : null;
+            slot = { status: next ? 'ready' : 'none', next };
+        } catch {
+            slot = { status: 'error', next: null };
+        }
+        // The composer may have been closed, or another opened, while the answer was on its way.
+        if (seq !== this._composerSlotSeq || !this.composer) return;
+        this.composer.slot = slot;
+        const form = this.composerForm();
+        if (!form) return;
+        // The answer rewrites the field: that is not the person's edit, so a Cancel straight after opening must not ask about it.
+        const wasDirty = UI.isModalDirty();
+        UI.scheduleChoice.applySlot(form, this.composerOpts());
+        if (!wasDirty) UI._snapshotGuard(document.getElementById('modal-content'));
+        this.refreshScheduleNote();
     },
 
     /**
@@ -4164,6 +4252,9 @@ const PostsPage = {
         // UTC offset (UTC+3: two hours in the past for a "1 hour from now" default).
         // The field is read and filled in the WORKSPACE's zone (`UI.zoneInputValue`), the zone the cards show, not the device's.
         const defaultTime = UI.zoneInputValue(new Date(Date.now() + 60 * 60 * 1000), UI.zone());
+        // With the Studio module the composer opens on the next free time (the Monteur's slots); without it, on now + 1 h, and says that time.
+        const slotOffer = this.hasModule('studio');
+        this.composer = { slotOffer, slot: slotOffer ? { status: 'loading', next: null } : null };
         this.resetTikTokComposer(null);
         this.resetSlides(null);
         // The pair the last post was created with, so a daily routine starts where it left off.
@@ -4190,7 +4281,7 @@ const PostsPage = {
                 ${this.firstCommentField(null)}
                 ${this.tiktokTitleField()}
                 ${this.mediaFields({ post_type: prefs.type })}
-                ${this.scheduleFields(defaultTime, UI.zoneInputValue(new Date(), UI.zone()))}
+                ${this.scheduleFields(defaultTime, UI.zoneInputValue(new Date(), UI.zone()), { offer: slotOffer })}
                 <div class="form-group switch-row">
                     <label class="switch" for="post-publish-now">
                         <input type="checkbox" name="publish_now" id="post-publish-now" data-change="posts:toggleScheduleTime">
@@ -4208,10 +4299,7 @@ const PostsPage = {
                 <div class="modal-actions">
                     ${this.uploadWaitNote()}
                     ${UI.button({ variant: 'secondary', label: t('common.cancel'), action: 'ui:closeModal' })}
-                    ${UI.button({
-                        variant: 'primary', type: 'submit', icon: 'plus',
-                        label: t('posts.scheduleBtn'), id: 'schedule-submit-btn',
-                    })}
+                    <button type="submit" class="btn btn-primary" id="schedule-submit-btn"${slotOffer ? html.raw(' disabled data-slot-hold="1"') : ''}>${this.composerSubmitHtml(null, slotOffer ? null : new Date(Date.now() + 60 * 60 * 1000).toISOString())}</button>
                 </div>
             </form>
         `);
@@ -4221,6 +4309,8 @@ const PostsPage = {
         this._uploadsInFlight = 0;
         this.watchPreviewDuration();
         this.applyPlatformMatrix();
+        if (slotOffer) this.loadComposerSlot();
+        else this.composerSync();
     },
 
     /** The caption with its Instagram counter beside the label (shown while Instagram is a target). */
@@ -4380,6 +4470,9 @@ const PostsPage = {
     showEditModal(id) {
         const post = this.posts.find((p) => p.id === id);
         if (!post) return;
+        // A next-free-time answer still on its way belongs to a composer that is no longer open.
+        this.composer = null;
+        this._composerSlotSeq = (this._composerSlotSeq || 0) + 1;
 
         const defaultTime = UI.zoneInputValue(post.scheduled_time, UI.zone());
         // 'reel' is no longer offered; map legacy rows onto 'video', which
@@ -4543,8 +4636,10 @@ const PostsPage = {
         if (liveHint) liveHint.classList.toggle('hidden', !publishNow);
         submitBtn.innerHTML = esc(publishNow
             ? html`<i data-lucide="send" aria-hidden="true"></i> ${t('posts.publishNow')}`
-            : html`<i data-lucide="plus" aria-hidden="true"></i> ${t('posts.scheduleBtn')}`);
+            : this.composerSubmitHtml(document.getElementById('post-schedule-form')));
         UI.icons(submitBtn);
+        // Back to Schedule: the button names the time again, and is held again if the slot is still being read.
+        if (!publishNow) this.composerSync();
     },
 
     // ─── Submit handlers ─────────────────────────────────────────────────────
@@ -5051,7 +5146,8 @@ const PostsPage = {
         const btn = form && form.querySelector('button[type="submit"]');
         if (!btn) return;
         const busy = this._uploadsInFlight > 0;
-        btn.disabled = busy;
+        // A hold the scheduling block placed while it reads the next free time stays until that read lands.
+        btn.disabled = busy || !!(btn.dataset && btn.dataset.slotHold);
         // Said beside the button, in the bar, where a phone can read it.
         const note = document.getElementById('post-upload-wait');
         if (note) note.classList.toggle('hidden', !busy);
@@ -5210,6 +5306,8 @@ UI.registerActions('posts', {
     handlePlatformChange: () => PostsPage.applyPlatformMatrix(),
     handleTypeChange: () => PostsPage.applyTypeMatrix(),
     toggleScheduleTime: (el) => PostsPage.toggleScheduleTime(el.checked),
+    composerWhen: () => PostsPage.composerSync(),
+    composerAtInput: (el) => PostsPage.composerAtInput(el),
     refreshScheduleNote: () => debouncedScheduleNote(),
     refreshCoverPreview: () => debouncedCoverPreview(),
     handleCreate: (el, e) => PostsPage.handleCreate(el, e),

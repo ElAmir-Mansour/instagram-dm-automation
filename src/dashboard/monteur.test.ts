@@ -439,9 +439,17 @@ describe('Monteur — the review queue', () => {
         // Approve always makes sure a campaign answers the keyword: shown as a fact, not a choice.
         assert.equal(tagOf(page, 'mt-clip-c1-create'), '', 'no keyword_create checkbox');
         // Approve names the server's next free slot, in the tenant's zone.
-        const label = s.t('monteur.clip.approveAt', { when: s.Page.zoneTime(RIYADH_NEXT_SLOT) });
+        const label = s.t('monteur.clip.approveAt', { when: s.Page.zoneLabel(RIYADH_NEXT_SLOT) });
         assert.match(s.Page.zoneTime(RIYADH_NEXT_SLOT), /19:00/);
         assert.ok(page.includes(escaped(label)));
+        assert.match(label, /19:00 \(Riyadh\)/, 'the time is named with its city, as everywhere a post is scheduled (R2-X-1)');
+        // "What will happen": the shared title, the time first.
+        assert.ok(page.includes(s.t('schedule.choice.sumTitle')));
+        assert.ok(page.includes(escaped(s.t('schedule.choice.sumAt', { when: s.Page.zoneLabel(RIYADH_NEXT_SLOT) }))));
+        // A time typed into the override moves the summary's time line with it.
+        s.Page.overrides.c1 = { open: true, value: '2030-01-16T21:30' };
+        assert.match(String(s.Page.approveLines(s.Page.clipById('c1'))[0].text), /21:30 \(Riyadh\)/);
+        delete s.Page.overrides.c1;
         assert.ok(tagOf(page, 'mt-clip-c1-approve-btn').includes('btn-primary'));
         assert.ok(tagOf(page, 'mt-clip-c1-reject').includes('data-action="monteur:reject"'));
         assert.ok(page.includes(s.t('monteur.clip.goesTo', { platforms: 'Instagram, Facebook, and TikTok' })));
@@ -1038,16 +1046,16 @@ describe('Monteur — every string in Arabic and English, and the page wired int
         assert.doesNotMatch(studioTabs, /href="#\/explainers"\s+aria-current/);
     });
 
-    it('ships at cache version 13.49: ASSET_VERSION, every ?v= in the shell, and the pages that pin the stylesheet', () => {
+    it('ships at cache version 13.50: ASSET_VERSION, every ?v= in the shell, and the pages that pin the stylesheet', () => {
         const app = readFileSync('dashboard/js/app.js', 'utf8');
         const index = readFileSync('dashboard/index.html', 'utf8');
         const version = (app.match(/ASSET_VERSION: '([\d.]+)'/) || [])[1];
-        assert.equal(version, '13.49');
+        assert.equal(version, '13.50');
         const refs = [...index.matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]);
         assert.ok(refs.length >= 11, `${refs.length} refs`);
-        assert.deepEqual([...new Set(refs)], ['13.49']);
+        assert.deepEqual([...new Set(refs)], ['13.50']);
         for (const page of ['public/landing.html', 'public/privacy.html', 'public/data-deletion.html', 'public/pricing.html', 'public/terms.html', 'dashboard/eid.html']) {
-            assert.deepEqual([...new Set([...readFileSync(page, 'utf8').matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]))], ['13.49'], page);
+            assert.deepEqual([...new Set([...readFileSync(page, 'utf8').matchAll(/\?v=([\w.]+)/g)].map((m) => m[1]))], ['13.50'], page);
         }
     });
 });
@@ -1232,7 +1240,7 @@ describe('Monteur — review fixes', () => {
         const page = await renderPage(s);
         assert.ok(approveOf(page, 'c1').includes(s.t('monteur.clip.approveNextDay')));
         assert.ok(approveOf(page, 'c1').includes(escaped(s.t('monteur.clip.siblingDay', { day: s.Page.zoneDay(RIYADH_NEXT_SLOT) }))));
-        assert.ok(approveOf(page, 'o1').includes(escaped(s.t('monteur.clip.approveAt', { when: s.Page.zoneTime(RIYADH_NEXT_SLOT) }))), 'another video keeps the slot');
+        assert.ok(approveOf(page, 'o1').includes(escaped(s.t('monteur.clip.approveAt', { when: s.Page.zoneLabel(RIYADH_NEXT_SLOT) }))), 'another video keeps the slot');
         s.Page.destroy();
     });
 });
