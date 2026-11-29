@@ -31,11 +31,10 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 export const HELP_FILE = 'dashboard/js/help-content.js';
-/** The dashboard copy files that hold one tanween form: the dictionary, Help, two pages, the Eid page and every public page.
- *  settings.js is left out until its own PR lands (it still has one «اً»). */
+/** The dashboard copy files that hold one tanween form: the dictionary, Help, three pages, the Eid page and every public page. */
 export const TANWEEN_FILES = [
     'dashboard/js/i18n.ar.js', HELP_FILE,
-    'dashboard/js/pages/analytics.js', 'dashboard/js/pages/growth.js', 'dashboard/eid.html',
+    'dashboard/js/pages/analytics.js', 'dashboard/js/pages/growth.js', 'dashboard/js/pages/settings.js', 'dashboard/eid.html',
     ...readdirSync('public').filter((f) => f.endsWith('.html')).sort().map((f) => `public/${f}`),
 ];
 
