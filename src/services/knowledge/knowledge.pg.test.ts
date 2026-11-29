@@ -142,11 +142,53 @@ describe('the knowledge base on a real Postgres', { skip: URL_ ? false : 'set KB
         assert.deepEqual((await real.query('SELECT public_ok FROM kb_chunks WHERE doc_id = $1 ORDER BY ord', [id])).rows.map((r) => r.public_ok), [true, true]);
     });
 
+    it('a planted public document with unconfirmed personal data, or one that expired, is not public_ok: the real refreshAudience', async () => {
+        const id = await add(T1, 'Planted', 'A passage about zebras for the audience check.');
+        const { refreshAudience } = await import('./store.js');
+        const { withTransaction } = await import('../studio/common.js');
+        const ok = async () => { await withTransaction((tx) => refreshAudience(tx, T1, id)); return (await real.query('SELECT public_ok FROM kb_chunks WHERE doc_id = $1', [id])).rows[0].public_ok; };
+        await real.query("UPDATE kb_documents SET visibility = 'public' WHERE id = $1", [id]);
+        assert.equal(await ok(), true);
+        await real.query("UPDATE kb_documents SET pii = '{\"email\": 1}' WHERE id = $1", [id]);
+        assert.equal(await ok(), false, 'personal data unconfirmed');
+        await real.query('UPDATE kb_documents SET pii_confirmed_at = now() WHERE id = $1', [id]);
+        assert.equal(await ok(), true, 'confirmed');
+        await real.query("UPDATE kb_documents SET expires_on = '2020-01-01' WHERE id = $1", [id]);
+        assert.equal(await ok(), false, 'expired');
+        await real.query('UPDATE kb_documents SET expires_on = CURRENT_DATE WHERE id = $1', [id]);
+        assert.equal(await ok(), true, 'expires today: still public');
+        await real.query("UPDATE kb_documents SET visibility = 'staff' WHERE id = $1", [id]);
+        assert.equal(await ok(), false, 'staff only');
+    });
+
+    it('the public audience finds public_ok passages only, staff find both: the real search SQL', async () => {
+        const open = await add(T1, 'Open', 'The aquarium opens on Sunday for visitors.');
+        await add(T1, 'Internal', 'The aquarium budget is a private staff matter.');
+        await setVisibility(T1, open, 'public');
+        const { searchWords } = await import('./store.js');
+        const { queryTerms, tsQueryText } = await import('./fold.js');
+        const q = tsQueryText(queryTerms('aquarium'));
+        assert.deepEqual((await searchWords(T1, 'public', q, 10)).map((p) => p.title), ['Open']);
+        assert.deepEqual((await searchWords(T1, 'staff', q, 10)).map((p) => p.title).sort(), ['Internal', 'Open']);
+        assert.deepEqual(await searchWords(T2, 'public', q, 10), [], 'another workspace never');
+    });
+
     it('rejects a second document with the same content in one workspace (the unique index), and allows it in another', async () => {
         const text = 'A document that exists exactly once per workspace, for the dedupe check.';
         await add(T1, 'Once', text);
         await assert.rejects(pasteText(T1, USER, { title: 'Twice', text }), /already in the knowledge base/);
         await add(T2, 'Once elsewhere', text);
+    });
+
+    it('the unique index itself refuses two documents with one content in a workspace (the net under findDuplicate), and allows it across workspaces', async () => {
+        const insert = (creator: string, id: string, sha: string) => real.query(
+            "INSERT INTO kb_documents (id, creator_id, title, bytes, storage_key, content_sha256) VALUES ($1, $2, 't', 1, 'kb/x', $3)", [id, creator, sha]);
+        await insert(T1, 'aaaaaaaa-0000-4000-8000-000000000001', 'f'.repeat(64));
+        await assert.rejects(insert(T1, 'aaaaaaaa-0000-4000-8000-000000000002', 'f'.repeat(64)), (e: any) => e.code === '23505');
+        await insert(T2, 'aaaaaaaa-0000-4000-8000-000000000003', 'f'.repeat(64));
+        await insert(T1, 'aaaaaaaa-0000-4000-8000-000000000004', 'e'.repeat(64));
+        // A document with no hash yet (still uploading) never collides with another that has none.
+        await real.query("INSERT INTO kb_documents (id, creator_id, title, bytes, storage_key) VALUES ('aaaaaaaa-0000-4000-8000-000000000005', $1, 't', 1, 'kb/a'), ('aaaaaaaa-0000-4000-8000-000000000006', $1, 't', 1, 'kb/b')", [T1]);
     });
 
     it('deletes a document: its passages are gone with the row, its key is queued, and search finds nothing', async () => {

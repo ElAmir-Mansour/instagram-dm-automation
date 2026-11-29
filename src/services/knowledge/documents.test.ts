@@ -261,6 +261,34 @@ describe('who may see a document: setVisibility and reviewDocument', () => {
     });
 });
 
+describe('refreshAudience: the one writer of public_ok', () => {
+    let n = 0;
+    const planted = async (over: Record<string, unknown>) => {
+        const id = await addText(T1, 'Plan', `The workshop is eight weeks long and starts on Sunday, edition ${++n}.`);
+        Object.assign(db.docs.get(id)!, { visibility: 'public', ...over });
+        const { refreshAudience } = await import('./store.js');
+        const { withTransaction } = await import('../studio/common.js');
+        await withTransaction((tx) => refreshAudience(tx, T1, id));
+        return db.chunks.filter((c) => c.doc_id === id).map((c) => c.public_ok);
+    };
+
+    it('sends the four conditions in its statement: public, personal data confirmed, not expired, not flagged unless cleared', async () => {
+        await planted({});
+        const sql = db.ran(/^UPDATE kb_chunks c SET public_ok/).at(-1)!;
+        for (const part of [/d\.visibility = 'public'/, /d\.pii = '\{\}'::jsonb OR d\.pii_confirmed_at IS NOT NULL/, /d\.expires_on IS NULL OR d\.expires_on >= CURRENT_DATE/, /flagged/, /cleared/, /c\.creator_id = \$1 AND c\.doc_id = \$2 AND d\.creator_id = \$1/]) assert.match(sql, part);
+    });
+
+    it('a public document with unconfirmed personal data is not public_ok, whatever put it there; confirmed, it is', async () => {
+        assert.deepEqual(await planted({ pii: { email: 1 }, pii_confirmed_at: null }), [false]);
+        assert.deepEqual(await planted({ pii: { email: 1 }, pii_confirmed_at: new Date() }), [true]);
+    });
+
+    it('an expired document is not public_ok, and one that expires today still is', async () => {
+        assert.deepEqual(await planted({ expires_on: '2020-01-01' }), [false]);
+        assert.deepEqual(await planted({ expires_on: new Date().toISOString().slice(0, 10) }), [true]);
+    });
+});
+
 describe('deleteDocument', () => {
     it('takes the passages out of search in the same transaction, queues the file and removes it at once', async () => {
         const id = await addText(T1, 'Plan', 'The workshop is eight weeks long.');
