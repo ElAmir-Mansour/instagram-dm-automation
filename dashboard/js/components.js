@@ -2112,7 +2112,8 @@ const UI = {
      *                from FormData), instead of dormant under a claim layer
      *   handlers     { change, input, claim }: the page's registered actions for the radios, the field and the claim layer
      *   summary      extra lines [{ icon, text }] after the time line
-     *   holdWhileLoading + submitId   disable that button while the slot is still being read and is the choice
+     *   holdWhileLoading + submitId   disable that button (marked `data-slot-hold`) while the slot is still being read and is the choice;
+     *                `canRelease()` says whether the page itself still holds it
      */
     scheduleChoice: {
         /** "Thu 4 Dec, 19:00 (Riyadh)": day, date, time and city, in `zone`. '' when `value` is not a time. */
@@ -2242,8 +2243,20 @@ const UI = {
                 UI.icons(host);
             }
             if (o.holdWhileLoading && o.submitId) {
+                // Only a hold the block placed itself is released: the page may hold the same button for its own reasons (an upload), and
+                // says through `canRelease` whether it still does.
                 const button = form.querySelector('#' + o.submitId);
-                if (button) button.disabled = choice === 'slot' && !!o.slot && o.slot.status === 'loading';
+                if (button) {
+                    const holding = choice === 'slot' && !!o.slot && o.slot.status === 'loading';
+                    const mine = !!button.dataset && !!button.dataset.slotHold;
+                    if (holding) {
+                        button.disabled = true;
+                        if (button.dataset) button.dataset.slotHold = '1';
+                    } else if (mine) {
+                        delete button.dataset.slotHold;
+                        button.disabled = typeof o.canRelease === 'function' ? !o.canRelease() : false;
+                    }
+                }
             }
         },
 

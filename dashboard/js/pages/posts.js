@@ -3681,6 +3681,7 @@ const PostsPage = {
             handlers: { change: 'posts:composerWhen', input: 'posts:composerAtInput' },
             holdWhileLoading: true,
             submitId: 'schedule-submit-btn',
+            canRelease: () => !(this._uploadsInFlight > 0),
         };
     },
 
@@ -3691,10 +3692,16 @@ const PostsPage = {
         return html`<i data-lucide="plus" aria-hidden="true"></i> <span id="post-schedule-submit-label">${label}</span>`;
     },
 
+    /** The open composer's form, or null: Edit's form has the same id, and must never be touched by the composer's block. */
+    composerForm() {
+        const form = document.getElementById('post-schedule-form');
+        return form && !(form.dataset && form.dataset.id) ? form : null;
+    },
+
     /** The block changed (or its slot arrived): the field, the button and the "expected" note agree. Not while Publish now is on. */
     /** Typing in the time field is choosing it: the radio follows at once, the button names what is typed, the note is debounced. */
     composerAtInput(el) {
-        const form = el && el.closest ? el.closest('form') : document.getElementById('post-schedule-form');
+        const form = el && el.closest ? el.closest('form') : this.composerForm();
         const radio = form && form.querySelector ? form.querySelector('input[name="when"][value="at"]') : null;
         if (radio && !radio.checked) radio.checked = true;
         if (form) UI.scheduleChoice.sync(form, this.composerOpts());
@@ -3702,7 +3709,7 @@ const PostsPage = {
     },
 
     composerSync() {
-        const form = document.getElementById('post-schedule-form');
+        const form = this.composerForm();
         if (!form) return;
         UI.scheduleChoice.sync(form, this.composerOpts());
         this.refreshScheduleNote();
@@ -3728,9 +3735,12 @@ const PostsPage = {
         // The composer may have been closed, or another opened, while the answer was on its way.
         if (seq !== this._composerSlotSeq || !this.composer) return;
         this.composer.slot = slot;
-        const form = document.getElementById('post-schedule-form');
+        const form = this.composerForm();
         if (!form) return;
+        // The answer rewrites the field: that is not the person's edit, so a Cancel straight after opening must not ask about it.
+        const wasDirty = UI.isModalDirty();
         UI.scheduleChoice.applySlot(form, this.composerOpts());
+        if (!wasDirty) UI._snapshotGuard(document.getElementById('modal-content'));
         this.refreshScheduleNote();
     },
 
@@ -4289,7 +4299,7 @@ const PostsPage = {
                 <div class="modal-actions">
                     ${this.uploadWaitNote()}
                     ${UI.button({ variant: 'secondary', label: t('common.cancel'), action: 'ui:closeModal' })}
-                    <button type="submit" class="btn btn-primary" id="schedule-submit-btn"${slotOffer ? html.raw(' disabled') : ''}>${this.composerSubmitHtml(null, slotOffer ? null : new Date(Date.now() + 60 * 60 * 1000).toISOString())}</button>
+                    <button type="submit" class="btn btn-primary" id="schedule-submit-btn"${slotOffer ? html.raw(' disabled data-slot-hold="1"') : ''}>${this.composerSubmitHtml(null, slotOffer ? null : new Date(Date.now() + 60 * 60 * 1000).toISOString())}</button>
                 </div>
             </form>
         `);
@@ -4460,6 +4470,9 @@ const PostsPage = {
     showEditModal(id) {
         const post = this.posts.find((p) => p.id === id);
         if (!post) return;
+        // A next-free-time answer still on its way belongs to a composer that is no longer open.
+        this.composer = null;
+        this._composerSlotSeq = (this._composerSlotSeq || 0) + 1;
 
         const defaultTime = UI.zoneInputValue(post.scheduled_time, UI.zone());
         // 'reel' is no longer offered; map legacy rows onto 'video', which
@@ -5133,7 +5146,8 @@ const PostsPage = {
         const btn = form && form.querySelector('button[type="submit"]');
         if (!btn) return;
         const busy = this._uploadsInFlight > 0;
-        btn.disabled = busy;
+        // A hold the scheduling block placed while it reads the next free time stays until that read lands.
+        btn.disabled = busy || !!(btn.dataset && btn.dataset.slotHold);
         // Said beside the button, in the bar, where a phone can read it.
         const note = document.getElementById('post-upload-wait');
         if (note) note.classList.toggle('hidden', !busy);

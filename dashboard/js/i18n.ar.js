@@ -1110,7 +1110,6 @@
     'posts.schedule.unreadable': 'تعذّرت قراءة الموعد. اختر التاريخ والوقت من جديد.',
     'posts.publishNow': 'انشر الآن',
     'posts.publishNowToggle': 'انشر الآن بدل الجدولة',
-    'posts.scheduleBtn': 'جدوِل',
     'posts.scheduledAt': 'مجدول: {when}',
     'posts.publishedOk': 'تم نشر المنشور بنجاح.',
     'posts.scheduledOk': 'تمت جدولة المنشور.',

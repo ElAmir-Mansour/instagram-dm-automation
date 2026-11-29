@@ -971,7 +971,6 @@
     'posts.schedule.unreadable': 'That scheduled time could not be read. Pick a date and time again.',
     'posts.publishNow': 'Publish now',
     'posts.publishNowToggle': 'Publish now instead of scheduling',
-    'posts.scheduleBtn': 'Schedule',
     'posts.scheduledAt': 'Scheduled: {when}',
     'posts.publishedOk': 'Post published successfully.',
     'posts.scheduledOk': 'Post scheduled.',

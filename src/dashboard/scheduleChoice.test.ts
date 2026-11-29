@@ -102,7 +102,7 @@ function block(lang: 'en' | 'ar' = 'en', over: Json = {}): Block {
         };
     }
     const at: Json = { value: over.atValue ?? '', disabled: over.mirror ? false : true };
-    const text = { slot: { textContent: '' }, hint: { textContent: '' }, label: { textContent: '' }, summary: { innerHTML: '' }, claim: { hidden: false }, button: { disabled: false } };
+    const text = { slot: { textContent: '' }, hint: { textContent: '' }, label: { textContent: '' }, summary: { innerHTML: '' }, claim: { hidden: false }, button: { disabled: false, dataset: {} as Record<string, string> } };
     const form: Json = {
         elements: { [over.atName ?? 'at']: at },
         querySelector(sel: string) {
@@ -245,7 +245,7 @@ describe('the Scheduler composer opens on the next free time, and names it (R2-S
         const radios: Record<string, Json> = { slot: radio('slot'), at: radio('at') };
         const at: Json = { value: '', disabled: false, closest: () => form };
         const label: Json = { textContent: '' };
-        const button: Json = { disabled: true };
+        const button: Json = { disabled: true, dataset: { slotHold: '1' } };
         const form: Json = {
             elements: { scheduled_time: at },
             querySelector(sel: string) {
@@ -310,6 +310,53 @@ describe('the Scheduler composer opens on the next free time, and names it (R2-S
         await c.P.handleCreate(fakeForm({ platform: 'instagram', post_type: 'image', caption: 'c', media_url: 'https://cdn.test/a.jpg', scheduled_time: c.at.value }), submitEvent);
         assert.equal(sent[0]!.scheduled_time, SLOT);
         assert.equal(sent[0]!.publish_now, false);
+    });
+
+    it('releases only the hold it placed: a file still uploading keeps the button disabled', async () => {
+        const c = composer(true);
+        c.P.showCreateModal();
+        c.P._uploadsInFlight = 1;
+        await settle();
+        assert.equal(c.button.disabled, true, 'the upload still holds it');
+        assert.equal(c.button.dataset.slotHold, undefined, 'the block let go of its own hold');
+        c.at.value = '2026-12-09T08:00';
+        c.h.UI._actions.posts.composerAtInput({ closest: () => c.form, value: c.at.value });
+        assert.equal(c.button.disabled, true, 'typing a time never re-enables a button something else holds');
+        const quick = composer(true);
+        quick.P.showCreateModal();
+        await settle();
+        assert.equal(quick.button.disabled, false);
+    });
+
+    it('an answer that lands after the composer was closed and Edit opened never touches Edit’s time', async () => {
+        const c = composer(true);
+        c.P.posts = [{ id: 'p1', platform: 'instagram', post_type: 'image', status: 'PENDING', caption: 'c', media_url: 'https://cdn.test/a.jpg', scheduled_time: '2026-12-10T09:00:00.000Z' }];
+        c.P.showCreateModal();
+        c.P.showEditModal('p1');
+        c.form.dataset = { id: 'p1' };
+        c.at.value = '2026-12-10T12:00';
+        await settle();
+        assert.equal(c.at.value, '2026-12-10T12:00', 'the edited post keeps its time');
+        assert.equal(c.label.textContent, '', 'and nothing of the composer is written into it');
+    });
+
+    it('the slot answer rewrites the field without making the composer look edited (Cancel asks nothing)', async () => {
+        const c = composer(true);
+        const snapshots: unknown[] = [];
+        let dirty = false;
+        c.h.UI.isModalDirty = () => dirty;
+        c.h.UI._snapshotGuard = (content: unknown) => { snapshots.push(content); };
+        c.P.showCreateModal();
+        await settle();
+        assert.equal(snapshots.length, 1, 'the baseline is taken again after the answer');
+        const typed = composer(true);
+        typed.h.UI.isModalDirty = () => true;
+        const again: unknown[] = [];
+        typed.h.UI._snapshotGuard = (content: unknown) => { again.push(content); };
+        typed.P.showCreateModal();
+        await settle();
+        assert.equal(again.length, 0, 'never when the person has already edited something');
+        void dirty;
     });
 
     it('without the Studio module: no read, now + 1 h in the workspace zone, and the button still names the time', async () => {

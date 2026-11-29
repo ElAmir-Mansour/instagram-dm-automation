@@ -4295,7 +4295,7 @@ const HelpContent = {
                     body: {
                         ar: [
                             'الاستوديو يكتب لك منشورات كاروسيل من دروسك المصوّرة: يقرأ الدرس، ويكتب الشرائح بأسلوبك، ويختار لقطات من الفيديو، ويجهّز نص إنستجرام ووصف تيك توك، والكلمة المفتاحية، والرسالة الخاصة.',
-                            'ويرسم كل كاروسيل بمقاسين: **إنستجرام 4:5** و**تيك توك 9:16**. ولا ينشر شيئًا دون أن تراجعه وتضغط **جدوِل** بنفسك.',
+                            'ويرسم كل كاروسيل بمقاسين: **إنستجرام 4:5** و**تيك توك 9:16**. ولا ينشر شيئًا دون أن تراجعه وتضغط **جدولة** بنفسك.',
                         ],
                         en: [
                             'The Studio writes carousel posts from your recorded lessons: it reads the lesson, writes the slides in your voice, picks screenshots from the video, and prepares the Instagram caption, the TikTok description, the keyword and the DM.',
@@ -4311,7 +4311,7 @@ const HelpContent = {
                             { ol: [
                                 '**اختر الموضوع:** في **كاروسيل جديد** اختر **من درس** (حتى ثلاثة دروس مفهرسة) أو **من فكرة** تكتبها بجملة أو جملتين.',
                                 '**أنشئ:** اضغط **أنشئ الكاروسيل**. تستغرق الكتابة دقيقة تقريبًا (وقد تصل إلى دقيقتين)، وبعدها يرسم العامل الشرائح. يمكنك مغادرة الصفحة، وتنتظرك المسودّة في **المسودات**.',
-                                '**راجع وجدوِل:** افتح المسودّة، وتحقّق من الشرائح في المعاينة، وعدّل ما تريد، ثم اضغط **احفظ وحدّث المعاينة**. بعدها **إلى الجدولة**، واختر الموعد، واضغط **جدوِل**.',
+                                '**راجع وجدوِل:** افتح المسودّة، وتحقّق من الشرائح في المعاينة، وعدّل ما تريد، ثم اضغط **احفظ وحدّث المعاينة**. بعدها **إلى الجدولة**، واختر الموعد، واضغط **جدولة**.',
                             ] },
                             'التفاصيل في [[create]] و[[studio-schedule]].',
                         ],
@@ -6098,7 +6098,7 @@ const HelpContent = {
                     title: { ar: 'الخطوة 5: النشر', en: 'Step 5: publish' },
                     body: {
                         ar: [
-                            'اضغط **جدولة**، واختر أقرب موعد نشر متاح، أو الآن، أو وقتًا تحدده بتوقيت مساحتك. وهذا ما يُنشر وأين، في مجموعة واحدة. إنستجرام وفيسبوك ويوتيوب وتيك توك تتبع المنصات المحددة في **تنشر الجدولة ملف MP4 على** في إعدادات علامة الإنفوجرافيك:',
+                            'اضغط **جدولة**، واختر **أقرب موعد متاح** أو **الآن** أو **في وقت أختاره…** بتوقيت مساحتك. يذكر النموذج الموعد (اليوم والتاريخ والوقت والمدينة)، ويحمله الزر: «جدولة لموعد …». وهذا ما يُنشر وأين، في مجموعة واحدة. إنستجرام وفيسبوك ويوتيوب وتيك توك تتبع المنصات المحددة في **تنشر الجدولة ملف MP4 على** في إعدادات علامة الإنفوجرافيك:',
                             { dl: [
                                 ['إنستجرام وفيسبوك', 'الفيديو العمودي مع غلافه.'],
                                 ['يوتيوب', 'الفيديو الأفقي مع عنوان يوتيوب ووصفه إن زادت المدة على 3 دقائق، وإلا فالفيديو العمودي بصيغة Shorts.'],
@@ -6110,7 +6110,7 @@ const HelpContent = {
                             { note: 'تُسجَّل الجدولة على الملفات كما هي لحظة الضغط. إن عدّلت بعدها فجهّز فيديو جديدًا قبل الجدولة التالية.' },
                         ],
                         en: [
-                            'Press **Schedule** and choose the next free slot, now, or a time you pick in your workspace’s time zone. This is what is posted, and where, as one group. Instagram, Facebook, YouTube and TikTok follow the platforms set under **Schedule posts the MP4 to** in the Infographics brand settings:',
+                            'Press **Schedule** and choose **Next free time**, **Now** or **At a time…**, in your workspace’s time zone. The form names the time (day, date, time and city) and the button carries it: “Schedule for …”. This is what is posted, and where, as one group. Instagram, Facebook, YouTube and TikTok follow the platforms set under **Schedule posts the MP4 to** in the Infographics brand settings:',
                             { dl: [
                                 ['Instagram and Facebook', 'The vertical video with its cover.'],
                                 ['YouTube', 'The horizontal video with the YouTube title and description when it runs longer than 3 minutes, otherwise the vertical video as a Short.'],
