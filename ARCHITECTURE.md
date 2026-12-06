@@ -217,7 +217,7 @@ The history is worth keeping, because both mistakes in it came from reading a co
   1 on 2026-09-22, and verified by measurement rather than by the dyno count: three probe jobs inserted straight into the queue
   were claimed after 15 s, 26 s and 61 s, the spread a 60 s poll gives.
 
-The worker is the caller that makes a minute-accurate schedule honest, so the dashboard's `PostsPage.FREQUENT_SWEEP` is tied to
+The worker is the caller that keeps a schedule within minutes honest, so the dashboard's `PostsPage.FREQUENT_SWEEP` is tied to
 it: scale the worker to zero and that flag must go back to `false` (`heroku-worker/README.md`). The daily Vercel cron remains the
 backstop, so the worst case is bounded at 24 h, which was always the point of the queue. FLOWS §3.2 has the routes, the guard
 and the response shape.
