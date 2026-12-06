@@ -5,8 +5,8 @@ One file, `worker.mjs`, with no dependencies (Node 22, native `fetch`). It runs 
 
 | Loop | Calls | Every | Why |
 |---|---|---|---|
-| drain | `GET /api/jobs/drain` | 60 s after the last one finished (`POLL_INTERVAL_MS`) | processes queued comment/DM jobs, publishes due posts, and runs the drain's sweeps (ads guard and rules, the Monteur, …) |
-| draft sweep | `POST /api/onboarding/drafts/sweep` | 60 s after the last one finished (`DRAFT_SWEEP_INTERVAL_MS`) | advances tenant profile drafts nobody is working on. **Nothing else calls this route**: scale the worker to zero and it stops |
+| drain | `GET /api/jobs/drain` | 240 s after the last one finished (`POLL_INTERVAL_MS`) | processes queued comment/DM jobs, publishes due posts, and runs the drain's sweeps (ads guard and rules, the Monteur, …) |
+| draft sweep | `POST /api/onboarding/drafts/sweep` | 15 minutes after the last one finished (`DRAFT_SWEEP_INTERVAL_MS`) | advances tenant profile drafts nobody is working on. **Nothing else calls this route**: scale the worker to zero and it stops |
 
 Both send `Authorization: Bearer $CRON_SECRET` and wait up to 290 s (`REQUEST_TIMEOUT_MS`), just under Vercel's 300 s limit.
 It never touches the database and needs no Meta or AI credentials. Why it exists, and the other drain callers (the webhook

@@ -34,7 +34,7 @@ a function or constant, with a line only where the line itself is the point.
   tenants, everything           `media-private`               Groq, Meta, Baseten, Custom) · Cloudflare Workers AI (pictures)
                                                               · Telegram, Resend (alerts) · Groq/OpenAI (voice)
 
-  Callers of /api/jobs/drain: the Heroku worker (every ~60 s) · GitHub Actions (every few hours) · Vercel cron (daily)
+  Callers of /api/jobs/drain: the Heroku worker (every ~4 min) · GitHub Actions (every few hours) · Vercel cron (daily)
 
   The Mac render worker (repo aicourse-studio, launchd on the owner's Mac): claims `studio_jobs` over HTTPS
   (/api/studio/worker/*) → Remotion + ffmpeg renders, whisper.cpp, and the Claude CLI on the owner's plan (the "Mac brain")
@@ -203,7 +203,7 @@ Four callers, all safe to overlap because both claims are atomic (`jobs` by its 
 | Caller | Interval | State |
 |---|---|---|
 | The webhook, after its 200 (`drainInline`, jobs only) | every delivery | on |
-| **The Heroku worker** (`heroku-worker/worker.mjs`, ~$7/month), `GET /api/jobs/drain` and the onboarding drafts sweep | every ~60 s | **running**: both routes appear every ~62 s in Vercel's logs |
+| **The Heroku worker** (`heroku-worker/worker.mjs`, ~$7/month), `GET /api/jobs/drain` and the onboarding drafts sweep | the drain every 240 s (since 2026-12-06), the drafts sweep every 15 min | **running**: `worker.started` logged `poll_interval_ms: 240000` on 2026-12-06 |
 | GitHub Actions (`.github/workflows/drain.yml`, free) | asked for `*/5`, delivered every 2–4.5 h | green on schedule |
 | Vercel cron (`vercel.json` → `/api/cron/publish`, Hobby plan) | once a day, 00:00 UTC | on; also the daily maintenance |
 
@@ -226,7 +226,7 @@ and the response shape.
 
 The once-daily cron made `scheduled_time` day-granular despite the UI offering minutes: a genuine product lie, until the
 drain route started calling `publishDuePosts()` too and the Heroku worker began calling the drain every minute. With the worker
-on, a due post goes out within about a minute.
+on, a due post goes out within a few minutes (the worker calls every 4 minutes since 2026-12-06).
 
 That fixed the symptom without the structural change this section proposed: a scheduled post is still a row the sweep finds,
 not a `publish.post` job with `run_after = scheduled_time`. `publishDuePosts` (`src/routes/api.ts`) has its own atomic claim,

@@ -1951,7 +1951,7 @@ const HelpContent = {
                             { ul: [
                                 'اختر **موعد النشر** بتوقيت مساحة العمل (المذكور بجانب الحقل)، واضغط زر الجدولة، وهو يذكر الموعد: «جدولة لموعد …». وإن كانت مساحتك تضم الاستوديو فتفتح النافذة على **أقرب موعد متاح**، أو اختر **في وقت أختاره…**.',
                                 'أو فعّل **انشر الآن بدل الجدولة** فيُنشر الآن.',
-                                'يفحص المُجدوِل المنشورات المستحقة كل دقيقة، فيُنشر المنشور خلال دقائق من موعده، وتحت كل منشور ترى متى يُتوقع نشره.',
+                                'يفحص المُجدوِل المنشورات المستحقة كل أربع دقائق، فيُنشر المنشور خلال دقائق من موعده، وتحت كل منشور ترى متى يُتوقع نشره.',
                                 'ولو توقف الفحص المتكرر لأي سبب، يعود المُجدوِل إلى تشغيل واحد في اليوم الساعة 00:00 بتوقيت UTC (3 فجرًا بتوقيت الرياض)، وعندها يُحسب اليوم لا الدقيقة.',
                                 'يمكنك تعديل المنشور أو حذفه ما دام **بالانتظار**.',
                             ] },
@@ -1960,7 +1960,7 @@ const HelpContent = {
                             { ul: [
                                 'Pick the **Publish time**, in your workspace’s time zone (named beside the field), and press the schedule button, which names the time: “Schedule for …”. If your workspace has Studio, the window opens on the **Next free time**; or choose **At a time…**.',
                                 'Or tick **Publish now instead of scheduling** and it goes out now.',
-                                'The scheduler checks for due posts every minute, so a post goes out within minutes of its time, and each card tells you when it expects to publish.',
+                                'The scheduler checks for due posts every four minutes, so a post goes out within minutes of its time, and each card tells you when it expects to publish.',
                                 'If that frequent check ever stops, the scheduler falls back to one run a day at 00:00 UTC (3am in Riyadh), and then the date is what counts, not the minute.',
                                 'You can edit or delete a post while it is **Pending**.',
                             ] },
@@ -6715,7 +6715,7 @@ const HelpContent = {
                     title: { ar: 'انسخ ملفاتك القديمة إلى R2', en: 'Copy your existing files to R2' },
                     body: {
                         ar: [
-                            'زر **انسخ الملفات الموجودة إلى R2** يطلب من التطبيق أن ينقل ملفات Supabase إلى R2 في الخلفية، بضعة ملفات كل دقيقة. كل ملف يُنسخ ويُتحقق من حجمه ثم يتحول رابطه إلى R2، وتبقى نسخة Supabase كما هي.',
+                            'زر **انسخ الملفات الموجودة إلى R2** يطلب من التطبيق أن ينقل ملفات Supabase إلى R2 في الخلفية، دفعة كل بضع دقائق. كل ملف يُنسخ ويُتحقق من حجمه ثم يتحول رابطه إلى R2، وتبقى نسخة Supabase كما هي.',
                             { ul: [
                                 'البطاقة تعرض «N من M ملف في R2» وآخر سبب أوقف النسخ.',
                                 'إذا رفض Supabase تسليم الملفات (مثلًا لأن حد التنزيل انتهى) ينتظر النسخ ويعيد المحاولة وحده، ولا يتغير شيء.',
@@ -6723,7 +6723,7 @@ const HelpContent = {
                             ] },
                         ],
                         en: [
-                            'The **Copy existing files to R2** button asks the app to move the Supabase files to R2 in the background, a few every minute. Each file is copied, its size is checked, and then its link switches to R2, while the Supabase copy stays as it is.',
+                            'The **Copy existing files to R2** button asks the app to move the Supabase files to R2 in the background, a batch every few minutes. Each file is copied, its size is checked, and then its link switches to R2, while the Supabase copy stays as it is.',
                             { ul: [
                                 'The card shows “N of M files are in R2” and the last reason the copy stopped.',
                                 'If Supabase refuses to hand the files over (for example because its download limit ran out), the copy waits and tries again by itself, and nothing changes.',
