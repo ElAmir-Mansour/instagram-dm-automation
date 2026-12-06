@@ -66,7 +66,7 @@ From 2026-09-21 to 2026-10-25 the app went from about 550 tests and migration v1
 entries). The decisions that changed the shape of the system, each with its record in §8:
 
 - **The inline drain runs under `waitUntil`** (ADR-9), so a DM is answered in seconds, not minutes.
-- **The queue is drained every minute** by the Heroku worker, and GitHub's schedule finally runs (§2.3).
+- **The queue is drained every 4 minutes** by the Heroku worker (since 2026-12-06), and GitHub's schedule finally runs (§2.3).
 - **Media moved to Supabase Storage** behind the `MediaStore` seam (ADR-3, amended), with a private bucket for customers' files.
 - **Claude on the owner's Mac is the owner's only** (ADR-10); every other tenant's AI work goes through **the providers layer**
   on its own keys (ADR-11).

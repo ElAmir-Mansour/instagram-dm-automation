@@ -14,13 +14,13 @@ itself, `.github/workflows/drain.yml`, Vercel's daily cron), are in the header o
 
 ## Is it on?
 
-On 2026-10-25 it was: Vercel's logs showed `GET /api/jobs/drain` and the draft sweep once a minute. To check:
+On 2026-12-06 it was: `worker.started` logged `poll_interval_ms: 240000`, and the drain came every 4 minutes. To check:
 
 ```bash
 heroku ps -a autoreply-pro-worker            # needs `heroku login`; "worker.1: up" means on
 ```
 
-or look for `/api/jobs/drain` once a minute in the Vercel logs.
+or look for `/api/jobs/drain` every ~4 minutes in the Vercel logs.
 
 ## On and off
 
@@ -39,8 +39,8 @@ Tenants screen asks for them.
 |---|---|---|---|
 | `CRON_SECRET` | yes | none: the worker exits | must equal the app's (Vercel) and the GitHub repository secret; a rotation changes all three |
 | `DRAIN_BASE_URL` | no | `https://msg-response-auto.vercel.app` | the app's address (note: `drain.yml` calls its own variable `BASE_URL`) |
-| `POLL_INTERVAL_MS` | no | `60000` | pause between drains |
-| `DRAFT_SWEEP_INTERVAL_MS` | no | `60000` | pause between draft sweeps |
+| `POLL_INTERVAL_MS` | no | `240000` | pause between drains |
+| `DRAFT_SWEEP_INTERVAL_MS` | no | `900000` | pause between draft sweeps |
 | `REQUEST_TIMEOUT_MS` | no | `290000` | how long one call may take |
 
 ## Logs

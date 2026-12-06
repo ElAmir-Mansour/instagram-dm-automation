@@ -751,7 +751,7 @@ export async function syncInsights(creatorId: string, range: 'today' | '28d', op
 /**
  * The owner asked for fresh numbers. At most one refresh per 15 minutes, counted from the last today-sync or the last request: within
  * that, `{ queued: false, retryAt }`. Otherwise the request is recorded and the next drain run reads today's results ahead of the 4 h
- * schedule; `notBefore` is when that can happen (now: the drain runs every minute).
+ * schedule; `notBefore` is when that can happen (now: the drain runs every 4 minutes).
  */
 export async function requestTodaySync(creatorId: string, now: Date = new Date()): Promise<{ queued: true; notBefore: string } | { queued: false; retryAt: string }> {
     const state = await readSyncState(creatorId);

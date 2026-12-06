@@ -5,7 +5,7 @@
  * Profile of them. That takes minutes, a Vercel function can end at any time, and the person waiting is looking at a wizard. So the
  * draft is a ROW with a lease, not a job in the shared queue (whose inline drain runs after the response, where the function is
  * frozen, and would hold comment replies back behind a two-minute job). Anything may move it forward: the admin's create, the
- * wizard's poll, or the backstop sweep a worker calls every minute. They cannot step on each other: the lease is one UPDATE.
+ * wizard's poll, or the backstop sweep a worker calls every 15 minutes. They cannot step on each other: the lease is one UPDATE.
  *
  *   `startDraft`    makes the row (or returns the one that already answers these inputs, or says the day's limit is spent)
  *   `advanceDraft`  claims the lease and takes steps until the draft is finished, has to wait, or the deadline is near
@@ -519,7 +519,7 @@ export interface SweepResult {
 /**
  * The drafts nobody is working on (not held, not in back-off), oldest first, up to `SWEEP_BATCH`; `SWEEP_PARALLEL` at a time, each
  * given what is left of the sweep's 280 s (never more than a draft's own 270). A draft the sweep cannot start before then is left for
- * the next call, which a worker makes about every minute. It is the backstop and not the main road: the admin's create and the
+ * the next call, which a worker makes every 15 minutes. It is the backstop and not the main road: the admin's create and the
  * wizard's poll move drafts on first, and this finds the ones whose invocation was lost, whose back-off is over, or that nobody opened.
  */
 export async function sweepDrafts(options: SweepOptions = {}): Promise<SweepResult> {
