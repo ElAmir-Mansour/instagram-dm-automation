@@ -109,7 +109,7 @@ The maintainers also keep local notes and specs outside this public repository.
 | What calls the app | What it calls | How often |
 |---|---|---|
 | GitHub Actions, `.github/workflows/drain.yml` | `GET /api/jobs/drain` | Scheduled `*/5`, but GitHub starts it only every few hours |
-| A small poller, `heroku-worker/` (a Heroku worker process) | `GET /api/jobs/drain`, and `POST /api/onboarding/drafts/sweep` for profile drafts | Every 60 seconds, in two loops |
+| A small poller, `heroku-worker/` (a Heroku worker process) | `GET /api/jobs/drain`, and `POST /api/onboarding/drafts/sweep` for profile drafts | Every 4 minutes for the drain and 15 minutes for the draft sweep, in two loops |
 | Vercel cron, `vercel.json` | `GET /api/cron/publish`: stale claims, retention, drain, publish, daily health checks and syncs | Daily at 00:00 UTC |
 | The Mac worker | `POST /api/studio/worker/claim` | It polls for Studio jobs. Jobs wait while the Mac is off |
 

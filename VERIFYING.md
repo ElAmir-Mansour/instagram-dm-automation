@@ -196,7 +196,7 @@ Healthy result — two warnings from step 1 have flipped:
 
 If `queue` now reports jobs `pending` with an age over 15 minutes, the inline drain is not
 keeping up and the scheduled drain has not caught them either. Three things call
-`GET /api/jobs/drain` (RUNBOOK §5.1). The Heroku worker polls it every 60 s and is **running**
+`GET /api/jobs/drain` (RUNBOOK §5.1). The Heroku worker polls it every 240 s and is **running**
 (`worker=1`; check with `heroku ps -a autoreply-pro-worker`, details in
 [`heroku-worker/README.md`](heroku-worker/README.md)). `.github/workflows/drain.yml` asks for
 `*/5` and is delivered every 2 to 5 hours: check it with

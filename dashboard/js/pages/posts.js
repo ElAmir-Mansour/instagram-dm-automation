@@ -3787,8 +3787,8 @@ const PostsPage = {
      *      literally `schedule` (not `workflow_dispatch` — a manual run proves
      *      only that someone pressed the button).
      *   2. `heroku ps:scale worker=1 -a autoreply-pro-worker` has been run; the
-     *      dyno polls the same endpoint every 60s. It is at 0 today. Confirm
-     *      with `heroku ps -a autoreply-pro-worker`.
+     *      dyno polls the same endpoint every `POLL_INTERVAL_MS` (240 s since
+     *      2026-12-06), on since 2026-09-22: `heroku ps -a autoreply-pro-worker`.
      *
      * Either one makes the frequent figure correct. Then this is a one-line
      * change: set it to `true`. `publishWindow()` and the copy already carry
@@ -3799,18 +3799,18 @@ const PostsPage = {
     /**
      * The tail on a frequent sweep, used only when `FREQUENT_SWEEP` is true.
      *
-     * 5 minutes, and the figure is measured rather than quoted. The sweep that
-     * actually runs is the Heroku worker (`heroku-worker/worker.mjs`), which
-     * polls `GET /api/jobs/drain` — the endpoint that calls `publishDuePosts()`
-     * — on a fixed 60s interval. Three probe jobs inserted straight into the
-     * queue on 2026-09-22 were claimed after 15s, 26s and 61s: exactly the 0-60s
-     * spread a 60s poll produces depending on where the insert lands in the
-     * cycle.
+     * 10 minutes, worked out from the sweep that runs: the Heroku worker
+     * (`heroku-worker/worker.mjs`) polls `GET /api/jobs/drain` — the endpoint
+     * that calls `publishDuePosts()` — every `POLL_INTERVAL_MS`, 240 s since
+     * 2026-12-06 (120 s from 2026-11-08, 60 s before), slowed to save Vercel
+     * Hobby's Active CPU. Probe jobs on 2026-09-22, under the 60 s poll, were
+     * claimed after 15s, 26s and 61s: a fixed poll costs 0 to one interval,
+     * depending on where the insert lands in the cycle.
      *
-     * So the poll costs at most ~60s, and publishing itself costs up to ~75s
-     * more when Instagram has to process a video container
-     * (`instagram.ts` polls the container). ~2.5 minutes is the realistic worst
-     * case; 5 minutes is double that, which is the right side to be wrong on.
+     * So the poll costs up to ~4 minutes. A reel Instagram is still processing
+     * after the 25 s container budget (`instagram.ts`) is held and goes out on
+     * the NEXT sweep, ~4 minutes more: ~8.5 minutes is the worst case, and 10
+     * covers it. Move this whenever `POLL_INTERVAL_MS` moves.
      *
      * NOT 15 minutes any more. That number was the slow end of GitHub Actions'
      * "every ~5-15 minutes", and GitHub is not what runs this — its scheduled
@@ -3818,7 +3818,7 @@ const PostsPage = {
      * (`heroku ps:scale worker=0`), `FREQUENT_SWEEP` goes back to false; the
      * daily cron is the only other caller.
      */
-    FREQUENT_SWEEP_LAG_MS: 5 * 60 * 1000,
+    FREQUENT_SWEEP_LAG_MS: 10 * 60 * 1000,
 
     /** The tail as whole minutes, for the copy. Single source of truth with the constant above. */
     sweepLagMinutes() {

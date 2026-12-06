@@ -531,7 +531,7 @@ Three things call `GET /api/jobs/drain`, and all three are live:
 
 | Caller | Interval | State |
 |---|---|---|
-| `heroku-worker/worker.mjs` (Heroku app `autoreply-pro-worker`) | 60 s after the last call finished | **running** (`worker=1`, about $7 a month). On 2026-10-25 the Vercel logs showed `GET /api/jobs/drain` once a minute |
+| `heroku-worker/worker.mjs` (Heroku app `autoreply-pro-worker`) | 240 s after the last call finished (`POLL_INTERVAL_MS`, since 2026-12-06) | **running** (`worker=1`, about $7 a month). On 2026-12-06 its log showed `worker.started` with `poll_interval_ms: 240000` |
 | `.github/workflows/drain.yml` | written as `*/5`; GitHub delivers it every 2 to 5 hours, see below | **active**, free |
 | Vercel cron → `GET /api/cron/publish`, which calls `drainWorker()` (`src/routes/api.ts:1084`) | once daily, 00:00 UTC | **active**, the backstop |
 
@@ -572,7 +572,7 @@ scheduled workflows and does not guarantee them. The comment at the top of
 the backstop. Counted with `gh run list --workflow=drain.yml --limit 30` on 2026-10-25: 25
 scheduled runs since 2026-10-22, every one green, about 2 to 5 hours apart (the other five rows
 were manual `workflow_dispatch` runs). Read it as "a few times a day". That is why the Heroku
-worker, and not the workflow, is what answers "every minute". FLOWS.md §3.2 lays the four callers
+worker, and not the workflow, is what answers "every few minutes". FLOWS.md §3.2 lays the four callers
 side by side.
 
 To drain by hand:
@@ -961,7 +961,7 @@ answer in code** and keeps it as a draft. **Nothing is applied until a person ap
   reading the sources and kept what code found (colours, logo candidates, links); the wizard continues by hand. Add a key, then start a new
   draft (`POST …/draft`, five new drafts a tenant a day).
 - **Stuck in `queued` / `drafting`:** something has to move it. The wizard's poll does, and so does `POST /api/onboarding/drafts/sweep`, which the
-  Heroku worker calls about every minute (it is the only caller, §5.1; its second loop, `DRAFT_SWEEP_INTERVAL_MS`). With the
+  Heroku worker calls about every 15 minutes (it is the only caller, §5.1; its second loop, `DRAFT_SWEEP_INTERVAL_MS`). With the
   worker off and nobody on the wizard, a draft waits; after 30 minutes whoever touches it first ends it as `expired`. The sweep is guarded like the
   drain (Bearer `CRON_SECRET`). Redeploy the worker after pulling this: an old worker has no second loop.
 - **`failed`, `no_source`:** nothing could be read: check `sources_status` (a private or personal Instagram account is `not_readable`, a site that

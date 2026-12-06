@@ -362,7 +362,7 @@ describe('PostsPage.publishWindow — when a scheduled post actually goes out', 
         return { Posts: P };
     };
 
-    it('is in the FREQUENT regime, because a 60s worker is now measurably running', () => {
+    it('is in the FREQUENT regime, because the Heroku worker is measurably running', () => {
         // The load-bearing assertion in this file, and it has been both values.
         //
         // `publishDuePosts()` has two callers: `GET /api/jobs/drain` and the
@@ -371,7 +371,7 @@ describe('PostsPage.publishWindow — when a scheduled post actually goes out', 
         // single successful run — so this was `false`, and it was correct.
         //
         // On 2026-09-22 the Heroku worker was scaled to 1. It polls
-        // `/api/jobs/drain` every 60s, which is the caller that sweeps posts.
+        // `/api/jobs/drain` (every 240 s since 2026-12-06), the caller that sweeps posts.
         // Proven, not assumed: three probe jobs inserted directly into the
         // queue were claimed after 15s, 26s and 61s — the 0-60s spread a 60s
         // poll produces depending on where the insert lands in its cycle.
@@ -380,7 +380,7 @@ describe('PostsPage.publishWindow — when a scheduled post actually goes out', 
         // earlier mistake was flipping this to `true` from FLOWS.md describing
         // the INTENT; measure the sweep, do not read about it.
         assert.equal(Posts.FREQUENT_SWEEP, true);
-        assert.equal(Posts.FREQUENT_SWEEP_LAG_MS, 5 * 60 * 1000);
+        assert.equal(Posts.FREQUENT_SWEEP_LAG_MS, 10 * 60 * 1000);
     });
 
     it('a future time publishes at the next 00:00 UTC, not at that time', () => {
@@ -430,7 +430,7 @@ describe('PostsPage.publishWindow — when a scheduled post actually goes out', 
         assert.ok(win);
         assert.equal(win.frequent, true);
         assert.equal(win.from.toISOString(), '2026-09-22T14:35:00.000Z');
-        assert.equal(win.until.getTime() - win.from.getTime(), 5 * 60 * 1000);
+        assert.equal(win.until.getTime() - win.from.getTime(), 10 * 60 * 1000);
 
         // Fallback regime: the same input, the same function, a different claim.
         P.FREQUENT_SWEEP = false;

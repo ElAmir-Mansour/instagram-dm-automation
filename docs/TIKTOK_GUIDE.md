@@ -774,7 +774,7 @@ a video caption is cut with a plain `slice`, which can split one that sits exact
 
 **The 40-second stagger only works if the drain runs often.** Rows are due 40 s apart, but they
 go out when a drain runs, and one drain publishes everything already due back to back
-(`publishDuePosts`, `src/routes/api.ts:978-1024`). With the Heroku worker on (it polls every 60 s)
+(`publishDuePosts`, `src/routes/api.ts:978-1024`). With the Heroku worker on (it polls every 240 s)
 that is one or two posts a minute; after an hours-long gap in the GitHub schedule it can be the
 whole batch at once, and a seventh photo post inside one minute fails with `rate_limit_exceeded`.
 Press **Publish now** on those a minute later. Which drainers are running: RUNBOOK §5.1.

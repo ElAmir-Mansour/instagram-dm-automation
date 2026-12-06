@@ -26,9 +26,9 @@
 
 const BASE_URL = process.env.DRAIN_BASE_URL || 'https://msg-response-auto.vercel.app';
 const CRON_SECRET = process.env.CRON_SECRET;
-// 2 minutes, not 1 (2026-11-08): every call costs Vercel Active CPU, and the Hobby plan includes 4 h a month. A webhook already
-// drains its own jobs inline, so this only sets how late a scheduled post can go out.
-const POLL_INTERVAL_MS = Number(process.env.POLL_INTERVAL_MS) || 120_000;
+// 4 minutes (2026-12-06; 2 from 2026-11-08, 1 before): every call costs Vercel Active CPU, and the Hobby plan includes 4 h a month. A
+// webhook already drains its own jobs inline, so this only sets how late a scheduled post can go out. Keep it under /health's 300 s.
+const POLL_INTERVAL_MS = Number(process.env.POLL_INTERVAL_MS) || 240_000;
 // Just under Vercel's 300 s function limit. The drain now ends with the Monteur's pick sweep
 // (MONTEUR.md §6), two Gemini calls for one video, so a drain can take minutes: aborting at 20 s
 // logged every such run as a failure while the work finished anyway. The polls stay sequential,

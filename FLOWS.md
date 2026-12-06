@@ -1396,7 +1396,7 @@ Nothing in-process publishes on a timer. Four callers drain the job queue, and t
 
 | | Heroku worker | GitHub Actions | Vercel cron | The webhook |
 |---|---|---|---|---|
-| declared | `heroku-worker/worker.mjs:29`: 60 s after the last call ended | `.github/workflows/drain.yml:34`, `cron: '*/5 * * * *'` | `vercel.json` `crons`, `"0 0 * * *"` | every delivery (§1.4) |
+| declared | `heroku-worker/worker.mjs:29`: 240 s after the last call ended (`POLL_INTERVAL_MS`, since 2026-12-06) | `.github/workflows/drain.yml:34`, `cron: '*/5 * * * *'` | `vercel.json` `crons`, `"0 0 * * *"` | every delivery (§1.4) |
 | actually runs | about every 62 s (Vercel's logs) | every 2–4.5 h: GitHub throttles schedules | once a day, 00:00 UTC (a Hobby-plan limit) | after its 200, under `waitUntil` (§1.5) |
 | calls | `GET /api/jobs/drain` (**`src/routes/api.ts:385`**) | the same route, with `curl` | `GET /api/cron/publish` (**`src/routes/api.ts:1035`**) | `drainInline()` (**`src/jobs/drain.ts:38`**), in-process |
 | auth | `Authorization: Bearer $CRON_SECRET` | the same (**`drain.yml:66`**) | the same header, injected by Vercel | none |
@@ -3608,7 +3608,7 @@ queued ─claim→ fetching ─sources saved→ drafting ─answers checked→ r
    takes up to 10 due drafts (`SELECT_DUE_SQL`: active, not held, not in back-off, oldest first), three at a time, each given what is left of
    280 s, and skips what it has no time for. It is **not part of the drain**: a draft takes minutes, and the drain's call is already shared by the
    queue (45 s), the publishes and the sweeps, so the next drain would wait on a model.
-3. **`heroku-worker/worker.mjs`** has a second loop (`sweepLoop`, **`heroku-worker/worker.mjs:119`**) calling it about every 60 s, independent of the drain's: neither
+3. **`heroku-worker/worker.mjs`** has a second loop (`sweepLoop`, **`heroku-worker/worker.mjs:119`**) calling it about every 15 minutes, independent of the drain's: neither
    waits for the other, and a hung sweep (a model call takes minutes) cannot hold the queue back. It logs only a sweep that found something.
    If the worker is scaled to 0, nothing but a wizard or the operator moves a draft, and nothing ends one that nobody opens.
 
@@ -4157,7 +4157,7 @@ its own ad account and its own payment method; Meta bills the client, never the 
 The owner's standing conditions (`src/services/ads/rulesEval.ts` pure, `rules.ts` the pass, `rulesWiring.ts` the reach into the rest,
 `rulesStore.ts` the tables; routes `src/routes/adsRules.ts`; screen `#/ads_rules`). **Our own evaluator, not Meta's `adrules_library`**:
 Meta's rules cannot ask for approval, cannot see our monthly cap or alerts, and its `CHANGE_BUDGET` would bypass the money rule and the
-4-budget-changes-an-hour accounting (research R14). The cost: a rule runs only when our drain does, which is every minute; the cap guard
+4-budget-changes-an-hour accounting (research R14). The cost: a rule runs only when our drain does, which is every 4 minutes; the cap guard
 (§11.1) stays the hard safety net either way.
 
 1. **Save = approve.** `POST /api/ads/rules` (owner) → `parseRuleSpec` (**`rulesEval.ts:73`**: ≤ 5 conditions over spend, results, cost
