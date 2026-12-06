@@ -547,7 +547,7 @@ Check the worker first, because it is what keeps the interval short:
 heroku ps -a autoreply-pro-worker     # "worker.1: up" means on; needs `heroku login`
 ```
 
-or look for `/api/jobs/drain` once a minute in the Vercel logs. If it is off and should not be:
+or look for `/api/jobs/drain` every ~4 minutes in the Vercel logs. If it is off and should not be:
 `heroku ps:scale worker=1 -a autoreply-pro-worker`. If you switch it off on purpose, also set
 `FREQUENT_SWEEP` to `false` in `dashboard/js/pages/posts.js`, or the Posts screen promises minutes
 that the daily cron cannot keep.
@@ -2016,7 +2016,7 @@ Then look for these, most likely first:
 
 | Cause | You see | Do |
 |---|---|---|
-| The invocation was frozen after the 200 | a median near 70 s, and `runtime.wait_until_unavailable` (warn) in the logs: the platform gave the request no `waitUntil` (`src/webhook/ack.ts`, `src/utils/waitUntil.ts`) | the next drain finishes the job. The Heroku worker drains every minute (§5.1); a `running` row left behind is freed after 300 s (§5.3) |
+| The invocation was frozen after the 200 | a median near 70 s, and `runtime.wait_until_unavailable` (warn) in the logs: the platform gave the request no `waitUntil` (`src/webhook/ack.ts`, `src/utils/waitUntil.ts`) | the next drain finishes the job. The Heroku worker drains every 4 minutes (§5.1); a `running` row left behind is freed after 300 s (§5.3) |
 | No drain is running | `pending` jobs with an old `run_after`; the `queue` warning of `diagnose.mjs` above 15 minutes | §5.1 |
 | The send quota | `dm.quota_exhausted` with `source: 'dm'`; the job's `last_error` reads *Send quota exhausted (creator: N/L).* or `(app: …)` | the job retries after about 30 s, 2 m and 8 m, and on the last attempt is concluded with no reply (§2.4). The ceilings are 180 an hour per tenant and 1,000 for the whole app |
 | The model is slow or failing | `job.retrying` with the model's error; `dm.pipeline_failed`; with the *AI providers* engine, `dm.engine_fallback` (it answered once with Gemini instead) | 16.2 |

@@ -66,7 +66,7 @@ From 2026-09-21 to 2026-10-25 the app went from about 550 tests and migration v1
 entries). The decisions that changed the shape of the system, each with its record in §8:
 
 - **The inline drain runs under `waitUntil`** (ADR-9), so a DM is answered in seconds, not minutes.
-- **The queue is drained every minute** by the Heroku worker, and GitHub's schedule finally runs (§2.3).
+- **The queue is drained every 4 minutes** by the Heroku worker (since 2026-12-06), and GitHub's schedule finally runs (§2.3).
 - **Media moved to Supabase Storage** behind the `MediaStore` seam (ADR-3, amended), with a private bucket for customers' files.
 - **Claude on the owner's Mac is the owner's only** (ADR-10); every other tenant's AI work goes through **the providers layer**
   on its own keys (ADR-11).
@@ -217,7 +217,7 @@ The history is worth keeping, because both mistakes in it came from reading a co
   1 on 2026-09-22, and verified by measurement rather than by the dyno count: three probe jobs inserted straight into the queue
   were claimed after 15 s, 26 s and 61 s, the spread a 60 s poll gives.
 
-The worker is the caller that makes a minute-accurate schedule honest, so the dashboard's `PostsPage.FREQUENT_SWEEP` is tied to
+The worker is the caller that keeps a schedule within minutes honest, so the dashboard's `PostsPage.FREQUENT_SWEEP` is tied to
 it: scale the worker to zero and that flag must go back to `false` (`heroku-worker/README.md`). The daily Vercel cron remains the
 backstop, so the worst case is bounded at 24 h, which was always the point of the queue. FLOWS §3.2 has the routes, the guard
 and the response shape.
