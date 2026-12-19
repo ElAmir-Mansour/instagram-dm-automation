@@ -201,7 +201,8 @@ keeping up and the scheduled drain has not caught them either. Three things call
 [`heroku-worker/README.md`](heroku-worker/README.md)). `.github/workflows/drain.yml` asks for
 `*/5` and is delivered every 2 to 5 hours: check it with
 `gh run list --workflow=drain.yml --limit 5` — a run that fails in under 10 seconds means
-`CRON_SECRET` is missing or wrong, and a gap of hours between runs is GitHub throttling, not a
+`CRON_SECRET` is missing or wrong, one that passes in seconds with a notice means the repository
+variable `BASE_URL` is not set, and a gap of hours between runs is GitHub throttling, not a
 fault. The Vercel cron runs **once daily** as the backstop (Hobby-plan limit). If jobs still pile
 up while the worker is running, that is a real finding and not a scheduling gap.
 

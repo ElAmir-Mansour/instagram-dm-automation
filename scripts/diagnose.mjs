@@ -8,9 +8,9 @@
  * unauthorised probe. It never sends a DM, never publishes a post, never writes a row, and
  * never prints a token, password or connection string.
  *
- *   node scripts/diagnose.mjs                    full run against production
+ *   node scripts/diagnose.mjs                    full run against PUBLIC_BASE_URL, read from the .env
  *   node scripts/diagnose.mjs --env ../.env      explicit .env (worktrees have none)
- *   node scripts/diagnose.mjs --url https://…    a different deployment
+ *   node scripts/diagnose.mjs --url https://…    the deployment to check, over PUBLIC_BASE_URL
  *   node scripts/diagnose.mjs --since 2026-09-21T11:00:00Z
  *                                                what counts as "since the deploy"
  *   node scripts/diagnose.mjs --probe-signature  also prove webhook HMAC end-to-end (see below)
@@ -20,7 +20,7 @@
  *   0  everything checked is healthy
  *   1  warnings only (degraded, or unproven and worth a look)
  *   2  at least one critical finding
- *   3  the diagnostics themselves could not run (no DATABASE_URL, read-only guard failed)
+ *   3  the diagnostics themselves could not run (no DATABASE_URL, no deployment URL, read-only guard failed)
  *
  * WHY EACH CHECK EXISTS: this app's failure modes are specifically invisible. A comment that
  * matches no campaign writes no row at all, and a webhook signature rejection happens before
@@ -35,7 +35,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
     color, decryptSecret, describeDbTarget, fingerprint, fmtAge, fmtBytes, fmtTime,
-    connectReadOnly, isEncrypted, loadEnv, parseArgs, probeHeaders, safeQuery,
+    connectReadOnly, deploymentUrl, isEncrypted, loadEnv, parseArgs, probeHeaders, safeQuery,
 } from './lib/live.mjs';
 import { graphBase } from './lib/graph.mjs';
 
@@ -47,9 +47,9 @@ AutoReply Pro live diagnostics — read-only. Reports what is and is not healthy
 
   node scripts/diagnose.mjs [options]
 
-  --env <path>          .env to read DATABASE_URL and the Meta app credentials from
+  --env <path>          .env to read DATABASE_URL, PUBLIC_BASE_URL and the Meta app credentials from
                         (default: the nearest .env walking up from this checkout)
-  --url <base>          deployment to check (default https://msg-response-auto.vercel.app)
+  --url <base>          deployment to check (default: PUBLIC_BASE_URL; with neither, exit 3)
   --since <iso>         what counts as "since the deploy" (default: the last applied migration)
   --probe-signature     also prove webhook HMAC end-to-end with a signed body that matches
                         nothing and short-circuits before the queue (writes nothing)
@@ -63,7 +63,7 @@ Exit: 0 healthy · 1 warnings · 2 critical · 3 could not run.`);
 const envFile = loadEnv(typeof args.env === 'string' ? args.env : null);
 
 const REPO_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const BASE_URL = (typeof args.url === 'string' ? args.url : 'https://msg-response-auto.vercel.app').replace(/\/$/, '');
+const BASE_URL = deploymentUrl(args.url, process.env.PUBLIC_BASE_URL); // null: main() stops before any check runs
 // The app's own Graph version (or META_API_VERSION), read after the .env above is loaded.
 const GRAPH = graphBase();
 const JSON_OUT = Boolean(args.json);
@@ -986,6 +986,12 @@ async function main() {
     if (!process.env.DATABASE_URL) {
         console.error('DATABASE_URL is not set.');
         console.error('  Pass --env <path-to-.env>, or run from a checkout that has one (this script walks up to find it).');
+        process.exit(3);
+    }
+    if (!BASE_URL) {
+        console.error('No deployment to check.');
+        console.error('  Pass --url https://<your-deployment>, or set PUBLIC_BASE_URL in the .env. There is no default, so a copy');
+        console.error('  of this repository never checks a deployment other than its own.');
         process.exit(3);
     }
 

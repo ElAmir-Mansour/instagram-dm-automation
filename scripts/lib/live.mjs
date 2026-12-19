@@ -285,3 +285,15 @@ export function probeHeaders() {
     const mac = crypto.createHmac('sha256', secret).update(`probe:${ts}`).digest('hex');
     return { 'x-autoreply-probe': `${ts}.${mac}` };
 }
+
+/**
+ * The deployment a live script checks: `--url`, else PUBLIC_BASE_URL (which `loadEnv` reads from the .env), without a
+ * trailing slash. `null` when neither is set, and there is deliberately no default: the old one was the maintainer's live
+ * site, so a contributor's copy ran its checks against his deployment instead of its own.
+ */
+export function deploymentUrl(flag, fromEnv) {
+    for (const value of [flag, fromEnv]) {
+        if (typeof value === 'string' && value.trim()) return value.trim().replace(/\/+$/, '');
+    }
+    return null;
+}

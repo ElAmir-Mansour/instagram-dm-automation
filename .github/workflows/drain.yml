@@ -51,8 +51,15 @@ jobs:
       - name: Drain the queue
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          BASE_URL: ${{ vars.BASE_URL || 'https://msg-response-auto.vercel.app' }}
+          # A repository variable, with no default: a fork that runs this must drain its own deployment.
+          BASE_URL: ${{ vars.BASE_URL }}
         run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "::notice::BASE_URL is not set as a repository variable, so there is no deployment to drain."
+            echo "Set it with: gh variable set BASE_URL --body https://<your-deployment>"
+            exit 0
+          fi
+
           if [ -z "$CRON_SECRET" ]; then
             echo "::error::CRON_SECRET is not set as a repository secret — the drain cannot authenticate."
             echo "Add it with: gh secret set CRON_SECRET"

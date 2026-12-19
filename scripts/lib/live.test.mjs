@@ -15,7 +15,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
-import { readOnly, safeQuery } from './live.mjs';
+import { deploymentUrl, readOnly, safeQuery } from './live.mjs';
 
 const BEGIN = 'BEGIN READ ONLY; SHOW transaction_read_only';
 
@@ -116,5 +116,29 @@ describe('scripts/', () => {
         const offenders = files.filter((f) =>
             /SET\s+(SESSION\s+)?default_transaction_read_only\s*(=|TO)\s*'?on/i.test(readFileSync(path.join(root, f), 'utf8')));
         assert.deepEqual(offenders, []);
+    });
+});
+
+describe('deploymentUrl: the deployment diagnose.mjs checks', () => {
+    it('takes --url over PUBLIC_BASE_URL, without the trailing slash', () => {
+        assert.equal(deploymentUrl('https://a.example/', 'https://b.example'), 'https://a.example');
+    });
+
+    it('falls back to PUBLIC_BASE_URL when --url is absent or given no value', () => {
+        assert.equal(deploymentUrl(undefined, 'https://b.example/'), 'https://b.example');
+        assert.equal(deploymentUrl(true, ' https://b.example '), 'https://b.example');
+    });
+
+    it('has no default: with neither set, or both blank, it is null', () => {
+        assert.equal(deploymentUrl(undefined, undefined), null);
+        assert.equal(deploymentUrl('  ', ''), null);
+    });
+
+    // A copy of this repository must never check, or drain, the maintainer's deployment by default.
+    it('diagnose.mjs and the drain workflow name no default deployment', () => {
+        const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+        for (const file of ['scripts/diagnose.mjs', '.github/workflows/drain.yml']) {
+            assert.doesNotMatch(readFileSync(path.join(repo, file), 'utf8'), /msg-response-auto\.vercel\.app/, `${file} names the live site`);
+        }
     });
 });

@@ -153,7 +153,7 @@ Reload the dashboard. From then on, **Workspaces** → **New workspace** adds mo
 
 ### 5. Deploy and schedule
 
-Import the repository into Vercel and add the environment variables there. Every merge to `main` then deploys production. For the GitHub Actions scheduler, add `CRON_SECRET` as a repository secret (`gh secret set CRON_SECRET`) and set the repository variable `BASE_URL` to your deployment, because `drain.yml` defaults to the live site. The poller in `heroku-worker/` reads `CRON_SECRET` and `DRAIN_BASE_URL`.
+Import the repository into Vercel and add the environment variables there. Every merge to `main` then deploys production. For the GitHub Actions scheduler, add `CRON_SECRET` as a repository secret (`gh secret set CRON_SECRET`) and set the repository variable `BASE_URL` to your deployment (`gh variable set BASE_URL --body https://<your-domain>`). Without it, `drain.yml` skips with a notice and drains nothing. The poller in `heroku-worker/` reads `CRON_SECRET` and `DRAIN_BASE_URL`: set both.
 
 ### 6. Connect Meta
 
@@ -175,7 +175,7 @@ Meta checks the verify token again at every subscription change, and a wrong or 
 
 ### 8. Check it
 
-`node scripts/diagnose.mjs --url https://<your-domain>` is read-only. It reads the database named in your `.env` and the deployment at `--url` (the default is the live site). It exits `0` healthy, `1` warnings, `2` critical, `3` could not run. `node scripts/watch.mjs` follows one comment or DM through the pipeline, also read-only. [`VERIFYING.md`](VERIFYING.md) is the full proof.
+`node scripts/diagnose.mjs --url https://<your-domain>` is read-only. It reads the database named in your `.env` and the deployment at `--url`, else `PUBLIC_BASE_URL` from the `.env`. With neither, it stops: there is no default deployment. It exits `0` healthy, `1` warnings, `2` critical, `3` could not run. `node scripts/watch.mjs` follows one comment or DM through the pipeline, also read-only. [`VERIFYING.md`](VERIFYING.md) is the full proof.
 
 ## Development
 
