@@ -11,8 +11,8 @@ to start. A security problem never goes in a public issue: see [`SECURITY.md`](S
 
 Follow [README → Setup](README.md#setup), steps 1 to 4, then [README → Development](README.md#development). A local copy
 needs Node 24 and a Postgres, and nothing else: no Meta app, no Vercel account and no Supabase. A plain local PostgreSQL
-works, any value will do for the six required variables, and step 4 shows how to create a first workspace without a Meta
-token.
+works: `DATABASE_URL` points at it, and made-up values will do for the other five required variables (the dashboard
+password cannot be `admin`). Step 4 shows how to create a first workspace without a Meta token.
 
 ## Run the checks
 

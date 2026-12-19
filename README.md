@@ -135,11 +135,16 @@ For a database that already has the current schema but no ledger, `node --env-fi
 
 `npm run start:dev` serves <http://localhost:3000/dashboard> and <http://localhost:3000/health>. To sign in, choose **Sign in with the platform password** and enter `DASHBOARD_PASSWORD`.
 
-On an empty database the dashboard shows only a setup screen. Its form needs an Instagram Page id and a Page access token that Meta accepts (`validateSuppliedToken` in `src/services/metaLogin.ts`). Without a Meta app, create the first workspace by name through the API instead:
+On an empty database the dashboard shows only a setup screen. Its form needs an Instagram Page id and a Page access token that Meta accepts (`validateSuppliedToken` in `src/services/metaLogin.ts`). Without a Meta app, create the first workspace by name through the API instead. Sign in with your `DASHBOARD_PASSWORD`; the answer carries a `token`:
 
 ```bash
 curl -s http://localhost:3000/api/auth/login -H 'Content-Type: application/json' \
-  -d '{"password":"<DASHBOARD_PASSWORD>"}'        # answers {"token":"…", …}
+  -d '{"password":"<DASHBOARD_PASSWORD>"}'
+```
+
+Then create the workspace with that token:
+
+```bash
 curl -s http://localhost:3000/api/admin/tenants -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' -d '{"name":"Example Academy","lang":"en"}'
 ```

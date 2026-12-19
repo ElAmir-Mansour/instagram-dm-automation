@@ -12,6 +12,7 @@ CI runs these on every pull request (`.github/workflows/ci.yml`). CONTRIBUTING.m
 
 - [ ] `npm run typecheck` and `npm test` pass
 - [ ] The dashboard syntax check and every `npm run check:*` guard pass
+- [ ] `npm audit --omit=dev --audit-level=high` finds nothing
 - [ ] No real secret in the diff or the commit messages, and fake values look fake (the `secrets` job runs gitleaks)
 - [ ] New behaviour has tests, a bug fix has a test that fails without it, and a test that spells out an instant pins the clock
 
