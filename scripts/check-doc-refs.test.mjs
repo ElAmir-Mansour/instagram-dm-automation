@@ -25,6 +25,22 @@ describe('refsOnLine', () => {
     it('does not stop at the first slash of a deeper path', () => {
         assert.deepEqual(refsOnLine('`src/webhook/router.ts:74`').map((r) => [r.ref, r.line]), [['src/webhook/router.ts', 74]]);
     });
+    it('reads path with multiple extensions', () => {
+        const refs = refsOnLine('see `src/services/dmFunnel.sql.test.ts`');
+
+        assert.deepEqual(
+            refs.map((r) => r.ref),
+            ['src/services/dmFunnel.sql.test.ts']
+        );
+    });
+    it('does not include a trailing sentence period in the path', () => {
+        const refs = refsOnLine('see `src/services/dmFunnel.sql.test.ts`.');
+
+        assert.deepEqual(
+            refs.map((r) => r.ref),
+            ['src/services/dmFunnel.sql.test.ts']
+        );
+    });
     it('skips patterns and placeholders', () => {
         assert.deepEqual(refsOnLine('`src/config/migration_v*.sql`, `src/routes/<name>.ts`, `src/{a,b}.ts`'), []);
     });
