@@ -31,9 +31,12 @@ find dashboard -name '*.js' -print0 | xargs -0 -n1 node --check
 for c in assets icons icon-subset hero3d font og brand-icons contrast i18n voice register glossary docs; do
   npm run -s check:$c || break
 done
-BASE_REF=origin/main npm run check:assets   # also fails if a dashboard file changed and the version did not
+BASE_REF=origin/main npm run check:assets
 npm audit --omit=dev --audit-level=high
 ```
+
+With `BASE_REF` set, `check:assets` also fails when a dashboard file changed and the version did not, as it does in a pull
+request.
 
 CI runs Node 24. If a test passes on your machine and fails in CI, run it again under Node 24.
 
