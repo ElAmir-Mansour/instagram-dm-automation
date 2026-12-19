@@ -1399,7 +1399,7 @@ Nothing in-process publishes on a timer. Four callers drain the job queue, and t
 | declared | `heroku-worker/worker.mjs:29`: 240 s after the last call ended (`POLL_INTERVAL_MS`, since 2026-12-06) | `.github/workflows/drain.yml:34`, `cron: '*/5 * * * *'` | `vercel.json` `crons`, `"0 0 * * *"` | every delivery (§1.4) |
 | actually runs | about every 62 s (Vercel's logs) | every 2–4.5 h: GitHub throttles schedules | once a day, 00:00 UTC (a Hobby-plan limit) | after its 200, under `waitUntil` (§1.5) |
 | calls | `GET /api/jobs/drain` (**`src/routes/api.ts:385`**) | the same route, with `curl` | `GET /api/cron/publish` (**`src/routes/api.ts:1035`**) | `drainInline()` (**`src/jobs/drain.ts:38`**), in-process |
-| auth | `Authorization: Bearer $CRON_SECRET` | the same (**`drain.yml:66`**) | the same header, injected by Vercel | none |
+| auth | `Authorization: Bearer $CRON_SECRET` | the same (**`drain.yml:73`**) | the same header, injected by Vercel | none |
 | does | `drainWorker()` (**`api.ts:392`**), then **`publishDuePosts()`** (**`api.ts:406`**), then the sweeps (TikTok, ads, leads, the Monteur) | the same | reap, abandon, prune, retention sweep, then `drainWorker()` (**`api.ts:1071`**) and **`publishDuePosts()`** (**`api.ts:1073`**) | jobs only: 8 s, 3 at a time, no posts |
 
 The Heroku worker is what makes the dashboard's minute picker honest: a due post goes out at the next drain, within about a
@@ -1417,7 +1417,7 @@ their whole retention (**:308**). A missing `CRON_SECRET` is a **500**, not a sk
 `composeDrainResponse` (**`src/routes/api.ts:345`**) shapes the drain route's answer from two
 independent outcomes: **500 only when both halves failed** (**:351**), otherwise 200 with any
 failure named in the body. The scheduler's alerting is an assertion on the HTTP status
-(**`drain.yml:77`**), so returning 500 because the publish sweep broke would throw away the fact
+(**`drain.yml:84`**), so returning 500 because the publish sweep broke would throw away the fact
 that the queue drained fine; and a 200 that silently omitted the error would be exactly the
 invisible failure this project keeps being bitten by. The Monteur's sweep, the last part of the
 drain, is a third outcome that never moves the status.

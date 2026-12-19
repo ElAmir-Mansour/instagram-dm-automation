@@ -55,6 +55,9 @@ node scripts/diagnose.mjs
 node scripts/diagnose.mjs --env /path/to/repo/.env
 ```
 
+The deployed app is the one at `--url`, else `PUBLIC_BASE_URL` from the `.env`. With neither, the script stops
+with exit `3`: there is no default, so put your deployment's address in the `.env` as `PUBLIC_BASE_URL` once.
+
 Reads the deployed app and the production database and prints a verdict, then `CRITICAL`,
 then `WARNINGS`, then `HEALTHY`, then a `DETAIL` block of context
 (`scripts/diagnose.mjs:918-975`).
@@ -565,6 +568,10 @@ because a red row in a tab nobody opens looks the same as no rows at all. Fix wi
 `gh secret set CRON_SECRET`. The secret must be the same in Vercel, in the GitHub repository
 secret and in the Heroku config var `CRON_SECRET`; a rotation changes all three
 (`heroku-worker/README.md`).
+
+A run that passes in seconds with the notice "BASE_URL is not set as a repository variable" drained
+nothing. The workflow has no default deployment, so set it with
+`gh variable set BASE_URL --body https://<your-deployment>`.
 
 **Do not expect five-minute punctuality.** The workflow asks for `*/5`, but GitHub throttles
 scheduled workflows and does not guarantee them. The comment at the top of

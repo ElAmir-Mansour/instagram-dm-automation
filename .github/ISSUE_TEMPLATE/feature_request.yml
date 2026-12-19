@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest something new, or a change to how something works.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For anything big, this issue is where we agree on the shape before code is written: see [CONTRIBUTING.md](https://github.com/ElAmir-Mansour/instagram-dm-automation/blob/main/CONTRIBUTING.md#propose-a-change).
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today? Who is it for (a creator, an operator, a developer)?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How it should work. Screens, settings or API calls, whatever makes it clear.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Other ways you considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      multiple: true
+      options:
+        - Setup, docs or CI
+        - Keyword replies (comment to DM)
+        - DM assistant
+        - Inbox
+        - Knowledge base
+        - Scheduler and publishing
+        - Studio
+        - Results or Growth
+        - Ads
+        - WhatsApp
+        - Workspaces, users or signing in
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: platform
+    attributes:
+      label: Platform permissions or APIs it needs
+      description: If you know them. Some features need Meta, TikTok or YouTube permissions that this app has to request in an app review first.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I would like to build this myself, once the approach is agreed here.

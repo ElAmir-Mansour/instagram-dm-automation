@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/ElAmir-Mansour/instagram-dm-automation/security/policy
+    about: Report it privately, never in a public issue.
+  - name: Run your own copy
+    url: https://github.com/ElAmir-Mansour/instagram-dm-automation#setup
+    about: The setup steps, from prerequisites to webhooks. Please read them before opening a setup issue.
