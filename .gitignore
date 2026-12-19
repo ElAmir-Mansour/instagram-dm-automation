@@ -9,6 +9,8 @@ docs/*
 !docs/*_GUIDE.md
 # The Muse benchmark's two outputs (scripts/eval-muse.mts) are public, so this folder is tracked too.
 !docs/hackathon/
+# The README's screenshots.
+!docs/screenshots/
 .env*.local
 .env.production
 

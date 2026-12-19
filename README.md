@@ -1,82 +1,44 @@
 # AutoReply Pro
 
-## Meta AI hackathon 2026: an Arabic sales agent that sees, hears and remembers, on Meta Muse
+Instagram and Facebook automation for Arabic-speaking creators, in Arabic and English. A keyword in a comment sends the
+commenter a DM, an AI assistant answers messages (on Instagram it can also read photos and voice notes), and posts go out
+on schedule to Instagram, Facebook, TikTok and YouTube. A Studio makes the content, and the dashboard measures growth and
+can run Meta ads.
 
-> **Meta Global AI Developer Hackathon 2026, Startup track.** Built Oct 26 – Nov 4 on top of AutoReply Pro, which has run
-> the creator's own Instagram and Facebook since May 2026. Everything new is in the pull requests labelled
-> [`hackathon`](https://github.com/ElAmir-Mansour/instagram-dm-automation/pulls?q=is%3Apr+label%3Ahackathon).
+It has run its author's own Instagram and Facebook since May 2026. One deployment can serve several workspaces (tenants),
+each with its own accounts, people and settings.
 
-**Most buyers don't type: they share a reel, send a screenshot or record a voice note.** On the creator's own Instagram,
-36% of DMs in the 30 days before the hackathon had no words at all (46 of 126). Each one got the same fixed line, or no
-reply.
+Express 5, TypeScript and Postgres, on Vercel. Live: <https://msg-response-auto.vercel.app>. The dashboard is at
+`/dashboard` and needs a login.
 
-During the hackathon the agent got eyes, ears and memory, all on Meta's models:
+![The public page: a comment on a post becomes a conversation](docs/screenshots/landing.png)
 
-- **It sees.** It watches a shared reel (the creator's own as the real video; anyone else's by its caption), story
-  mentions, photos and screenshots.
-- **It hears.** It writes down Egyptian and Gulf voice notes, with the creator's course names as hints, and answers the
-  words like typed ones.
-- **It remembers.** It has watched the creator's reels and recorded what was shown and said, so "do you have a video about
-  X?" gets the right reel and the second to watch from.
-- **It decides, and shows why.** It answers, recommends, sends the right offer link or hands the chat to the creator. The
-  inbox shows **saw → decided → why** under every reply.
-
-| Meta model | What it does here | Code |
-|---|---|---|
-| **Muse Spark 1.3** | Reads what people send; picks the right reel from the library; writes replies when the DM route is set to it | `src/services/perception/`, `src/services/dmSales/` |
-| **Muse Voice Transcribe 1.0** | Voice notes → text (Arabic language bias, product names as keywords) | `src/services/llm/metaAsr.ts` |
-| **Muse Spark Open** (open weights, on Baseten) | Watches each of the creator's reels once to build the video library | `src/services/perception/reelIndex.ts` |
-
-```mermaid
-flowchart LR
-  DM[Instagram DM<br/>reel · photo · story mention · voice note] --> W[Webhook → job queue]
-  W --> G{Gate<br/>switch · allow-list · daily cap}
-  G -->|off| A[Today's reply, unchanged]
-  G -->|on| P[See: Muse Spark<br/>Hear: Muse Voice Transcribe]
-  P --> T[Sales turn<br/>+ recall from the video library]
-  L[(Video library<br/>built by Muse Spark Open)] --> T
-  T --> R[Reply · link · or hand-off]
-  T --> X[Inbox: saw → decided → why]
-```
-
-**Measured, not claimed** (2026-10-31):
-
-| Check | Result |
+| Keyword replies | The DM assistant |
 |---|---|
-| The sales agent's 15 scripted conversations, hard checks only (`npx tsx scripts/eval-dm-sales.mts --provider meta --model muse-spark-1.3 --no-judge`) | **Muse Spark 1.3: 11 of 15 conversations, 146 of 152 checks (96%)**, p50 5.8 s, about $0.007 a reply. The previous model (Groq `openai/gpt-oss-20b`): 4 of 15, 66 of 83 checks (80%) |
-| A 37 s Arabic reel through the video library's prompt on **Muse Spark Open (Baseten)** | 42 s: 12 topics, 15 on-screen notes, 8 timestamped moments |
-| The same reel, a price screenshot and a garbled screenshot through the perception prompt (Muse Spark 1.3) | Read correctly in 11 s, 5 s and 6.5 s; the garbled one is marked unreadable, so the person is asked to resend |
-| `ffmpeg` inside the Vercel function, for voice notes | AAC → 24 kHz WAV in 11–19 ms |
-| **The re-runnable benchmark** (`npm run eval:muse`; 15 word-less media cases and 3 real voice notes, every failure listed in [`docs/hackathon/benchmark.md`](docs/hackathon/benchmark.md)) | Media: **understood 93% vs 0% today, the expected action 80% vs 27%**. Voice notes: **the expected action 3 of 3** (today: 0). **0 invented facts** in any reply. Open weights on one reel: Muse Spark Open (Baseten) 60 s and $0.014 vs hosted Muse Spark 12 s and $0.020, both passing every check |
-
-**Privacy by design:**
-- Only Meta's Standard models, which according to Meta don't train on what they receive.
-- Media files are never stored; only a short description or a transcript is kept with the message.
-- Only the creator's own public reels go to Baseten.
-- Every feature sits behind an owner switch, a sender allow-list and a daily spending cap, and is off by default. See
-  [`/privacy`](https://msg-response-auto.vercel.app/privacy).
-
----
-
-AutoReply Pro automates a creator's Instagram, Facebook, TikTok, YouTube and WhatsApp. It turns comments into DMs, answers messages with AI, publishes scheduled content, makes content in a Studio, measures growth and runs Meta ads. One deployment can serve several workspaces (tenants), each with its own accounts, people and settings.
-
-Express 5, TypeScript and Postgres, on Vercel. Live: <https://msg-response-auto.vercel.app>. The dashboard is at `/dashboard`, in Arabic and English.
+| ![Keyword replies: each keyword, the DM it sends and the public reply](docs/screenshots/keyword-replies.png) | ![The DM assistant: on or off, the model that answers, and its instructions](docs/screenshots/dm-assistant.png) |
+| **Illustrated explainers, made in the Studio** | **The same page in Arabic, right to left** |
+| ![Explainers: researched, narrated and illustrated videos](docs/screenshots/explainers.png) | ![The Explainers page in Arabic](docs/screenshots/explainers-ar.png) |
 
 ## What it does
 
 - **Comment → DM campaigns:** a trigger word in a comment on an Instagram or Facebook post sends the commenter a DM and, if you want, a public reply. Arabic spellings are normalised. Matching is by `substring` (the default) or whole `word`.
-- **AI replies to DMs:** Instagram and Messenger messages are answered by Gemini, or by Anthropic, OpenAI, OpenRouter, Groq, Meta (Muse) or a custom endpoint when a workspace picks the providers engine. The optional sales mode adds offers, tracked links (`/r/<code>`), one follow-up inside Meta's 24-hour window, and a hand-off to a person.
+- **A DM assistant:** it answers Instagram and Messenger messages with Gemini, or with Anthropic, OpenAI, OpenRouter, Groq, Meta (Muse) or a custom endpoint when a workspace picks the providers engine. Its optional sales mode knows the workspace's offers, sends tracked links (`/r/<code>`), follows up once inside Meta's 24-hour window and hands a chat to a person when it should.
+  - On Instagram, in sales mode, it can also read what people send without words (photos, screenshots, shared reels, story mentions) and voice notes, Egyptian and Gulf Arabic included. Meta's Muse models do the reading.
+  - It can point a person to the right one of the creator's own reels, and the moment in it to watch: each reel is watched once and indexed.
+  - Each of these has its own switch, a sender allow-list and a daily spending cap, and all are off by default. No media file is stored, only a short description or a transcript.
+  - Under each reply, the inbox shows what the assistant saw, what it decided and why.
 - **Inbox and analytics:** read and answer conversations, pause the AI on one thread, see stats and an activity log, export the log as CSV.
+- **Knowledge base:** a workspace's own documents (pasted text, `.txt` or `.md`), cut into passages and searched by words in Arabic and English. It is off until it is switched on for a workspace.
 - **WhatsApp:** connect a WhatsApp Business number (Cloud API). For now the AI agent answers only the test senders you list, and only their messages are stored in full: from anyone else the app keeps a bare record (no text, name or number) until the privacy pages name WhatsApp, and "everyone" is refused until then.
-- **Scheduled publishing:** posts go to Instagram, Facebook, TikTok (inbox drafts, or Direct Post once switched on) and YouTube Shorts: images, videos, reels, carousels and, on Instagram, stories. What each platform accepts is checked when you save.
-- **The Studio:** carousels made from course videos, the Monteur (reels cut from long videos), animated infographics, and illustrated explainers (only the platform owner's workspace can switch them on). A worker on the creator's Mac renders them. It lives in a separate private repository, `aicourse-studio`.
+- **Scheduled publishing:** posts go to Instagram, Facebook, TikTok (inbox drafts, or Direct Post once switched on) and YouTube Shorts: images, videos, reels, carousels and, on Instagram, stories. What each platform accepts is checked when you save. A workspace can also add up to three comments of its own under each Instagram and Facebook post: a call to action, links and sources.
+- **The Studio:** carousels made from course videos, the Monteur (reels cut from long videos), animated infographics, and illustrated explainers (only the platform owner's workspace can switch them on). A worker on the creator's Mac renders them. It lives in a separate private repository, `aicourse-studio`. The Brand page holds a workspace's logo and colours for those renders.
 - **Growth hub:** daily Instagram and Facebook insights, best posting times, an AI coach, keyword and hashtag ideas, competitor look-ups, and reach options on posts (alt text, collaborators, trial reels).
 - **Ads Manager:** Meta Marketing API boosts, message ads with a policy check, results, audiences, rules, lead ads (locked until a sign-off) and split tests, under a monthly spending cap. Ads are created paused. A platform admin switches it on per workspace.
 - **Managed workspaces:** users with roles (owner, operator, viewer), a tenant switcher, invite links, a setup wizard, encrypted Meta tokens, and a platform-admin area for tenants, users, jobs, the audit log and data erasure.
 - **Help Center:** step-by-step guides in Arabic and English, inside the dashboard (`#/help`).
 - **Made to be operated:** a durable job queue, send-rate limits counted in Postgres, JSON logs with request ids, a migration ledger and read-only health scripts.
 
-The dashboard menu: Today, Inbox, Keyword replies, DM assistant, Studio, Scheduler, Results, Growth, Ads, Settings and Help. Platform admins also see Operations, Clients, Client ads, Users, Job queue, Audit log and Data erasure. The routes are in `dashboard/js/app.js`.
+The dashboard menu: Today, Inbox, Knowledge base, Keyword replies, DM assistant, Studio, Brand, Scheduler, Results, Growth, Ads, Settings and Help. A workspace sees only the modules switched on for it. Platform admins also see Operations, Clients, Client ads, Users, Job queue, Audit log and Data erasure. The menu is built from `Shell.PAGES` in `dashboard/js/shell.js`; the routes are in `dashboard/js/app.js`.
 
 ## Where to read what
 
