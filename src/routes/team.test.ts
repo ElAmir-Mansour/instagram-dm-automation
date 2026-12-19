@@ -54,7 +54,7 @@ beforeEach(() => {
     process.env.META_APP_SECRET = 'meta-app-secret';
     delete process.env.PUBLIC_BASE_URL;
     world = installInviteWorld();
-    world.addCreator(100, 'Knowledge Hub');
+    world.addCreator(100, 'Example Academy');
     world.addCreator(101, 'Other Co');
     world.addUser(1, 'admin@example.com', { role: 'platform_admin' });
     world.addUser(2, 'sara@example.com');                 // the owner

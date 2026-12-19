@@ -16,7 +16,7 @@ import { growthView, studioView } from './views.js';
 
 /** Whatever of the owner's, or of his dialect, a neutral profile must not carry. */
 const OWNER_MARKERS = [
-    'Agentic', 'بالعربي', 'Udemy', 'referralCode', 'elamir', 'الأمير', 'Clario', 'tech educator', 'course', 'كورس', 'الكورس', 'تبي', 'الحين',
+    'Agentic', 'بالعربي', 'Udemy', 'referralCode', 'elamir', 'الأمير', 'tech educator', 'course', 'كورس', 'الكورس', 'تبي', 'الحين',
     'منصور', 'MCP', 'Riyadh', 'LearnOnTikTok',
 ];
 const markersIn = (value: unknown): string[] => {

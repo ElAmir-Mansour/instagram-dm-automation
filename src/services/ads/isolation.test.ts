@@ -18,7 +18,7 @@ import { ownObject as routeOwnObject } from './actions.js';
 
 const OWNER = '11111111-1111-4111-8111-111111111111';
 const CLIENT = '22222222-2222-4222-8222-222222222222';
-const OWNER_ACC = '509787248064459';
+const OWNER_ACC = '100200300400500';
 const CLIENT_ACC = '700000000000001';
 
 const ROWS = [
@@ -113,7 +113,7 @@ describe('ownObject and assertOpTarget', () => {
     it('answers NOT_FOUND for an id no tenant has, and for garbage without touching the database', async () => {
         await assert.rejects(ownObject(OWNER, OWNER_ACC, 'ffffffff-ffff-4fff-8fff-ffffffffffff'), AdsObjectNotFoundError);
         statements = [];
-        for (const bad of ["1 OR 1=1", '', 'act_509787248064459', '../me']) {
+        for (const bad of ["1 OR 1=1", '', 'act_100200300400500', '../me']) {
             await assert.rejects(ownObject(OWNER, OWNER_ACC, bad), AdsObjectNotFoundError, bad);
         }
         assert.equal(statements.length, 0);

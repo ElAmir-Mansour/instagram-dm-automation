@@ -124,7 +124,7 @@ export function richProfile(): CreatorProfile {
  * exception is «بالعربي», a whole word (`WHOLE_WORD_MARKERS`).
  */
 export const OWNER_MARKERS: readonly string[] = Object.freeze([
-    'Agentic', 'بالعربي', 'Udemy', 'udemy', 'referralCode', '02A626DDDA3FDAB6AB34', 'ElAmir', 'elamir', 'الأمير', 'منصور', 'MCP', 'Clario',
+    'Agentic', 'بالعربي', 'Udemy', 'udemy', 'referralCode', '02A626DDDA3FDAB6AB34', 'ElAmir', 'elamir', 'الأمير', 'منصور', 'MCP',
     'tech educator', 'senior engineer', 'goroutines', 'n8n', 'ChatGPT', 'الذكاء_الاصطناعي', 'Never a woman', 'Asia/Riyadh',
     'course', 'Course', 'كورس', 'Reference carousels', 'الدردشة ماتت', 'Stop asking AI', 'GO_TO_COURSE',
 ]);

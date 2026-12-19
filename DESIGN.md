@@ -580,7 +580,7 @@ is wrong; extend the scale.
 ### Owner rules: no exceptions
 - **No women or girls.** Never a photo, illustration, avatar, emoji, stock image, or a female persona or name in a
   mock. Use male or neutral names (سالم / Salem) or handles.
-- **No Clario.** Never name Clario or ClarioDR anywhere public.
+- **No employer names.** Never name a company the maintainer works for, or its products, in a page, doc, comment or test.
 - **Arabic marketing copy is فصحى.** Dialect appears only inside quoted user speech «…» (with `dir="auto"`), or
   when showing a tenant's own chosen register.
 - **Legal pages stay put.** `/terms`, `/privacy` and `/data-deletion` keep their URLs. Brand work never edits their

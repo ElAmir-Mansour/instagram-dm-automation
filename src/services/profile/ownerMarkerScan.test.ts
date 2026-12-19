@@ -8,9 +8,7 @@
  *
  *   - **an entry is a file and a reason**, and for a source file the markers it may hold. A file that grows another marker fails, and
  *     so does an entry that is no longer needed (its file is gone, or holds none of its markers any more), so the list can only shrink
- *     by being cleaned, never rot. A test file may hold any marker but one: it asserts on the owner's strings, which are its fixtures.
- *   - **`Clario` is never covered by "any marker".** It is named, file by file, or it fails; and it is not in `public/` or `dashboard/`
- *     at all, in any file, with no allow-list (DESIGN.md: never name it anywhere public).
+ *     by being cleaned, never rot. A test file may hold any marker: it asserts on the owner's strings, which are its fixtures.
  *   - **the goldens are the only directories**: two, byte-for-byte pins of the owner's prompts and of the control fed his turn.
  *
  * What a new tenant is written for is checked where it is built, not here: `neutralDefaults.test.ts` runs every builder of the prompt
@@ -31,7 +29,7 @@ import { OWNER_MARKERS, ownerMarkersIn } from './testSupport.js';
 
 // ─── The allow-list ─────────────────────────────────────────────────────────────────────────
 
-/** A file (or, for the two golden directories, a path prefix ending in "/"), the markers it may hold (all but Clario when left out), and why. */
+/** A file (or, for the two golden directories, a path prefix ending in "/"), the markers it may hold (any of them when left out), and why. */
 interface Allowed {
     file: string;
     markers?: readonly string[];
@@ -210,9 +208,7 @@ const ALLOWED: readonly Allowed[] = [
         'src/webhook/meta-payload.test.ts',
         'src/webhook/router.test.ts',
     ),
-    // The three tests that name Clario, each to say it is NOT somewhere (or to list it as a marker): the only files that may.
-    { file: 'src/services/landingTruth.test.ts', markers: ['Clario', 'ElAmir'], reason: 'asserts the public pages never name Clario (DESIGN.md); a test' },
-    { file: 'src/services/profile/defaults.test.ts', markers: ['Agentic', 'Clario', 'MCP', 'Udemy', 'course', 'elamir', 'referralCode', 'tech educator', 'الأمير', 'بالعربي', 'كورس', 'منصور'], reason: 'lists the owner\'s markers to prove the neutral profile holds none of them; a test' },
+    ...tests('src/services/landingTruth.test.ts', 'src/services/profile/defaults.test.ts'),
     { file: 'src/services/profile/ownerMarkerScan.test.ts', markers: [...OWNER_MARKERS], reason: 'this file: the allow-list names, file by file, the markers each may hold, and the scan\'s own tests use every one' },
 ];
 
@@ -233,8 +229,8 @@ function textOf(file: string): string | null {
 interface Scanned { path: string; text: string }
 
 const matches = (entry: Allowed, path: string): boolean => (entry.file.endsWith('/') ? path.startsWith(entry.file) : path === entry.file);
-/** "Any marker" never covers Clario: it has to be named. */
-const allows = (entry: Allowed, marker: string): boolean => (entry.markers === undefined ? marker !== 'Clario' : entry.markers.includes(marker));
+/** An entry with no marker list allows any marker; one with a list allows only those. */
+const allows = (entry: Allowed, marker: string): boolean => entry.markers === undefined || entry.markers.includes(marker);
 
 /** What the scan says about `files` given `allowed`: the markers that are not allowed, and the entries that are not needed. */
 function scan(files: readonly Scanned[], allowed: readonly Allowed[]): { violations: string[]; stale: string[] } {
@@ -296,42 +292,12 @@ describe('no owner markers in shared code', () => {
         }
     });
 
-    it('a test may hold any marker but Clario; a source file holds exactly the markers it lists', () => {
+    it('a test may hold any marker; a source file holds exactly the markers it lists', () => {
         const source = ALLOWED.filter((a) => !a.file.endsWith('/') && a.reason !== REASON.test);
         for (const entry of source) assert.ok(entry.markers && entry.markers.length > 0, `${entry.file} lists its markers`);
         const testEntries = ALLOWED.filter((a) => a.reason === REASON.test);
         assert.ok(testEntries.length > 40);
         for (const entry of testEntries) assert.ok(/\.test\.ts$/.test(entry.file) && entry.markers === undefined, `${entry.file} is a test`);
-    });
-});
-
-describe('Clario is nowhere public', () => {
-    // DESIGN.md: "No Clario. Never name Clario or ClarioDR anywhere public." Every text file of public/ and dashboard/, no allow-list.
-    const TEXT = /\.(html|js|mjs|css|json|svg|txt|md|xml|webmanifest|map)$/i;
-    const publicFiles = filesUnder(['public', 'dashboard']).filter((path) => TEXT.test(path));
-
-    it('is in no file under public/ or dashboard/, in any case', () => {
-        assert.ok(publicFiles.length > 40, `${publicFiles.length} files`);
-        assert.ok(publicFiles.some((f) => f === 'public/landing.html') && publicFiles.some((f) => f === 'dashboard/index.html'), 'the landing page and the dashboard shell are scanned');
-        const named = publicFiles.filter((path) => /clario/i.test(textOf(path) ?? ''));
-        assert.deepEqual(named, []);
-    });
-
-    it('is in no public page by the marker scan either: public/*.html, case-insensitively', () => {
-        const pages = publicFiles.filter((f) => /^public\/[^/]+\.html$/.test(f));
-        assert.ok(pages.length >= 6, `${pages.length} public pages`);
-        for (const page of pages) assert.ok(!/clario/i.test(textOf(page) ?? ''), page);
-    });
-
-    it('is named in src/ only by the files that say it is not somewhere or list it as a marker, each by name', () => {
-        const namers = filesUnder(['src']).filter((path) => /clario/i.test(textOf(path) ?? ''));
-        assert.deepEqual(namers.sort(), [
-            'src/services/landingTruth.test.ts', 'src/services/profile/defaults.test.ts', 'src/services/profile/ownerMarkerScan.test.ts', 'src/services/profile/testSupport.ts',
-        ]);
-        for (const path of namers) {
-            const entry = ALLOWED.find((a) => matches(a, path));
-            assert.ok(entry?.markers?.includes('Clario'), `${path} names Clario on its allow-list entry`);
-        }
     });
 });
 
@@ -353,10 +319,8 @@ describe('the scan itself', () => {
         assert.deepEqual(out.violations, ['src/a.ts: elamir']);
     });
 
-    it('"any marker" never covers Clario, in a test or in a golden', () => {
+    it('an entry with no marker list allows any marker, in a test or in a golden', () => {
         assert.deepEqual(scan([{ path: 'src/tests/b.test.ts', text: 'Udemy and course' }, { path: 'src/gold/x.txt', text: 'Udemy' }], allowed).violations, []);
-        assert.deepEqual(scan([{ path: 'src/tests/b.test.ts', text: 'Clario' }], allowed).violations, ['src/tests/b.test.ts: Clario']);
-        assert.deepEqual(scan([{ path: 'src/gold/x.txt', text: 'Clario' }], allowed).violations, ['src/gold/x.txt: Clario']);
     });
 
     it('an entry that is no longer needed is stale: its file is clean, gone, or no longer holds a marker it lists', () => {

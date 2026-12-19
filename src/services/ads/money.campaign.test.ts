@@ -109,18 +109,18 @@ describe('the account: status and payment method', () => {
     });
 
     it('no funding source is "no payment method"; a card is shown by Meta\'s own string', () => {
-        const none = readAccountState('509787248064459', { name: 'Shop', currency: 'USD', account_status: 1, min_daily_budget: 100, funding_source: null }, true);
+        const none = readAccountState('100200300400500', { name: 'Shop', currency: 'USD', account_status: 1, min_daily_budget: 100, funding_source: null }, true);
         assert.equal(none.hasPaymentMethod, false);
         assert.equal(none.minDailyBudget, 1);
-        assert.equal(none.billingUrl, billingUrl('509787248064459'));
-        const card = readAccountState('509787248064459', { currency: 'USD', account_status: 1, funding_source: '123456', funding_source_details: { display_string: 'Visa *1234' } }, true);
+        assert.equal(none.billingUrl, billingUrl('100200300400500'));
+        const card = readAccountState('100200300400500', { currency: 'USD', account_status: 1, funding_source: '123456', funding_source_details: { display_string: 'Visa *1234' } }, true);
         assert.equal(card.hasPaymentMethod, true);
         assert.equal(card.paymentMethod, 'Visa *1234');
     });
 
     it('says "unknown", never "none", when the billing fields could not be read or were left out', () => {
-        assert.equal(readAccountState('509787248064459', { currency: 'USD', account_status: 1 }, false).hasPaymentMethod, null);
-        assert.equal(readAccountState('509787248064459', { currency: 'USD', account_status: 1 }, true).hasPaymentMethod, null, 'asked, but Meta left the field out');
+        assert.equal(readAccountState('100200300400500', { currency: 'USD', account_status: 1 }, false).hasPaymentMethod, null);
+        assert.equal(readAccountState('100200300400500', { currency: 'USD', account_status: 1 }, true).hasPaymentMethod, null, 'asked, but Meta left the field out');
     });
 
     it("reads the account's timezone offset, and ignores nonsense", () => {
@@ -133,7 +133,7 @@ describe('the account: status and payment method', () => {
     });
 
     it('links to Meta\'s billing page for the account', () => {
-        assert.equal(billingUrl('509787248064459'), 'https://business.facebook.com/billing_hub/payment_settings/?asset_id=509787248064459');
+        assert.equal(billingUrl('100200300400500'), 'https://business.facebook.com/billing_hub/payment_settings/?asset_id=100200300400500');
     });
 });
 

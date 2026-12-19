@@ -204,9 +204,9 @@ describe('landing — no claim that AI answers direct messages (P0-1)', () => {
     });
 
     it('the whole share surface says nothing the page does not: titles, og/twitter text, image alt and JSON-LD, in both languages (L5)', () => {
-        // What a crawler or a link preview reads is a claim like any other. Same four rules the body is held to: no AI reply (the DM bot is
-        // parked), no price or "free" (every plan is a quote; the JSON-LD carries no `offers`), no superlative, and no other company.
-        const banned = /الذكاء الاصطناعي|\bAI\b|answers the conversation|مجان|\bfree\b|\bprice\b|\bbest\b|الأفضل|#1|\bguarantee|clario/i;
+        // What a crawler or a link preview reads is a claim like any other. Same rules the body is held to: no AI reply (the DM bot is
+        // parked), no price or "free" (every plan is a quote; the JSON-LD carries no `offers`), and no superlative.
+        const banned = /الذكاء الاصطناعي|\bAI\b|answers the conversation|مجان|\bfree\b|\bprice\b|\bbest\b|الأفضل|#1|\bguarantee/i;
         for (const lang of ['ar', 'en'] as const) {
             const page = renderSiteTemplate(compactPublicPage(landing), ALL, lang);
             const surface = page.slice(0, page.indexOf('</head>'));
@@ -621,16 +621,14 @@ describe('the six public pages — owner rules', () => {
     const FEMALE = /♀|👩|👧|🧕|نورة|Noura/u;
 
     for (const p of PAGES) {
-        it(`${p}: no woman or girl, no female persona, and no mention of Clario`, () => {
+        it(`${p}: no woman or girl, and no female persona`, () => {
             const html = read(`public/${p}.html`);
             assert.equal(FEMALE.test(html), false, `${p}: a female glyph or persona`);
-            assert.equal(/clario/i.test(html), false, `${p}: names Clario`);
         });
     }
 
     it('the scan is not blind: it catches each thing it is meant to', () => {
         for (const sample of ['♀', '👩', '👧', '🧕', 'نورة', 'Noura']) assert.equal(FEMALE.test(`x ${sample} y`), true, sample);
-        assert.equal(/clario/i.test('ClarioDR'), true);
     });
 });
 

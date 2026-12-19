@@ -135,10 +135,10 @@ describe('GET /api/meta/webhooks', () => {
         assert.equal(r.json.ok, false);
         assert.deepEqual(r.json.expected, { url: OUR_CALLBACK, host: 'msg-response-auto.vercel.app' });
         assert.deepEqual(r.json.objects.map((o: any) => [o.object, o.host, o.ours]), [
-            ['instagram', 'staging.as-systems.tech', false], ['whatsapp_business_account', 'msg-response-auto.vercel.app', true],
-            ['page', 'msg-response-auto.vercel.app', true], ['user', 'staging.as-systems.tech', false],
+            ['instagram', 'staging.other-app.example', false], ['whatsapp_business_account', 'msg-response-auto.vercel.app', true],
+            ['page', 'msg-response-auto.vercel.app', true], ['user', 'staging.other-app.example', false],
         ]);
-        assert.deepEqual(r.json.problems.map((p: any) => [p.object, p.kind, p.host]), [['instagram', 'elsewhere', 'staging.as-systems.tech']]);
+        assert.deepEqual(r.json.problems.map((p: any) => [p.object, p.kind, p.host]), [['instagram', 'elsewhere', 'staging.other-app.example']]);
         assert.deepEqual(r.json.plan.map((s: any) => [s.object, s.kind, s.version, s.fields.length]), [['instagram', 'elsewhere', 'v25.0', 5], ['page', 'missing_field', 'v25.0', 4], ['user', 'elsewhere', 'v26.0', 0]]);
         assert.deepEqual(r.json.plan[1].addedFields, ['messaging_referrals']);
         assert.equal(typeof r.json.checkedAt, 'string');
@@ -243,7 +243,7 @@ describe('POST /api/meta/webhooks/repair', () => {
         assert.equal(r.json.ok, true);
         assert.deepEqual([r.json.problems, r.json.plan], [[], []]);
         assert.ok(r.json.objects.every((o: any) => o.ours), 'what Meta says now');
-        assert.equal(r.json.before.find((o: any) => o.object === 'instagram').host, 'staging.as-systems.tech');
+        assert.equal(r.json.before.find((o: any) => o.object === 'instagram').host, 'staging.other-app.example');
         assert.deepEqual(r.json.pages, { checked: 0, resubscribed: 0, failed: 0 });
         assert.equal(meta.subscriptions.find((s) => s.object === 'instagram')!.callback_url, OUR_CALLBACK);
     });
@@ -365,7 +365,7 @@ describe('GET /api/health/tenant: the stored answer, for the banners', () => {
         assert.equal(res.body.tenantId, TENANT);
         assert.equal(res.body.webhooks.ok, false);
         assert.deepEqual(res.body.webhooks.problems, [{
-            object: 'instagram', host: 'staging.as-systems.tech', kind: 'elsewhere', fields: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'],
+            object: 'instagram', host: 'staging.other-app.example', kind: 'elsewhere', fields: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'],
         }]);
         assert.equal(typeof res.body.webhooks.checkedAt, 'string');
         assert.equal(meta.calls.length, callsBefore, 'a page load never asks Meta');

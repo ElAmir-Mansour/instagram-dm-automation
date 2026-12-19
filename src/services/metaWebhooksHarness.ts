@@ -26,7 +26,7 @@ export interface FakeSubscription {
     fields: Array<{ name: string; version: string }>;
 }
 
-export const OTHER_SITE = 'https://staging.as-systems.tech/public/instagram/webhook/smart';
+export const OTHER_SITE = 'https://staging.other-app.example/public/instagram/webhook/smart';
 export const OUR_BASE = 'https://msg-response-auto.vercel.app';
 export const OUR_CALLBACK = `${OUR_BASE}/webhook`;
 

@@ -16,7 +16,7 @@ import { resetAdsApiVersionCache } from './graph.js';
 import { ADS_GUARD_ACTOR_EMAIL, BLIND_AFTER_MS, runGuard } from './guard.js';
 
 const TENANT = '11111111-1111-4111-8111-111111111111';
-const ACC = '509787248064459';
+const ACC = '100200300400500';
 const NOW = new Date('2026-10-22T10:00:00Z');
 const HOUR = 3_600_000;
 

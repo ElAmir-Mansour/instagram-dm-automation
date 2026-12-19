@@ -100,7 +100,7 @@ describe('GET /api/admin/ads/tenants', () => {
         invalidateTenantCache();
         settingsRows = [
             { key: `ads.enabled.${OWNER}`, value: 'true', is_secret: false },
-            { key: `ads.settings.${OWNER}`, value: settings('509787248064459', 100, 3000), is_secret: false },
+            { key: `ads.settings.${OWNER}`, value: settings('100200300400500', 100, 3000), is_secret: false },
             { key: `ads.token.${OWNER}`, value: null, is_secret: true },
             { key: `ads.health.${OWNER}`, value: health(), is_secret: false },
 
@@ -199,7 +199,7 @@ describe('GET /api/admin/ads/tenants', () => {
         const q = statements.find((s) => /ads_insights_daily/.test(s.sql))!;
         const [ids, accounts, todays, starts] = q.params as [string[], string[], string[], string[]];
         assert.deepEqual(ids, [OWNER, SHARES, PRIVATE]);
-        assert.deepEqual(accounts, ['509787248064459', '700000000000001', '700000000000002']);
+        assert.deepEqual(accounts, ['100200300400500', '700000000000001', '700000000000002']);
         assert.equal(todays.length, 3);
         assert.ok(starts.every((d) => d.endsWith('-01')));
     });

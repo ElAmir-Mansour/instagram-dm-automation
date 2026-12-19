@@ -826,7 +826,7 @@ describe('finishLogin: Boost in one click', () => {
     it('stores the ads token, encrypted, and the only active ad account, when the ads permissions were granted', async () => {
         graph.granted = [...LOGIN_SCOPES, ...ADS_SCOPES];
         graph.adAccounts = [
-            { account_id: '509787248064459', name: 'Shop', currency: 'USD', account_status: 1 },
+            { account_id: '100200300400500', name: 'Shop', currency: 'USD', account_status: 1 },
             { account_id: '354996612787363', name: 'Old', currency: 'EGP', account_status: 2 },
         ];
         assert.equal((await finishLogin(input)).kind, 'connected', 'the Page connects as before');
@@ -834,7 +834,7 @@ describe('finishLogin: Boost in one click', () => {
         assert.ok(isEncrypted(stored), 'encrypted at rest');
         assert.equal(decryptSecret(stored), graph.longToken, 'the long-lived user token');
         const settings = JSON.parse(db.settings.get(settingsKey)!);
-        assert.equal(settings.adAccountId, '509787248064459');
+        assert.equal(settings.adAccountId, '100200300400500');
         assert.equal(settings.tokenSource, 'connect');
         assert.equal(settings.maxDailyBudget ?? null, null, 'the money limits are the owner\'s to set, never filled in');
         assert.deepEqual(leaks([graph.longToken, graph.shortToken]), [], 'no token in the clear anywhere');
@@ -843,7 +843,7 @@ describe('finishLogin: Boost in one click', () => {
     it('leaves a real choice of ad accounts to the owner', async () => {
         graph.granted = [...LOGIN_SCOPES, ...ADS_SCOPES];
         graph.adAccounts = [
-            { account_id: '509787248064459', name: 'A', currency: 'USD', account_status: 1 },
+            { account_id: '100200300400500', name: 'A', currency: 'USD', account_status: 1 },
             { account_id: '354996612787363', name: 'B', currency: 'EGP', account_status: 1 },
         ];
         await finishLogin(input);
@@ -866,14 +866,14 @@ describe('finishLogin: Boost in one click', () => {
 
     it('a Disconnect takes the Connect ads token with it, and leaves a pasted one alone', async () => {
         graph.granted = [...LOGIN_SCOPES, ...ADS_SCOPES];
-        graph.adAccounts = [{ account_id: '509787248064459', name: 'Shop', currency: 'USD', account_status: 1 }];
+        graph.adAccounts = [{ account_id: '100200300400500', name: 'Shop', currency: 'USD', account_status: 1 }];
         await finishLogin(input);
         await disconnectMeta({ creatorId: NEW_TENANT, userId: USER });
         assert.equal(db.settings.get(tokenKey), undefined, 'gone');
         assert.equal(JSON.parse(db.settings.get(settingsKey)!).tokenSource, null);
 
         db.settings.set(tokenKey, 'pasted-system-user-token-xxxxxxxxxxxx');
-        db.settings.set(settingsKey, JSON.stringify({ adAccountId: '509787248064459', tokenSource: 'pasted' }));
+        db.settings.set(settingsKey, JSON.stringify({ adAccountId: '100200300400500', tokenSource: 'pasted' }));
         graph.granted = [...LOGIN_SCOPES];
         await finishLogin(input);
         await disconnectMeta({ creatorId: NEW_TENANT, userId: USER });
