@@ -17,7 +17,7 @@ const NOW = new Date('2026-10-22T10:00:00.000Z');
 function spec(over: Partial<BoostSpec> = {}): BoostSpec {
     return {
         boostId: '11111111-2222-3333-4444-555555555555',
-        adAccountId: '509787248064459',
+        adAccountId: '100200300400500',
         platform: 'instagram',
         objective: 'ENGAGEMENT',
         country: 'SA',
@@ -93,8 +93,8 @@ describe('checkBoostBudget: the spend guard', () => {
 
 describe('inputs', () => {
     it('reads an ad account id with or without act_', () => {
-        assert.equal(normaliseAdAccountId('act_509787248064459'), '509787248064459');
-        assert.equal(normaliseAdAccountId(' 509787248064459 '), '509787248064459');
+        assert.equal(normaliseAdAccountId('act_100200300400500'), '100200300400500');
+        assert.equal(normaliseAdAccountId(' 100200300400500 '), '100200300400500');
         for (const bad of ['act_', 'abc', '12', 42, null]) assert.equal(normaliseAdAccountId(bad), null);
     });
 
@@ -261,7 +261,7 @@ describe('Graph calls (stubbed)', () => {
         const ids = await createPausedBoost(spec(), 'tok', NOW, async (soFar) => { progress.push(soFar); });
         assert.deepEqual(ids, { campaignId: 'id1', adsetId: 'id2', creativeId: 'id3', adId: 'id4' });
         assert.deepEqual(sent.map((s) => s.url.replace(/^.*\/v\d+\.\d+\//, '')), [
-            'act_509787248064459/campaigns', 'act_509787248064459/adsets', 'act_509787248064459/adcreatives', 'act_509787248064459/ads',
+            'act_100200300400500/campaigns', 'act_100200300400500/adsets', 'act_100200300400500/adcreatives', 'act_100200300400500/ads',
         ]);
         for (const s of [sent[0]!, sent[1]!, sent[3]!]) assert.equal(s.body.get('status'), 'PAUSED');
         assert.equal(sent[1]!.body.get('campaign_id'), 'id1');

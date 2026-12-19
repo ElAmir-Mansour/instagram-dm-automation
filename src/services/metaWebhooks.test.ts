@@ -69,10 +69,10 @@ describe('describeSubscriptions: each object against the host this deployment gi
     it('reads the 2026-10-30 state: instagram and user elsewhere, page and WhatsApp ours', () => {
         const d = incident();
         assert.deepEqual(d.map((o) => [o.object, o.host, o.ours, o.active, o.carriesEvents]), [
-            ['instagram', 'staging.as-systems.tech', false, true, true],
+            ['instagram', 'staging.other-app.example', false, true, true],
             ['whatsapp_business_account', OUR_HOST, true, true, true],
             ['page', OUR_HOST, true, true, true],
-            ['user', 'staging.as-systems.tech', false, true, false],
+            ['user', 'staging.other-app.example', false, true, false],
         ]);
         assert.deepEqual(byObject(d, 'instagram').fields, ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights']);
         assert.equal(byObject(d, 'instagram').version, 'v25.0');
@@ -123,7 +123,7 @@ describe('isBroken and findProblems: what stops the product, and what only warns
     it('is broken for the 2026-10-30 state, because of instagram and only instagram', () => {
         assert.equal(isBroken(incident()), true);
         assert.deepEqual(findProblems(incident()), [{
-            object: 'instagram', host: 'staging.as-systems.tech', kind: 'elsewhere', fields: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'],
+            object: 'instagram', host: 'staging.other-app.example', kind: 'elsewhere', fields: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'],
         }]);
     });
 
@@ -188,14 +188,14 @@ describe('planRepair: one step per object that is wrong, and nothing else', () =
         assert.deepEqual(plan.map((s) => s.object), ['instagram', 'page', 'user']);
         const [instagram, page, user] = plan;
         assert.deepEqual(instagram, {
-            object: 'instagram', kind: 'elsewhere', fromHost: 'staging.as-systems.tech', callbackUrl: OUR_CALLBACK,
+            object: 'instagram', kind: 'elsewhere', fromHost: 'staging.other-app.example', callbackUrl: OUR_CALLBACK,
             fields: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'], addedFields: [], version: 'v25.0',
         });
         assert.deepEqual(page, {
             object: 'page', kind: 'missing_field', fromHost: OUR_HOST, callbackUrl: OUR_CALLBACK,
             fields: ['feed', 'messages', 'messaging_postbacks', 'messaging_referrals'], addedFields: ['messaging_referrals'], version: 'v25.0',
         });
-        assert.deepEqual(user, { object: 'user', kind: 'elsewhere', fromHost: 'staging.as-systems.tech', callbackUrl: OUR_CALLBACK, fields: [], addedFields: [], version: 'v26.0' });
+        assert.deepEqual(user, { object: 'user', kind: 'elsewhere', fromHost: 'staging.other-app.example', callbackUrl: OUR_CALLBACK, fields: [], addedFields: [], version: 'v26.0' });
     });
 
     it('is empty for an all-ours, active and complete list', () => {
@@ -247,7 +247,7 @@ describe('status and summary', () => {
     it('summarises the problems of an answered status, the same for every tenant', () => {
         assert.deepEqual(summarizeStatus(answered(incident(), false)), {
             ok: false, checkedAt: '2026-10-30T12:00:00.000Z',
-            problems: [{ object: 'instagram', host: 'staging.as-systems.tech', kind: 'elsewhere', fields: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'] }],
+            problems: [{ object: 'instagram', host: 'staging.other-app.example', kind: 'elsewhere', fields: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'] }],
         });
         assert.deepEqual(summarizeStatus(answered(describedFrom(healthySubscriptions()))), { ok: true, checkedAt: '2026-10-30T12:00:00.000Z', problems: [] });
     });
@@ -276,8 +276,8 @@ describe('the alert text', () => {
         assert.equal(subject, 'AutoReply · Meta is not sending your events to AutoReply');
         assert.ok(text.startsWith('AutoReply · ميتا لا ترسل أحداثك إلى AutoReply'), 'Arabic first');
         assert.ok(text.indexOf('إنستجرام') < text.indexOf('Instagram'));
-        assert.ok(text.includes('• Instagram: events go to staging.as-systems.tech, not to AutoReply.'));
-        assert.ok(text.includes('• إنستجرام: تذهب الأحداث إلى staging.as-systems.tech لا إلى AutoReply.'));
+        assert.ok(text.includes('• Instagram: events go to staging.other-app.example, not to AutoReply.'));
+        assert.ok(text.includes('• إنستجرام: تذهب الأحداث إلى staging.other-app.example لا إلى AutoReply.'));
         assert.equal(text.split(link).length - 1, 2, 'the link, once in each language');
         assert.ok(text.includes('"Send everything to AutoReply"') && text.includes('«أرسل كل شيء إلى AutoReply»'));
     });
@@ -289,7 +289,7 @@ describe('the alert text', () => {
     });
 
     it('is one alert per problem a day: object, kind and host make the key', () => {
-        assert.equal(alertKey(problems[0]!), 'instagram:elsewhere:staging.as-systems.tech');
+        assert.equal(alertKey(problems[0]!), 'instagram:elsewhere:staging.other-app.example');
         assert.equal(alertKey({ object: 'page', host: null, kind: 'missing_object', fields: [] }), 'page:missing_object:');
     });
 });
@@ -571,7 +571,7 @@ describe('repairSubscriptions: the write that worked by hand', () => {
         const detail = JSON.parse(row.detail);
         assert.equal(detail.expected_host, OUR_HOST);
         assert.deepEqual(detail.objects.find((o: any) => o.object === 'instagram'), {
-            object: 'instagram', host_before: 'staging.as-systems.tech', host_after: OUR_HOST,
+            object: 'instagram', host_before: 'staging.other-app.example', host_after: OUR_HOST,
             fields_before: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'],
             fields_after: ['comments', 'mentions', 'messages', 'messaging_postbacks', 'story_insights'], applied: true,
         });
@@ -747,7 +747,7 @@ describe('checkMetaWebhooks: at most once an hour', () => {
         await checkMetaWebhooks();
         const s = (await readWebhookSummary())!;
         assert.equal(s.ok, false);
-        assert.deepEqual(s.problems.map((p) => [p.object, p.kind, p.host]), [['instagram', 'elsewhere', 'staging.as-systems.tech']]);
+        assert.deepEqual(s.problems.map((p) => [p.object, p.kind, p.host]), [['instagram', 'elsewhere', 'staging.other-app.example']]);
     });
 });
 
@@ -763,7 +763,7 @@ describe('checkMetaWebhooks: telling the owner, once a day per problem', () => {
         assert.deepEqual(email.body.to, ['owner@example.com']);
         assert.equal(email.body.subject, 'AutoReply · Meta is not sending your events to AutoReply');
         assert.ok(email.body.text.startsWith('AutoReply · ميتا لا ترسل أحداثك إلى AutoReply'));
-        assert.ok(email.body.text.includes('• Instagram: events go to staging.as-systems.tech, not to AutoReply.'));
+        assert.ok(email.body.text.includes('• Instagram: events go to staging.other-app.example, not to AutoReply.'));
         assert.ok(email.body.text.includes(`${OUR_BASE}/dashboard#/settings?s=platform&card=meta-events`));
         assert.equal(channels.telegrams[0]!.body.text, email.body.text);
         assert.equal(channels.telegrams[0]!.body.chat_id, '4242424242');
@@ -795,7 +795,7 @@ describe('checkMetaWebhooks: telling the owner, once a day per problem', () => {
         const r = await checkMetaWebhooks();
         assert.equal(r.alerted, true, 'page switched off is a problem not told about today');
         const text = channels.emails[2]!.body.text as string;
-        assert.ok(text.includes('• Facebook: the subscription is switched off in Meta.') && text.includes('• Instagram: events go to staging.as-systems.tech'), 'one message lists every problem that stands');
+        assert.ok(text.includes('• Facebook: the subscription is switched off in Meta.') && text.includes('• Instagram: events go to staging.other-app.example'), 'one message lists every problem that stands');
     });
 
     it('does not use the day up when nothing could be sent: it is tried again at the next check, and the day is spent only once it went', async () => {
@@ -815,7 +815,7 @@ describe('checkMetaWebhooks: telling the owner, once a day per problem', () => {
         channels.failEmail = false;
         pin(NOW + 2 * (CHECK_INTERVAL_MS + MINUTE));
         assert.equal((await checkMetaWebhooks()).alerted, true);
-        assert.deepEqual(JSON.parse(db.get(APP_SETTING_KEYS.metaWebhooksAlerted)!), { day: '2026-10-30', keys: ['instagram:elsewhere:staging.as-systems.tech'] });
+        assert.deepEqual(JSON.parse(db.get(APP_SETTING_KEYS.metaWebhooksAlerted)!), { day: '2026-10-30', keys: ['instagram:elsewhere:staging.other-app.example'] });
     });
 
     it('counts a day told if either channel got it', async () => {

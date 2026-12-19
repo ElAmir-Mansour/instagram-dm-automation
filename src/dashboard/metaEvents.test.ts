@@ -39,16 +39,16 @@ const IG_FIELDS = ['comments', 'mentions', 'messages', 'messaging_postbacks', 's
 const incident = (over: Json = {}): Json => ({
     checkedAt: new Date(Date.now() - 20_000).toISOString(), ok: false, expected: { url: callback, host: 'msg-response-auto.vercel.app' },
     objects: [
-        { object: 'instagram', host: 'staging.as-systems.tech', ours: false, active: true, fields: IG_FIELDS, version: 'v25.0', carriesEvents: true, missingRequired: [] },
+        { object: 'instagram', host: 'staging.other-app.example', ours: false, active: true, fields: IG_FIELDS, version: 'v25.0', carriesEvents: true, missingRequired: [] },
         { object: 'whatsapp_business_account', host: 'msg-response-auto.vercel.app', ours: true, active: true, fields: ['messages', 'account_update'], version: 'v26.0', carriesEvents: true, missingRequired: [] },
         { object: 'page', host: 'msg-response-auto.vercel.app', ours: true, active: true, fields: ['feed', 'messages', 'messaging_postbacks'], version: 'v25.0', carriesEvents: true, missingRequired: ['messaging_referrals'] },
-        { object: 'user', host: 'staging.as-systems.tech', ours: false, active: true, fields: [], version: null, carriesEvents: false, missingRequired: [] },
+        { object: 'user', host: 'staging.other-app.example', ours: false, active: true, fields: [], version: null, carriesEvents: false, missingRequired: [] },
     ],
-    problems: [{ object: 'instagram', host: 'staging.as-systems.tech', kind: 'elsewhere', fields: IG_FIELDS }],
+    problems: [{ object: 'instagram', host: 'staging.other-app.example', kind: 'elsewhere', fields: IG_FIELDS }],
     plan: [
-        { object: 'instagram', kind: 'elsewhere', fromHost: 'staging.as-systems.tech', callbackUrl: callback, fields: IG_FIELDS, addedFields: [], version: 'v25.0' },
+        { object: 'instagram', kind: 'elsewhere', fromHost: 'staging.other-app.example', callbackUrl: callback, fields: IG_FIELDS, addedFields: [], version: 'v25.0' },
         { object: 'page', kind: 'missing_field', fromHost: 'msg-response-auto.vercel.app', callbackUrl: callback, fields: ['feed', 'messages', 'messaging_postbacks', 'messaging_referrals'], addedFields: ['messaging_referrals'], version: 'v25.0' },
-        { object: 'user', kind: 'elsewhere', fromHost: 'staging.as-systems.tech', callbackUrl: callback, fields: [], addedFields: [], version: 'v26.0' },
+        { object: 'user', kind: 'elsewhere', fromHost: 'staging.other-app.example', callbackUrl: callback, fields: [], addedFields: [], version: 'v26.0' },
     ],
     lastEvents: {
         instagram: HOURS_AGO(52), facebook: HOURS_AGO(1), whatsapp: null,
@@ -66,7 +66,7 @@ const FINE = (): Json => incident({
 });
 
 /** `GET /api/health/tenant`'s `webhooks`: what the hourly check last stored. */
-const SUMMARY_BROKEN: Json = { ok: false, checkedAt: '2026-10-30T12:00:00.000Z', problems: [{ object: 'instagram', host: 'staging.as-systems.tech', kind: 'elsewhere', fields: IG_FIELDS }] };
+const SUMMARY_BROKEN: Json = { ok: false, checkedAt: '2026-10-30T12:00:00.000Z', problems: [{ object: 'instagram', host: 'staging.other-app.example', kind: 'elsewhere', fields: IG_FIELDS }] };
 
 interface World {
     h: ReturnType<typeof loadDashboard>;
@@ -143,8 +143,8 @@ describe('the card: one row per Meta object, saying where it goes', () => {
 
             const ig = rowOf(rows, 'instagram');
             assert.deepEqual([ig.tone, ig.glyph], ['danger', '✕']);
-            assert.equal(words(ig.label), words(t('meta.events.state.elsewhere', { host: 'staging.as-systems.tech' })));
-            assert.ok(words(ig.label).includes('staging.as-systems.tech'));
+            assert.equal(words(ig.label), words(t('meta.events.state.elsewhere', { host: 'staging.other-app.example' })));
+            assert.ok(words(ig.label).includes('staging.other-app.example'));
             assert.ok(ig.lines.some((l: Json) => words(l.text) === words(t('meta.events.fields', { fields: IG_FIELDS.join(', ') }))), 'the five events it carries');
 
             const page = rowOf(rows, 'page');
@@ -296,9 +296,9 @@ describe('the button asks first, and lists exactly what will change', () => {
             const body = words(q.body);
             assert.ok(body.startsWith(w.t('meta.events.confirmBody')));
             const step = (kind: string, params: Record<string, string>) => `• ${words(w.t(`meta.events.step.${kind}`, params))}`;
-            assert.ok(body.includes(step('elsewhere', { object: w.t('meta.events.object.instagram'), host: 'staging.as-systems.tech' })), 'instagram: from the other website to AutoReply');
+            assert.ok(body.includes(step('elsewhere', { object: w.t('meta.events.object.instagram'), host: 'staging.other-app.example' })), 'instagram: from the other website to AutoReply');
             assert.ok(body.includes(step('missing_field', { object: w.t('meta.events.object.page'), fields: 'messaging_referrals' })), 'page: the one event it lacks');
-            assert.ok(body.includes(step('elsewhere', { object: 'user', host: 'staging.as-systems.tech' })), 'user: back too, named as Meta spells it');
+            assert.ok(body.includes(step('elsewhere', { object: 'user', host: 'staging.other-app.example' })), 'user: back too, named as Meta spells it');
             assert.equal(body.includes('whatsapp') || body.includes(w.t('meta.events.object.whatsapp')), false, 'WhatsApp was fine, so it is not in the list');
             assert.equal(w.calls.filter((c) => c.fn === 'repairMetaWebhooks').length, 0, 'not a request has been sent');
         });
@@ -395,15 +395,15 @@ describe('HealthStrip.webhookNotice: a notice only for a definite "no"', () => {
         const { HS } = load('en');
         const n = plain<{ title: string; lines: string[] }>(HS.webhookNotice(SUMMARY_BROKEN));
         assert.equal(words(n.title), 'Meta isn’t sending your events to AutoReply');
-        assert.deepEqual(n.lines.map(words), ['Instagram events are going to another website (staging.as-systems.tech), so AutoReply isn’t answering Instagram.']);
+        assert.deepEqual(n.lines.map(words), ['Instagram events are going to another website (staging.other-app.example), so AutoReply isn’t answering Instagram.']);
     });
 
     it('says it in Arabic, with the host kept in place by its isolates', () => {
         const { HS } = load('ar');
         const n = plain<{ title: string; lines: string[] }>(HS.webhookNotice(SUMMARY_BROKEN));
         assert.equal(n.title, 'ميتا لا ترسل أحداثك إلى AutoReply');
-        assert.equal(words(n.lines[0]), 'أحداث إنستجرام تذهب إلى موقع آخر (staging.as-systems.tech)، فلا يرد AutoReply على إنستجرام.');
-        assert.ok(n.lines[0]!.includes('⁦staging.as-systems.tech⁩'), 'the Latin host is isolated');
+        assert.equal(words(n.lines[0]), 'أحداث إنستجرام تذهب إلى موقع آخر (staging.other-app.example)، فلا يرد AutoReply على إنستجرام.');
+        assert.ok(n.lines[0]!.includes('⁦staging.other-app.example⁩'), 'the Latin host is isolated');
     });
 
     it('has a sentence for every kind of problem, and for an object nobody has a name for', () => {
@@ -570,7 +570,7 @@ describe('Settings: the card, and what points to it', () => {
         const { ST, t } = load('en');
         const card = words(ST.renderCard('meta-events', { metaEvents: incident(), metaEventsError: null }));
         assert.ok(card.startsWith(t('meta.events.title')));
-        assert.ok(card.includes('Another website: staging.as-systems.tech'));
+        assert.ok(card.includes('Another website: staging.other-app.example'));
         const failed = String(ST.renderCard('meta-events', { metaEvents: null, metaEventsError: Object.assign(new Error('x'), { body: { code: 'NO_BASE_URL' } }) }));
         assert.ok(words(failed).includes(t('meta.events.error.no_base_url')));
         assert.match(failed, /data-action="metaconnect:recheck"/);
@@ -603,7 +603,7 @@ describe('Settings: the card, and what points to it', () => {
             await settle();
             assert.match(container.innerHTML, /data-settings-card="meta-events"/);
             assert.ok(words(container.innerHTML).includes(admin.t('meta.events.title')));
-            assert.ok(words(container.innerHTML).includes(admin.t('meta.events.state.elsewhere', { host: 'staging.as-systems.tech' })));
+            assert.ok(words(container.innerHTML).includes(admin.t('meta.events.state.elsewhere', { host: 'staging.other-app.example' })));
 
             const member = load(lang, { admin: false, api: stubs });
             const container2 = member.h.el('page-container');

@@ -177,6 +177,6 @@ describe('the check is real', () => {
 
     it('lists every marker of 05 §3 once', () => {
         assert.equal(new Set(OWNER_MARKERS).size, OWNER_MARKERS.length);
-        assert.equal(OWNER_MARKERS.length, 27);
+        assert.equal(OWNER_MARKERS.length, 26);
     });
 });

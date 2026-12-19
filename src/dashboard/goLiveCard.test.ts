@@ -41,7 +41,7 @@ function load(o: Opts = {}) {
         canAdminister: () => role === 'owner',
         canOperate: () => role !== 'viewer',
         isAdmin: () => o.admin === true,
-        currentTenant: () => ({ id: 't1', name: 'The Knowledge Hub' }),
+        currentTenant: () => ({ id: 't1', name: 'The Example Academy' }),
         hashParam: (name: string) => new URLSearchParams((o.hash ?? '').split('?')[1] ?? '').get(name) ?? '',
         ...(o.modules === undefined ? {} : { hasModule: (id: string) => o.modules === null || (o.modules ?? []).includes(id) }),
     };
@@ -74,7 +74,7 @@ describe('the go-live card', () => {
         const { Page, hosts } = load();
         Page.fillGoLive(fulfilled(ANSWER(['profile', 'meta', 'test_comment'])));
         const html = hosts['golive']!.innerHTML;
-        assert.match(html, /Get The Knowledge Hub live · 3 of 7/);
+        assert.match(html, /Get The Example Academy live · 3 of 7/);
         assert.equal((html.match(/<li class="golive-item/g) ?? []).length, 7);
         assert.match(html, /data-item="meta" data-done="true"/);
         assert.match(html, /data-item="team" data-done="false"/);
@@ -140,7 +140,7 @@ describe('the go-live card', () => {
     it('is the same card in Arabic', () => {
         const { Page, hosts } = load({ lang: 'ar' });
         Page.fillGoLive(fulfilled(ANSWER(['meta'])));
-        assert.match(hosts['golive']!.innerHTML, /أطلِق The Knowledge Hub · 1 من 7/);
+        assert.match(hosts['golive']!.innerHTML, /أطلِق The Example Academy · 1 من 7/);
         assert.match(hosts['golive']!.innerHTML, /اربط إنستجرام وفيسبوك/);
     });
 });
@@ -199,14 +199,14 @@ describe('who asks, hiding and bringing it back', () => {
         assert.equal(toasts.length, 1);
         await toasts[0]!.opts.onUndo();
         assert.ok(calls.includes('undismissGoLive'));
-        assert.match(hosts['golive']!.innerHTML, /Get The Knowledge Hub live/);
+        assert.match(hosts['golive']!.innerHTML, /Get The Example Academy live/);
     });
 
     it('a refused Hide says so and leaves the card where it was', async () => {
         const { Page, hosts, toasts } = load({ api: { dismissGoLive: async () => { throw new Error('nope'); } } });
         Page.fillGoLive(fulfilled(ANSWER()));
         await Page.hideGoLive(new FakeEl('btn'));
-        assert.match(hosts['golive']!.innerHTML, /Get The Knowledge Hub live/);
+        assert.match(hosts['golive']!.innerHTML, /Get The Example Academy live/);
         assert.equal(toasts.length, 1);
     });
 });

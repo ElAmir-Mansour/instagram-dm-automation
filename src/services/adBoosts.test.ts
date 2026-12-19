@@ -10,7 +10,7 @@ import { parseSettingsInput, parseStoredSettings, type AdsSettings } from './ads
 
 const TENANT = '0b6f3c2e-1111-4222-8333-944445555666';
 const EMPTY: AdsSettings = { adAccountId: null, maxDailyBudget: null, monthlyCap: null, tokenSource: null, tokenExpiresAt: null, businessId: null, defaultCountries: [], leadRetentionDays: 90 };
-const LIMITS = { adAccountId: '509787248064459', maxDailyBudget: 10, monthlyCap: 100 };
+const LIMITS = { adAccountId: '100200300400500', maxDailyBudget: 10, monthlyCap: 100 };
 const SET: AdsSettings = { ...LIMITS, tokenSource: null, tokenExpiresAt: null, businessId: null, defaultCountries: [], leadRetentionDays: 90 };
 
 describe('ads settings storage', () => {
@@ -37,7 +37,7 @@ describe('ads settings storage', () => {
 
 describe('parseSettingsInput', () => {
     it('accepts a full card, with act_ and amounts as strings', () => {
-        const parsed = parseSettingsInput({ adAccountId: 'act_509787248064459', token: 'EAAB' + 'x'.repeat(40), maxDailyBudget: '10', monthlyCap: 100 }, EMPTY);
+        const parsed = parseSettingsInput({ adAccountId: 'act_100200300400500', token: 'EAAB' + 'x'.repeat(40), maxDailyBudget: '10', monthlyCap: 100 }, EMPTY);
         assert.equal(parsed.ok, true);
         assert.deepEqual(parsed.ok && parsed.value.settings, LIMITS);
         assert.equal(parsed.ok && parsed.value.token, 'EAAB' + 'x'.repeat(40));

@@ -124,7 +124,7 @@ const nothingCreated = () => {
 
 describe('POST /api/admin/tenants, by name, with modules', () => {
     it('stores the company preset when the body has no modules, with Connect on the workspace, and answers the view', async () => {
-        const reply = await call('POST', '/tenants', { name: 'The Knowledge Hub', lang: 'ar' });
+        const reply = await call('POST', '/tenants', { name: 'The Example Academy', lang: 'ar' });
         assert.equal(reply.status, 201);
         assert.deepEqual(doc(NEW), { v: 1, on: COMPANY_5, preset: 'company', metaConnect: 'self' });
         assert.deepEqual(reply.body.modules, { on: COMPANY_5, owner: false, stored: true, preset: 'company', metaConnect: 'self' });

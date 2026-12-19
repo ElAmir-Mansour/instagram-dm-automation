@@ -60,7 +60,7 @@ function load(lang: 'ar' | 'en', o: Opts = {}) {
     h.App.isAdmin = () => role === 'admin';
     h.App.canAdminister = () => role !== 'member';
     h.App.canChangeOwnPassword = () => o.hasAccount ?? true;
-    h.App.currentTenant = () => ({ id: 'w', name: 'Knowledge Hub' });
+    h.App.currentTenant = () => ({ id: 'w', name: 'Example Academy' });
     // A company workspace by default (the five modules): the cards of the other channels are not on its page, so a test need not feed them.
     const modules = o.modules === undefined ? ['inbox', 'keyword_replies', 'dm_assistant', 'scheduler', 'results'] : o.modules;
     if (modules) h.App.hasModule = (id: string) => modules.includes(id);
@@ -190,7 +190,7 @@ describe('Team: changing a role, removing, resetting, inviting', () => {
     it('removing yourself says so, and afterwards takes you to another workspace, or to the sign-in when there is none', async () => {
         for (const others of [[{ id: 'w2', name: 'Other' }], []]) {
             const { Settings, confirms, h, t } = load('en', { api: { removeTeamMember: async () => ({ userId: 'u-sara', removed: true, you: true }) } });
-            h.App.session = { tenantId: 'w', tenants: [{ id: 'w', name: 'Knowledge Hub' }, ...others] };
+            h.App.session = { tenantId: 'w', tenants: [{ id: 'w', name: 'Example Academy' }, ...others] };
             h.App.refreshSession = async () => true;
             const switched: string[] = [];
             h.App.switchTenant = async (id: string) => { switched.push(id); };
@@ -223,7 +223,7 @@ describe('The invite card: two scopes (U3)', () => {
 
     it('the team form defaults to Operator, has no "default role" option, and says what the roles are', () => {
         const { Card, t } = load('en');
-        const team = String(Card.createView({ scope: 'team', tenantName: 'Knowledge Hub' }));
+        const team = String(Card.createView({ scope: 'team', tenantName: 'Example Academy' }));
         assert.equal(team.includes(t('invites.roleDefault')), false);
         assert.match(team, /<option value="operator" selected>/);
         assert.ok(text(team).includes(t('settings.team.roleWhat')));
@@ -393,12 +393,12 @@ describe('The account area and the workspace chip (U3, §4.4)', () => {
     };
 
     it('one workspace is a static chip with its name (and no select), two or more is the switcher, none is hidden', () => {
-        const one = chip([{ id: 'w', name: 'Knowledge Hub' }]);
+        const one = chip([{ id: 'w', name: 'Example Academy' }]);
         assert.equal(one.classes.has('hidden'), false);
-        assert.ok(one.innerHTML.includes('Knowledge Hub') && one.innerHTML.includes('building-2'));
+        assert.ok(one.innerHTML.includes('Example Academy') && one.innerHTML.includes('building-2'));
         assert.equal(one.innerHTML.includes('<select'), false);
-        assert.equal(one.attrs.get('title'), 'Knowledge Hub');
-        const two = chip([{ id: 'w', name: 'Knowledge Hub' }, { id: 'v', name: 'Other' }]);
+        assert.equal(one.attrs.get('title'), 'Example Academy');
+        const two = chip([{ id: 'w', name: 'Example Academy' }, { id: 'v', name: 'Other' }]);
         assert.ok(two.innerHTML.includes('<select') && two.innerHTML.includes('Other'));
         const none = chip([]);
         assert.equal(none.classes.has('hidden'), true);

@@ -73,7 +73,7 @@ const each = (built: Record<string, string>, check: (text: string, label: string
 
 describe('the checks themselves', () => {
     it('assertNoOwnerMarkers fails on every marker 05 §3 lists, alone and inside a sentence', () => {
-        assert.equal(OWNER_MARKERS.length, 27);
+        assert.equal(OWNER_MARKERS.length, 26);
         for (const marker of OWNER_MARKERS) {
             assert.throws(() => assertNoOwnerMarkers(marker), new RegExp(`owner's marker`), marker);
             assert.throws(() => assertNoOwnerMarkers(`a sentence with ${marker} in the middle of it`), /owner's marker/, marker);

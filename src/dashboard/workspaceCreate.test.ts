@@ -414,12 +414,12 @@ describe('the New workspace dialog: 1 Who · 2 What · 3 Meta', () => {
 
     it('sends the payload contract §3.1 takes: owner_email, and modules with the preset, the list and how Meta connects', async () => {
         const { Tenants, called } = load();
-        const form = fakeForm({ name: ' The Knowledge Hub ', lang: 'ar', step: 3, ownerEmail: 'sara@company.example', handle: '@hub', site: 'hub.example' });
+        const form = fakeForm({ name: ' The Example Academy ', lang: 'ar', step: 3, ownerEmail: 'sara@company.example', handle: '@hub', site: 'hub.example' });
         await Tenants.handleCreate(form, { preventDefault: () => {} });
         assert.equal(called('createAdminTenant').length, 1);
         const body = JSON.parse(JSON.stringify(called('createAdminTenant')[0]![1][0]));
         assert.deepEqual(body, {
-            name: 'The Knowledge Hub', lang: 'ar', instagram_username: '@hub', website: 'hub.example', owner_email: 'sara@company.example',
+            name: 'The Example Academy', lang: 'ar', instagram_username: '@hub', website: 'hub.example', owner_email: 'sara@company.example',
             modules: { preset: 'company', on: COMPANY, metaConnect: 'self', adsCeiling: null },
         });
     });

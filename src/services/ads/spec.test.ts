@@ -18,7 +18,7 @@ const OP_TAG = 'AR·op42';
 
 function ctx(over: Partial<SpecContext> = {}): SpecContext {
     return {
-        adAccountId: '509787248064459', currency: 'USD', pageId: '100200300', igUserId: '17841400000000000', whatsappPhone: '966500000000',
+        adAccountId: '100200300400500', currency: 'USD', pageId: '100200300', igUserId: '17841400000000000', whatsappPhone: '966500000000',
         opTag: OP_TAG, refShort: 'k7Qx2', now: NOW,
         posts: {
             ig1: { platform: 'instagram', mediaId: '18000000000000001' },
@@ -516,7 +516,7 @@ describe('the v1 goals', () => {
 describe('boostToSpec: the v1 Boost as a preset', () => {
     function v1(objective: 'ENGAGEMENT' | 'AWARENESS' | 'TRAFFIC', platform: 'instagram' | 'facebook', link: string | null): BoostSpec {
         return {
-            boostId: 'b1', adAccountId: '509787248064459', platform, objective, country: 'SA', link, dailyBudget: 5, days: 3, currency: 'USD', pageId: '100200300',
+            boostId: 'b1', adAccountId: '100200300400500', platform, objective, country: 'SA', link, dailyBudget: 5, days: 3, currency: 'USD', pageId: '100200300',
             igUserId: '17841400000000000', mediaId: platform === 'instagram' ? '18000000000000001' : '100200300_999',
         };
     }

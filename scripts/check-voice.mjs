@@ -30,8 +30,7 @@
  * Telegram's own object (@BotFather makes a "bot", and its username must end in "bot").
  *
  * What it does not do: judge a claim. «سريع» or "fast" is unbanned and may still be false. landingTruth.test.ts owns the truth of the
- * landing page; this owns the vocabulary. Clario is not on this list on purpose: landingTruth.test.ts and ownerMarkerScan.test.ts
- * already scan every public file and every dashboard file for it, with no allow-list.
+ * landing page; this owns the vocabulary.
  *
  * Usage: `npm run check:voice` (exits 1 and prints file:line for each hit). The pure functions are exported for voice.test.mjs.
  */

@@ -14,7 +14,7 @@ import { installFakeDb, type AdsFakeDb } from '../testDb.js';
 
 export const TENANT = '11111111-1111-4111-8111-111111111111';
 export const OTHER_TENANT = '22222222-2222-4222-8222-222222222222';
-export const ACC = '509787248064459';
+export const ACC = '100200300400500';
 export const OTHER_ACC = '999999999999999';
 export const TOKEN = 'EAAB-token-for-tests-0123456789';
 

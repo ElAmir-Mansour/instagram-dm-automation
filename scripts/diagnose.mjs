@@ -227,7 +227,7 @@ async function checkDeployment() {
 // ════════════════════════════════════════════════════════════════════════════════════════
 //
 // There is one callback URL per object type, app-wide. CLAUDE.md records an incident where
-// the `instagram` object pointed at an unrelated project (api.elharef.shop), so Instagram
+// the `instagram` object pointed at an unrelated project (another app's API), so Instagram
 // comments never arrived while Facebook worked perfectly — and nothing in this app's logs or
 // database could have shown that, because the deliveries were going somewhere else entirely.
 // This is the only check that can see it.

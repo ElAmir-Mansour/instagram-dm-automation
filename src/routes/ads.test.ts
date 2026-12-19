@@ -16,7 +16,7 @@ import { forgetMoneyPicture } from '../services/ads/money.js';
 import { adsRouter } from './ads.js';
 
 const TENANT = '11111111-1111-4111-8111-111111111111';
-const ACC = '509787248064459';
+const ACC = '100200300400500';
 const TOKEN = 'EAAB-token-for-tests-0123456789';
 
 type Role = 'viewer' | 'operator' | 'owner';

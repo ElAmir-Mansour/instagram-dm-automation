@@ -11,7 +11,7 @@ import { checkAndStartSpend, finishSpendOp, MoneyRefused, type MonthPicture } fr
 
 const TENANT = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
-const ACC = '509787248064459';
+const ACC = '100200300400500';
 
 const month = (over: Partial<Omit<MonthPicture, 'campaigns'>> = {}): Omit<MonthPicture, 'campaigns'> => ({ spentThisMonth: 50, othersRemaining: 0, readAt: new Date(), ...over });
 

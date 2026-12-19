@@ -41,7 +41,7 @@ beforeEach(() => {
     db = installFakeDb();
     db.routes.push(
         [/^SELECT value, is_secret FROM app_settings WHERE key = \$1$/, ([key]) => (settings[key] === undefined ? { rows: [] } : { rows: [{ value: settings[key], is_secret: false }] })],
-        [/^SELECT id, name, is_active FROM creators WHERE id = \$1$/, ([id]) => ({ rows: id === TENANT ? [{ id, name: 'The Knowledge Hub', is_active: true }] : [] })],
+        [/^SELECT id, name, is_active FROM creators WHERE id = \$1$/, ([id]) => ({ rows: id === TENANT ? [{ id, name: 'The Example Academy', is_active: true }] : [] })],
         [/^INSERT INTO invites \(token_hash,/, ([hash, creatorId, email, role, purpose, userId, createdBy, expiresAt]) => {
             const row = { id: `invite-${invites.length + 1}`, token_hash: hash, creator_id: creatorId, email, membership_role: role, purpose, user_id: userId, created_by: createdBy, created_at: new Date(), expires_at: expiresAt, first_opened_at: null, open_count: 0, used_at: null, revoked_at: null };
             invites.push(row);
