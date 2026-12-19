@@ -1,0 +1,80 @@
+name: Bug report
+description: Something does not work the way the screen or the docs say it should.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it.
+
+        **A security problem goes in a private report, never here:** see [SECURITY.md](https://github.com/ElAmir-Mansour/instagram-dm-automation/blob/main/SECURITY.md).
+        Never paste a token, password, app secret or connection string, and hide names, handles and messages in screenshots.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that shows it.
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - My own deployment
+        - A local copy (npm run start:dev)
+        - The live site (msg-response-auto.vercel.app)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      multiple: true
+      options:
+        - Setup, docs or CI
+        - Keyword replies (comment to DM)
+        - DM assistant
+        - Inbox
+        - Knowledge base
+        - Scheduler and publishing
+        - Studio
+        - Results or Growth
+        - Ads
+        - WhatsApp
+        - Workspaces, users or signing in
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Dashboard language
+      options:
+        - Arabic
+        - English
+        - Both
+        - Not about the dashboard
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: The commit you run (`git rev-parse --short HEAD`), if it is your own copy.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or errors
+      description: Log lines, the browser console, or the error on screen. Remove tokens and personal data first.
+      render: shell

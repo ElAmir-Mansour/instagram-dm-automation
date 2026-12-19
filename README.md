@@ -49,6 +49,7 @@ The dashboard menu: Today, Inbox, Knowledge base, Keyword replies, DM assistant,
 | | [`DESIGN.md`](DESIGN.md) | UI tokens (colour, type, components) and the do's and don'ts |
 | | [`STUDIO.md`](STUDIO.md), [`MONTEUR.md`](MONTEUR.md), [`GROWTH.md`](GROWTH.md) | The contracts for the Studio and its worker, the Monteur, and the Growth hub |
 | | [`src/services/ads/README.md`](src/services/ads/README.md), [`src/services/growth/README.md`](src/services/growth/README.md) | The rules the Ads module keeps. What Meta's Graph API really answers for Growth |
+| a contributor | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | How to run the checks, the house rules and how to propose a change. How to report a vulnerability privately |
 | an operator | [`RUNBOOK.md`](RUNBOOK.md) | Start from a symptom, find the fix |
 | | [`VERIFYING.md`](VERIFYING.md) | Prove once, end to end, that a real Meta event works |
 | | [`docs/TOKEN_GUIDE.md`](docs/TOKEN_GUIDE.md) | Meta tokens: types, how to get a permanent one, what kills one, the ads token |
@@ -80,8 +81,8 @@ The maintainers also keep local notes and specs outside this public repository.
 ### 1. Prerequisites
 
 - Node.js 24. Production (Vercel) and CI both run 24.x, and `package.json` pins it (`engines`), so a move to the next major is a deliberate change. A newer Node works locally with an engine warning from npm; Node 20 does not, because `npm test` gives glob patterns to `node --test`, which Node 20 reads as file names.
-- A Postgres database. This project runs on Supabase. On Vercel, use its pooler address (port 6543).
-- A Meta developer app, and a Vercel account.
+- A Postgres database. This project runs on Supabase. On Vercel, use its pooler address (port 6543). For a local copy, a plain PostgreSQL works (tested with 17): nothing in the migrations needs Supabase.
+- A Meta developer app and a Vercel account, to connect real accounts and deploy. A local copy runs without either.
 - Serving accounts you do not own needs Meta Advanced Access (Business Verification and App Review). See [`RUNBOOK.md`](RUNBOOK.md) §8.3.
 
 ### 2. Install and configure
@@ -89,7 +90,7 @@ The maintainers also keep local notes and specs outside this public repository.
 ```bash
 git clone https://github.com/ElAmir-Mansour/instagram-dm-automation.git
 cd instagram-dm-automation
-npm install
+npm ci
 cp .env.example .env
 ```
 
@@ -108,14 +109,14 @@ Strongly recommended, and in `.env.example`:
 
 | Variable | Notes |
 |---|---|
-| `TOKEN_ENCRYPTION_KEY` | 32 bytes as hex (`openssl rand -hex 32`). Encrypts Meta tokens at rest. The app starts without it, but you cannot save a token or create a workspace |
+| `TOKEN_ENCRYPTION_KEY` | 32 bytes as hex (`openssl rand -hex 32`). Encrypts Meta tokens at rest. The app starts without it, but you cannot save a Meta token, or create a workspace with one |
 | `RAW_PAYLOAD_RETENTION_DAYS` | `30` matches the public `/data-deletion` page. Unset keeps raw event copies forever |
 
 `META_APP_ID` is not needed to boot, but token extension, Connect with Facebook and the scripts below use it.
 
 Values that belong to the whole platform are dashboard settings, not env vars. An env var is only a fallback (`src/services/appSettings.ts`). A platform admin enters AI provider keys under **Operations**. The TikTok and YouTube app credentials, Connect with Facebook, media storage and the public site details are under **Settings**. Secrets are stored encrypted.
 
-`.env.example` documents the fallbacks `GEMINI_API_KEY`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `PUBLIC_BASE_URL` and `META_LOGIN_CONFIG_ID`, and the knobs `LOG_LEVEL`, `LOG_STACKS`, `WEBHOOK_QUEUE`, `JOB_INLINE_BUDGET_MS`, `JOB_WORKER_BUDGET_MS`, `META_API_VERSION` and `MEDIA_RETENTION_DAYS`. The code also reads some it does not list, such as `META_APP_HOURLY_LIMIT` (the app-wide hourly send ceiling), `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+`.env.example` names every variable the app reads, and `src/config/envExample.test.ts` fails on one it misses. Besides the above, it documents the fallbacks `GEMINI_API_KEY`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `PUBLIC_BASE_URL` and `META_LOGIN_CONFIG_ID`, the knobs `LOG_LEVEL`, `LOG_STACKS`, `WEBHOOK_QUEUE`, `JOB_INLINE_BUDGET_MS`, `JOB_WORKER_BUDGET_MS`, `META_API_VERSION` and `MEDIA_RETENTION_DAYS`, and others such as `META_APP_HOURLY_LIMIT` (the app-wide hourly send ceiling), `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 
 ### 3. Database
 
@@ -126,11 +127,24 @@ npm run migrate          # apply it
 
 `schema.sql` runs first, then the files in `src/config/` in version order. The list the code expects is `EXPECTED_MIGRATIONS` in `src/config/migrations.ts`. Each file runs in its own transaction and is recorded with a checksum in `schema_migrations`. A failure exits non-zero. Run migrations **before** you merge code that needs them, because a merge deploys at once.
 
+The app and `scripts/migrate.mjs` always ask Postgres for SSL (`src/config/db.ts`). A local server without SSL refuses with `The server does not support SSL connections`, so end a local `DATABASE_URL` with `?sslmode=disable`, for example `postgresql://postgres@127.0.0.1:5432/autoreply?sslmode=disable`.
+
 For a database that already has the current schema but no ledger, `node --env-file=.env scripts/migrate.mjs --baseline` marks **every** pending file as applied without running it. Use it only when that schema is really there.
 
 ### 4. Run locally
 
-`npm run start:dev` serves <http://localhost:3000/dashboard> and <http://localhost:3000/health>.
+`npm run start:dev` serves <http://localhost:3000/dashboard> and <http://localhost:3000/health>. To sign in, choose **Sign in with the platform password** and enter `DASHBOARD_PASSWORD`.
+
+On an empty database the dashboard shows only a setup screen. Its form needs an Instagram Page id and a Page access token that Meta accepts (`validateSuppliedToken` in `src/services/metaLogin.ts`). Without a Meta app, create the first workspace by name through the API instead:
+
+```bash
+curl -s http://localhost:3000/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"password":"<DASHBOARD_PASSWORD>"}'        # answers {"token":"…", …}
+curl -s http://localhost:3000/api/admin/tenants -H 'Authorization: Bearer <token>' \
+  -H 'Content-Type: application/json' -d '{"name":"Example Academy","lang":"en"}'
+```
+
+Reload the dashboard. From then on, **Workspaces** → **New workspace** adds more by name.
 
 ### 5. Deploy and schedule
 
@@ -138,7 +152,7 @@ Import the repository into Vercel and add the environment variables there. Every
 
 ### 6. Connect Meta
 
-Sign in at `/dashboard` with `DASHBOARD_PASSWORD`. On an empty database, create the first workspace on the **Workspaces** page (**New workspace**): by name, or with an Instagram Page id and a Page access token (`POST /api/admin/tenants`). A workspace connects its Page with **Connect with Facebook**, or by pasting a permanent Page access token in Settings. Connect with Facebook is off until a platform admin switches it on in Settings. It needs the public base URL (a Settings value, or `PUBLIC_BASE_URL`), and `/api/meta/callback` must be a Valid OAuth Redirect URI in your Meta app.
+Sign in at `/dashboard` with `DASHBOARD_PASSWORD` (**Sign in with the platform password**). On an empty database the dashboard opens on a setup screen: create the first workspace there with its Instagram Page id and a Page access token, or by name through the API as in step 4. Later workspaces are made on the **Workspaces** page (**New workspace**), by name. A workspace connects its Page with **Connect with Facebook**, or by pasting a permanent Page access token in Settings. Connect with Facebook is off until a platform admin switches it on in Settings. It needs the public base URL (a Settings value, or `PUBLIC_BASE_URL`), and `/api/meta/callback` must be a Valid OAuth Redirect URI in your Meta app.
 
 To make a permanent Page token, start from a **User** token. `node --env-file=.env scripts/exchange-token.mjs <short-lived user token>` swaps it for a long-lived User token, reads `/me/accounts` and prints each Page's token with its expiry. It needs `META_APP_ID` and `META_APP_SECRET`. Exchanging a Page token directly gives only 60 days ([`docs/TOKEN_GUIDE.md`](docs/TOKEN_GUIDE.md)).
 
@@ -163,7 +177,7 @@ Meta checks the verify token again at every subscription change, and a wrong or 
 ```bash
 npm run start:dev    # local server on port 3000, reads .env
 npm run typecheck    # tsc --noEmit
-npm test             # node --test through tsx
+npm test             # node --test through tsx; needs no database or secrets
 find dashboard -name '*.js' -print0 | xargs -0 -n1 node --check   # the dashboard has no build step
 ```
 
@@ -218,6 +232,10 @@ Mounts are in `src/index.ts` and `src/routes/api.ts`. [`FLOWS.md`](FLOWS.md) wal
 3. **`/api/uploads/:id` must answer `Range` with `206`.** Players and Meta fetch media in pieces. Without `206`, every piece streams the whole file, and Vercel's CDN does not answer ranged requests from its cache (`src/utils/byteRange.ts`). Check: `curl -H 'Range: bytes=0-1023' -D - -o /dev/null <upload url>` must show `206` and `content-length: 1024`.
 4. **Bump the dashboard cache version on every dashboard change.** Every `?v=` in `dashboard/index.html` and `ASSET_VERSION` in `dashboard/js/app.js` must change together, or a returning browser mixes old and new files. `npm run check:assets` fails otherwise, and also holds the pages in `public/` to the same number.
 5. **The drain and cron endpoints are not dry runs.** `GET /api/jobs/drain` runs the real handlers, so it sends real DMs and replies. `GET /api/cron/publish` publishes every due post to the live accounts.
+
+## Contributing
+
+Bug reports, fixes and translations are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to run the checks, the house rules (every string in both languages, Help and docs with every feature, the dashboard cache version) and how to propose a change. Issues labelled [good first issue](https://github.com/ElAmir-Mansour/instagram-dm-automation/labels/good%20first%20issue) are a good place to start. Report a security problem privately, never in a public issue: [`SECURITY.md`](SECURITY.md) says how.
 
 ## License
 
