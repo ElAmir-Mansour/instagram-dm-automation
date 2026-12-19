@@ -2400,7 +2400,7 @@
     'tenants.createTitle': 'مساحة عمل جديدة',
     'tenants.firstRunTitle': 'أنشئ أول مساحة عمل',
     'tenants.name': 'اسم مساحة العمل',
-    'tenants.namePlaceholder': 'مثال: متجر الحرف',
+    'tenants.namePlaceholder': 'مثال: متجر النخلة',
     'tenants.nameHint': 'تسمية داخلية لهذه اللوحة فقط — ميتا لا تراها.',
     'tenants.igId': 'معرّف صفحة إنستجرام',
     'tenants.igHint': 'مطلوب — به يُربط الويبهوك الوارد بمساحة العمل هذه.',

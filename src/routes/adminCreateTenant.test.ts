@@ -596,7 +596,7 @@ describe('a tenant is never left without its profile', () => {
 // ─── The legacy body ─────────────────────────────────────────────────────────────────────────
 
 describe('the legacy body (a page id and a token) still works, and gets the same profile', () => {
-    const body = { name: 'Elharef', instagram_page_id: '17841400000000000', facebook_page_id: '100000000000001', page_access_token: 'EAAB-plain-token', webhook_verify_token: 'verify-token-123' };
+    const body = { name: 'Palmtree', instagram_page_id: '17841400000000000', facebook_page_id: '100000000000001', page_access_token: 'EAAB-plain-token', webhook_verify_token: 'verify-token-123' };
 
     it('verifies the token with Meta, stores it encrypted, and connects the tenant', async () => {
         const reply = await create(body);
@@ -606,7 +606,7 @@ describe('the legacy body (a page id and a token) still works, and gets the same
         assert.equal(reply.body.token_status, 'valid');
         assert.equal(metaCalls.length, 1, 'one debug_token call');
         const [name, ig, fb, token, verify, status] = insertedCreator().params;
-        assert.deepEqual([name, ig, fb, verify, status], ['Elharef', '17841400000000000', '100000000000001', 'verify-token-123', 'valid']);
+        assert.deepEqual([name, ig, fb, verify, status], ['Palmtree', '17841400000000000', '100000000000001', 'verify-token-123', 'valid']);
         assert.match(token, /^enc:v1:/, 'encrypted before it is stored');
         assert.doesNotMatch(JSON.stringify(db.statements), /EAAB-plain-token/, 'the plaintext token is in no statement');
         assert.doesNotMatch(JSON.stringify(audits), /EAAB-plain-token/);
@@ -630,11 +630,11 @@ describe('the legacy body (a page id and a token) still works, and gets the same
     });
 
     it('keeps the handle and the site too, when the form that sent the credentials carried them', async () => {
-        const reply = await create({ ...body, instagram_username: '@Elharef.Store', website: 'elharef.example' });
+        const reply = await create({ ...body, instagram_username: '@Palmtree.Store', website: 'palmtree.example' });
         assert.equal(reply.status, 201);
         const params = insertedCreator().params;
-        assert.deepEqual([params[10], params[11]], ['elharef.store', 'https://elharef.example/']);
-        assert.deepEqual([reply.body.instagram_username, reply.body.website_url], ['elharef.store', 'https://elharef.example/']);
+        assert.deepEqual([params[10], params[11]], ['palmtree.store', 'https://palmtree.example/']);
+        assert.deepEqual([reply.body.instagram_username, reply.body.website_url], ['palmtree.store', 'https://palmtree.example/']);
     });
 
     it('refuses a handle or a site it cannot read before Meta is asked, with the credentials as with a name', async () => {

@@ -2178,7 +2178,7 @@
     'tenants.createTitle': 'New workspace',
     'tenants.firstRunTitle': 'Create your first workspace',
     'tenants.name': 'Workspace name',
-    'tenants.namePlaceholder': 'e.g. Elharef Store',
+    'tenants.namePlaceholder': 'e.g. Palm Store',
     'tenants.nameHint': 'A label for this dashboard only — Meta never sees it.',
     'tenants.igId': 'Instagram page ID',
     'tenants.igHint': 'Required — it is how an incoming webhook is matched to this workspace.',
