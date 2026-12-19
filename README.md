@@ -182,7 +182,7 @@ Meta checks the verify token again at every subscription change, and a wrong or 
 ```bash
 npm run start:dev    # local server on port 3000, reads .env
 npm run typecheck    # tsc --noEmit
-npm test             # node --test through tsx; needs no database or secrets
+npm test             # node --test through tsx
 find dashboard -name '*.js' -print0 | xargs -0 -n1 node --check   # the dashboard has no build step
 ```
 
