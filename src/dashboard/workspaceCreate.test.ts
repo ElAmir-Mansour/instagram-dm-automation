@@ -358,28 +358,28 @@ describe('the New workspace dialog: 1 Who · 2 What · 3 Meta', () => {
         Tenants.wizardNext(form);
         assert.equal(form.dataset.step, '1');
         assert.deepEqual(toasts, [t('tenants.create.nameFirst')]);
-        const bad = fakeForm({ name: 'Hub', ownerEmail: 'nope' });
+        const bad = fakeForm({ name: 'Academy', ownerEmail: 'nope' });
         Tenants.wizardNext(bad);
         assert.equal(bad.dataset.step, '1');
         assert.equal(toasts.at(-1), t('tenants.create.ownerEmailBad'));
-        const ok = fakeForm({ name: 'Hub', ownerEmail: 'sara@company.example' });
+        const ok = fakeForm({ name: 'Academy', ownerEmail: 'sara@company.example' });
         Tenants.wizardNext(ok);
         assert.equal(ok.dataset.step, '2');
         assert.equal(ok.fieldsets[0].hidden, true);
         assert.equal(ok.fieldsets[1].hidden, false);
 
-        const ads = fakeForm({ name: 'Hub', on: [...COMPANY, 'ads'], step: 2 });
+        const ads = fakeForm({ name: 'Academy', on: [...COMPANY, 'ads'], step: 2 });
         Tenants.wizardNext(ads);
         assert.equal(ads.dataset.step, '2', 'Ads with no ceiling stays on step 2');
         assert.equal(toasts.at(-1), t('tenantModules.ceilingRequired'));
-        const withCeiling = fakeForm({ name: 'Hub', on: [...COMPANY, 'ads'], step: 2, daily: '10', monthly: '300' });
+        const withCeiling = fakeForm({ name: 'Academy', on: [...COMPANY, 'ads'], step: 2, daily: '10', monthly: '300' });
         Tenants.wizardNext(withCeiling);
         assert.equal(withCeiling.dataset.step, '3');
     });
 
     it('shows Back from step 2, Next until step 3, and Create only on step 3, with the review line there', () => {
         const { Tenants, t } = load();
-        const form = fakeForm({ name: 'Hub', lang: 'en' });
+        const form = fakeForm({ name: 'Academy', lang: 'en' });
         const state = () => [form.buttons['tenant-create-back'].hidden, form.buttons['tenant-create-next'].hidden, form.buttons['tenant-create-submit'].hidden];
         Tenants.showStep(form, 1);
         assert.deepEqual(state(), [true, false, true]);
@@ -406,7 +406,7 @@ describe('the New workspace dialog: 1 Who · 2 What · 3 Meta', () => {
 
     it('Enter on step 1 or 2 goes forward and creates nothing', async () => {
         const { Tenants, called } = load();
-        const form = fakeForm({ name: 'Hub' });
+        const form = fakeForm({ name: 'Academy' });
         await Tenants.handleCreate(form, { preventDefault: () => {} });
         assert.equal(form.dataset.step, '2');
         assert.equal(called('createAdminTenant').length, 0);
@@ -414,12 +414,12 @@ describe('the New workspace dialog: 1 Who · 2 What · 3 Meta', () => {
 
     it('sends the payload contract §3.1 takes: owner_email, and modules with the preset, the list and how Meta connects', async () => {
         const { Tenants, called } = load();
-        const form = fakeForm({ name: ' The Example Academy ', lang: 'ar', step: 3, ownerEmail: 'sara@company.example', handle: '@hub', site: 'hub.example' });
+        const form = fakeForm({ name: ' The Example Academy ', lang: 'ar', step: 3, ownerEmail: 'sara@company.example', handle: '@academy', site: 'academy.example' });
         await Tenants.handleCreate(form, { preventDefault: () => {} });
         assert.equal(called('createAdminTenant').length, 1);
         const body = JSON.parse(JSON.stringify(called('createAdminTenant')[0]![1][0]));
         assert.deepEqual(body, {
-            name: 'The Example Academy', lang: 'ar', instagram_username: '@hub', website: 'hub.example', owner_email: 'sara@company.example',
+            name: 'The Example Academy', lang: 'ar', instagram_username: '@academy', website: 'academy.example', owner_email: 'sara@company.example',
             modules: { preset: 'company', on: COMPANY, metaConnect: 'self', adsCeiling: null },
         });
     });
@@ -454,7 +454,7 @@ describe('the New workspace dialog: 1 Who · 2 What · 3 Meta', () => {
     it('opens the invite card with the to-do list, in the contract\'s order', async () => {
         const { Tenants, created, called } = load();
         await Tenants.loadCreateContext();
-        const form = fakeForm({ name: 'Hub', step: 3, on: [...COMPANY, 'whatsapp'], preset: 'custom', handle: '@hub' });
+        const form = fakeForm({ name: 'Academy', step: 3, on: [...COMPANY, 'whatsapp'], preset: 'custom', handle: '@academy' });
         await Tenants.handleCreate(form, { preventDefault: () => {} });
         assert.equal(called('createAdminTenant').length, 1);
         assert.equal(created.cards.length, 1);

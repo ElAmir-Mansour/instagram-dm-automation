@@ -22,23 +22,23 @@ Express 5, TypeScript and Postgres, on Vercel. Live: <https://msg-response-auto.
 ## What it does
 
 - **Comment → DM campaigns:** a trigger word in a comment on an Instagram or Facebook post sends the commenter a DM and, if you want, a public reply. Arabic spellings are normalised. Matching is by `substring` (the default) or whole `word`.
-- **A DM assistant:** it answers Instagram and Messenger messages with Gemini, or with Anthropic, OpenAI, OpenRouter, Groq, Meta (Muse) or a custom endpoint when a workspace picks the providers engine. Its optional sales mode knows the workspace's offers, sends tracked links (`/r/<code>`), follows up once inside Meta's 24-hour window and hands a chat to a person when it should.
-  - On Instagram, in sales mode, it can also read what people send without words (photos, screenshots, shared reels, story mentions) and voice notes, Egyptian and Gulf Arabic included. Meta's Muse models do the reading.
+- **A DM assistant:** it answers Instagram and Messenger messages with Gemini, or with another provider: Anthropic, OpenAI, OpenRouter, Groq, Meta (Muse) or a custom endpoint. Its optional sales mode knows the workspace's offers, sends tracked links (`/r/<code>`), follows up once inside Meta's 24-hour window and hands a chat to a person when it should.
+  - On Instagram, in sales mode, it can also read what people send without words (photos, screenshots, shared reels, story mentions) and voice notes, in Arabic or English. Meta's Muse models do the reading.
   - It can point a person to the right one of the creator's own reels, and the moment in it to watch: each reel is watched once and indexed.
-  - Each of these has its own switch, a sender allow-list and a daily spending cap, and all are off by default. No media file is stored, only a short description or a transcript.
-  - Under each reply, the inbox shows what the assistant saw, what it decided and why.
+  - Seeing, hearing and reel recall each have their own switch, and all three are off by default. One sender allow-list and one daily spending cap cover them. No media file is stored, only a short description or a transcript.
+  - Under a reply to something the assistant saw, or to a reel it looked up, the inbox shows what it saw, what it decided and why.
 - **Inbox and analytics:** read and answer conversations, pause the AI on one thread, see stats and an activity log, export the log as CSV.
-- **Knowledge base:** a workspace's own documents (pasted text, `.txt` or `.md`), cut into passages and searched by words in Arabic and English. It is off until it is switched on for a workspace.
+- **Knowledge base:** a workspace's own documents (pasted text, `.txt` or `.md`), cut into passages and searched by words in Arabic and English. It is opt-in, switched on per workspace.
 - **WhatsApp:** connect a WhatsApp Business number (Cloud API). For now the AI agent answers only the test senders you list, and only their messages are stored in full: from anyone else the app keeps a bare record (no text, name or number) until the privacy pages name WhatsApp, and "everyone" is refused until then.
 - **Scheduled publishing:** posts go to Instagram, Facebook, TikTok (inbox drafts, or Direct Post once switched on) and YouTube Shorts: images, videos, reels, carousels and, on Instagram, stories. What each platform accepts is checked when you save. A workspace can also add up to three comments of its own under each Instagram and Facebook post: a call to action, links and sources.
 - **The Studio:** carousels made from course videos, the Monteur (reels cut from long videos), animated infographics, and illustrated explainers (only the platform owner's workspace can switch them on). A worker on the creator's Mac renders them. It lives in a separate private repository, `aicourse-studio`. The Brand page holds a workspace's logo and colours for those renders.
 - **Growth hub:** daily Instagram and Facebook insights, best posting times, an AI coach, keyword and hashtag ideas, competitor look-ups, and reach options on posts (alt text, collaborators, trial reels).
 - **Ads Manager:** Meta Marketing API boosts, message ads with a policy check, results, audiences, rules, lead ads (locked until a sign-off) and split tests, under a monthly spending cap. Ads are created paused. A platform admin switches it on per workspace.
-- **Managed workspaces:** users with roles (owner, operator, viewer), a tenant switcher, invite links, a setup wizard, encrypted Meta tokens, and a platform-admin area for tenants, users, jobs, the audit log and data erasure.
+- **Managed workspaces:** users with roles (owner, operator, viewer), a workspace switcher, invite links, a setup wizard, encrypted Meta tokens, and a platform-admin area for workspaces, users, jobs, the audit log and data erasure.
 - **Help Center:** step-by-step guides in Arabic and English, inside the dashboard (`#/help`).
 - **Made to be operated:** a durable job queue, send-rate limits counted in Postgres, JSON logs with request ids, a migration ledger and read-only health scripts.
 
-The dashboard menu: Today, Inbox, Knowledge base, Keyword replies, DM assistant, Studio, Brand, Scheduler, Results, Growth, Ads, Settings and Help. A workspace sees only the modules switched on for it. Platform admins also see Operations, Clients, Client ads, Users, Job queue, Audit log and Data erasure. The menu is built from `Shell.PAGES` in `dashboard/js/shell.js`; the routes are in `dashboard/js/app.js`.
+The dashboard menu: Today, Inbox, Knowledge base, Keyword replies, DM assistant, Studio, Brand, Scheduler, Results, Growth, Ads, Settings and Help. A workspace sees only the modules switched on for it. Platform admins also see Operations, Workspaces, Workspace ads, Users, Job queue, Audit log and Data erasure. The menu is built from `Shell.PAGES` in `dashboard/js/shell.js`; the routes are in `dashboard/js/app.js`.
 
 ## Where to read what
 
@@ -108,7 +108,7 @@ Strongly recommended, and in `.env.example`:
 
 | Variable | Notes |
 |---|---|
-| `TOKEN_ENCRYPTION_KEY` | 32 bytes as hex (`openssl rand -hex 32`). Encrypts Meta tokens at rest. The app starts without it, but you cannot save a token or create a tenant |
+| `TOKEN_ENCRYPTION_KEY` | 32 bytes as hex (`openssl rand -hex 32`). Encrypts Meta tokens at rest. The app starts without it, but you cannot save a token or create a workspace |
 | `RAW_PAYLOAD_RETENTION_DAYS` | `30` matches the public `/data-deletion` page. Unset keeps raw event copies forever |
 
 `META_APP_ID` is not needed to boot, but token extension, Connect with Facebook and the scripts below use it.
@@ -138,7 +138,7 @@ Import the repository into Vercel and add the environment variables there. Every
 
 ### 6. Connect Meta
 
-Sign in at `/dashboard` with `DASHBOARD_PASSWORD`. On an empty database, create the first workspace on the **Clients** page (**New tenant**): by name, or with an Instagram Page id and a Page access token (`POST /api/admin/tenants`). A workspace connects its Page with **Connect with Facebook**, or by pasting a permanent Page access token in Settings. Connect with Facebook is off until a platform admin switches it on in Settings. It needs the public base URL (a Settings value, or `PUBLIC_BASE_URL`), and `/api/meta/callback` must be a Valid OAuth Redirect URI in your Meta app.
+Sign in at `/dashboard` with `DASHBOARD_PASSWORD`. On an empty database, create the first workspace on the **Workspaces** page (**New workspace**): by name, or with an Instagram Page id and a Page access token (`POST /api/admin/tenants`). A workspace connects its Page with **Connect with Facebook**, or by pasting a permanent Page access token in Settings. Connect with Facebook is off until a platform admin switches it on in Settings. It needs the public base URL (a Settings value, or `PUBLIC_BASE_URL`), and `/api/meta/callback` must be a Valid OAuth Redirect URI in your Meta app.
 
 To make a permanent Page token, start from a **User** token. `node --env-file=.env scripts/exchange-token.mjs <short-lived user token>` swaps it for a long-lived User token, reads `/me/accounts` and prints each Page's token with its expiry. It needs `META_APP_ID` and `META_APP_SECRET`. Exchanging a Page token directly gives only 60 days ([`docs/TOKEN_GUIDE.md`](docs/TOKEN_GUIDE.md)).
 
@@ -178,6 +178,8 @@ CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `ma
 | `check:contrast` | Token colours keep WCAG AA contrast |
 | `check:i18n` | Every English string has an Arabic one |
 | `check:voice` | The words the product never says do not appear in dashboard or public text |
+| `check:register` | Arabic Help and interface text stay in standard Arabic (فصحى), with one spelling of tanween |
+| `check:glossary` | One name for each thing in both languages: workspace, keyword reply, assistant |
 | `check:docs` | Every repo path, `path:line` and relative link in a tracked doc exists (`scripts/check-doc-refs.mjs`). When code moves, `npm run docs:reanchor` moves the line anchors that point at it and lists the ones whose code is gone |
 
 **Deploys:** every merge to `main` deploys production through Vercel's Git integration. There is no manual deploy step. Each pull request gets a preview deployment. `vercel rollback` goes back ([`RUNBOOK.md`](RUNBOOK.md) §9).
@@ -207,7 +209,7 @@ Mounts are in `src/index.ts` and `src/routes/api.ts`. [`FLOWS.md`](FLOWS.md) wal
 | `/api/profile`, `/api/dm/ice-breakers` | `profile.ts`, `iceBreakers.ts` | Profile: `operator` reads, `owner` writes. Ice breakers: `owner` | The creator profile. Instagram ice breakers |
 | `/api/ads` | `src/routes/ads.ts` and the `ads*.ts` files | `viewer` reads, `owner` writes. Answers `404` until a platform admin switches ads on | The Ads Manager |
 | `/api/onboarding` | `onboarding.ts`, `onboardingDrafts.ts` | `operator` reads, `owner` writes | The setup wizard and the profile draft |
-| `/api/admin` | `src/routes/admin.ts` and `admin*.ts` | Platform admin only. Anyone else gets `404` | Tenants, users, invites, jobs, audit, erasure, AI providers, media storage |
+| `/api/admin` | `src/routes/admin.ts` and `admin*.ts` | Platform admin only. Anyone else gets `404` | Workspaces, users, invites, jobs, audit, erasure, AI providers, media storage |
 
 ## Gotchas
 
