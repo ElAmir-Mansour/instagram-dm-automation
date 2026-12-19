@@ -109,12 +109,12 @@ Strongly recommended, and in `.env.example`:
 
 | Variable | Notes |
 |---|---|
-| `TOKEN_ENCRYPTION_KEY` | 32 bytes as hex (`openssl rand -hex 32`). Encrypts Meta tokens at rest. The app starts without it, but you cannot save a Meta token, or create a workspace with one |
+| `TOKEN_ENCRYPTION_KEY` | 32 bytes as hex (`openssl rand -hex 32`). Encrypts tokens and the secrets saved in the dashboard, at rest. The app starts without it, but nothing secret can be saved: no Meta token (so no workspace with one), no provider key, no client secret. A workspace made by name needs none. Keep a copy: what was saved under it cannot be read without it ([RUNBOOK.md](RUNBOOK.md)) |
 | `RAW_PAYLOAD_RETENTION_DAYS` | `30` matches the public `/data-deletion` page. Unset keeps raw event copies forever |
 
 `META_APP_ID` is not needed to boot, but token extension, Connect with Facebook and the scripts below use it.
 
-Values that belong to the whole platform are dashboard settings, not env vars. An env var is only a fallback (`src/services/appSettings.ts`). A platform admin enters AI provider keys under **Operations**. The TikTok and YouTube app credentials, Connect with Facebook, media storage and the public site details are under **Settings**. Secrets are stored encrypted.
+Values that belong to the whole platform are dashboard settings, not env vars. An env var is only a fallback (`src/services/appSettings.ts`). A platform admin enters AI provider keys under **Operations**. The TikTok and YouTube app credentials, Connect with Facebook, media storage and the public site details are under **Settings**. Secrets are stored encrypted with `TOKEN_ENCRYPTION_KEY`.
 
 `.env.example` names every variable the app reads, and `src/config/envExample.test.ts` fails on one it misses. Besides the above, it documents the fallbacks `GEMINI_API_KEY`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `PUBLIC_BASE_URL` and `META_LOGIN_CONFIG_ID`, the knobs `LOG_LEVEL`, `LOG_STACKS`, `WEBHOOK_QUEUE`, `JOB_INLINE_BUDGET_MS`, `JOB_WORKER_BUDGET_MS`, `META_API_VERSION` and `MEDIA_RETENTION_DAYS`, and others such as `META_APP_HOURLY_LIMIT` (the app-wide hourly send ceiling), `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 
