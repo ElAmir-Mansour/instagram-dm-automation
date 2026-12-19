@@ -5,7 +5,8 @@
 Please do not report a security problem in a public issue, pull request or comment.
 
 Report it privately through GitHub instead: open the repository's
-[Security tab](https://github.com/ElAmir-Mansour/instagram-dm-automation/security) and choose **Report a vulnerability**.
+[Security and quality](https://github.com/ElAmir-Mansour/instagram-dm-automation/security) tab and choose
+**Report a vulnerability**.
 Only the maintainer sees the report, and the two of you can work on the fix there.
 
 Please include:
