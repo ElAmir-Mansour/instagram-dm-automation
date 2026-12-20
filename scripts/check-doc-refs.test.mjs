@@ -41,6 +41,14 @@ describe('refsOnLine', () => {
             ['src/services/dmFunnel.sql.test.ts']
         );
     });
+    it('reads an unbackticked path followed by a sentence period', () => {
+        const refs = refsOnLine('walks it in src/webhook/router.ts.');
+
+        assert.deepEqual(
+            refs.map((r) => r.ref),
+            ['src/webhook/router.ts']
+        );
+    });
     it('skips patterns and placeholders', () => {
         assert.deepEqual(refsOnLine('`src/config/migration_v*.sql`, `src/routes/<name>.ts`, `src/{a,b}.ts`'), []);
     });
