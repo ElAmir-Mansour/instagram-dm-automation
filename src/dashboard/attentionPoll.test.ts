@@ -43,6 +43,36 @@ function rig(options: { admin?: boolean; counts?: Json } = {}) {
 }
 
 describe('the one attention poll', () => {
+    it('waits for the first workspace, then starts one admin poll when setup refreshes the session', async () => {
+        const r = rig({ admin: true });
+        const configured = r.App.session;
+        r.API.getMe = async () => ({ ...configured, tenantId: null, tenantRole: null, tenants: [] });
+        await r.App.refreshSession();
+        assert.equal(r.App.needsSetup(), true);
+        r.h.fire('document', 'visibilitychange');
+        await settle();
+        assert.deepEqual(r.requests, []);
+        assert.equal(r.timers.length, 0);
+
+        r.API.getMe = async () => configured;
+        await r.App.refreshSession();
+        await settle();
+        assert.deepEqual(r.requests, ['/attention']);
+        assert.deepEqual(r.timers.map((t) => t.ms), [120000]);
+    });
+
+    it('stops an existing poll and skips forced reads when the session returns to setup', async () => {
+        const r = rig();
+        r.App.startAttentionPoll();
+        await settle();
+        r.App.session = { ...r.App.session, tenantId: null, tenants: [] };
+        r.App.startAttentionPoll();
+        assert.equal(r.timers[0]!.cleared, true);
+        r.h.fire('document', 'visibilitychange');
+        assert.equal(await r.App.refreshAttention({ force: true }), null);
+        assert.deepEqual(r.requests, ['/attention']);
+    });
+
     it('shows the Inbox badge and the title count on a page that is neither Inbox nor Today, from the first read after boot', async () => {
         const r = rig();
         assert.equal(r.badge(), undefined, 'nothing before the first read');
