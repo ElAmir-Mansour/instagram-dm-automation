@@ -199,7 +199,7 @@ const App = {
     },
 
     /** Must match the `?v=` the rest of the assets are served with. */
-    ASSET_VERSION: '13.54',
+    ASSET_VERSION: '13.55',
 
     _modules: Object.create(null),
 
@@ -1640,6 +1640,7 @@ const App = {
      * the read failed or a newer one superseded it. A failed read leaves what was shown: this is an alarm, and a failed read is not "all clear".
      */
     async refreshAttention(options = {}) {
+        if (this.needsSetup()) return null;
         const seq = ++this._attentionSeq;
         try {
             const summary = await API.getAttention({ force: options.force === true });
@@ -1653,6 +1654,7 @@ const App = {
 
     /** Start asking, once: now, then at the session's own rate while the tab is visible. A start at the same rate changes nothing. */
     startAttentionPoll() {
+        if (this.needsSetup()) return this.stopAttentionPoll();
         const ms = this.attentionIntervalMs();
         if (this._attentionTimer && this._attentionMs === ms) return;
         if (this._attentionTimer) clearInterval(this._attentionTimer);
