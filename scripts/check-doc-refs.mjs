@@ -53,7 +53,7 @@ export const WORKER_PREFIXES = [
 const ROOTS = '(?:src|dashboard|scripts|public|heroku-worker|\\.github|docs)';
 const EXT = '(?:json|tsx|mts|mjs|ts|js|sql|html|css|yaml|yml|md|sh|py|txt|svg|png|jpg|webmanifest)';
 /** `src/a/b.ts`, `src/a/b.ts:12`, `src/a/b.ts:12-18` (also an en dash), and folders `src/jobs/`. */
-const PATH_RE = new RegExp(`(?<![\\w/.@-])(${ROOTS}/[\\w./@-]*?(?:\\.${EXT}(?![\\w])|/(?![\\w.@-])))(?::(\\d+)(?:[-–](\\d+))?)?`, 'g');
+const PATH_RE = new RegExp(`(?<![\\w/.@-])(${ROOTS}/[\\w./@-]*?(?:\\.${EXT}(?![\\w-]|\\.\\w)|/(?![\\w.@-])))(?::(\\d+)(?:[-–](\\d+))?)?`, 'g');
 /**
  * A bare anchor, `**:N**` or `` `:N` `` (also `:N-M`): a line in the same file as the last full path cited before it on the
  * same line. FLOWS.md alone has about 370 of them.
